@@ -36,6 +36,7 @@ verify*/
 tools*/
 dist*/
 build*/
+prototypes*/
 
 # Archived code kept out of the app (e.g. retired HoYo API downloader)
 archive/

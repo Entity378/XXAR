@@ -6,21 +6,31 @@ QtObject {
     readonly property color surfaceColor: "#252525"
     readonly property color surfaceDark: "#131416"
     readonly property color cardBackground: "#666666"
+    readonly property color raisedColor: "#1c1d20"
+    readonly property color raisedColorLight: "#23252a"
+    readonly property color lineColor: "#2b2d31"
+    readonly property color lineColorLight: "#3a3c42"
+    readonly property color laneColor: "#0f1012"
 
     readonly property color primaryAccent: uiTheme.accentColor
     readonly property color accentLight:   uiTheme.accentColorLight
     readonly property color accentDark:    uiTheme.accentColorDark
+    readonly property color accentWash: Qt.rgba(primaryAccent.r, primaryAccent.g, primaryAccent.b, 0.14)
     readonly property color secondaryAccent: accentDark
     readonly property color dangerAccent: "#e91a1a"
+    readonly property color warningAccent: "#ffd166"
     readonly property color disabledAccent: "#808080"
 
     readonly property color textPrimary: "#ffffff"
     readonly property color textSecondary: "#666666"
     readonly property color textTertiary: "#1f1e1e"
+    readonly property color textMuted: "#8d8e93"
+    readonly property color textFaint: "#5d5f64"
     readonly property color textOnAccent: "#000000"
 
     readonly property string fontFamily: "Alatsi"
     readonly property string fontFamilyTitle: "Audiowide"
+    readonly property string fontFamilySymbols: "Segoe UI Symbol"
 
     readonly property int fontSizeHuge: 40
     readonly property int fontSizeLarge: 32

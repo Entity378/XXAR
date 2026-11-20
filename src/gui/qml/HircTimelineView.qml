@@ -1,0 +1,798 @@
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import QtQuick.Shapes 1.15
+import "../components"
+import HircTimeline 1.0
+import "."
+
+// The open segment across the full width, Audacity style, with its properties under it.
+ColumnLayout {
+    id: timeline
+
+    property bool narrow: false
+    property bool active: false
+    readonly property var segment: hircEditorBackend.segment
+    readonly property var tracks: segment.tracks || []
+    property real pps: 6
+    property bool fitted: true
+    property bool fitPending: true
+    property string timeFormat: "time"
+    property bool snapOn: true
+    property string snapMode: "beat"
+    property var selA: null
+    property var selB: null
+    property real cursor: 0
+    property var liveVolumes: ({})
+    readonly property bool playingHere: hircEditorBackend.playing && hircEditorBackend.playSegmentId === segment.id
+    readonly property real shownCursor: playingHere ? hircEditorBackend.playPosition : cursor
+    property var muted: ({})
+    property var soloed: ({})
+    property string playMode: "segment"
+    property bool loopOn: true
+    property string statusOverride: ""
+    property var liveEntry: null
+    property var liveExit: null
+    property int liveCueIndex: -1
+    property var liveCueMs: null
+    property var openedSegmentKey: ""
+    readonly property real view0: segment.view_start || 0
+    readonly property real viewLength: Math.max(1000, (segment.view_end || 1000) - view0)
+    readonly property real contentX: flick.contentX
+    readonly property real viewWidth: flick.width
+    readonly property real laneWidth: Math.max(Math.ceil(msToX(viewLength)), flick.width)
+    readonly property bool sideways: laneWidth > flick.width + 0.5
+    readonly property int trackHeight: Math.max(18, Math.floor((area.height - (sideways ? 10 : 0) - 30 - 51) / Math.max(1, tracks.length)) - 1)
+    readonly property string trackSize: trackHeight >= 102 ? "full" : trackHeight >= 82 ? "medium" : trackHeight >= 60 ? "compact" : "tiny"
+    readonly property real entryMs: liveEntry !== null ? liveEntry : (segment.entry || 0)
+    readonly property real exitMs: liveExit !== null ? liveExit : (segment.exit || 0)
+    readonly property bool hasSelection: selA !== null && selB !== null && selA !== selB
+    readonly property bool anySolo: Object.keys(soloed).some(function(key) { return soloed[key] })
+
+    function msToX(ms) { return ms / 1000 * pps }
+    function xToMs(x) { return x / pps * 1000 }
+    function posX(ms) { return msToX(ms - view0) }
+    function posMs(x) { return xToMs(x) + view0 }
+    function clamp(value, low, high) { return Math.max(low, Math.min(high, value)) }
+    // Cues, trims, clips and selections snap to the chosen step, counted from the Entry plus the grid offset.
+    function snap(ms, free) {
+        if (!snapOn || free)
+            return Math.round(ms)
+        var step = snapMode === "bar" ? segment.bar_ms : snapMode === "beat" ? segment.beat_ms : snapMode === "eighth" ? segment.beat_ms / 2 : 10
+        var origin = snapMode === "ms10" ? 0 : segment.entry + segment.grid_offset
+        return Math.round(origin + Math.round((ms - origin) / step) * step)
+    }
+    function maxPps() { return Math.min(400, 30000 / (viewLength / 1000)) }
+
+    function fitSegment() {
+        if (flick.width <= 0) {
+            fitPending = true
+            return
+        }
+        fitPending = false
+        var available = Math.max(240, flick.width - 24)
+        pps = timeline.clamp(available / (viewLength / 1000), 0.5, maxPps())
+        fitted = true
+        flick.contentX = 0
+    }
+
+    // The time under anchorX, a point of the view, stays where it is; without one the zoom keeps the middle of the view.
+    function zoomBy(factor, anchorX) {
+        fitted = false
+        var anchor = anchorX === undefined ? flick.width / 2 : anchorX
+        var anchorMs = posMs(flick.contentX + anchor)
+        pps = timeline.clamp(pps * factor, 0.5, maxPps())
+        Qt.callLater(function() { flick.contentX = timeline.clamp(posX(anchorMs) - anchor, 0, Math.max(0, laneWidth - flick.width)) })
+    }
+
+    function zoomToSelection() {
+        if (!hasSelection) {
+            page.toast(qsTranslate("Application", "Select a range in a track first."))
+            return
+        }
+        var start = Math.min(selA, selB), end = Math.max(selA, selB)
+        var before = pps
+        pps = timeline.clamp((flick.width - 40) / ((end - start) / 1000), 0.5, maxPps())
+        if (pps !== before)
+            fitted = false
+        Qt.callLater(function() { flick.contentX = timeline.clamp(posX(start) - 20, 0, Math.max(0, laneWidth - flick.width)) })
+    }
+
+    function setCursor(ms) {
+        cursor = ms
+        if (playingHere && playMode === "segment")
+            hircEditorBackend.seek(ms)
+    }
+
+    function pushTrackGains() {
+        var gains = {}
+        for (var mutedId in muted)
+            gains["mute:" + mutedId] = muted[mutedId] === true
+        for (var soloId in soloed)
+            gains["solo:" + soloId] = soloed[soloId] === true
+        for (var volumeId in liveVolumes)
+            gains["vol:" + volumeId] = liveVolumes[volumeId]
+        hircEditorBackend.setTrackGains(gains)
+    }
+
+    function setLiveVolume(trackId, value) {
+        var copy = Object.assign({}, liveVolumes)
+        if (value === null)
+            delete copy[trackId]
+        else
+            copy[trackId] = value
+        liveVolumes = copy
+        pushTrackGains()
+    }
+
+    function togglePlay() {
+        if (hircEditorBackend.playing) {
+            hircEditorBackend.pausePlayback()
+            return
+        }
+        hircEditorBackend.play(playMode, cursor, hasSelection ? Math.min(selA, selB) : -1, hasSelection ? Math.max(selA, selB) : -1, loopOn)
+    }
+
+    onMutedChanged: pushTrackGains()
+    onSoloedChanged: pushTrackGains()
+    // The page follows the playing segment, and the cursor stays where the music stopped.
+    onShownCursorChanged: {
+        if (!playingHere)
+            return
+        var x = posX(shownCursor)
+        if (x > flick.contentX + flick.width - 40 || x < flick.contentX)
+            flick.contentX = timeline.clamp(x - 60, 0, Math.max(0, laneWidth - flick.width))
+    }
+
+    Connections {
+        target: hircEditorBackend
+        function onPlaybackChanged() {
+            if (!hircEditorBackend.playing && hircEditorBackend.playSegmentId === timeline.segment.id)
+                timeline.cursor = hircEditorBackend.playPosition
+        }
+    }
+
+    function showAt(ms) {
+        cursor = ms
+        Qt.callLater(function() { flick.contentX = timeline.clamp(posX(ms) - flick.width / 3, 0, Math.max(0, laneWidth - flick.width)) })
+    }
+
+    function trackAudible(trackId) {
+        return !muted[trackId] && (!anySolo || soloed[trackId])
+    }
+
+    function toggleIn(map, key) {
+        return Object.assign({}, map, { [key]: !map[key] })
+    }
+
+    onSegmentChanged: {
+        var key = (segment.key || "") + ":" + (segment.id || "")
+        if (key !== openedSegmentKey) {
+            openedSegmentKey = key
+            selA = null
+            selB = null
+            cursor = segment.entry || 0
+            fitSegment()
+        }
+    }
+    onActiveChanged: if (active && (fitPending || fitted)) Qt.callLater(fitSegment)
+
+    spacing: 10
+
+    Rectangle {
+        id: box
+        Layout.fillWidth: true
+        Layout.fillHeight: true
+        Layout.minimumHeight: 200
+        radius: 20
+        color: Theme.surfaceDark
+        clip: true
+
+        ColumnLayout {
+            anchors.fill: parent
+            spacing: 0
+
+            RowLayout {
+                id: toolbar
+                Layout.fillWidth: true
+                Layout.leftMargin: timeline.narrow ? 8 : 10
+                Layout.rightMargin: timeline.narrow ? 8 : 10
+                Layout.topMargin: 5
+                Layout.bottomMargin: 5
+                spacing: timeline.narrow ? 3 : 6
+
+                ToolGroup {
+                    IconButton { big: true; compact: timeline.narrow; icon: "start"; tip: qsTranslate("Application", "Skip to start"); onClicked: { flick.contentX = 0; timeline.setCursor(0) } }
+                    IconButton { big: true; compact: timeline.narrow; icon: hircEditorBackend.playing ? "pause" : "play"; primary: true; tip: qsTranslate("Application", "Play / Pause"); onClicked: timeline.togglePlay() }
+                    IconButton { big: true; compact: timeline.narrow; icon: "stop"; tip: qsTranslate("Application", "Stop"); onClicked: hircEditorBackend.stopPlayback() }
+                    IconButton { big: true; compact: timeline.narrow; icon: "end"; tip: qsTranslate("Application", "Skip to end"); onClicked: hircEditorBackend.playing ? hircEditorBackend.skipToNext() : timeline.cursor = timeline.exitMs }
+                    IconButton { big: true; compact: timeline.narrow; icon: "loop"; checked: timeline.loopOn; tip: qsTranslate("Application", "Loop: after the Exit cue go back to the Entry cue, as the game does"); onClicked: { timeline.loopOn = !timeline.loopOn; hircEditorBackend.setLoop(timeline.loopOn) } }
+                    IconButton { big: true; compact: timeline.narrow; icon: "seam"; tip: qsTranslate("Application", "Play the loop seam: 4 s before Exit, then on from Entry"); onClicked: hircEditorBackend.playSeam() }
+                }
+                ToolRule {}
+                ToolGroup {
+                    PillTabs {
+                        tabPadding: timeline.narrow ? 7 : 9
+                        tabHeight: 22
+                        current: timeline.playMode
+                        items: [
+                            { key: "segment", text: qsTranslate("Application", "Segment"), tip: qsTranslate("Application", "Play the open segment on its own, looping from the Exit back to the Entry.") },
+                            { key: "playlist", text: qsTranslate("Application", "Playlist"), tip: qsTranslate("Application", "Play follows the playlist and its transition rules; the timeline shows each segment while it plays.") }
+                        ]
+                        onPicked: function(key) {
+                            hircEditorBackend.stopPlayback()
+                            timeline.playMode = key
+                        }
+                    }
+                }
+                ToolRule {}
+                ToolGroup {
+                    IconButton { compact: timeline.narrow; icon: "zin"; tip: qsTranslate("Application", "Zoom in"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↑")], ["Ctrl", "+"]]; onClicked: timeline.zoomBy(2) }
+                    IconButton { compact: timeline.narrow; icon: "zout"; tip: qsTranslate("Application", "Zoom out"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↓")], ["Ctrl", "−"]]; onClicked: timeline.zoomBy(0.5) }
+                    IconButton { compact: timeline.narrow; icon: "zsel"; tip: qsTranslate("Application", "Fit selection"); onClicked: timeline.zoomToSelection() }
+                    IconButton { compact: timeline.narrow; icon: "zfit"; tip: qsTranslate("Application", "Fit segment"); onClicked: timeline.fitSegment() }
+                }
+                ToolRule {}
+                ToolGroup {
+                    IconButton { compact: timeline.narrow; icon: "undo"; allowDuringWrite: false; enabled: hircEditorBackend.canUndo; tip: qsTranslate("Application", "Undo"); onClicked: hircEditorBackend.undo() }
+                    IconButton { compact: timeline.narrow; icon: "redo"; allowDuringWrite: false; enabled: hircEditorBackend.canRedo; tip: qsTranslate("Application", "Redo"); onClicked: hircEditorBackend.redo() }
+                }
+                Item { Layout.fillWidth: true }
+                Rectangle {
+                    Layout.preferredHeight: timeline.narrow ? 22 : 26
+                    Layout.preferredWidth: timeText.implicitWidth + (timeline.narrow ? 12 : 16)
+                    radius: 10
+                    color: "#0b0c0d"
+                    Text {
+                        id: timeText
+                        anchors.centerIn: parent
+                        textFormat: Text.StyledText
+                        text: {
+                            var small = "<font size='1' color='" + Theme.textMuted + "'>"
+                            if (timeline.timeFormat === "bars") {
+                                var relative = timeline.shownCursor - timeline.segment.entry - timeline.segment.grid_offset
+                                var bar = Math.floor(relative / timeline.segment.bar_ms)
+                                var beat = (relative - bar * timeline.segment.bar_ms) / timeline.segment.beat_ms + 1
+                                return String(bar + 1).padStart(3, "0") + small + " bar </font>" + beat.toFixed(2) + small + " beat</font>"
+                            }
+                            var ms = Math.max(0, Math.round(timeline.shownCursor))
+                            return String(Math.floor(ms / 60000)).padStart(2, "0") + small + " m </font>" + String(Math.floor(ms / 1000) % 60).padStart(2, "0")
+                                   + "." + String(ms % 1000).padStart(3, "0") + small + " s</font>"
+                        }
+                        color: Theme.accentLight
+                        font.family: Theme.fontFamilyTitle
+                        font.pixelSize: timeline.narrow ? 13 : 15
+                    }
+                }
+            }
+
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.lineColor }
+
+            Item {
+                id: area
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+
+                Rectangle { anchors.fill: parent; color: Theme.laneColor }
+
+                Column {
+                    id: heads
+                    width: 214
+                    height: parent.height
+                    z: 5
+
+                    Rectangle {
+                        width: parent.width
+                        height: 30
+                        color: Theme.surfaceDark
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 8
+                            anchors.rightMargin: 8
+                            Text {
+                                Layout.fillWidth: true
+                                text: timeline.timeFormat === "time" ? qsTranslate("Application", "min:sec") : qsTranslate("Application", "bars")
+                                color: Theme.textMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 11
+                            }
+                            ToggleButton {
+                                text: timeline.timeFormat === "time" ? qsTranslate("Application", "Show bars") : qsTranslate("Application", "Show time")
+                                onClicked: timeline.timeFormat = timeline.timeFormat === "time" ? "bars" : "time"
+                            }
+                        }
+                    }
+                    Repeater {
+                        model: timeline.tracks
+                        Column {
+                            width: heads.width
+                            Rectangle { width: parent.width; height: 1; color: Theme.lineColor }
+                            HircTrackHead {
+                                width: parent.width
+                                height: timeline.trackHeight
+                                track: modelData
+                                trackCount: timeline.tracks.length
+                                sizeLevel: timeline.trackSize
+                                muted: timeline.muted[modelData.id] === true
+                                soloed: timeline.soloed[modelData.id] === true
+                                onMuteToggled: timeline.muted = timeline.toggleIn(timeline.muted, modelData.id)
+                                onSoloToggled: timeline.soloed = timeline.toggleIn(timeline.soloed, modelData.id)
+                                onReplaceRequested: hircEditorBackend.replaceAudio(modelData.id)
+                                onVolumeMoved: function(value) { timeline.setLiveVolume(modelData.id, value) }
+                                onVolumeCommitted: function(value) {
+                                    var trackId = modelData.id
+                                    var current = modelData.vol === null || modelData.vol === undefined ? 0 : modelData.vol
+                                    timeline.setLiveVolume(trackId, null)
+                                    if (value !== current || modelData.vol === null)
+                                        hircEditorBackend.setTrackVolume(trackId, value)
+                                }
+                                onMenuRequested: function(anchor) { timeline.openTrackMenu(anchor, modelData.id) }
+                            }
+                        }
+                    }
+                    Rectangle { width: parent.width; height: 1; color: Theme.lineColor }
+                    Rectangle {
+                        width: parent.width
+                        height: 50
+                        color: Theme.surfaceDark
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            Text { Layout.fillWidth: true; text: qsTranslate("Application", "Cues"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                            Text { text: qsTranslate("Application", "label track"); color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: 11 }
+                        }
+                    }
+                }
+                Rectangle { x: heads.width; width: 1; height: parent.height; color: Theme.lineColor; z: 5 }
+
+                Flickable {
+                    id: flick
+                    x: heads.width + 1
+                    width: area.width - x
+                    height: area.height
+                    contentWidth: timeline.laneWidth
+                    contentHeight: height
+                    interactive: false
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+                    onWidthChanged: if (timeline.fitted && timeline.active) Qt.callLater(timeline.fitSegment)
+
+                    ScrollBar.horizontal: ScrollBar {
+                        policy: timeline.sideways ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                        height: 10
+                        contentItem: Rectangle { radius: 5; color: parent.pressed ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.22) }
+                        background: Rectangle { color: Qt.rgba(1, 1, 1, 0.04) }
+                    }
+
+                    WheelHandler {
+                        acceptedModifiers: Qt.NoModifier
+                        onWheel: function(event) {
+                            var delta = event.angleDelta.x !== 0 ? event.angleDelta.x : event.angleDelta.y
+                            flick.contentX = timeline.clamp(flick.contentX - delta, 0, Math.max(0, flick.contentWidth - flick.width))
+                        }
+                    }
+                    WheelHandler {
+                        id: zoomWheel
+                        acceptedModifiers: Qt.ControlModifier
+                        // A handler declared in a Flickable lives on its content, so the pointer comes in content coordinates.
+                        onWheel: function(event) {
+                            if (event.angleDelta.y !== 0)
+                                timeline.zoomBy(event.angleDelta.y > 0 ? 1.25 : 0.8, zoomWheel.point.position.x - flick.contentX)
+                        }
+                    }
+
+                    Item {
+                        id: lanes
+                        width: timeline.laneWidth
+                        height: flick.height
+
+                        TimeRuler {
+                            x: flick.contentX
+                            width: flick.width
+                            height: 30
+                            viewStartMs: timeline.posMs(x)
+                            pixelsPerSecond: timeline.pps
+                            barsMode: timeline.timeFormat === "bars"
+                            entryMs: timeline.entryMs
+                            exitMs: timeline.exitMs
+                            beatMs: timeline.segment.tempo ? timeline.segment.beat_ms : 500
+                            beatsPerBar: Math.max(1, timeline.segment.sig_n || 4)
+                            accent: Theme.primaryAccent
+                        }
+                        Rectangle { x: flick.contentX; width: flick.width; height: 30; color: Theme.surfaceDark; z: -1 }
+                        XXARMouseArea {
+                            width: parent.width
+                            height: 30
+                            allowDuringWrite: true
+                            dimParentWhileLocked: false
+                            cursorShape: Qt.PointingHandCursor
+                            onPressed: function(mouse) {
+                                var free = (mouse.modifiers & Qt.AltModifier) !== 0
+                                timeline.setCursor(timeline.clamp(timeline.snap(timeline.posMs(mouse.x), free), 0, timeline.segment.view_end))
+                            }
+                        }
+
+                        Repeater {
+                            model: timeline.tracks
+                            Item {
+                                y: 30 + index * (timeline.trackHeight + 1)
+                                width: lanes.width
+                                height: timeline.trackHeight + 1
+                                Rectangle { width: parent.width; height: 1; color: Theme.lineColor }
+                                HircTrackLane {
+                                    y: 1
+                                    width: parent.width
+                                    height: timeline.trackHeight
+                                    timelineView: timeline
+                                    track: modelData
+                                    muted: !timeline.trackAudible(modelData.id)
+                                }
+                            }
+                        }
+
+                        Item {
+                            id: cueLane
+                            y: 30 + timeline.tracks.length * (timeline.trackHeight + 1)
+                            width: lanes.width
+                            height: 51
+                            Rectangle { width: parent.width; height: 1; color: Theme.lineColor }
+                            Rectangle { y: 1; width: parent.width; height: 50; color: Theme.surfaceDark }
+
+                            Rectangle {
+                                x: timeline.posX(timeline.entryMs)
+                                y: 28
+                                width: Math.max(2, timeline.msToX(timeline.exitMs - timeline.entryMs))
+                                height: 17
+                                radius: 4
+                                color: Theme.accentWash
+                                border.width: 1
+                                border.color: Theme.primaryAccent
+                                clip: true
+                                Text {
+                                    x: 6
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: qsTranslate("Application", "Loop body · %1").arg(hircEditorBackend.formatShort(timeline.exitMs - timeline.entryMs))
+                                    color: Theme.accentLight
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                }
+                            }
+
+                            CueFlag { which: "entry"; text: qsTranslate("Application", "Entry"); ms: timeline.entryMs }
+                            CueFlag { which: "exit"; text: qsTranslate("Application", "Exit"); ms: timeline.exitMs }
+                            Repeater {
+                                model: timeline.segment.cues || []
+                                CueFlag {
+                                    which: "custom"
+                                    cueIndex: index
+                                    custom: true
+                                    text: modelData.name || qsTranslate("Application", "(unnamed)")
+                                    ms: timeline.liveCueIndex === index && timeline.liveCueMs !== null ? timeline.liveCueMs : modelData.ms
+                                }
+                            }
+                        }
+
+                        Item {
+                            id: overlay
+                            width: lanes.width
+                            height: 30 + timeline.tracks.length * (timeline.trackHeight + 1) + 51
+                            z: 10
+                            readonly property real zeroX: timeline.posX(0)
+                            readonly property real lanesBottom: 30 + timeline.tracks.length * (timeline.trackHeight + 1)
+
+                            Rectangle {
+                                visible: timeline.view0 < 0
+                                y: 30
+                                width: overlay.zeroX
+                                height: overlay.height - 30
+                                color: Qt.rgba(0, 0, 0, 0.3)
+                                Text {
+                                    visible: overlay.zeroX >= 130
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.rightMargin: 8
+                                    anchors.bottomMargin: 6
+                                    text: qsTranslate("Application", "before 0 · never plays")
+                                    color: Theme.textMuted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                }
+                            }
+                            Rectangle { visible: timeline.view0 < 0; x: overlay.zeroX; width: 1; height: overlay.height; color: "#9a9ca3" }
+                            HatchShade {
+                                x: overlay.zeroX
+                                y: 30
+                                width: Math.max(0, timeline.msToX(timeline.entryMs))
+                                height: overlay.lanesBottom - 30
+                                label: width >= 70 ? qsTranslate("Application", "pre-entry") : ""
+                            }
+                            HatchShade {
+                                x: timeline.posX(timeline.exitMs)
+                                y: 30
+                                width: Math.max(0, overlay.width - x)
+                                height: overlay.lanesBottom - 30
+                                label: width >= 70 ? qsTranslate("Application", "post-exit") : ""
+                            }
+                            DashedLine { x: timeline.posX(timeline.entryMs); y: 30; height: overlay.height - 30 }
+                            DashedLine { x: timeline.posX(timeline.exitMs); y: 30; height: overlay.height - 30 }
+                            Rectangle {
+                                visible: timeline.hasSelection
+                                x: timeline.posX(Math.min(timeline.selA || 0, timeline.selB || 0))
+                                y: 30
+                                width: timeline.msToX(Math.abs((timeline.selB || 0) - (timeline.selA || 0)))
+                                height: overlay.lanesBottom - 30
+                                color: Qt.rgba(1, 1, 1, 0.09)
+                                Rectangle { width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.45) }
+                                Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.45) }
+                            }
+                            Item {
+                                x: timeline.posX(timeline.shownCursor) - 1
+                                width: 2
+                                height: overlay.height
+                                opacity: timeline.playingHere ? 1 : 0.7
+                                Rectangle {
+                                    visible: timeline.playingHere
+                                    x: -3
+                                    width: 8
+                                    height: parent.height
+                                    radius: 4
+                                    color: Qt.rgba(Theme.primaryAccent.r, Theme.primaryAccent.g, Theme.primaryAccent.b, 0.25)
+                                }
+                                Rectangle { anchors.fill: parent; color: timeline.playingHere ? Theme.accentLight : "#ffffff" }
+                                Shape {
+                                    x: -5
+                                    y: 0
+                                    preferredRendererType: Shape.CurveRenderer
+                                    ShapePath {
+                                        fillColor: timeline.playingHere ? Theme.accentLight : "#ffffff"
+                                        strokeColor: "transparent"
+                                        PathSvg { path: "M0 0 L12 0 L6 6 Z" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.lineColor }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 10
+                Layout.rightMargin: 10
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
+                spacing: 14
+
+                Row {
+                    spacing: 6
+                    CheckLabel {
+                        text: qsTranslate("Application", "Snap")
+                        checked: timeline.snapOn
+                        allowDuringWrite: true
+                        onToggledByUser: function(on) { timeline.snapOn = on }
+                        TipArea { text: qsTranslate("Application", "Cues, trims, clips and selections snap to these steps. Hold Alt while dragging to skip snapping."); hoverSource: parent }
+                    }
+                    SelectBox {
+                        width: 104
+                        allowDuringWrite: true
+                        enabled: timeline.snapOn
+                        opacity: enabled ? 1 : 0.5
+                        options: [
+                            { text: qsTranslate("Application", "Bars"), value: "bar" },
+                            { text: qsTranslate("Application", "Beats"), value: "beat" },
+                            { text: qsTranslate("Application", "1/8 notes"), value: "eighth" },
+                            { text: qsTranslate("Application", "10 ms"), value: "ms10" }
+                        ]
+                        value: timeline.snapMode
+                        onPicked: function(value) { timeline.snapMode = value }
+                    }
+                }
+                Row {
+                    spacing: 6
+                    Text {
+                        text: qsTranslate("Application", "Selection")
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                        TipArea { text: qsTranslate("Application", "Drag in a track to select a range.") }
+                    }
+                    TextBox {
+                        width: 80
+                        allowDuringWrite: true
+                        placeholder: qsTranslate("Application", "start")
+                        value: timeline.hasSelection ? hircEditorBackend.formatTime(Math.min(timeline.selA, timeline.selB)) : ""
+                        onCommitted: function(text) { timeline.setSelectionText(text, null) }
+                    }
+                    TextBox {
+                        width: 80
+                        allowDuringWrite: true
+                        placeholder: qsTranslate("Application", "end")
+                        value: timeline.hasSelection ? hircEditorBackend.formatTime(Math.max(timeline.selA, timeline.selB)) : ""
+                        onCommitted: function(text) { timeline.setSelectionText(null, text) }
+                    }
+                    XXARButton {
+                        height: 26
+                        implicitHeight: 26
+                        fontSize: 12
+                        enabled: timeline.hasSelection
+                        text: qsTranslate("Application", "Set cues to selection")
+                        buttonColor: enabled ? Theme.primaryAccent : Theme.disabledAccent
+                        onClicked: hircEditorBackend.setCuesToSelection(Math.min(timeline.selA, timeline.selB), Math.max(timeline.selA, timeline.selB))
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignRight
+                    textFormat: Text.StyledText
+                    text: timeline.statusOverride !== "" ? timeline.statusOverride : hircEditorBackend.playStatus
+                    color: Theme.textMuted
+                    linkColor: Theme.textPrimary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                    elide: Text.ElideRight
+                }
+            }
+        }
+    }
+
+    HircPropsBox {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 165
+        narrow: timeline.narrow
+        cursorMs: timeline.cursor
+        onSourcePickerRequested: function(anchor, target) { sourcePicker.openForTarget(anchor, target) }
+    }
+
+    function setSelectionText(startText, endText) {
+        var start = startText !== null ? hircEditorBackend.parseTime(startText) : (hasSelection ? Math.min(selA, selB) : null)
+        var end = endText !== null ? hircEditorBackend.parseTime(endText) : (hasSelection ? Math.max(selA, selB) : null)
+        if (start !== null && end !== null && start !== end) {
+            selA = start
+            selB = end
+        } else {
+            selA = null
+            selB = null
+        }
+    }
+
+    function openTrackMenu(anchor, trackId) {
+        page.openMenu(anchor, hircEditorBackend.trackMenu(trackId), function(action) {
+            if (action === "addwem")
+                addWemOverlay.openFor({ tid: trackId, ci: timeline.selectedClipOf(trackId), new_sub: false })
+            else if (action === "addsub")
+                sourcePicker.openForTarget(anchor, { tid: trackId, ci: 0, new_sub: true })
+            else
+                hircEditorBackend.trackAction(trackId, action)
+        })
+    }
+
+    function selectedClipOf(trackId) {
+        var props = hircEditorBackend.props
+        return props.track_id === trackId && props.clip_index !== undefined ? props.clip_index : 0
+    }
+
+    Shortcut { sequences: ["Ctrl++", "Ctrl+="]; enabled: timeline.active; onActivated: timeline.zoomBy(2) }
+    Shortcut { sequence: "Ctrl+-"; enabled: timeline.active; onActivated: timeline.zoomBy(0.5) }
+
+    component ToolGroup: Row {
+        spacing: 4
+    }
+
+    component ToolRule: Rectangle {
+        Layout.preferredWidth: 1
+        Layout.preferredHeight: 24
+        color: Theme.lineColor
+    }
+
+    component HatchShade: Item {
+        id: shade
+        property string label: ""
+        clip: true
+        Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.28) }
+        Repeater {
+            model: Math.ceil((shade.width + shade.height) / 12) + 1
+            Rectangle {
+                x: index * 12 - shade.height
+                y: 0
+                width: 6 * Math.SQRT2
+                height: shade.height * Math.SQRT2 + 12
+                rotation: 45
+                transformOrigin: Item.TopLeft
+                color: Qt.rgba(0, 0, 0, 0.16)
+            }
+        }
+        Text {
+            x: 8
+            y: 28
+            text: shade.label
+            color: Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: 10
+        }
+    }
+
+    component DashedLine: Column {
+        spacing: 3
+        clip: true
+        width: 1
+        Repeater {
+            model: Math.ceil(parent.height / 7)
+            Rectangle { width: 1; height: 4; color: Theme.primaryAccent }
+        }
+    }
+
+    component CueFlag: Item {
+        id: flag
+        property string which: "entry"
+        property int cueIndex: -1
+        property bool custom: false
+        property string text: ""
+        property real ms: 0
+        x: timeline.posX(ms) - 1
+        y: 5
+        width: flagRect.width
+        height: 18
+        z: 6
+        Rectangle {
+            id: flagRect
+            width: flagText.implicitWidth + 13
+            height: 18
+            color: flag.custom ? "#3a3d44" : (flagMouse.pressed ? Theme.accentLight : Theme.primaryAccent)
+            topRightRadius: 6
+            bottomRightRadius: 6
+            Rectangle { width: 2; height: parent.height; color: flag.custom ? Theme.textMuted : Theme.accentLight }
+            Text {
+                id: flagText
+                x: 6
+                anchors.verticalCenter: parent.verticalCenter
+                text: flag.text
+                color: flag.custom ? Theme.textPrimary : Theme.textOnAccent
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+            }
+        }
+        XXARMouseArea {
+            id: flagMouse
+            anchors.fill: parent
+            hoverEnabled: true
+            dimParentWhileLocked: false
+            preventStealing: true
+            cursorShape: Qt.SizeHorCursor
+            onPositionChanged: function(mouse) {
+                if (!pressed)
+                    return
+                var free = (mouse.modifiers & Qt.AltModifier) !== 0
+                var ms = timeline.snap(timeline.posMs(mapToItem(cueLane, mouse.x, mouse.y).x), free)
+                var segment = timeline.segment
+                if (flag.which === "custom") {
+                    timeline.liveCueIndex = flag.cueIndex
+                    timeline.liveCueMs = timeline.clamp(ms, 0, segment.view_end)
+                    timeline.statusOverride = "<b>" + flag.text + "</b> " + hircEditorBackend.formatTime(timeline.liveCueMs)
+                } else if (flag.which === "entry") {
+                    timeline.liveEntry = timeline.clamp(Math.round(ms), 0, timeline.exitMs - 100)
+                    timeline.statusOverride = "<b>" + qsTranslate("Application", "Entry") + "</b> " + hircEditorBackend.formatTime(timeline.liveEntry)
+                } else {
+                    timeline.liveExit = Math.max(Math.round(ms), timeline.entryMs + 100)
+                    timeline.statusOverride = "<b>" + qsTranslate("Application", "Exit") + "</b> " + hircEditorBackend.formatTime(timeline.liveExit)
+                }
+            }
+            onReleased: {
+                var which = flag.which, cueIndex = flag.cueIndex
+                var ms = which === "custom" ? timeline.liveCueMs : which === "entry" ? timeline.liveEntry : timeline.liveExit
+                timeline.liveEntry = null
+                timeline.liveExit = null
+                timeline.liveCueIndex = -1
+                timeline.liveCueMs = null
+                timeline.statusOverride = ""
+                // Moving a cue rebuilds the custom flags, so it runs once the released flag has finished with its own event.
+                if (ms !== null)
+                    Qt.callLater(function() { hircEditorBackend.moveCue(which, which === "custom" ? cueIndex : -1, ms) })
+            }
+        }
+    }
+}

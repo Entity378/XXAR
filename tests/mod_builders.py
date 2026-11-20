@@ -122,7 +122,7 @@ def mod_entry(source_dir, wem_id, wem_bytes, bnk_id=None, lang_id=0, **audio_set
     return tracker_key, info
 
 
-def package_mod(env, name, entries_by_pck, version="1.0.0", hirc_patches=None, thumbnail_path=None):
+def package_mod(env, name, entries_by_pck, version="1.0.0", hirc_patches=None, thumbnail_path=None, hirc_playlist_patches=None, hirc_object_patches=None):
     # entries_by_pck maps a pck key to a list of mod_entry results.
     replacements = {pck_key: dict(entries) for pck_key, entries in entries_by_pck.items()}
     output_path = env.work_dir / f"{name.replace(' ', '_')}_{version}{env.game.mod_file_ext}"
@@ -133,12 +133,15 @@ def package_mod(env, name, entries_by_pck, version="1.0.0", hirc_patches=None, t
         replacements,
         thumbnail_path=thumbnail_path,
         hirc_patches=hirc_patches,
+        hirc_playlist_patches=hirc_playlist_patches,
+        hirc_object_patches=hirc_object_patches,
     )
     return output_path
 
 
-def install_enabled(env, name, entries_by_pck, version="1.0.0", hirc_patches=None):
-    package_path = package_mod(env, name, entries_by_pck, version=version, hirc_patches=hirc_patches)
+def install_enabled(env, name, entries_by_pck, version="1.0.0", hirc_patches=None, hirc_playlist_patches=None, hirc_object_patches=None):
+    package_path = package_mod(env, name, entries_by_pck, version=version, hirc_patches=hirc_patches, hirc_playlist_patches=hirc_playlist_patches,
+                               hirc_object_patches=hirc_object_patches)
     installed_mod_uuid = env.manager.install_mod(package_path)["uuid"]
     env.manager.set_mod_enabled(installed_mod_uuid, True)
     return installed_mod_uuid

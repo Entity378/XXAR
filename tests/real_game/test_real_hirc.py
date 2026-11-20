@@ -6,6 +6,7 @@ import pytest
 from real_game.real_game_helpers import (
     GAME_IDS,
     audio_pcks,
+    bank_music_source_ids,
     bank_pck_sample,
     by_size,
     copy_into,
@@ -17,18 +18,25 @@ from real_game.real_game_helpers import (
 )
 from src.gui.backend.audio_games.base_handler import BaseBrowserHandler
 from src.wwise.bnk_handler import BNKFile
-from src.wwise.hirc_music import _collect_bnk_music_index, _scan_bnk_music_objects, apply_track_patches_to_bnk
+from src.wwise.hirc_music import (
+    _scan_bnk_music_objects,
+    _scan_bnk_playlists,
+    apply_playlist_patches_to_bnk,
+    apply_track_patches_to_bnk,
+)
+from src.wwise import music_bank
 from src.wwise.hirc_patcher import scan_bank_for_patch_targets
 
 pytestmark = pytest.mark.real_game
 
 VOLUME_DB = -4.5
+PLAYLIST_PATCH_CHECKS_PER_GAME = 25
 
 
 def music_banks(pcks):
     for pck in pcks:
         for bank, bnk_bytes in iter_banks(pck):
-            if _collect_bnk_music_index(bnk_bytes)[0]:
+            if music_bank.has_music_objects(bnk_bytes):
                 yield pck, bank, bnk_bytes
 
 
@@ -69,8 +77,8 @@ def find_volume_insert_candidate(game_dirs):
     # The bank whose volume-less tracks use sources no other bank of its pck references, so only it may change.
     bank_pcks = [pck for pck in audio_pcks(game_dirs.streaming_root) if pck.name not in ("Patch.pck", "Hotfix.pck")]
     for pck in by_size(bank_pcks):
-        banks = [(bank, bnk_bytes) for bank, bnk_bytes in iter_banks(pck) if _collect_bnk_music_index(bnk_bytes)[0]]
-        sources_by_bank = {(bank["id"], bank["lang_id"]): _collect_bnk_music_index(bnk_bytes)[1] for bank, bnk_bytes in banks}
+        banks = [(bank, bnk_bytes) for bank, bnk_bytes in iter_banks(pck) if music_bank.has_music_objects(bnk_bytes)]
+        sources_by_bank = {(bank["id"], bank["lang_id"]): bank_music_source_ids(bnk_bytes) for bank, bnk_bytes in banks}
         for bank, bnk_bytes in banks:
             if not has_only_standard_chunks(bnk_bytes):
                 continue
@@ -92,10 +100,11 @@ def test_real_music_banks_scan_into_consistent_patch_targets(real_game_audio_dir
     track_count = 0
     for pck, bank, bnk_bytes in music_banks(bank_pck_sample(game_dirs)):
         bank_label = f"{label(pck, game_dirs)} bank {bank['id']}"
-        music_count, source_ids, object_ids = _collect_bnk_music_index(bnk_bytes)
+        source_ids = bank_music_source_ids(bnk_bytes)
+        object_ids = {obj_id for obj_type, obj_id, _, _ in music_bank.iter_hirc_objects(bnk_bytes) if obj_type in music_bank.MUSIC_OBJECT_TYPES}
         music_objects = _scan_bnk_music_objects(bnk_bytes, 0)
-        if len(music_objects) != music_count or {music_object["obj_id"] for music_object in music_objects} != object_ids:
-            problems.append(f"{bank_label}: the music index and the object scan disagree")
+        if {music_object["obj_id"] for music_object in music_objects} != object_ids:
+            problems.append(f"{bank_label}: the bank model and the object scan disagree")
         tracks = [music_object for music_object in music_objects if music_object["type"] == "MusicTrack"]
         track_count += len(tracks)
         for track in tracks:
@@ -194,3 +203,55 @@ def test_real_volume_insert_rebuild_changes_only_the_patched_bank(real_game_audi
     }
     assert volumes == {source_id: pytest.approx(VOLUME_DB) for source_id in volume_less_sources}
     assert sorted(path.name for path in target.parent.iterdir()) == [source.name]
+
+
+def without_playlist_fields(content, items):
+    # Blank each item's eRSType and Loop, the only bytes a playlist patch may write.
+    masked = bytearray(content)
+    for item in items:
+        masked[item["offset"] + 12:item["offset"] + 18] = bytes(6)
+    return masked
+
+
+def every_field_changed(items):
+    # Edits that give each group the next play type and flip each loop between once and forever.
+    item_edits = []
+    for item in items:
+        item_edit = {"item_id": item["item_id"], "loop_count": 0 if item["loop_count"] else 1}
+        if item["num_children"]:
+            item_edit["rs_type"] = (item["rs_type"] + 1) % 4
+        item_edits.append(item_edit)
+    return item_edits
+
+
+@pytest.mark.parametrize("game_id", GAME_IDS)
+def test_real_playlists_read_as_trees_and_a_playlist_patch_writes_only_their_items(real_game_audio_dirs, game_id):
+    game_dirs = installed_game(real_game_audio_dirs, game_id)
+    playlist_count = 0
+    parsed_count = 0
+    patch_checks = 0
+    problems = []
+    for pck, bank, bnk_bytes in music_banks(bank_pck_sample(game_dirs)):
+        bank_label = f"{label(pck, game_dirs)} bank {bank['id']}"
+        playlist_count += sum(1 for obj_type, _, _, _ in music_bank.iter_hirc_objects(bnk_bytes) if obj_type == music_bank.HIRC_TYPE_MUSIC_RANSEQ)
+        playlists = _scan_bnk_playlists(bnk_bytes)
+        parsed_count += len(playlists)
+        for playlist_obj_id, items in playlists:
+            if patch_checks >= PLAYLIST_PATCH_CHECKS_PER_GAME:
+                continue
+            patch_checks += 1
+            item_edits = every_field_changed(items)
+            patched = bytearray(bnk_bytes)
+            patches = [{"playlist_obj_id": playlist_obj_id, "item_edits": item_edits}]
+            apply_playlist_patches_to_bnk(patched, patches)
+            if len(patched) != len(bnk_bytes) or without_playlist_fields(patched, items) != without_playlist_fields(bnk_bytes, items):
+                problems.append(f"{bank_label}: the patch on playlist {playlist_obj_id} wrote outside its items")
+            patched_items = dict(_scan_bnk_playlists(bytes(patched))).get(playlist_obj_id)
+            expected = [(edit["item_id"], edit.get("rs_type", -1), edit["loop_count"]) for edit in item_edits]
+            read_back = [(item["item_id"], item["rs_type"], item["loop_count"]) for item in patched_items or []]
+            if read_back != expected or apply_playlist_patches_to_bnk(patched, patches):
+                problems.append(f"{bank_label}: playlist {playlist_obj_id} does not read back with its edits")
+    assert playlist_count
+    assert parsed_count >= 0.95 * playlist_count, f"read {parsed_count} of {playlist_count} playlists"
+    assert patch_checks
+    assert not problems, "\n".join(problems[:20])

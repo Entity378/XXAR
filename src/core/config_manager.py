@@ -5,6 +5,7 @@ from pathlib import Path
 from src.core.app_config import CONFIG_DIR_NAME
 from src.core.game_registry import (
     DEFAULT_GAME_ID,
+    get_audio_settings_keys,
 )
 from src.core.game_registry import normalize_game_id as normalize_game_id_from_registry
 from src.core.subprocess_utils import IS_WINDOWS
@@ -267,7 +268,7 @@ def resolve_mod_paths_for_game(game_id=DEFAULT_GAME_ID, custom_root=None):
     }
 
 
-def _load_settings_for_resolution():
+def load_settings():
     # Never raise on a missing/malformed settings.json
     try:
         settings_file = get_settings_file()
@@ -279,12 +280,22 @@ def _load_settings_for_resolution():
     return {}
 
 
+def get_game_audio_dirs(game_id):
+    # The game's StreamingAssets and Persistent audio folders as Paths, None when unset.
+    # Installs from before the multi-game layout keep the selected game's folders under the single-game keys.
+    settings = load_settings()
+    streaming_key, persistent_key = get_audio_settings_keys(game_id)
+    streaming_dir = settings.get(streaming_key) or settings.get("game_audio_dir")
+    persistent_dir = settings.get(persistent_key) or settings.get("persistent_audio_dir")
+    return (Path(streaming_dir) if streaming_dir else None), (Path(persistent_dir) if persistent_dir else None)
+
+
 def get_custom_mod_library_root(game_id=DEFAULT_GAME_ID, settings=None):
     # Custom mod dir picked for this game, or "" if none.
     # Legacy installs had a single `custom_mod_library_dir` key; fall back to it for the default game.
     game = normalize_game_id(game_id)
     if settings is None:
-        settings = _load_settings_for_resolution()
+        settings = load_settings()
     custom_root = settings.get(get_custom_mod_library_settings_key(game), "")
     if not custom_root and game == DEFAULT_GAME_ID:
         custom_root = settings.get("custom_mod_library_dir", "")

@@ -49,6 +49,7 @@ from src.gui.backend.audio_browser_bridge import AudioBrowserBridge
 from src.gui.backend.audio_conversion_bridge import AudioConversionBridge
 from src.gui.backend.base_worker import BaseWorker, WorkerRegistry, game_write_state, shutdown_all_workers
 from src.gui.backend.gamebanana_bridge import GameBananaBridge
+from src.gui.backend.hirc_timeline_items import register_timeline_types
 from src.gui.backend.hirc_editor_bridge import HircEditorBridge
 from src.gui.backend.mod_manager_bridge import ModManagerBridge
 from src.gui.backend.ui_theme_bridge import UIThemeBridge
@@ -221,7 +222,6 @@ class Application(
         self.update_dialog = None
         self._startup_update_check = False
         self.hirc_editor_bridge = None
-        self.hirc_editor_page = None
 
     def run(self):
         logger.info("=" * 50)
@@ -286,6 +286,8 @@ class Application(
         else:
             logger.warning(f"[{APP_NAME}] WARNING: ZZZ font not found at {zzz_font}")
 
+        register_timeline_types()
+
         self.engine = QQmlApplicationEngine()
         # Before any bridge reads them, so the Mod Manager and the Browser agree on every game's audio root.
         self._refresh_stored_audio_dirs()
@@ -297,7 +299,6 @@ class Application(
         self.gamebanana_bridge = GameBananaBridge()
         self.update_manager_bridge = UpdateManagerBridge()
         self.update_manager_bridge.setCurrentVersion(QCoreApplication.applicationVersion())
-        self.hirc_editor_bridge = HircEditorBridge()
 
         context = self.engine.rootContext()
         startup_settings = self.load_settings()
@@ -305,6 +306,8 @@ class Application(
             startup_settings.get("selected_game", DEFAULT_GAME_ID)
         )
         switch_active_game(startup_game)
+        # The HIRC Editor's session belongs to one game, so it is made once the startup game is active.
+        self.hirc_editor_bridge = HircEditorBridge()
         self.gamebanana_bridge.set_active_game(startup_game, reload=False)
         self.ui_theme_bridge = UIThemeBridge(startup_game)
 

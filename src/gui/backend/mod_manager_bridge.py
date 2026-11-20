@@ -1181,17 +1181,21 @@ class ModManagerBridge(QObject):
 
             mod_package_manager = self.mod_package_manager
             hirc_patches = full_metadata.get('hirc_patches')
+            hirc_playlist_patches = full_metadata.get('hirc_playlist_patches')
+            hirc_object_patches = full_metadata.get('hirc_object_patches')
 
             def work():
                 try:
                     self.progressUpdate.emit(f"Exporting {mod_name}...")
-                    # Forward the HIRC track patches so re-export round-trips an editor mod, not a bare WEM add.
+                    # Forward the HIRC patches so re-export round-trips an editor mod, not a bare WEM add.
                     mod_package_manager.create_mod_package(
                         save_path,
                         export_metadata,
                         current_replacements,
                         thumbnail_path,
-                        hirc_patches=hirc_patches
+                        hirc_patches=hirc_patches,
+                        hirc_playlist_patches=hirc_playlist_patches,
+                        hirc_object_patches=hirc_object_patches,
                     )
                     logger.info(f"[Mod Manager] Mod exported successfully to: {save_path}")
                     self.progressUpdate.emit(f"Mod exported to {Path(save_path).name}")

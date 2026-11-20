@@ -8,7 +8,7 @@ import pytest
 
 from src.core.game_registry import get_game
 from src.wwise.bnk_handler import BNKFile
-from src.wwise.hirc_music import _collect_bnk_music_index
+from src.wwise import music_bank
 from src.wwise.pck_indexer import PCKIndexer
 
 FULL_RUN = os.environ.get("XXAR_REAL_GAME_FULL") == "1"
@@ -86,10 +86,16 @@ def has_only_standard_chunks(bnk_bytes):
     return set(chunk_tags(bnk_bytes)) <= STANDARD_BNK_CHUNKS
 
 
+def bank_music_source_ids(bnk_bytes):
+    # Every WEM the bank's music tracks play or load.
+    tracks = music_bank.parse_music_bank(bnk_bytes)[0]["tracks"].values()
+    return {source_id for track in tracks for source_id in track["src_list"] + [clip["src"] for clip in track["clips"]]}
+
+
 def music_source_ids(pck_path):
     source_ids = set()
     for _, bnk_bytes in iter_banks(pck_path):
-        source_ids |= _collect_bnk_music_index(bnk_bytes)[1]
+        source_ids |= bank_music_source_ids(bnk_bytes)
     return source_ids
 
 
@@ -98,7 +104,7 @@ def replaceable_bank(pck_path):
     for bank, bnk_bytes in iter_banks(pck_path):
         if b"DATA" not in chunk_tags(bnk_bytes) or not has_only_standard_chunks(bnk_bytes):
             continue
-        if _collect_bnk_music_index(bnk_bytes)[0]:
+        if music_bank.has_music_objects(bnk_bytes):
             continue
         if len(BNKFile(bnk_bytes=bnk_bytes).list_wems()) >= 2:
             return bank, bnk_bytes

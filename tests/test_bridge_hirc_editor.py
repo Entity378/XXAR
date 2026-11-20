@@ -1,36 +1,43 @@
 import json
-import threading
 
+import numpy as np
 import pytest
 
-from bridge_helpers import (
-    game_lock_free,
-    holding_game_lock,
-    make_zzz_install,
-    music_track,
-    read_pck_wem,
-    sandbox_app_environment,
-    write_mod_package,
-)
-from helpers import (
-    build_bnk,
-    build_pck,
-    configure_game_in_settings,
-    make_game_install,
-    make_wem,
-    record_signal,
-    wait_until,
-)
+import hirc_builders
+from bridge_helpers import game_lock_free, holding_game_lock, make_zzz_install, read_pck_wem, sandbox_app_environment, write_mod_package
+from helpers import build_bnk, build_pck, configure_game_in_settings, make_game_install, make_wem, record_signal, wait_until
+from mod_builders import bank_bytes
 
-MUSIC_BANK_ID = 500
-TRACK_ID = 9001
+PLAYLIST_BANK_ID = 502
+PLAYLIST_ID = 9100
+GROUP_ITEM_ID = 9101
+INTRO_ITEM_ID = 9102
+LOOP_ITEM_ID = 9103
+INTRO_SEGMENT_ID = 9110
+LOOP_SEGMENT_ID = 9111
+INTRO_TRACK_ID = 9120
+LOOP_TRACK_ID = 9121
 TRACK_SOURCE_ID = 7001
 NEW_WEM_ID = 123456
+DECODED_MS = 2000.0
+RANDOM_PICK_EDITS = [
+    {"item_id": GROUP_ITEM_ID, "rs_type": 3, "loop_count": 1},
+    {"item_id": INTRO_ITEM_ID, "loop_count": 0},
+    {"item_id": LOOP_ITEM_ID, "loop_count": 0},
+]
 
 
 @pytest.fixture
 def sandbox(monkeypatch):
     return sandbox_app_environment(monkeypatch)
+
+
+@pytest.fixture
+def decoded_wems(monkeypatch):
+    # vgmstream is not needed to stage a WEM: every one decodes to two seconds of silence.
+    from src.gui.backend.hirc_audio_media import MEDIA, DecodedAudio
+
+    monkeypatch.setattr(MEDIA, "decode_wem_file", lambda wem_path: DecodedAudio(np.zeros((int(DECODED_MS * 48), 2), dtype=np.int16), 48000))
 
 
 def activate(game_id):
@@ -40,16 +47,27 @@ def activate(game_id):
 
 
 @pytest.fixture
-def genshin_install(tmp_path):
-    music_bank = build_bnk(MUSIC_BANK_ID, hirc_objects=[music_track(TRACK_ID, TRACK_SOURCE_ID)])
-    install = make_game_install(tmp_path / "games", "genshin", {
-        "Banks0.pck": build_pck(banks=[(MUSIC_BANK_ID, 0, music_bank), (501, 0, build_bnk(501, {31: make_wem(31)}))]),
+def install(tmp_path):
+    # An intro segment played once before a loop segment, both on the same source.
+    playlist_bank = build_bnk(PLAYLIST_BANK_ID, hirc_objects=[
+        hirc_builders.music_track(INTRO_TRACK_ID, [hirc_builders.clip(TRACK_SOURCE_ID)], parent_id=INTRO_SEGMENT_ID),
+        hirc_builders.music_segment(INTRO_SEGMENT_ID, [INTRO_TRACK_ID], 1000.0),
+        hirc_builders.music_track(LOOP_TRACK_ID, [hirc_builders.clip(TRACK_SOURCE_ID)], parent_id=LOOP_SEGMENT_ID),
+        hirc_builders.music_segment(LOOP_SEGMENT_ID, [LOOP_TRACK_ID], 1000.0),
+        hirc_builders.music_ranseq(PLAYLIST_ID, [INTRO_SEGMENT_ID, LOOP_SEGMENT_ID], [
+            hirc_builders.playlist_item(0, GROUP_ITEM_ID, 2, 0, rs_type=0),
+            hirc_builders.playlist_item(INTRO_SEGMENT_ID, INTRO_ITEM_ID, 0, 1),
+            hirc_builders.playlist_item(LOOP_SEGMENT_ID, LOOP_ITEM_ID, 0, 0),
+        ]),
+    ])
+    game_install = make_game_install(tmp_path / "games", "genshin", {
+        "Banks0.pck": build_pck(banks=[(PLAYLIST_BANK_ID, 0, playlist_bank), (501, 0, build_bnk(501, {31: make_wem(31)}))]),
         "Music0.pck": build_pck(sounds=[(TRACK_SOURCE_ID, 0, make_wem(TRACK_SOURCE_ID, 128))]),
         "Streamed0.pck": build_pck(sounds=[(32, 0, make_wem(32, 128))]),
     })
-    configure_game_in_settings(install)
+    configure_game_in_settings(game_install)
     activate("genshin")
-    return install
+    return game_install
 
 
 @pytest.fixture
@@ -58,302 +76,283 @@ def editor(qapp, sandbox):
 
     bridge = HircEditorBridge()
     yield bridge
+    bridge.stopPlayback()
     bridge._workers.shutdown()
     assert wait_until(game_lock_free)
 
 
-def new_wem_file(tmp_path, wem_id=NEW_WEM_ID):
+def scan(editor):
+    # Like the app after a game switch, the scan starts from a fresh session of the active game.
+    editor.unloadAll()
+    editor.refresh()
+    assert wait_until(lambda: not editor.scanning and not editor._workers.is_running("scan"))
+
+
+def idle(editor):
+    return game_lock_free() and not editor._workers.is_running("convert")
+
+
+def tree_rows(editor):
+    return {row["id"]: row for row in editor.playlist["tree_rows"]}
+
+
+def overlay_model(game_install):
+    from src.wwise.music_bank import parse_music_bank
+
+    return parse_music_bank(bank_bytes(game_install.persistent_root / "Banks0.pck", PLAYLIST_BANK_ID))[0]
+
+
+def wem_file(tmp_path, wem_id=NEW_WEM_ID):
     path = tmp_path / "audio" / f"{wem_id}.wem"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(make_wem(wem_id, 96))
     return path
 
 
-def stage_new_wem(editor, tmp_path, pck_name, wem_id=NEW_WEM_ID):
-    staged = record_signal(editor.wemStaged)
-    editor.stageAddWem(pck_name, wem_id, str(new_wem_file(tmp_path, wem_id)), 0)
-    assert wait_until(lambda: staged and game_lock_free())
-    return staged
+def make_random_pick(editor):
+    editor.setPlayType(GROUP_ITEM_ID, 3)
+    editor.stepLoop(INTRO_ITEM_ID, 1)
 
 
-def stage_track_loop(editor, loop_ms="1500"):
-    remaps = json.dumps([{"slot": "src", "index": 0, "old_source_id": TRACK_SOURCE_ID, "new_source_id": NEW_WEM_ID}])
-    editor.stageTrackEdits("Banks0.pck", MUSIC_BANK_ID, TRACK_ID, remaps, loop_ms, "")
+def test_a_scan_without_a_configured_game_finds_no_music(editor):
+    scan(editor)
+
+    assert (editor.scanStatus, editor.statusText) == ("", "Loaded 0 playlists in 0 banks.")
+    assert editor.playlist == {}
 
 
-def test_refresh_without_a_configured_game_emits_an_empty_list(editor):
-    lists = record_signal(editor.bnkListReady)
-    status = record_signal(editor.statusUpdate)
+def test_a_scan_lists_the_banks_with_playlists_and_the_music_pcks(editor, install):
+    scan(editor)
 
-    editor.refreshBnkList()
-
-    assert lists == [([],)]
-    assert status == [("No game audio directory configured for the active game.",)]
-
-
-def test_refresh_lists_only_banks_with_music_objects(editor, genshin_install):
-    lists = record_signal(editor.bnkListReady)
-
-    editor.refreshBnkList()
-
-    assert wait_until(lambda: lists)
-    [entry] = lists[0][0]
-    assert (entry["pck_name"], entry["bnk_id"], entry["music_object_count"], entry["is_override"]) == ("Banks0.pck", MUSIC_BANK_ID, 1, False)
-    assert str(TRACK_SOURCE_ID) in entry["search"].split()
-    assert str(TRACK_ID) in entry["search"].split()
+    rows = editor.musicRows.rows
+    assert [(row["kind"], row["label"]) for row in rows if row["kind"] == "bank"] == [("bank", f"Banks0.pck › bnk {PLAYLIST_BANK_ID}")]
+    assert editor.playlist["id"] == PLAYLIST_ID
+    assert [pck["name"] for pck in editor.musicPcks] == ["Music0.pck"]
 
 
-def test_load_bnk_hirc_emits_the_music_objects(editor, genshin_install):
-    ready = record_signal(editor.bnkHircReady)
-
-    editor.loadBnkHirc("Banks0.pck", MUSIC_BANK_ID)
-
-    [(pck_name, bnk_id, objects)] = ready
-    assert (pck_name, bnk_id) == ("Banks0.pck", MUSIC_BANK_ID)
-    assert [(obj["obj_id"], obj["type"], [source["source_id"] for source in obj["sources"]]) for obj in objects] == [
-        (TRACK_ID, "MusicTrack", [TRACK_SOURCE_ID])
-    ]
-
-
-def test_load_bnk_hirc_of_a_missing_bank_reports_an_error(editor, genshin_install):
-    errors = record_signal(editor.errorOccurred)
-
-    editor.loadBnkHirc("Banks0.pck", 424242)
-
-    assert [error[0] for error in errors] == ["HIRC Load Error"]
-
-
-def test_list_music_pcks_offers_only_music_media_pcks(editor, genshin_install):
-    lists = record_signal(editor.musicPckListReady)
-
-    editor.listMusicPcks()
-
-    assert [entry["pck_name"] for entry in lists[0][0]] == ["Music0.pck"]
-
-
-def test_list_music_pcks_offers_zzz_pcks_from_the_full_folder(editor, tmp_path):
-    install = make_zzz_install(tmp_path / "games")
-    configure_game_in_settings(install)
+def test_zzz_music_pcks_come_with_their_folder(editor, tmp_path):
+    configure_game_in_settings(make_zzz_install(tmp_path / "games"))
     activate("zzz")
-    lists = record_signal(editor.musicPckListReady)
 
-    editor.listMusicPcks()
+    scan(editor)
 
-    assert [(entry["pck_name"], entry["pck_path"]) for entry in lists[0][0]] == [
-        ("Streamed_SFX_1.pck", str(install.streaming_root / "Full" / "Streamed_SFX_1.pck"))
+    assert [pck["name"] for pck in editor.musicPcks] == ["Full/Streamed_SFX_1.pck"]
+
+
+def test_edits_are_saved_as_the_draft_and_come_back_with_the_next_scan(editor, install, qapp, sandbox):
+    from src.core.config_manager import get_game_hirc_draft_file
+    from src.gui.backend.hirc_editor_bridge import HircEditorBridge
+
+    scan(editor)
+    make_random_pick(editor)
+
+    saved = json.loads(get_game_hirc_draft_file("genshin").read_text(encoding="utf-8"))
+    assert [(entry["pck"], entry["bnk"], [patch["kind"] for patch in entry["patches"]]) for entry in saved["banks"]] == [
+        ("Banks0.pck", PLAYLIST_BANK_ID, ["playlist"])
     ]
+    reopened = HircEditorBridge()
+    try:
+        scan(reopened)
+        assert reopened.changesCount == 1
+        assert (tree_rows(reopened)[GROUP_ITEM_ID]["rs"], tree_rows(reopened)[INTRO_ITEM_ID]["loop"]) == (3, 2)
+    finally:
+        reopened._workers.shutdown()
 
 
-def test_track_edits_are_staged_persisted_and_dropped_when_emptied(editor, genshin_install):
+def test_the_draft_is_kept_per_game(editor, install):
+    scan(editor)
+    make_random_pick(editor)
+
+    activate("hsr")
+    scan(editor)
+    assert editor.changesCount == 0
+
+    activate("genshin")
+    scan(editor)
+    assert editor.changesCount == 1
+
+
+def test_a_draft_of_the_first_editor_opens_as_edits(editor, install):
     from src.core.config_manager import get_game_hirc_draft_file
 
-    counts = record_signal(editor.draftChangesCount)
-    changes = record_signal(editor.draftChangesReady)
+    draft_file = get_game_hirc_draft_file("genshin")
+    draft_file.parent.mkdir(parents=True, exist_ok=True)
+    draft_file.write_text(json.dumps({"media_adds": [], "track_patches": [], "playlist_patches": [
+        {"pck_name": "Banks0.pck", "bnk_id": PLAYLIST_BANK_ID, "playlist_obj_id": PLAYLIST_ID, "item_edits": RANDOM_PICK_EDITS}
+    ]}), encoding="utf-8")
 
-    stage_track_loop(editor)
-    editor.showDraftChanges()
+    scan(editor)
 
-    assert counts == [(1,)]
-    [row] = changes[-1][0]
-    assert (row["kind"], row["bnk_id"], row["track_obj_id"], row["loop_ms"]) == ("track", MUSIC_BANK_ID, TRACK_ID, "1500")
-    assert row["current_sources"] == [f"Source[0]: {TRACK_SOURCE_ID}"]
-    assert len(json.loads(get_game_hirc_draft_file("genshin").read_text(encoding="utf-8"))["track_patches"]) == 1
-
-    editor.setDraftRemapTarget("Banks0.pck", MUSIC_BANK_ID, TRACK_ID, "src", 0, "")
-    editor.setDraftTrackLoop("Banks0.pck", MUSIC_BANK_ID, TRACK_ID, "")
-
-    assert counts[-1] == (0,)
-    assert changes[-1] == ([],)
+    assert editor.changesCount == 1
+    assert [(tree_rows(editor)[item_id]["rs"], tree_rows(editor)[item_id]["loop"]) for item_id in (GROUP_ITEM_ID, INTRO_ITEM_ID, LOOP_ITEM_ID)] == [
+        (3, 1), (-1, 0), (-1, 0)
+    ]
 
 
-@pytest.mark.parametrize(
-    ("wem_id", "audio_exists", "expected_error"),
-    [
-        ("abc", True, "Invalid WEM id."),
-        (2 ** 32, True, f"WEM id {2 ** 32} out of u32 range."),
-        (NEW_WEM_ID, False, "Audio file not found"),
-    ],
-)
-def test_stage_add_wem_validates_its_arguments(editor, genshin_install, tmp_path, wem_id, audio_exists, expected_error):
-    errors = record_signal(editor.errorOccurred)
-    audio_path = new_wem_file(tmp_path) if audio_exists else tmp_path / "missing.wem"
+def test_a_draft_wem_is_found_by_its_id_when_the_profile_moved(editor, install):
+    # Roaming can bring the draft to a machine where its folder sits at another path, and a WEM no remap plays yet still counts.
+    from src.core.config_manager import get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
 
-    editor.stageAddWem("Music0.pck", wem_id, str(audio_path), 0)
+    wem_dir = get_game_hirc_draft_wem_dir("genshin")
+    wem_dir.mkdir(parents=True, exist_ok=True)
+    (wem_dir / f"{NEW_WEM_ID}.wem").write_bytes(make_wem(NEW_WEM_ID, 96))
+    get_game_hirc_draft_file("genshin").write_text(json.dumps({"track_patches": [], "playlist_patches": [], "media_adds": [
+        {"pck_name": "Music0.pck", "wem_id": NEW_WEM_ID, "wem_path": f"D:/Another profile/hirc_draft_wems/{NEW_WEM_ID}.wem", "lang_id": 0,
+         "source_name": "song.wav"},
+    ]}), encoding="utf-8")
 
-    assert errors[0][0] == "Add WEM"
-    assert errors[0][1].startswith(expected_error)
-    assert game_lock_free()
+    scan(editor)
 
-
-def test_stage_add_wem_rejects_an_id_already_in_the_game(editor, genshin_install, tmp_path):
-    errors = record_signal(editor.errorOccurred)
-    counts = record_signal(editor.draftChangesCount)
-
-    editor.stageAddWem("Music0.pck", TRACK_SOURCE_ID, str(new_wem_file(tmp_path, TRACK_SOURCE_ID)), 0)
-
-    assert wait_until(lambda: errors and game_lock_free())
-    assert "already exists in the game's original files" in errors[0][1]
-    assert counts == []
+    assert (wem_dir / f"{NEW_WEM_ID}.wem").exists()
+    assert [row["kind"] for row in editor.changeRows()] == ["ADD"]
 
 
-def test_stage_add_wem_copies_a_wem_into_the_draft(editor, genshin_install, tmp_path):
+def test_apply_with_an_empty_draft_reports_nothing_staged(editor, install):
+    toasts = record_signal(editor.toastRequested)
+    scan(editor)
+
+    editor.applyChanges()
+
+    assert toasts == [("Nothing staged to apply.",)]
+    assert list(install.persistent_root.rglob("*.pck")) == []
+
+
+def test_apply_rewrites_the_playlist_in_the_persistent_overlay(editor, install):
+    from src.mods.persistent_originals import load_written_overlays
+
+    scan(editor)
+    make_random_pick(editor)
+
+    editor.applyChanges()
+
+    assert wait_until(lambda: idle(editor) and (install.persistent_root / "Banks0.pck").exists())
+    tree = overlay_model(install)["playlists"][PLAYLIST_ID]["tree"]
+    assert (tree["rs"], [leaf["loop"] for leaf in tree["kids"]]) == (3, [2, 0])
+    assert (install.persistent_root / "Banks0.pck").stat().st_size == (install.streaming_root / "Banks0.pck").stat().st_size
+    assert "Banks0.pck" in load_written_overlays("genshin")
+
+
+def test_an_added_wem_lands_in_its_media_pck_and_plays_in_its_clip(editor, install, tmp_path, decoded_wems):
     from src.core.config_manager import get_game_hirc_draft_wem_dir
 
-    counts = record_signal(editor.draftChangesCount)
-
-    staged = stage_new_wem(editor, tmp_path, "Music0.pck")
-
-    assert staged == [("Music0.pck", NEW_WEM_ID, f"{NEW_WEM_ID}.wem")]
-    assert counts == [(1,)]
+    scan(editor)
+    editor.addWem(str(wem_file(tmp_path)), str(NEW_WEM_ID), "Music0.pck", {"tid": INTRO_TRACK_ID, "ci": 0, "new_sub": False})
+    assert wait_until(lambda: idle(editor) and editor.changesCount == 2)
     assert (get_game_hirc_draft_wem_dir("genshin") / f"{NEW_WEM_ID}.wem").read_bytes() == make_wem(NEW_WEM_ID, 96)
 
+    editor.applyChanges()
 
-def test_apply_with_an_empty_draft_reports_nothing_staged(editor, genshin_install):
-    errors = record_signal(editor.errorOccurred)
-
-    editor.applyDraftLive()
-
-    assert errors == [("Apply", "Nothing staged to apply.")]
-
-
-def test_apply_draft_adds_the_wem_to_the_persistent_overlay(editor, genshin_install, tmp_path):
-    stage_new_wem(editor, tmp_path, "Music0.pck")
-    applied = record_signal(editor.draftApplied)
-
-    editor.applyDraftLive()
-
-    assert wait_until(lambda: applied and game_lock_free())
-    assert applied == [(True, "Draft applied to the live game.")]
-    assert read_pck_wem(genshin_install.persistent_root / "Music0.pck", NEW_WEM_ID) == make_wem(NEW_WEM_ID, 96)
-    assert read_pck_wem(genshin_install.streaming_root / "Music0.pck", TRACK_SOURCE_ID) == make_wem(TRACK_SOURCE_ID, 128)
+    assert wait_until(lambda: idle(editor) and (install.persistent_root / "Banks0.pck").exists())
+    assert read_pck_wem(install.persistent_root / "Music0.pck", NEW_WEM_ID) == make_wem(NEW_WEM_ID, 96)
+    track = overlay_model(install)["tracks"][INTRO_TRACK_ID]
+    assert (track["src_list"], track["clips"][0]["src"], track["clips"][0]["src_dur"]) == ([NEW_WEM_ID], NEW_WEM_ID, DECODED_MS)
 
 
-def test_apply_draft_adds_the_wem_to_a_zzz_music_pck(editor, tmp_path):
-    install = make_zzz_install(tmp_path / "games")
-    configure_game_in_settings(install)
-    activate("zzz")
-    stage_new_wem(editor, tmp_path, "Streamed_SFX_1.pck")
-    applied = record_signal(editor.draftApplied)
+def test_replace_audio_retimes_the_segment_to_the_new_wem(editor, install, tmp_path, sandbox, decoded_wems):
+    scan(editor)
+    sandbox.dialog_answers["open_file"] = str(wem_file(tmp_path))
 
-    editor.applyDraftLive()
+    editor.replaceAudio(LOOP_TRACK_ID)
 
-    assert wait_until(lambda: applied and game_lock_free())
-    assert applied[0][0] is True
-    assert read_pck_wem(install.persistent_root / "Full/Streamed_SFX_1.pck", NEW_WEM_ID) == make_wem(NEW_WEM_ID, 96)
+    assert wait_until(lambda: idle(editor) and editor.changesCount == 3)
+    bank = editor._session.bank()
+    replaced_clip = bank.track(LOOP_TRACK_ID)["clips"][0]
+    assert bank.cur["sources"][replaced_clip["src"]]["added"]
+    assert (replaced_clip["src_dur"], bank.segment(LOOP_SEGMENT_ID)["exit"]) == (DECODED_MS, DECODED_MS)
 
 
-def test_draft_exports_as_a_hirc_mod_and_imports_back(editor, genshin_install, tmp_path, sandbox):
+def test_an_id_the_game_already_uses_is_never_converted(editor, install, tmp_path):
+    scan(editor)
+
+    editor.addWem(str(wem_file(tmp_path, TRACK_SOURCE_ID)), str(TRACK_SOURCE_ID), "Music0.pck", None)
+
+    assert not editor._workers.is_running("convert")
+    assert editor.changesCount == 0
+
+
+def test_the_draft_exports_as_a_mod_and_imports_back_for_editing(editor, install, tmp_path, sandbox, decoded_wems):
     from src.mods.package_manager import ModPackageManager, is_hirc_mod
 
-    stage_new_wem(editor, tmp_path, "Music0.pck")
-    stage_track_loop(editor)
+    scan(editor)
+    make_random_pick(editor)
+    editor.addWem(str(wem_file(tmp_path)), str(NEW_WEM_ID), "Music0.pck", {"tid": INTRO_TRACK_ID, "ci": 0, "new_sub": False})
+    assert wait_until(lambda: idle(editor) and editor.changesCount == 3)
     sandbox.dialog_answers["save_file"] = str(tmp_path / "export" / "Hirc Mod")
     (tmp_path / "export").mkdir()
-    exported = record_signal(editor.modExported)
 
-    editor.createModPackage("Hirc Mod", "Tester", "", "desc", "")
+    editor.exportMod("Hirc Mod", "Tester", "", "desc", "")
 
-    assert wait_until(lambda: exported and game_lock_free())
-    assert exported == [(True, "Hirc Mod.giar")]
     package = tmp_path / "export" / "Hirc Mod.giar"
+    assert wait_until(lambda: idle(editor) and package.exists())
     metadata = ModPackageManager(game_id="genshin").validate_mod_package(package)
     assert is_hirc_mod(metadata)
     assert metadata["version"] == "1.0.0"
+    assert [(group["bnk_id"], sorted(patch["kind"] for patch in group["objects"])) for group in metadata["hirc_object_patches"]] == [
+        (PLAYLIST_BANK_ID, ["playlist", "track"])
+    ]
+    assert metadata["replacements"]["Music0.pck"]["direct"][str(NEW_WEM_ID)]["is_add"] is True
 
-    counts = record_signal(editor.draftChangesCount)
-    editor.resetDraft()
-    editor.importModForEditing(str(package))
+    editor.resetAll()
+    assert editor.changesCount == 0
+    sandbox.dialog_answers["open_file"] = str(package)
+    editor.importModForEditing()
 
-    assert wait_until(lambda: counts and counts[-1] == (2,) and game_lock_free())
-
-
-def test_import_for_editing_clears_the_old_draft_when_a_queued_write_starts_right_after(editor, genshin_install, tmp_path, sandbox):
-    # A GameBanana install waiting in its queue starts on busyChanged, as soon as the import releases the game lock.
-    from src.core.config_manager import get_game_hirc_draft_wem_dir
-    from src.gui.backend.base_worker import FunctionWorker, WorkerRegistry, game_write_state
-
-    stage_new_wem(editor, tmp_path, "Music0.pck")
-    sandbox.dialog_answers["save_file"] = str(tmp_path / "export" / "Hirc Mod")
-    (tmp_path / "export").mkdir()
-    exported = record_signal(editor.modExported)
-    editor.createModPackage("Hirc Mod", "Tester", "", "desc", "")
-    assert wait_until(lambda: exported and game_lock_free())
-    stage_new_wem(editor, tmp_path, "Music0.pck", wem_id=NEW_WEM_ID + 1)
-    old_draft_wem = get_game_hirc_draft_wem_dir("genshin") / f"{NEW_WEM_ID + 1}.wem"
-    assert old_draft_wem.exists()
-
-    queue_registry = WorkerRegistry("gamebanana_queue")
-    release_queued_write = threading.Event()
-    queued = []
-
-    def start_queued_write():
-        if not game_write_state().busy and not queued:
-            queued.append(queue_registry.start("install", FunctionWorker(lambda: release_queued_write.wait(10)), holds_game_lock=True))
-
-    errors = record_signal(editor.errorOccurred)
-    counts = record_signal(editor.draftChangesCount)
-    game_write_state().busyChanged.connect(start_queued_write)
-    try:
-        editor.importModForEditing(str(tmp_path / "export" / "Hirc Mod.giar"))
-        assert wait_until(lambda: queued)
-    finally:
-        game_write_state().busyChanged.disconnect(start_queued_write)
-        release_queued_write.set()
-        assert wait_until(lambda: not queue_registry.is_running("install") and game_lock_free())
-
-    assert errors == []
-    assert counts[-1] == (1,)
-    assert not old_draft_wem.exists()
+    assert wait_until(lambda: idle(editor) and editor.changesCount == 3)
+    assert editor._session.bank().track(INTRO_TRACK_ID)["clips"][0]["src"] == NEW_WEM_ID
 
 
-def test_importing_a_plain_replacement_mod_is_refused(editor, genshin_install, tmp_path):
-    package = write_mod_package(tmp_path / "Plain.giar", "Plain", {"Music0.pck": {TRACK_SOURCE_ID: make_wem(1)}})
-    errors = record_signal(editor.errorOccurred)
+def test_a_mod_of_the_first_editor_imports_as_edits(editor, install, tmp_path, sandbox):
+    from src.mods.package_manager import ModPackageManager
 
-    editor.importModForEditing(str(package))
+    package = tmp_path / "Old Hirc Mod.giar"
+    ModPackageManager(game_id="genshin").create_mod_package(package, {"name": "Old Hirc Mod", "author": "Tester", "version": "1.0.0"}, {},
+                                                            hirc_playlist_patches=[{"pck_name": "Banks0.pck", "bnk_id": PLAYLIST_BANK_ID,
+                                                                                    "playlist_obj_id": PLAYLIST_ID, "item_edits": RANDOM_PICK_EDITS}])
+    scan(editor)
+    sandbox.dialog_answers["open_file"] = str(package)
 
-    assert [error[0] for error in errors] == ["Wrong mod type"]
+    editor.importModForEditing()
+
+    assert wait_until(lambda: idle(editor) and editor.changesCount == 1)
+    assert tree_rows(editor)[GROUP_ITEM_ID]["rs"] == 3
+
+
+def test_importing_a_plain_replacement_mod_is_refused(editor, install, tmp_path, sandbox):
+    sandbox.dialog_answers["open_file"] = str(write_mod_package(tmp_path / "Plain.giar", "Plain", {"Music0.pck": {TRACK_SOURCE_ID: make_wem(1)}}))
+    toasts = record_signal(editor.toastRequested)
+    scan(editor)
+
+    editor.importModForEditing()
+
+    assert toasts == [("This is an audio-replacement mod, not a HIRC edit: import it from the Browser.",)]
     assert game_lock_free()
 
 
-def test_the_draft_is_kept_per_game(editor, genshin_install):
-    stage_track_loop(editor)
-    counts = record_signal(editor.draftChangesCount)
-
-    activate("hsr")
-    editor.refreshDraft()
-    activate("genshin")
-    editor.refreshDraft()
-
-    assert counts == [(0,), (1,)]
-
-
-DRAFT_SLOTS = {
-    "stageTrackEdits": lambda editor, audio: stage_track_loop(editor, "2000"),
-    "stageAddWem": lambda editor, audio: editor.stageAddWem("Music0.pck", NEW_WEM_ID + 1, str(audio), 0),
-    "setDraftTrackLoop": lambda editor, audio: editor.setDraftTrackLoop("Banks0.pck", MUSIC_BANK_ID, TRACK_ID, ""),
-    "setDraftTrackVolume": lambda editor, audio: editor.setDraftTrackVolume("Banks0.pck", MUSIC_BANK_ID, TRACK_ID, "3"),
-    "removeDraftTrackPatch": lambda editor, audio: editor.removeDraftTrackPatch("Banks0.pck", MUSIC_BANK_ID, TRACK_ID),
-    "removeDraftMediaAdd": lambda editor, audio: editor.removeDraftMediaAdd("Music0.pck", NEW_WEM_ID),
-    "resetDraft": lambda editor, audio: editor.resetDraft(),
-    "applyDraftLive": lambda editor, audio: editor.applyDraftLive(),
-    "createModPackage": lambda editor, audio: editor.createModPackage("Mod", "Tester", "1.0.0", "", ""),
+WRITE_SLOTS = {
+    "applyChanges": lambda editor, audio: editor.applyChanges(),
+    "exportMod": lambda editor, audio: editor.exportMod("Mod", "Tester", "1.0.0", "", ""),
+    "importModForEditing": lambda editor, audio: editor.importModForEditing(),
+    "addWem": lambda editor, audio: editor.addWem(str(audio), str(NEW_WEM_ID), "Music0.pck", None),
+    "replaceAudio": lambda editor, audio: editor.replaceAudio(LOOP_TRACK_ID),
 }
 
 
-@pytest.mark.parametrize("slot_name", sorted(DRAFT_SLOTS))
-def test_draft_slots_refuse_while_another_write_holds_the_game_lock(editor, genshin_install, tmp_path, slot_name):
+@pytest.mark.parametrize("slot_name", sorted(WRITE_SLOTS))
+def test_writes_refuse_while_another_write_holds_the_game_lock(editor, install, tmp_path, sandbox, slot_name):
     from src.core.config_manager import get_game_hirc_draft_file
 
-    stage_new_wem(editor, tmp_path, "Music0.pck")
-    stage_track_loop(editor)
+    scan(editor)
+    make_random_pick(editor)
     draft_before = get_game_hirc_draft_file("genshin").read_text(encoding="utf-8")
-    errors = record_signal(editor.errorOccurred)
-    audio_path = new_wem_file(tmp_path, NEW_WEM_ID + 1)
+    audio_path = wem_file(tmp_path)
+    sandbox.dialog_answers["open_file"] = str(audio_path)
+    sandbox.dialog_answers["save_file"] = str(tmp_path / "export" / "Mod")
+    toasts = record_signal(editor.toastRequested)
 
     with holding_game_lock():
-        DRAFT_SLOTS[slot_name](editor, audio_path)
-        assert [error[0] for error in errors] == ["Operation In Progress"]
+        WRITE_SLOTS[slot_name](editor, audio_path)
+        assert [toast[0] for toast in toasts] == ["XXAR is still writing game files."]
 
     assert get_game_hirc_draft_file("genshin").read_text(encoding="utf-8") == draft_before
-    assert not (genshin_install.persistent_root / "Music0.pck").exists()
+    assert list(install.persistent_root.rglob("*.pck")) == []
+    assert not (tmp_path / "export").exists()

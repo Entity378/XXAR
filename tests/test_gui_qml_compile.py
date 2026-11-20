@@ -12,6 +12,9 @@ QML_FILES = sorted([*(GUI_DIR / "qml").glob("*.qml"), *(GUI_DIR / "components").
 def qml_engine(qapp):
     from PyQt6.QtQml import QQmlEngine
 
+    from src.gui.backend.hirc_timeline_items import register_timeline_types
+
+    register_timeline_types()
     engine = QQmlEngine()
     engine.addImportPath(str(GUI_DIR / "qml"))
     engine.addImportPath(str(GUI_DIR / "components"))

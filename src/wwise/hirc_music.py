@@ -1,8 +1,8 @@
-# Pure HIRC music-object parsing and logical track-patch application.
-# These helpers operate on raw bnk bytes only, with no Qt, config, or file I/O.
-# They are shared between the live HIRC Editor and the mod-apply pipeline.
+# The track and playlist patches of mods made with the first HIRC editor, applied to raw bnk bytes by object id.
+# The current editor reads and writes music objects through src.wwise.music_bank instead.
 
 import struct
+from collections import defaultdict
 from io import BytesIO
 from typing import List, Optional
 
@@ -12,6 +12,18 @@ from src.wwise.hirc_patcher import (
     apply_duration_patches,
     apply_volume_inserts,
     scan_bank_for_patch_targets,
+)
+from src.wwise.music_bank import (
+    HIRC_TYPE_MUSIC_RANSEQ,
+    HIRC_TYPE_MUSIC_SEGMENT,
+    HIRC_TYPE_MUSIC_TRACK,
+    MAX_LOOP_COUNT,
+    MUSIC_OBJECT_TYPES,
+    RS_TYPE_CONTINUOUS_SEQUENCE,
+    RS_TYPE_STEP_RANDOM,
+    iter_hirc_objects,
+    object_patches,
+    parse_music_bank,
 )
 
 logger = get_logger(__name__)
@@ -23,8 +35,6 @@ HIRC_TYPE_NAMES = {
     0x0C: "MusicSwitchCntr",
     0x0D: "MusicRanSeqCntr",
 }
-MUSIC_HIRC_TYPES = set(HIRC_TYPE_NAMES.keys())
-HIRC_TYPE_MUSIC_TRACK = 0x0B
 
 # AkBankSourceData layout (14 bytes per source).
 # pluginID(4) + streamType(1) + sourceID(4) + mediaSize(4) + sourceBits(1).
@@ -34,6 +44,12 @@ _SOURCE_ID_OFFSET_IN_SOURCE = 5
 # TrackSrcInfo (44 bytes per playlist item).
 # trackID(4) + sourceID(4) + eventID(4) + fPlayAt(8) + fBeginTrim(8) + fEndTrim(8) + fSrcDuration(8).
 _TRACK_SRC_INFO_SIZE = 44
+
+# AkMusicRanSeqPlaylistItem (30 bytes per item), stored depth-first at the end of a MusicRanSeqCntr.
+# segmentID(4) + playlistItemID(4) + numChildren(4) + eRSType(4) + Loop(2) + LoopMin(2) + LoopMax(2) + weight(4) + avoidRepeat(2) + useWeight(1) + shuffle(1).
+_PLAYLIST_ITEM_SIZE = 30
+_PLAYLIST_ITEM_RS_TYPE_OFFSET = 12
+_PLAYLIST_ITEM_LOOP_OFFSET = 16
 
 
 def _find_hirc_sections(content: bytes):
@@ -50,72 +66,6 @@ def _find_hirc_sections(content: bytes):
         if section_size < 4 or pos + 8 + section_size > flen:
             continue
         yield (pos + 8, section_size)
-
-
-def _iter_music_types_in_content(content: bytes):
-    for hs, hsz in _find_hirc_sections(content):
-        se = hs + hsz
-        if hs + 4 > se:
-            continue
-        n_obj = struct.unpack_from("<I", content, hs)[0]
-        op = hs + 4
-        for _ in range(n_obj):
-            if op + 5 > se:
-                break
-            ot = content[op]
-            osz = struct.unpack_from("<I", content, op + 1)[0]
-            if ot in MUSIC_HIRC_TYPES:
-                yield ot
-            op = op + 5 + osz
-
-
-def _collect_bnk_music_index(content: bytes):
-    # Count music HIRC objects and collect their obj ids plus every MusicTrack source id in one pass.
-    # It is lightweight (no volume scan) and feeds the bnk-list search index.
-    # Returns (music_count, set_of_source_ids, set_of_obj_ids).
-    count = 0
-    source_ids = set()
-    obj_ids = set()
-    for hs, hsz in _find_hirc_sections(content):
-        se = hs + hsz
-        if hs + 4 > se:
-            continue
-        n_obj = struct.unpack_from("<I", content, hs)[0]
-        op = hs + 4
-        for _ in range(n_obj):
-            if op + 5 > se:
-                break
-            ot = content[op]
-            osz = struct.unpack_from("<I", content, op + 1)[0]
-            ds = op + 5
-            de = ds + osz
-            if de > len(content):
-                break
-            if ot in MUSIC_HIRC_TYPES:
-                count += 1
-                if ds + 4 <= de:
-                    obj_ids.add(struct.unpack_from("<I", content, ds)[0])
-                if ot == HIRC_TYPE_MUSIC_TRACK and ds + 9 <= de:
-                    num_sources = struct.unpack_from("<I", content, ds + 5)[0]
-                    if 0 <= num_sources <= 100:
-                        p = ds + 9
-                        for _ in range(num_sources):
-                            if p + _SOURCE_DATA_SIZE > de:
-                                break
-                            source_ids.add(struct.unpack_from(
-                                "<I", content, p + _SOURCE_ID_OFFSET_IN_SOURCE)[0])
-                            p += _SOURCE_DATA_SIZE
-                        if p + 4 <= de:
-                            num_pl = struct.unpack_from("<I", content, p)[0]
-                            p += 4
-                            if 0 <= num_pl <= 200:
-                                for _ in range(num_pl):
-                                    if p + _TRACK_SRC_INFO_SIZE > de:
-                                        break
-                                    source_ids.add(struct.unpack_from("<I", content, p + 4)[0])
-                                    p += _TRACK_SRC_INFO_SIZE
-            op = de
-    return count, source_ids, obj_ids
 
 
 def _parse_music_track_fields(
@@ -249,7 +199,7 @@ def _scan_bnk_music_objects(
             de = ds + osz
             if de > len(content):
                 break
-            if ot in MUSIC_HIRC_TYPES:
+            if ot in MUSIC_OBJECT_TYPES:
                 if ot == HIRC_TYPE_MUSIC_TRACK:
                     parsed = _parse_music_track_fields(
                         content, ds, de, bnk_abs_offset_in_pck
@@ -337,40 +287,64 @@ def _scan_bnk_music_objects(
     return out
 
 
-def _extract_track_source_ids(content, track_obj_id: int) -> set:
-    # Walk HIRC, find MusicTrack with given obj_id, return set of its AkBankSourceData sourceIDs.
-    out: set = set()
-    for hs, hsz in _find_hirc_sections(content):
-        se = hs + hsz
-        if hs + 4 > se:
+def _link_playlist_tree(items: list, segment_ids: set) -> bool:
+    # A group owns the next num_children subtrees and a leaf plays a segment of this bank.
+    # Sets each item's parent_index and depth, and fails unless the items form one tree rooted at a group.
+    next_position = 0
+
+    def visit(parent_index, depth):
+        nonlocal next_position
+        if next_position >= len(items):
+            return False
+        item = items[next_position]
+        next_position += 1
+        item["parent_index"] = parent_index
+        item["depth"] = depth
+        if item["num_children"] == 0:
+            return item["segment_id"] in segment_ids
+        if item["segment_id"] != 0 or not RS_TYPE_CONTINUOUS_SEQUENCE <= item["rs_type"] <= RS_TYPE_STEP_RANDOM:
+            return False
+        return all(visit(item["index"], depth + 1) for _ in range(item["num_children"]))
+
+    return bool(items) and items[0]["num_children"] > 0 and visit(None, 0) and next_position == len(items)
+
+
+def _parse_playlist_items(content: bytes, ds: int, de: int, segment_ids: set) -> Optional[List[dict]]:
+    # The playlist closes a MusicRanSeqCntr as a u32 count followed by its items.
+    # The longest run that forms a valid tree wins, since a shorter one can be a subtree of the real playlist.
+    for count in range((de - ds - 8) // _PLAYLIST_ITEM_SIZE, 0, -1):
+        items_start = de - count * _PLAYLIST_ITEM_SIZE
+        if struct.unpack_from("<I", content, items_start - 4)[0] != count:
             continue
-        n_obj = struct.unpack_from("<I", content, hs)[0]
-        op = hs + 4
-        for _ in range(n_obj):
-            if op + 5 > se:
-                break
-            ot = content[op]
-            osz = struct.unpack_from("<I", content, op + 1)[0]
-            ds = op + 5
-            de = ds + osz
-            if de > len(content):
-                break
-            if ot == HIRC_TYPE_MUSIC_TRACK and ds + 9 <= de:
-                obj_id = struct.unpack_from("<I", content, ds)[0]
-                if obj_id == track_obj_id:
-                    num_sources = struct.unpack_from("<I", content, ds + 5)[0]
-                    if 0 <= num_sources <= 100:
-                        p = ds + 9
-                        for _ in range(num_sources):
-                            if p + _SOURCE_DATA_SIZE > de:
-                                break
-                            out.add(struct.unpack_from(
-                                "<I", content, p + _SOURCE_ID_OFFSET_IN_SOURCE
-                            )[0])
-                            p += _SOURCE_DATA_SIZE
-                    return out
-            op = de
-    return out
+        items = []
+        for index in range(count):
+            item_offset = items_start + index * _PLAYLIST_ITEM_SIZE
+            segment_id, item_id, num_children, rs_type, loop_count = struct.unpack_from("<IIIih", content, item_offset)
+            items.append({
+                "index": index,
+                "item_id": item_id,
+                "segment_id": segment_id,
+                "num_children": num_children,
+                "rs_type": rs_type,
+                "loop_count": loop_count,
+                "offset": item_offset,
+            })
+        if _link_playlist_tree(items, segment_ids):
+            return items
+    return None
+
+
+def _scan_bnk_playlists(content: bytes):
+    # Return [(playlist_obj_id, items)] for every playlist whose tree could be read.
+    objects = list(iter_hirc_objects(content))
+    segment_ids = {obj_id for obj_type, obj_id, _, _ in objects if obj_type == HIRC_TYPE_MUSIC_SEGMENT}
+    playlists = []
+    for obj_type, obj_id, ds, de in objects:
+        if obj_type == HIRC_TYPE_MUSIC_RANSEQ:
+            items = _parse_playlist_items(content, ds, de, segment_ids)
+            if items is not None:
+                playlists.append((obj_id, items))
+    return playlists
 
 
 def _insert_track_volumes(bnk_bytes: bytearray, volume_db_by_source: dict) -> int:
@@ -481,3 +455,57 @@ def apply_track_patches_to_bnk(bnk_bytes: bytearray, patches_for_bnk: list) -> d
             logger.warning(f"[HIRC patch] volume insert failed: {e}")
 
     return result
+
+
+def apply_playlist_patches_to_bnk(bnk_bytes: bytearray, playlist_patches_for_bnk: list) -> int:
+    # Set group play types and loop counts by playlist item id in place, so the bnk keeps its size.
+    # Returns how many fields changed; an id that a game update removed is skipped with a warning.
+    if not isinstance(bnk_bytes, bytearray):
+        raise TypeError("bnk_bytes must be a bytearray (mutated in place)")
+    item_edits_by_playlist_id = defaultdict(list)
+    for patch in playlist_patches_for_bnk or []:
+        try:
+            item_edits_by_playlist_id[int(patch.get("playlist_obj_id"))].extend(patch.get("item_edits") or [])
+        except (TypeError, ValueError):
+            continue
+    if not item_edits_by_playlist_id:
+        return 0
+
+    changed_fields = 0
+    for playlist_obj_id, items in _scan_bnk_playlists(bnk_bytes):
+        item_edits = item_edits_by_playlist_id.pop(playlist_obj_id, None)
+        if item_edits is None:
+            continue
+        items_by_id = {item["item_id"]: item for item in items}
+        for item_edit in item_edits:
+            try:
+                item = items_by_id.get(int(item_edit.get("item_id")))
+                rs_type = item_edit.get("rs_type")
+                rs_type = None if rs_type is None else int(rs_type)
+                loop_count = item_edit.get("loop_count")
+                loop_count = None if loop_count is None else int(loop_count)
+            except (TypeError, ValueError):
+                continue
+            if item is None:
+                logger.warning(f"[HIRC patch] playlist {playlist_obj_id} has no item {item_edit.get('item_id')}; skipping its edit")
+                continue
+            if (rs_type is not None and item["num_children"] > 0 and rs_type != item["rs_type"]
+                    and RS_TYPE_CONTINUOUS_SEQUENCE <= rs_type <= RS_TYPE_STEP_RANDOM):
+                struct.pack_into("<i", bnk_bytes, item["offset"] + _PLAYLIST_ITEM_RS_TYPE_OFFSET, rs_type)
+                changed_fields += 1
+            if loop_count is not None and loop_count != item["loop_count"] and 0 <= loop_count <= MAX_LOOP_COUNT:
+                struct.pack_into("<h", bnk_bytes, item["offset"] + _PLAYLIST_ITEM_LOOP_OFFSET, loop_count)
+                changed_fields += 1
+
+    for playlist_obj_id in item_edits_by_playlist_id:
+        logger.warning(f"[HIRC patch] playlist {playlist_obj_id} not found or unreadable; skipping its edits")
+    return changed_fields
+
+
+def legacy_object_patches(bnk_bytes: bytes, track_patches: list, playlist_patches: list) -> list:
+    # A first-editor patch becomes object patches by applying it to the bank and diffing the result.
+    # The edits then mean exactly what the Mod Manager applies for that mod.
+    patched = bytearray(bnk_bytes)
+    apply_track_patches_to_bnk(patched, track_patches)
+    apply_playlist_patches_to_bnk(patched, playlist_patches)
+    return object_patches(parse_music_bank(bnk_bytes)[0], parse_music_bank(bytes(patched))[0])

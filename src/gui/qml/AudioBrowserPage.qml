@@ -3703,6 +3703,7 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         wrapMode: TextEdit.Wrap
+                        selectByMouse: true
                         clip: true
 
                         Text {

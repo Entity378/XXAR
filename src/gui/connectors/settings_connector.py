@@ -125,9 +125,7 @@ class SettingsConnector:
 
         self._set_root_active_game_props(target_game_id)
 
-        # Drop any cached state in the HIRC Editor tab (bnk list is game-specific).
-        # The HircEditorPage will auto-refresh for the new game inside the heavy
-        # thread below.
+        # Drop the HIRC Editor's music and draft, which belong to one game; the heavy reload below scans the new one.
         if getattr(self, "hirc_editor_bridge", None) is not None:
             try:
                 self.hirc_editor_bridge.unloadAll()
@@ -167,30 +165,9 @@ class SettingsConnector:
                 else:
                     self.gamebanana_bridge.refresh()
             hirc_editor_active = bool(self.root.property("hircEditorTabEnabled")) if self.root else False
-            if (
-                hirc_editor_active
-                and getattr(self, "hirc_editor_bridge", None) is not None
-                and game_data_dir
-            ):
-                # Auto-refresh the HIRC Editor bnk list for the new game (background scan).
-                QMetaObject.invokeMethod(
-                    self.hirc_editor_bridge,
-                    "refreshBnkList",
-                    Qt.ConnectionType.QueuedConnection,
-                )
-            # Refresh the Add-WEM target pck selector in the HIRC tab.
-            if getattr(self, "hirc_editor_bridge", None) is not None:
-                QMetaObject.invokeMethod(
-                    self.hirc_editor_bridge,
-                    "listMusicPcks",
-                    Qt.ConnectionType.QueuedConnection,
-                )
-                # The HIRC mod draft is per game, so reload it.
-                QMetaObject.invokeMethod(
-                    self.hirc_editor_bridge,
-                    "refreshDraft",
-                    Qt.ConnectionType.QueuedConnection,
-                )
+            if hirc_editor_active and getattr(self, "hirc_editor_bridge", None) is not None and game_data_dir:
+                # The HIRC Editor scans the new game's music in the background and brings back its draft.
+                QMetaObject.invokeMethod(self.hirc_editor_bridge, "refresh", Qt.ConnectionType.QueuedConnection)
         except Exception as e:
             logger.error(f"[Settings] Background game switch error: {e}")
 
@@ -557,15 +534,10 @@ class SettingsConnector:
         except Exception as e:
             logger.error(f"[{APP_NAME}] Error saving HIRC Editor preference: {e}")
 
-        # Trigger a fresh scan so the user sees populated data the moment they
-        # flip the toggle on (and we avoid scanning while it's off).
+        # Scan as soon as the tab is turned on, and never while it is off.
         if enabled and getattr(self, "hirc_editor_bridge", None) is not None:
             try:
-                QMetaObject.invokeMethod(
-                    self.hirc_editor_bridge,
-                    "refreshBnkList",
-                    Qt.ConnectionType.QueuedConnection,
-                )
+                QMetaObject.invokeMethod(self.hirc_editor_bridge, "refresh", Qt.ConnectionType.QueuedConnection)
             except Exception as e:
                 logger.warning(f"[{APP_NAME}] HIRC Editor refresh on enable failed: {e}")
 

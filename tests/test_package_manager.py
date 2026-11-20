@@ -271,6 +271,15 @@ def test_validate_accepts_a_hirc_only_mod(env, tmp_path):
     assert env.manager.validate_mod_package(package_path)["hirc_patches"][0]["track_obj_id"] == 501
 
 
+def test_validate_accepts_a_playlist_only_mod(env, tmp_path):
+    playlist_patch = {"pck_name": "Full/SoundBank_SFX_0.pck", "bnk_id": 1003, "playlist_obj_id": 720, "item_edits": [{"item_id": 721, "loop_count": 0}]}
+    metadata = minimal_metadata(hirc_playlist_patches=[playlist_patch])
+    del metadata["replacements"]
+    package_path = write_package(tmp_path / "mod.zzar", metadata)
+
+    assert env.manager.validate_mod_package(package_path)["hirc_playlist_patches"] == [playlist_patch]
+
+
 @pytest.mark.parametrize("format_version", ["3.0", "1.0"])
 def test_validate_rejects_a_referenced_wem_missing_from_the_archive(env, tmp_path, format_version):
     if format_version == "3.0":
@@ -316,6 +325,7 @@ def test_validate_rejects_a_wem_file_reference_escaping_the_mod_dir(env, tmp_pat
     ({"format_version": "3.0", "replacements": {"a.pck": {"1.bnk": {"1": {}, "2": {}}, "direct": {"3": {}}}}}, 3),
     ({"format_version": "2.0", "replacements": {"a.pck": {"direct": {"3": {}}}}, "hirc_patches": [{}, {}]}, 3),
     ({"format_version": "3.0", "hirc_patches": [{}]}, 1),
+    ({"format_version": "3.0", "hirc_patches": [{}], "hirc_playlist_patches": [{}, {}]}, 3),
     ("not a dict", 0),
 ])
 def test_count_replacements_handles_every_layout(metadata, expected_count):
@@ -324,6 +334,7 @@ def test_count_replacements_handles_every_layout(metadata, expected_count):
 
 @pytest.mark.parametrize(("metadata", "expected"), [
     ({"hirc_patches": [{"bnk_id": 1}]}, True),
+    ({"hirc_playlist_patches": [{"bnk_id": 1}]}, True),
     ({"replacements": {"a.pck": {"1.bnk": {"5": {"is_add": True}}}}}, True),
     ({"replacements": {"a.pck": {"5": {"is_add": True}}}}, True),
     ({"replacements": {"a.pck": {"1.bnk": {"5": {"wem_file": "x"}}}}, "hirc_patches": []}, False),

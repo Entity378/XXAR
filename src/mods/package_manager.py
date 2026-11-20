@@ -1,3 +1,4 @@
+import copy
 import json
 import shutil
 import tempfile
@@ -20,9 +21,10 @@ from src.core.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, ge
 from src.core.logger import get_logger
 from src.core.paths import get_temp_dir
 from src.gui.backend.audio_games import get_browser_handler_class
-from src.mods.hirc_mod_apply import apply_hirc_track_patches
+from src.mods.hirc_mod_apply import apply_hirc_patches
 from src.mods.mod_relinker import GameAudioIndex, relink_metadata
 from src.mods.persistent_originals import locate_pck_paths, record_written_overlays
+from src.wwise.music_bank import patch_source_ids, rename_patch_sources
 from src.wwise.override_pck_patcher import patch_override_pcks
 from src.wwise.patch_target_resolver import add_streamed_duplicates, canonicalize_pck_keys, install_whole_patch_bnks, resolve_and_extract, streamed_wem_pcks
 from src.wwise.pck_packer import PCKPacker
@@ -88,15 +90,17 @@ def count_replacements(metadata):
         total = sum(len(files) for files in replacements.values())
     if isinstance(metadata, dict):
         total += len(metadata.get('hirc_patches', []) or [])
+        total += len(metadata.get('hirc_playlist_patches', []) or [])
+        total += sum(len(group.get('objects') or []) for group in metadata.get('hirc_object_patches', []) or [])
     return total
 
 
 def is_hirc_mod(metadata):
-    # A HIRC-editor mod carries track patches or new-WEM adds; a plain replacement mod has neither.
+    # A HIRC-editor mod carries track, playlist or object patches or new-WEM adds; a plain replacement mod has none.
     # Used to route imports: HIRC mods edit in the HIRC Editor, plain mods edit in the Browser.
     if not isinstance(metadata, dict):
         return False
-    if metadata.get('hirc_patches'):
+    if metadata.get('hirc_patches') or metadata.get('hirc_playlist_patches') or metadata.get('hirc_object_patches'):
         return True
     for pck_entries in (metadata.get('replacements') or {}).values():
         if not isinstance(pck_entries, dict):
@@ -243,8 +247,9 @@ class ModPackageManager:
                     if field not in metadata:
                         raise InvalidModPackageError(f"Missing required field in metadata: {field}")
 
-                # An add-mod may carry only HIRC track patches (no WEM replacements).
-                if 'replacements' not in metadata and not metadata.get('hirc_patches'):
+                # An add-mod may carry only HIRC patches (no WEM replacements).
+                if ('replacements' not in metadata and not metadata.get('hirc_patches') and not metadata.get('hirc_playlist_patches')
+                        and not metadata.get('hirc_object_patches')):
                     raise InvalidModPackageError(
                         "Mod has neither 'replacements' nor 'hirc_patches'"
                     )
@@ -711,6 +716,66 @@ class ModPackageManager:
             logger.info(f"[Mod Manager] Collected {len(result)} HIRC track patch group(s)")
         return result
 
+    def _collect_hirc_playlist_patches(self):
+        # Merge hirc_playlist_patches across enabled mods in load order.
+        # Later mods win per (bnk, playlist, item) and field.
+        merged = {}
+        for mod_uuid in self.mod_config.get('load_order', []):
+            mod_info = self.mod_config.get('installed_mods', {}).get(mod_uuid)
+            if not mod_info or not mod_info.get('enabled', False):
+                continue
+            patches = mod_info.get('metadata', {}).get('hirc_playlist_patches', []) or []
+            for p in patches:
+                try:
+                    bnk = int(p.get('bnk_id'))
+                    playlist_id = int(p.get('playlist_obj_id'))
+                except (TypeError, ValueError):
+                    continue
+                entry = merged.get((bnk, playlist_id))
+                if entry is None:
+                    entry = {'pck_name': p.get('pck_name'), 'bnk_id': bnk, 'playlist_obj_id': playlist_id, 'item_edits': {}}
+                    merged[(bnk, playlist_id)] = entry
+                entry['pck_name'] = p.get('pck_name') or entry['pck_name']
+                for edit in (p.get('item_edits') or []):
+                    try:
+                        item_id = int(edit.get('item_id'))
+                    except (TypeError, ValueError):
+                        continue
+                    merged_edit = entry['item_edits'].setdefault(item_id, {'item_id': item_id})
+                    for field_name in ('rs_type', 'loop_count'):
+                        if edit.get(field_name) is not None:
+                            merged_edit[field_name] = edit[field_name]
+
+        result = [dict(entry, item_edits=list(entry['item_edits'].values())) for entry in merged.values()]
+        if result:
+            logger.info(f"[Mod Manager] Collected {len(result)} HIRC playlist patch group(s)")
+        return result
+
+    def _collect_hirc_object_patches(self):
+        # Merge hirc_object_patches across enabled mods in load order.
+        # Later mods win per (bnk, object) and field.
+        groups = {}
+        for mod_uuid in self.mod_config.get('load_order', []):
+            mod_info = self.mod_config.get('installed_mods', {}).get(mod_uuid)
+            if not mod_info or not mod_info.get('enabled', False):
+                continue
+            for group in mod_info.get('metadata', {}).get('hirc_object_patches', []) or []:
+                try:
+                    bnk_id = int(group.get('bnk_id'))
+                except (TypeError, ValueError):
+                    continue
+                merged_group = groups.setdefault(bnk_id, {'pck_name': group.get('pck_name'), 'bnk_id': bnk_id, 'objects': {}})
+                merged_group['pck_name'] = group.get('pck_name') or merged_group['pck_name']
+                for patch in group.get('objects') or []:
+                    merged_patch = merged_group['objects'].setdefault((patch.get('kind'), patch.get('id')),
+                                                                      {'kind': patch.get('kind'), 'id': patch.get('id'), 'fields': {}})
+                    merged_patch['fields'].update(copy.deepcopy(patch.get('fields') or {}))
+
+        result = [dict(group, objects=list(group['objects'].values())) for group in groups.values()]
+        if result:
+            logger.info(f"[Mod Manager] Collected {sum(len(group['objects']) for group in result)} HIRC object patch(es)")
+        return result
+
     @staticmethod
     def _entry_wem_id(key: str, info):
         raw = info.get('file_id') or (key.split('|')[-1] if '|' in key else key)
@@ -719,10 +784,10 @@ class ModPackageManager:
         except (TypeError, ValueError):
             return None
 
-    def _reallocate_add_collisions(self, resolved, hirc_patches, streaming_root):
+    def _reallocate_add_collisions(self, resolved, hirc_patches, streaming_root, object_patches=()):
         # Move every is_add entry whose id already exists in the originals to a free id.
-        # Rewrite the source remaps that pointed at it.
-        # Mutate resolved and hirc_patches in place and return the old->new map.
+        # Rewrite the source remaps and the object patches that pointed at it.
+        # Mutate resolved and the patches in place and return the old->new map.
         from src.wwise.original_id_index import allocate_free_ids, get_original_id_index
         orig_ids = get_original_id_index(streaming_root)
         if not orig_ids:
@@ -744,6 +809,8 @@ class ModPackageManager:
                     used.add(int(remap['new_source_id']))
                 except (KeyError, TypeError, ValueError):
                     pass
+        for group in object_patches:
+            used.update(patch_source_ids(group.get('objects') or []))
 
         if not colliding:
             return {}
@@ -770,6 +837,8 @@ class ModPackageManager:
                     continue
                 if nid in rename:
                     remap['new_source_id'] = rename[nid]
+        for group in object_patches:
+            rename_patch_sources(group.get('objects') or [], rename)
 
         logger.warning(f"[Mod Manager] Reallocated {len(rename)} colliding add id(s): {rename}")
         return rename
@@ -794,6 +863,8 @@ class ModPackageManager:
 
         resolved = self.resolve_conflicts(preferences=conflict_preferences)
         merged_hirc_patches = self._collect_hirc_patches()
+        merged_playlist_patches = self._collect_hirc_playlist_patches()
+        merged_object_patches = self._collect_hirc_object_patches()
 
         # Merge bare and folder-qualified keys naming the same pck before anything consumes them.
         # Aliased buckets rebuild the same pck twice and the second output clobbers the first.
@@ -807,7 +878,7 @@ class ModPackageManager:
         # An add whose id already exists in the originals would overwrite original audio.
         # Move it to a free id before anything is written.
         try:
-            rename = self._reallocate_add_collisions(resolved, merged_hirc_patches, game_audio_dir)
+            rename = self._reallocate_add_collisions(resolved, merged_hirc_patches, game_audio_dir, merged_object_patches)
             if rename and progress_callback:
                 progress_callback(
                     f"Reallocated {len(rename)} colliding WEM id(s) to free id(s)", 0, 1
@@ -850,7 +921,7 @@ class ModPackageManager:
         else:
             old_replacements = {}
 
-        if not resolved and not merged_hirc_patches:
+        if not resolved and not merged_hirc_patches and not merged_playlist_patches and not merged_object_patches:
             if progress_callback:
                 progress_callback("No mods enabled - cleaning up...", 0, 1)
 
@@ -1039,23 +1110,24 @@ class ModPackageManager:
         except Exception as e:
             raise ModApplicationError(f"Failed to run loop point post-processing: {e}") from e
 
-        # Apply the add-mod HIRC track patches (source-id remap, loop, volume).
+        # Apply the add-mod HIRC object patches, track patches (source-id remap, loop, volume) and playlist patches.
         # Run last so it stacks on the rebuilt overlays and the loop/volume post step.
         # Cleanup reset Persistent to pristine this run, so old_source_id checks match.
         try:
-            if merged_hirc_patches:
+            if merged_hirc_patches or merged_playlist_patches or merged_object_patches:
                 hirc_cb = None
                 if progress_callback:
                     hirc_cb = lambda msg: progress_callback(
                         msg, total_pcks, max(total_pcks, 1)
                     )
-                hirc_summary = apply_hirc_track_patches(
+                hirc_summary = apply_hirc_patches(
                     merged_hirc_patches,
+                    merged_playlist_patches,
                     streaming_root=game_audio_dir,
                     persistent_root=persistent_audio_dir,
                     fresh_clone=False,
                     status_cb=hirc_cb,
-                    soundbank_glob=game.soundbank_pck_glob,
+                    object_patches=merged_object_patches,
                 )
                 record_written_overlays(game.id, persistent_audio_dir, hirc_summary.get("written_paths"))
         except Exception as e:
@@ -1096,7 +1168,8 @@ class ModPackageManager:
                 progress_callback(f"Applied {total_pcks} PCK(s) successfully", total_pcks, total_pcks)
         return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original}
 
-    def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None):
+    def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None, hirc_playlist_patches=None,
+                           hirc_object_patches=None):
 
         output_path = Path(output_path)
 
@@ -1169,10 +1242,14 @@ class ModPackageManager:
                 'app_version': app_version
             }
 
-            # Add-based mods carry offset-free HIRC track patches alongside the media adds.
-            # This key is additive, so older builds ignore it.
+            # Add-based mods carry offset-free HIRC patches alongside the media adds.
+            # These keys are additive, so older builds ignore them.
             if hirc_patches:
                 metadata_content['hirc_patches'] = hirc_patches
+            if hirc_playlist_patches:
+                metadata_content['hirc_playlist_patches'] = hirc_playlist_patches
+            if hirc_object_patches:
+                metadata_content['hirc_object_patches'] = hirc_object_patches
 
             if thumbnail_filename:
                 metadata_content['thumbnail'] = thumbnail_filename

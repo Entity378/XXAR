@@ -5,17 +5,25 @@ from hirc_builders import (
     PITCH,
     VOLUME,
     clip,
+    music_ranseq,
     music_ranseq_intro_loop,
     music_segment,
     music_switch,
     music_track,
+    playlist_item,
     read_f32,
     read_f64,
     read_u32,
     sound,
 )
 from src.wwise.bnk_handler import BNKFile
-from src.wwise.hirc_music import _collect_bnk_music_index, _extract_track_source_ids, _scan_bnk_music_objects, apply_track_patches_to_bnk
+from src.wwise.hirc_music import (
+    _scan_bnk_music_objects,
+    _scan_bnk_playlists,
+    apply_playlist_patches_to_bnk,
+    apply_track_patches_to_bnk,
+)
+from src.wwise.music_bank import RS_TYPE_CONTINUOUS_SEQUENCE, RS_TYPE_STEP_RANDOM
 
 BANK_ID = 1376947663
 TRACK_ID = 0x21F0B0D5
@@ -33,6 +41,12 @@ REMAPPED_SOURCE = 0x7A000001
 MISSING_TRACK_ID = 0x7FFFFFFF
 BANK_WEMS = {FIRST_SOURCE: make_wem(1, 40), 0x77: make_wem(2, 23)}
 BANK_BASE_IN_PCK = 0x10000
+ROOT_ITEM_ID = 0x31000001
+GROUP_ITEM_ID = 0x31000002
+INTRO_ITEM_ID = 0x31000003
+LOOP_ITEM_ID = 0x31000004
+MISSING_ITEM_ID = 0x31FFFFFF
+MISSING_PLAYLIST_ID = 0x30FFFFFF
 
 
 def music_bank(first_track_props=(), second_track_props=(), first_source=FIRST_SOURCE, first_ms=5000.0, wems=None):
@@ -50,24 +64,6 @@ def music_bank(first_track_props=(), second_track_props=(), first_source=FIRST_S
 
 def objects_by_id(bnk_bytes, bank_base=0):
     return {music_object["obj_id"]: music_object for music_object in _scan_bnk_music_objects(bnk_bytes, bank_base)}
-
-
-def test_music_index_counts_music_objects_and_track_sources():
-    two_source_track = music_track(TRACK_ID, [clip(SECOND_SOURCE)], source_ids=[FIRST_SOURCE, SECOND_SOURCE])
-    bnk_bytes = build_bnk(BANK_ID, hirc_objects=[
-        two_source_track,
-        music_track(SECOND_TRACK_ID, [clip(REMAPPED_SOURCE)], source_ids=[]),
-        music_segment(SEGMENT_ID, [TRACK_ID], 1000.0),
-        music_ranseq_intro_loop(PLAYLIST_ID, SEGMENT_ID, SEGMENT_ID),
-        music_switch(SWITCH_ID),
-        sound(SFX_ID, SFX_SOURCE),
-    ])
-
-    music_count, source_ids, obj_ids = _collect_bnk_music_index(bnk_bytes)
-
-    assert music_count == 5
-    assert source_ids == {FIRST_SOURCE, SECOND_SOURCE, REMAPPED_SOURCE}
-    assert obj_ids == {TRACK_ID, SECOND_TRACK_ID, SEGMENT_ID, PLAYLIST_ID, SWITCH_ID}
 
 
 def test_scan_music_objects_describes_every_music_type():
@@ -123,16 +119,6 @@ def test_tracks_sharing_a_source_keep_their_own_volume():
     music_objects = objects_by_id(bnk_bytes)
 
     assert (music_objects[TRACK_ID]["volume_db"], music_objects[SECOND_TRACK_ID]["volume_db"]) == (-9.0, -2.0)
-
-
-def test_extract_track_source_ids_reads_the_source_list():
-    bnk_bytes = build_bnk(BANK_ID, hirc_objects=[
-        sound(SFX_ID, SFX_SOURCE),
-        music_track(TRACK_ID, [clip(SECOND_SOURCE)], source_ids=[FIRST_SOURCE, SECOND_SOURCE]),
-    ])
-
-    assert _extract_track_source_ids(bnk_bytes, TRACK_ID) == {FIRST_SOURCE, SECOND_SOURCE}
-    assert _extract_track_source_ids(bnk_bytes, MISSING_TRACK_ID) == set()
 
 
 def test_track_patches_need_a_mutable_bank():
@@ -217,3 +203,95 @@ def test_loop_patch_follows_a_remap_in_the_same_patch():
     apply_track_patches_to_bnk(bnk_bytes, [{"track_obj_id": TRACK_ID, "source_remaps": remaps, "loop_ms": 6100.0, "volume_db": -2.0}])
 
     assert bytes(bnk_bytes) == music_bank(first_track_props=[(VOLUME, -2.0)], first_source=REMAPPED_SOURCE, first_ms=6100.0)
+
+
+def intro_then_loop_playlist(group_rs_type=RS_TYPE_CONTINUOUS_SEQUENCE, group_loop=0, intro_loop=1, loop_loop=0):
+    # Genshin's Chasm battle theme: the intro segment plays once, then the loop segment repeats forever.
+    return [
+        playlist_item(0, ROOT_ITEM_ID, 1, 1, rs_type=RS_TYPE_CONTINUOUS_SEQUENCE),
+        playlist_item(0, GROUP_ITEM_ID, 2, group_loop, rs_type=group_rs_type),
+        playlist_item(SEGMENT_ID, INTRO_ITEM_ID, 0, intro_loop),
+        playlist_item(LOOP_SEGMENT_ID, LOOP_ITEM_ID, 0, loop_loop),
+    ]
+
+
+def playlist_bank(playlist_items=None):
+    # Both tracks play the same source, as the two halves of one song do in the game.
+    return build_bnk(BANK_ID, hirc_objects=[
+        music_track(TRACK_ID, [clip(FIRST_SOURCE)], parent_id=SEGMENT_ID),
+        music_segment(SEGMENT_ID, [TRACK_ID], 1000.0),
+        music_track(SECOND_TRACK_ID, [clip(FIRST_SOURCE)], parent_id=LOOP_SEGMENT_ID),
+        music_segment(LOOP_SEGMENT_ID, [SECOND_TRACK_ID], 1000.0),
+        music_ranseq(PLAYLIST_ID, [SEGMENT_ID, LOOP_SEGMENT_ID], playlist_items or intro_then_loop_playlist()),
+    ])
+
+
+def playlist_items_by_id(bnk_bytes):
+    return dict(_scan_bnk_playlists(bnk_bytes))
+
+
+def test_playlist_tree_lists_its_items_depth_first():
+    items = playlist_items_by_id(playlist_bank())[PLAYLIST_ID]
+
+    assert [(item["item_id"], item["depth"], item["rs_type"], item["loop_count"], item["segment_id"]) for item in items] == [
+        (ROOT_ITEM_ID, 0, RS_TYPE_CONTINUOUS_SEQUENCE, 1, 0),
+        (GROUP_ITEM_ID, 1, RS_TYPE_CONTINUOUS_SEQUENCE, 0, 0),
+        (INTRO_ITEM_ID, 2, -1, 1, SEGMENT_ID),
+        (LOOP_ITEM_ID, 2, -1, 0, LOOP_SEGMENT_ID),
+    ]
+
+
+def test_a_trailing_subtree_is_not_taken_for_the_whole_playlist():
+    # The intro item ends with avoidRepeat 2 and two zero flags, which reads as a count of 2 before the loop subtree.
+    playlist_items = [
+        playlist_item(0, ROOT_ITEM_ID, 2, 1, rs_type=RS_TYPE_CONTINUOUS_SEQUENCE),
+        playlist_item(SEGMENT_ID, INTRO_ITEM_ID, 0, 1, avoid_repeat=2),
+        playlist_item(0, GROUP_ITEM_ID, 1, 0, rs_type=RS_TYPE_CONTINUOUS_SEQUENCE),
+        playlist_item(LOOP_SEGMENT_ID, LOOP_ITEM_ID, 0, 1),
+    ]
+
+    items = playlist_items_by_id(playlist_bank(playlist_items))[PLAYLIST_ID]
+
+    assert [item["item_id"] for item in items] == [ROOT_ITEM_ID, INTRO_ITEM_ID, GROUP_ITEM_ID, LOOP_ITEM_ID]
+
+
+def test_a_playlist_naming_an_unknown_segment_stays_unread():
+    playlist_items = [playlist_item(0, ROOT_ITEM_ID, 1, 0, rs_type=RS_TYPE_CONTINUOUS_SEQUENCE), playlist_item(0x7FFFFFF0, INTRO_ITEM_ID, 0, 1)]
+
+    assert PLAYLIST_ID not in playlist_items_by_id(playlist_bank(playlist_items))
+
+
+def test_playlist_patch_sets_play_types_and_loop_counts_in_place():
+    bnk_bytes = bytearray(playlist_bank())
+    patches = [{"playlist_obj_id": PLAYLIST_ID, "item_edits": [
+        {"item_id": GROUP_ITEM_ID, "rs_type": RS_TYPE_STEP_RANDOM, "loop_count": 1},
+        {"item_id": INTRO_ITEM_ID, "loop_count": 0},
+        {"item_id": LOOP_ITEM_ID, "loop_count": 0},
+    ]}]
+
+    assert apply_playlist_patches_to_bnk(bnk_bytes, patches) == 3
+    assert bytes(bnk_bytes) == playlist_bank(intro_then_loop_playlist(group_rs_type=RS_TYPE_STEP_RANDOM, group_loop=1, intro_loop=0))
+    assert apply_playlist_patches_to_bnk(bnk_bytes, patches) == 0
+
+
+def test_playlist_patch_skips_unknown_ids_and_invalid_values():
+    bnk_bytes = bytearray(playlist_bank())
+    patches = [
+        {"playlist_obj_id": PLAYLIST_ID, "item_edits": [
+            {"item_id": MISSING_ITEM_ID, "loop_count": 3},
+            {"item_id": GROUP_ITEM_ID, "rs_type": 7},
+            {"item_id": INTRO_ITEM_ID, "loop_count": -1},
+            {"item_id": INTRO_ITEM_ID, "rs_type": RS_TYPE_STEP_RANDOM},
+            {"item_id": "not a number", "loop_count": 2},
+        ]},
+        {"playlist_obj_id": MISSING_PLAYLIST_ID, "item_edits": [{"item_id": GROUP_ITEM_ID, "loop_count": 2}]},
+        {"playlist_obj_id": None, "item_edits": [{"item_id": GROUP_ITEM_ID, "loop_count": 2}]},
+    ]
+
+    assert apply_playlist_patches_to_bnk(bnk_bytes, patches) == 0
+    assert bytes(bnk_bytes) == playlist_bank()
+
+
+def test_playlist_patches_need_a_mutable_bank():
+    with pytest.raises(TypeError):
+        apply_playlist_patches_to_bnk(playlist_bank(), [])
