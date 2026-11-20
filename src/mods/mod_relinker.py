@@ -2,11 +2,12 @@
 
 from pathlib import Path
 
-from src.core.logger import get_logger
-from src.wwise import patch_backup
-from src.wwise.bnk_handler import BNKFile
+from src.mods import patch_backup
+from src.mods.patch_target_resolver import find_patch_pck_sources, plain_wem_id
+from src.system.localization import localized
+from src.system.logger import get_logger
+from src.wwise.bnk_file import BNKFile
 from src.wwise.bnk_indexer import BNKIndexer
-from src.wwise.patch_target_resolver import find_patch_pck_sources, plain_wem_id
 from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
@@ -139,7 +140,7 @@ class GameAudioIndex:
             if self.game.is_protected_pck(pck.name):
                 continue
             if progress_callback:
-                progress_callback(f"Scanning {pck.name} for relocated sounds...")
+                progress_callback(localized("Scanning %1 for relocated sounds...", pck.name))
             try:
                 indexer = self._indexer(pck)
                 for bank in indexer.index_data["banks"]:
@@ -226,7 +227,7 @@ def relink_replacements(replacements, game_audio_dir, game, progress_callback=No
         return {"relinked": 0, "unresolved": []}
 
     if progress_callback:
-        progress_callback(f"Repairing {len(broken)} mod target(s) for the current game version...")
+        progress_callback(localized("Repairing %1 mod target(s) for the current game version...", len(broken)))
 
     relinked = 0
     unresolved = []
@@ -341,7 +342,7 @@ def relink_metadata(metadata, game_audio_dir, game, progress_callback=None, inde
         return {"relinked": 0, "unresolved": []}
 
     if progress_callback:
-        progress_callback(f"Repairing {len(broken)} mod target(s) for the current game version...")
+        progress_callback(localized("Repairing %1 mod target(s) for the current game version...", len(broken)))
 
     relinked = 0
     unresolved = []

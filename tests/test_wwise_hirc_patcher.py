@@ -19,7 +19,7 @@ from hirc_builders import (
     read_u32,
     sound,
 )
-from src.wwise.bnk_handler import BNKFile
+from src.wwise.bnk_file import BNKFile
 from src.wwise.hirc_patcher import apply_duration_patches, apply_volume_inserts, apply_volume_patches, scan_bank_for_patch_targets
 
 BANK_ID = 1376947663

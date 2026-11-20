@@ -3,12 +3,12 @@ import subprocess
 from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, Qt
 from PyQt6.QtWidgets import QApplication
 
-import src.core.app_config as app_config
-from src.core.app_config import APP_NAME
-from src.core.config_manager import get_updates_dir
-from src.core.logger import get_logger
-from src.core.subprocess_utils import IS_FLATPAK, IS_WINDOWS
-from src.gui.backend.update_manager_bridge import _get_real_exe_path, _is_managed_install, _prune_stale_update_artifacts
+import src.games.app_config as app_config
+from src.games.app_config import APP_NAME
+from src.gui.bridges.update_manager_bridge import _get_real_exe_path, _is_managed_install, _prune_stale_update_artifacts
+from src.settings.config_manager import get_updates_dir
+from src.system.logger import get_logger
+from src.system.subprocess_utils import IS_FLATPAK, IS_WINDOWS
 
 logger = get_logger(__name__)
 

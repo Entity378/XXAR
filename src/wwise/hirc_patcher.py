@@ -2,7 +2,7 @@ import struct
 from dataclasses import dataclass, field
 from typing import Optional
 
-from src.core.logger import get_logger
+from src.system.logger import get_logger
 
 logger = get_logger(__name__)
 

@@ -2,13 +2,13 @@ from pathlib import Path
 
 from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt
 
-import src.core.app_config as app_config
-from src.core.app_config import APP_NAME
-from src.core.logger import get_logger
-from src.gui.backend import dialogs
-from src.gui.backend.base_worker import game_lock_holder
-from src.gui.backend.import_worker import ImportWorker
-from src.gui.utils.native_dialogs import NativeDialogs
+import src.games.app_config as app_config
+from src.games.app_config import APP_NAME
+from src.gui import alert_dialogs
+from src.gui.bridges.base_worker import game_lock_holder
+from src.gui.bridges.import_worker import ImportWorker
+from src.gui.native_dialogs import NativeDialogs
+from src.system.logger import get_logger
 
 logger = get_logger(__name__)
 
@@ -61,7 +61,7 @@ class ImportWizardConnector:
         logger.info(f"[Import Wizard] Browsing for folder, mode: {mode}")
 
         folder = NativeDialogs.get_directory(
-            "Select Folder", remember_key="import_folder"
+            QCoreApplication.translate("Application", "Select Folder"), remember_key="import_folder"
         )
 
         if folder:
@@ -94,8 +94,8 @@ class ImportWizardConnector:
         logger.info("[Import Wizard] Browsing for thumbnail...")
 
         file_path = NativeDialogs.get_open_file(
-            "Select Thumbnail Image",
-            filter_str="Image Files (*.png *.jpg *.jpeg *.bmp *.gif);;All Files (*)",
+            QCoreApplication.translate("Application", "Select Thumbnail Image"),
+            filter_str=QCoreApplication.translate("Application", "Image Files (%1);;All Files (*)").replace("%1", "*.png *.jpg *.jpeg *.bmp *.gif"),
             remember_key="thumbnail",
         )
 
@@ -114,7 +114,7 @@ class ImportWizardConnector:
         logger.info("[Import Wizard] Creating mod...")
         # The import scans the game pcks and installs into the shared mod manager, so it waits out any game write.
         if game_lock_holder() is not None:
-            self.on_alert_dialog_requested(*dialogs.write_in_progress())
+            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
             return
 
         wizard_data = wizard_data_js.toVariant()
@@ -126,14 +126,14 @@ class ImportWizardConnector:
 
         if not game_audio_dir or not Path(game_audio_dir).exists():
             self.mod_manager_bridge.errorOccurred.emit(
-                "Error",
-                "Game audio directory not set. Please configure it in Settings first.",
+                QCoreApplication.translate("Application", "Error"),
+                QCoreApplication.translate("Application", "Game audio directory not set. Please configure it in Settings first."),
             )
             return
 
         save_path = NativeDialogs.get_save_file(
-            f"Save {app_config.MOD_FILE_EXT} Mod Package",
-            filter_str=f"{app_config.MOD_FILE_EXT_UPPER} Mod Packages (*{app_config.MOD_FILE_EXT})",
+            QCoreApplication.translate("Application", "Save %1 Mod Package").replace("%1", app_config.MOD_FILE_EXT),
+            filter_str=QCoreApplication.translate("Application", "%1 Mod Packages (*%2)").replace("%1", app_config.MOD_FILE_EXT_UPPER).replace("%2", app_config.MOD_FILE_EXT),
             remember_key="save_mod",
             default_filename=f"{wizard_data['modName']}{app_config.MOD_FILE_EXT}",
         )
@@ -148,7 +148,7 @@ class ImportWizardConnector:
         logger.info(f"[Import Wizard] Saving to: {save_path}")
 
         if self._app_workers.is_running("import"):
-            self.mod_manager_bridge.errorOccurred.emit("Busy", "An import is already in progress.")
+            self.mod_manager_bridge.errorOccurred.emit(QCoreApplication.translate("Application", "Busy"), QCoreApplication.translate("Application", "An import is already in progress."))
             return
 
         QMetaObject.invokeMethod(self.import_wizard, "startImporting", Qt.ConnectionType.QueuedConnection)

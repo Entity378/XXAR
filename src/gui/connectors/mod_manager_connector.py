@@ -4,11 +4,11 @@ from pathlib import Path
 
 from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt
 
-import src.core.app_config as app_config
-from src.core.app_config import APP_NAME
-from src.core.logger import get_logger
-from src.core.subprocess_utils import IS_WINDOWS
-from src.gui.utils.native_dialogs import NativeDialogs
+import src.games.app_config as app_config
+from src.games.app_config import APP_NAME
+from src.gui.native_dialogs import NativeDialogs
+from src.system.logger import get_logger
+from src.system.subprocess_utils import IS_WINDOWS
 
 logger = get_logger(__name__)
 
@@ -19,7 +19,7 @@ class ModManagerConnector:
         root = self.root
         mod_page = root.findChild(QObject, "modManagerPage")
 
-        self.mod_manager_bridge.progressUpdate.connect(self.on_progress_update)
+        self.mod_manager_bridge.applySucceeded.connect(self.on_apply_succeeded)
         self.mod_manager_bridge.errorOccurred.connect(self.on_error_occurred)
         self.mod_manager_bridge.alertDialogRequested.connect(self.on_alert_dialog_requested)
 
@@ -188,7 +188,7 @@ class ModManagerConnector:
                 )
 
             logger.info(f"[Mod Manager] Opened: {mod_folder}")
-            self.mod_manager_bridge.progressUpdate.emit(f"Opened: {mod_folder}")
+            self.mod_manager_bridge.progressUpdate.emit(QCoreApplication.translate("Application", "Opened: %1").replace("%1", str(mod_folder)))
         except Exception as e:
             logger.error(f"[Mod Manager] ERROR: Could not open folder: {e}")
             self.mod_manager_bridge.errorOccurred.emit(

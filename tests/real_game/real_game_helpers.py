@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from src.core.game_registry import get_game
-from src.wwise.bnk_handler import BNKFile
+from src.games.game_registry import get_game
 from src.wwise import music_bank
+from src.wwise.bnk_file import BNKFile
 from src.wwise.pck_indexer import PCKIndexer
 
 FULL_RUN = os.environ.get("XXAR_REAL_GAME_FULL") == "1"

@@ -31,7 +31,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.data.sound_database import SoundDatabase
+from src.audio.sound_database import SoundDatabase
 
 
 def find_ffmpeg():

@@ -6,8 +6,8 @@ import pytest
 from PyQt6 import sip
 from PyQt6.QtCore import QCoreApplication, QEvent
 
-from src.gui.backend import base_worker
-from src.gui.backend.base_worker import (
+from src.gui.bridges import base_worker
+from src.gui.bridges.base_worker import (
     BaseWorker,
     FunctionWorker,
     WorkerRegistry,

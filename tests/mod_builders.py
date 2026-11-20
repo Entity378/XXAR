@@ -5,10 +5,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from helpers import build_bnk, build_pck, configure_game_in_settings, hirc_object, make_game_install, make_wem
+from src.mods.mod_tracker import PersistentModManager
 from src.mods.package_manager import ModPackageManager
-from src.mods.persistent_manager import PersistentModManager
 from src.mods.persistent_originals import cleanup_persistent_overlay
-from src.wwise.bnk_handler import BNKFile
+from src.wwise.bnk_file import BNKFile
 from src.wwise.hirc_patcher import END_MARKER_ID
 from src.wwise.pck_indexer import PCKIndexer
 

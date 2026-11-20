@@ -4,9 +4,9 @@ import pytest
 
 from helpers import build_pck, make_game_install, make_wem
 from overlay_builders import bank, with_bank_ids_zeroed, write_persist_manifest, xxh64_tag
-from src.core.config_manager import get_game_state_dir
-from src.wwise import patch_backup
-from src.wwise.override_pck_patcher import restore_override_pck_backups
+from src.mods import patch_backup
+from src.mods.override_pck_patcher import restore_override_pck_backups
+from src.settings.config_manager import get_game_state_dir
 
 PATCH_REL = "Full/En/Patch.pck"
 # The same override keyed under Audio/Windows/Full, the ZZZ audio root up to 1.1.4.

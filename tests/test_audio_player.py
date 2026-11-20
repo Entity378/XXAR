@@ -7,9 +7,9 @@ import pytest
 from scipy.io import wavfile
 
 import src.audio.player as player_module
-import src.core.temp_cache_manager as temp_cache_module
-from src.core.config_manager import get_tools_dir
-from src.core.temp_cache_manager import TempCacheManager
+import src.system.temp_cache_manager as temp_cache_module
+from src.settings.config_manager import get_tools_dir
+from src.system.temp_cache_manager import TempCacheManager
 from helpers import record_signal
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="the ffplay-driven player is the Windows backend")

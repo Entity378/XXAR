@@ -13,8 +13,8 @@ from real_game.real_game_helpers import (
     replaceable_bank,
     smallest_pck,
 )
-from src.core.game_registry import get_game
-from src.wwise.bnk_handler import BNKFile
+from src.games.game_registry import get_game
+from src.wwise.bnk_file import BNKFile
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
 

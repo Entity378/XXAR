@@ -10,23 +10,24 @@ from pathlib import Path
 
 from PIL import Image
 
-from src.core.app_config import APP_VERSION as app_version
-from src.core.config_manager import (
+from src.games.app_config import APP_VERSION as app_version
+from src.games.browser_handlers import get_browser_handler_class
+from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
+from src.mods.hirc_mod_apply import apply_hirc_patches
+from src.mods.mod_relinker import GameAudioIndex, relink_metadata
+from src.mods.override_pck_patcher import patch_override_pcks
+from src.mods.patch_target_resolver import add_streamed_duplicates, canonicalize_pck_keys, install_whole_patch_bnks, resolve_and_extract, streamed_wem_pcks
+from src.mods.persistent_originals import locate_pck_paths, record_written_overlays
+from src.settings.config_manager import (
     get_settings_file,
     normalize_game_id,
     resolve_mod_library_dir,
 )
-from src.core.fs_errors import exists_or_raise
-from src.core.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
-from src.core.logger import get_logger
-from src.core.paths import get_temp_dir
-from src.gui.backend.audio_games import get_browser_handler_class
-from src.mods.hirc_mod_apply import apply_hirc_patches
-from src.mods.mod_relinker import GameAudioIndex, relink_metadata
-from src.mods.persistent_originals import locate_pck_paths, record_written_overlays
+from src.system.filesystem_errors import exists_or_raise
+from src.system.localization import localized
+from src.system.logger import get_logger
+from src.system.paths import get_temp_dir
 from src.wwise.music_bank import patch_source_ids, rename_patch_sources
-from src.wwise.override_pck_patcher import patch_override_pcks
-from src.wwise.patch_target_resolver import add_streamed_duplicates, canonicalize_pck_keys, install_whole_patch_bnks, resolve_and_extract, streamed_wem_pcks
 from src.wwise.pck_packer import PCKPacker
 
 logger = get_logger(__name__)
@@ -228,16 +229,16 @@ class ModPackageManager:
         mod_path = Path(mod_path)
 
         if not mod_path.exists():
-            raise InvalidModPackageError(f"File not found: {mod_path}")
+            raise InvalidModPackageError(localized("File not found: %1", mod_path))
 
         if not zipfile.is_zipfile(mod_path):
-            raise InvalidModPackageError(f"Not a valid ZIP file: {mod_path}")
+            raise InvalidModPackageError(localized("Not a valid ZIP file: %1", mod_path))
 
         try:
             with zipfile.ZipFile(mod_path, 'r') as zf:
 
                 if 'metadata.json' not in zf.namelist():
-                    raise InvalidModPackageError("Missing metadata.json at root of archive")
+                    raise InvalidModPackageError(localized("Missing metadata.json at root of archive"))
 
                 metadata_content = zf.read('metadata.json').decode('utf-8')
                 metadata = json.loads(metadata_content)
@@ -245,13 +246,13 @@ class ModPackageManager:
                 required_fields = ['name', 'author', 'version']
                 for field in required_fields:
                     if field not in metadata:
-                        raise InvalidModPackageError(f"Missing required field in metadata: {field}")
+                        raise InvalidModPackageError(localized("Missing required field in metadata: %1", field))
 
                 # An add-mod may carry only HIRC patches (no WEM replacements).
                 if ('replacements' not in metadata and not metadata.get('hirc_patches') and not metadata.get('hirc_playlist_patches')
                         and not metadata.get('hirc_object_patches')):
                     raise InvalidModPackageError(
-                        "Mod has neither 'replacements' nor 'hirc_patches'"
+                        localized("Mod has neither 'replacements' nor 'hirc_patches'")
                     )
 
                 if 'format_version' not in metadata:
@@ -268,11 +269,11 @@ class ModPackageManager:
                                 wem_file = file_info.get('wem_file', '')
                                 if wem_file and _escapes_mod_dir(wem_file):
                                     raise InvalidModPackageError(
-                                        f"Referenced WEM file points outside the mod: {wem_file}"
+                                        localized("Referenced WEM file points outside the mod: %1", wem_file)
                                     )
                                 if wem_file and wem_file not in file_list:
                                     raise InvalidModPackageError(
-                                        f"Referenced WEM file not found in archive: {wem_file}"
+                                        localized("Referenced WEM file not found in archive: %1", wem_file)
                                     )
                 else:
                     for pck_name, files in replacements.items():
@@ -280,19 +281,19 @@ class ModPackageManager:
                             wem_file = file_info.get('wem_file', '')
                             if wem_file and _escapes_mod_dir(wem_file):
                                 raise InvalidModPackageError(
-                                    f"Referenced WEM file points outside the mod: {wem_file}"
+                                    localized("Referenced WEM file points outside the mod: %1", wem_file)
                                 )
                             if wem_file and wem_file not in file_list:
                                 raise InvalidModPackageError(
-                                    f"Referenced WEM file not found in archive: {wem_file}"
+                                    localized("Referenced WEM file not found in archive: %1", wem_file)
                                 )
 
                 return metadata
 
         except zipfile.BadZipFile:
-            raise InvalidModPackageError("Corrupted ZIP file")
+            raise InvalidModPackageError(localized("Corrupted ZIP file"))
         except json.JSONDecodeError as e:
-            raise InvalidModPackageError(f"Invalid JSON in metadata.json: {e}")
+            raise InvalidModPackageError(localized("Invalid JSON in metadata.json: %1", e))
 
     def _compare_versions(self, version1, version2):
 
@@ -364,7 +365,7 @@ class ModPackageManager:
 
             if mod_dir.exists():
                 shutil.rmtree(mod_dir)
-            raise InvalidModPackageError(f"Failed to extract mod package: {e}")
+            raise InvalidModPackageError(localized("Failed to extract mod package: %1", e))
 
         self.mod_config['installed_mods'][mod_uuid] = {
             'enabled': False,
@@ -788,7 +789,7 @@ class ModPackageManager:
         # Move every is_add entry whose id already exists in the originals to a free id.
         # Rewrite the source remaps and the object patches that pointed at it.
         # Mutate resolved and the patches in place and return the old->new map.
-        from src.wwise.original_id_index import allocate_free_ids, get_original_id_index
+        from src.mods.original_id_index import allocate_free_ids, get_original_id_index
         orig_ids = get_original_id_index(streaming_root)
         if not orig_ids:
             return {}
@@ -850,7 +851,7 @@ class ModPackageManager:
         game = get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
 
         if not exists_or_raise(game_audio_dir):
-            raise ModApplicationError(f"Game audio directory not found: {game_audio_dir}")
+            raise ModApplicationError(localized("Game audio directory not found: %1", game_audio_dir))
 
         persistent_audio_dir.mkdir(parents=True, exist_ok=True)
 
@@ -859,7 +860,7 @@ class ModPackageManager:
         self.migrate_installed_mods(game_audio_dir, game)
 
         if progress_callback:
-            progress_callback("Resolving mod conflicts...", 0, 1)
+            progress_callback(localized("Resolving mod conflicts..."), 0, 1)
 
         resolved = self.resolve_conflicts(preferences=conflict_preferences)
         merged_hirc_patches = self._collect_hirc_patches()
@@ -881,7 +882,7 @@ class ModPackageManager:
             rename = self._reallocate_add_collisions(resolved, merged_hirc_patches, game_audio_dir, merged_object_patches)
             if rename and progress_callback:
                 progress_callback(
-                    f"Reallocated {len(rename)} colliding WEM id(s) to free id(s)", 0, 1
+                    localized("Reallocated %1 colliding WEM id(s) to free id(s)", len(rename)), 0, 1
                 )
         except Exception as e:
             logger.error(f"[Mod Manager] Add-collision reallocation failed: {e}")
@@ -923,7 +924,7 @@ class ModPackageManager:
 
         if not resolved and not merged_hirc_patches and not merged_playlist_patches and not merged_object_patches:
             if progress_callback:
-                progress_callback("No mods enabled - cleaning up...", 0, 1)
+                progress_callback(localized("No mods enabled - cleaning up..."), 0, 1)
 
             deleted_count = 0
             for pck_name in old_replacements.keys():
@@ -941,14 +942,14 @@ class ModPackageManager:
                         logger.error(f"Warning: Failed to delete {pck_name}: {e}")
 
             if progress_callback:
-                progress_callback(f"Cleaned up {deleted_count} PCK file(s)", 1, 1)
+                progress_callback(localized("Cleaned up %1 PCK file(s)", deleted_count), 1, 1)
 
             return
 
         pcks_to_remove = set(old_replacements.keys()) - set(resolved.keys())
         if pcks_to_remove:
             if progress_callback:
-                progress_callback(f"Removing {len(pcks_to_remove)} PCK file(s) from disabled mods...", 0, 1)
+                progress_callback(localized("Removing %1 PCK file(s) from disabled mods...", len(pcks_to_remove)), 0, 1)
 
             for pck_name in pcks_to_remove:
                 if game.is_protected_pck(pck_name):
@@ -970,7 +971,7 @@ class ModPackageManager:
 
         for idx, pck_name in enumerate(pck_list):
             if progress_callback:
-                progress_callback(f"Processing {pck_name}...", idx, total_pcks)
+                progress_callback(localized("Processing %1...", pck_name), idx, total_pcks)
 
             # Skip protected PCKs that slipped past remapping; rebuilding them produces a broken stub.
             if game.is_protected_pck(pck_name):
@@ -1062,7 +1063,7 @@ class ModPackageManager:
                 applied_pcks += 1
 
             except Exception as e:
-                raise ModApplicationError(f"Failed to process {pck_name}: {e}") from e
+                raise ModApplicationError(localized("Failed to process %1: %2", pck_name, e)) from e
             finally:
                 # Release file handles on Windows or they block the mod swap-in.
                 if 'packer' in locals():
@@ -1108,7 +1109,7 @@ class ModPackageManager:
                 )
                 record_written_overlays(game.id, persistent_audio_dir, post_step_result.get("written_paths"))
         except Exception as e:
-            raise ModApplicationError(f"Failed to run loop point post-processing: {e}") from e
+            raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e
 
         # Apply the add-mod HIRC object patches, track patches (source-id remap, loop, volume) and playlist patches.
         # Run last so it stacks on the rebuilt overlays and the loop/volume post step.
@@ -1131,7 +1132,7 @@ class ModPackageManager:
                 )
                 record_written_overlays(game.id, persistent_audio_dir, hirc_summary.get("written_paths"))
         except Exception as e:
-            raise ModApplicationError(f"Failed to apply HIRC track patches: {e}") from e
+            raise ModApplicationError(localized("Failed to apply HIRC track patches: %1", e)) from e
 
         if self.persistent_mod_manager:
 
@@ -1161,11 +1162,11 @@ class ModPackageManager:
         if progress_callback:
             if skipped_missing_original:
                 progress_callback(
-                    f"Applied {applied_pcks} of {total_pcks} PCK(s); {len(skipped_missing_original)} skipped (original audio missing)",
+                    localized("Applied %1 of %2 PCK(s); %3 skipped (original audio missing)", applied_pcks, total_pcks, len(skipped_missing_original)),
                     total_pcks, total_pcks,
                 )
             else:
-                progress_callback(f"Applied {total_pcks} PCK(s) successfully", total_pcks, total_pcks)
+                progress_callback(localized("Applied %1 PCK(s) successfully", total_pcks), total_pcks, total_pcks)
         return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original}
 
     def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None, hirc_playlist_patches=None,

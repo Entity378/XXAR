@@ -11,13 +11,13 @@ import pytest
 from scipy.io import wavfile
 
 import src.audio.converter as converter_module
-import src.audio.wwise_wrapper as wwise_wrapper
+import src.audio.wwise_console as wwise_console
 from src.audio import constellation
 from src.audio.converter import TRUE_PEAK_CEILING_DBTP, AudioConverter
 from src.audio.matcher import AudioMatcher
-from src.audio.wwise_wrapper import WwiseConsole
-from src.core.subprocess_utils import get_bundled_resources_dir
-from src.gui.backend.audio_games.base_handler import BaseBrowserHandler
+from src.audio.wwise_console import WwiseConsole
+from src.games.base_browser_handler import BaseBrowserHandler
+from src.system.subprocess_utils import get_bundled_resources_dir
 
 pytestmark = pytest.mark.tools
 
@@ -164,8 +164,8 @@ def private_temp_dirs(tmp_path, monkeypatch):
 @pytest.fixture
 def audio_converter(untouched_real_tools, wwise_project_root, private_temp_dirs, monkeypatch):
     monkeypatch.setattr(converter_module, "get_tools_dir", lambda: untouched_real_tools)
-    monkeypatch.setattr(wwise_wrapper, "get_tools_dir", lambda: untouched_real_tools)
-    monkeypatch.setattr(wwise_wrapper, "_RESOURCE_DIR", wwise_project_root)
+    monkeypatch.setattr(wwise_console, "get_tools_dir", lambda: untouched_real_tools)
+    monkeypatch.setattr(wwise_console, "_RESOURCE_DIR", wwise_project_root)
     converter = AudioConverter()
     if not (converter.ffmpeg_path and converter.vgmstream_path):
         pytest.skip("FFmpeg or vgmstream is missing from the real XXAR tools dir")

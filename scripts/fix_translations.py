@@ -1,6 +1,7 @@
 
 
 import ast
+import os
 import re
 import subprocess
 import sys
@@ -8,18 +9,13 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).parent.parent
-TRANSLATIONS_DIR = PROJECT_ROOT / "src" / "gui" / "translations"
+TRANSLATIONS_DIR = PROJECT_ROOT / "src" / "gui" / "qml" / "translations"
 
 QML_DIRS = [
     PROJECT_ROOT / "src" / "gui" / "qml",
-    PROJECT_ROOT / "src" / "gui" / "components",
 ]
 
-PYTHON_FILES = [
-    PROJECT_ROOT / "src" / "gui" / "main_qml.py",
-    *sorted((PROJECT_ROOT / "src" / "gui" / "connectors").glob("*.py")),
-    *sorted((PROJECT_ROOT / "src" / "gui" / "backend").glob("*.py")),
-]
+PYTHON_FILES = sorted(path for path in (PROJECT_ROOT / "src").rglob("*.py") if "resources" not in path.parts)
 
 RUNTIME_CONTEXT = "Application"
 
@@ -71,55 +67,31 @@ def run_lupdate(ts_files: list[Path]):
     print()
 
 def extract_tr_calls(py_path: Path) -> dict[str, list[tuple[str, int]]]:
+    # Every self.tr("text"), QCoreApplication.translate("Application", "text"), localized("text", ...) and translatable("text") of the module.
     source = py_path.read_text(encoding="utf-8")
     tree = ast.parse(source, filename=str(py_path))
 
-    results: dict[str, list[tuple[str, int]]] = {}
-
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.ClassDef):
+    strings: list[tuple[str, int]] = []
+    for child in ast.walk(tree):
+        if not isinstance(child, ast.Call):
             continue
-        class_name = node.name
-        strings: list[tuple[str, int]] = []
+        func = child.func
+        if isinstance(func, ast.Attribute) and func.attr == "tr" and isinstance(func.value, ast.Name) and func.value.id == "self" and child.args:
+            argument = child.args[0]
+        elif (isinstance(func, ast.Attribute) and func.attr == "translate" and isinstance(func.value, ast.Name) and func.value.id == "QCoreApplication"
+              and len(child.args) >= 2 and isinstance(child.args[0], ast.Constant) and child.args[0].value == "Application"):
+            argument = child.args[1]
+        elif isinstance(func, ast.Name) and func.id in ("localized", "translatable") and child.args:
+            argument = child.args[0]
+        else:
+            continue
+        if isinstance(argument, ast.Constant) and isinstance(argument.value, str):
+            strings.append((argument.value, child.lineno))
 
-        for child in ast.walk(node):
-            # Check for self.tr("text")
-            if (
-                isinstance(child, ast.Call)
-                and isinstance(child.func, ast.Attribute)
-                and child.func.attr == "tr"
-                and isinstance(child.func.value, ast.Name)
-                and child.func.value.id == "self"
-                and child.args
-                and isinstance(child.args[0], ast.Constant)
-            ):
-                value = child.args[0].value
-                if isinstance(value, str):
-                    strings.append((value, child.lineno))
-
-            # Also check for QCoreApplication.translate("Application", "text")
-            elif (
-                isinstance(child, ast.Call)
-                and isinstance(child.func, ast.Attribute)
-                and child.func.attr == "translate"
-                and isinstance(child.func.value, ast.Name)
-                and child.func.value.id == "QCoreApplication"
-                and len(child.args) >= 2
-                and isinstance(child.args[0], ast.Constant)
-                and child.args[0].value == "Application"
-                and isinstance(child.args[1], ast.Constant)
-            ):
-                value = child.args[1].value
-                if isinstance(value, str):
-                    strings.append((value, child.lineno))
-
-        if strings:
-            results[class_name] = strings
-
-    return results
+    return {py_path.stem: strings} if strings else {}
 
 def get_relative_path(py_path: Path) -> str:
-    return str(py_path.relative_to(TRANSLATIONS_DIR.parent)).replace("\\", "/")
+    return os.path.relpath(py_path, TRANSLATIONS_DIR).replace("\\", "/")
 
 def inject_python_entries(ts_path: Path, saved_translations: dict[str, dict[str, str]]) -> tuple[int, int]:
 
@@ -165,7 +137,7 @@ def inject_python_entries(ts_path: Path, saved_translations: dict[str, dict[str,
 
         msg = ET.SubElement(ctx_elem, "message")
         loc = ET.SubElement(msg, "location")
-        loc.set("filename", "../" + rel_path)
+        loc.set("filename", rel_path)
         loc.set("line", str(lineno))
         src = ET.SubElement(msg, "source")
         src.text = source_str

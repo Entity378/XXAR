@@ -2,8 +2,8 @@ import shutil
 import sys
 from pathlib import Path
 
-import src.core.app_config as app_config
-from src.core.logger import get_logger
+import src.games.app_config as app_config
+from src.system.logger import get_logger
 from src.wwise.pck_packer import PCKPacker
 
 logger = get_logger(__name__)

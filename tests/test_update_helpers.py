@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from src.gui.backend import update_manager_bridge
-from src.gui.backend.update_manager_bridge import (
+from src.gui.bridges import update_manager_bridge
+from src.gui.bridges.update_manager_bridge import (
     _find_installer_asset,
     _is_managed_install,
     _prune_stale_update_artifacts,

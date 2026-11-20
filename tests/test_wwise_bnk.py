@@ -3,7 +3,7 @@ import struct
 import pytest
 
 from helpers import build_bnk, build_pck, hirc_object, make_wem
-from src.wwise.bnk_handler import BNKFile, extract_bnk_wems
+from src.wwise.bnk_file import BNKFile, extract_bnk_wems
 from src.wwise.bnk_indexer import BNKIndexer, count_didx_wems
 from src.wwise.pck_indexer import PCKIndexer
 

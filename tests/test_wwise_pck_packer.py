@@ -4,7 +4,7 @@ from io import BytesIO
 import pytest
 
 from helpers import build_bnk, build_pck, hirc_object, make_wem, write_files
-from src.wwise.bnk_handler import BNKFile
+from src.wwise.bnk_file import BNKFile
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
 

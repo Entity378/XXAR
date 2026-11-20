@@ -6,9 +6,9 @@ import numpy as np
 from scipy import signal
 from scipy.ndimage import maximum_filter
 
-from src.core.logger import get_logger
-from src.core.paths import get_temp_dir
-from src.core.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
+from src.system.logger import get_logger
+from src.system.paths import get_temp_dir
+from src.system.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
 
 logger = get_logger(__name__)
 

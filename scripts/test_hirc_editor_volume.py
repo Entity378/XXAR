@@ -14,11 +14,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import src.core.app_config as app_config
+import src.games.app_config as app_config
 from src.mods.hirc_mod_apply import apply_hirc_track_patches
-from src.wwise import hirc_music as hm
+from src.wwise import legacy_music_patches as hm
 from src.wwise import hirc_patcher as hp
-from src.wwise.bnk_handler import BNKFile
+from src.wwise.bnk_file import BNKFile
 from src.wwise.pck_indexer import PCKIndexer
 
 TEST_DB = -4.5

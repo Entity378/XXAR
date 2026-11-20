@@ -5,15 +5,9 @@ from pathlib import Path
 from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt, QTimer
 from PyQt6.QtWidgets import QApplication
 
-import src.core.app_config as app_config
-from src.core.app_config import APP_NAME, switch_active_game
-from src.core.config_manager import (
-    get_custom_mod_library_root,
-    get_custom_mod_library_settings_key,
-    get_game_mod_library_dir,
-    normalize_game_id,
-)
-from src.core.game_registry import (
+import src.games.app_config as app_config
+from src.games.app_config import APP_NAME, switch_active_game
+from src.games.game_registry import (
     DEFAULT_GAME_ID,
     build_audio_paths,
     detect_game_id_from_path,
@@ -24,10 +18,16 @@ from src.core.game_registry import (
     is_valid_game_data_dir,
     normalize_game_data_dir,
 )
-from src.core.logger import get_logger
-from src.gui.backend import dialogs
-from src.gui.backend.base_worker import game_lock_holder
-from src.gui.utils.native_dialogs import NativeDialogs
+from src.gui import alert_dialogs
+from src.gui.bridges.base_worker import game_lock_holder
+from src.gui.native_dialogs import NativeDialogs
+from src.settings.config_manager import (
+    get_custom_mod_library_root,
+    get_custom_mod_library_settings_key,
+    get_game_mod_library_dir,
+    normalize_game_id,
+)
+from src.system.logger import get_logger
 
 logger = get_logger(__name__)
 
@@ -183,7 +183,7 @@ class SettingsConnector:
             return
         # A switch rebinds app_config and swaps the bridge managers, which a running write still reads.
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*dialogs.write_in_progress())
+            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
             return
         self._apply_game_switch(target)
 
@@ -689,7 +689,7 @@ class SettingsConnector:
         )
         game = get_game(game_id)
 
-        from src.gui.main_qml import AutoDetectWorker
+        from src.gui.application import AutoDetectWorker
         worker = AutoDetectWorker(
             install_dir_name=game.install_dir_name,
             data_dir_name=game.data_dir_name,
@@ -736,7 +736,7 @@ class SettingsConnector:
         logger.info(f"[Settings] Saving settings with game path: {game_path}")
         # Saving swaps the bridge managers and can switch game, which a running write still reads.
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*dialogs.write_in_progress())
+            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
             return
 
         mod_creation_mode = self.settings_page.property("modCreationEnabled")
@@ -954,7 +954,7 @@ class SettingsConnector:
     def on_move_language_to_streaming(self, folder_name):
         # Moving game pcks must wait for a running game write to finish.
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*dialogs.write_in_progress())
+            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
             return
         try:
             settings = self.load_settings()
@@ -1027,7 +1027,7 @@ class SettingsConnector:
         game_id = normalize_game_id(game_id)
         logger.info(f"[{APP_NAME}] User selected game: {game_id}")
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*dialogs.write_in_progress())
+            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
             return
         self._set_root_active_game_props(game_id)
         if self.welcome_dialog:
@@ -1039,7 +1039,7 @@ class SettingsConnector:
     def on_welcome_mode_selected(self, mode):
         logger.info(f"[{APP_NAME}] User selected mode: {mode}")
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*dialogs.write_in_progress())
+            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
             return
 
         try:
@@ -1207,7 +1207,7 @@ class SettingsConnector:
             )
         game = get_game(game_id)
 
-        from src.gui.main_qml import AutoDetectWorker
+        from src.gui.application import AutoDetectWorker
         worker = AutoDetectWorker(
             install_dir_name=game.install_dir_name,
             data_dir_name=game.data_dir_name,

@@ -25,9 +25,9 @@ from mod_builders import (
     make_mod_env,
     run_apply,
 )
-from src.gui.backend.base_worker import WorkerRegistry, game_write_state
-from src.gui.backend.import_worker import ImportWorker
-from src.wwise import patch_backup
+from src.gui.bridges.base_worker import WorkerRegistry, game_write_state
+from src.gui.bridges.import_worker import ImportWorker
+from src.mods import patch_backup
 
 PATCH_ONLY_WEM_ID = 130001
 UNKNOWN_WEM_ID = 999999

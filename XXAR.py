@@ -18,7 +18,7 @@ import os
 import sys
 from pathlib import Path
 
-from src.core.subprocess_utils import IS_FLATPAK, IS_LINUX, IS_WINDOWS, is_frozen
+from src.system.subprocess_utils import IS_FLATPAK, IS_LINUX, IS_WINDOWS, is_frozen
 
 if IS_LINUX and 'QT_QPA_PLATFORM' not in os.environ:
     os.environ['QT_QPA_PLATFORM'] = 'wayland;xcb'
@@ -58,7 +58,7 @@ _load_ui_scale()
 def _redirect_qml_disk_cache():
     # Put Qt's QML bytecode cache under cache/qml. Qt's QStandardPaths::CacheLocation already
     # resolves to data_dir/cache (the qtpipelinecache lives there), so this keeps one cache/ root.
-    from src.core.app_config import CONFIG_DIR_NAME
+    from src.games.app_config import CONFIG_DIR_NAME
     if IS_FLATPAK:
         base = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local' / 'share')) / CONFIG_DIR_NAME
     elif IS_WINDOWS:
@@ -72,11 +72,11 @@ _redirect_qml_disk_cache()
 
 os.environ['QT_LOGGING_RULES'] = '*.debug=false;qt.gui.icc=false;qt.text.font.db=false;qt.network.ssl=false'
 
-from src.core.app_config import APP_VERSION
+from src.games.app_config import APP_VERSION
 
 __version__ = APP_VERSION
 
-from src.core.paths import get_base_path, get_temp_dir
+from src.system.paths import get_base_path, get_temp_dir
 
 base_dir = get_base_path()
 
@@ -85,13 +85,13 @@ sys.path.insert(0, str(src_path))
 
 try:
     # Must run before anything in src/ caches a ConfigManager path.
-    from src.core.migration import run_migrations
+    from src.settings.migration import run_migrations
     run_migrations()
 
-    from src.core.logger import setup_logging
+    from src.system.logger import setup_logging
     setup_logging()
 
-    from src.gui.main_qml import Application
+    from src.gui.application import Application
 except ModuleNotFoundError as e:
     print(f"Error: Could not find modules in {src_path}")
     print(f"Current sys.path: {sys.path}")

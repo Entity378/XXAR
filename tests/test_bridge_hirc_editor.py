@@ -35,13 +35,13 @@ def sandbox(monkeypatch):
 @pytest.fixture
 def decoded_wems(monkeypatch):
     # vgmstream is not needed to stage a WEM: every one decodes to two seconds of silence.
-    from src.gui.backend.hirc_audio_media import MEDIA, DecodedAudio
+    from src.gui.bridges.hirc_audio_media import MEDIA, DecodedAudio
 
     monkeypatch.setattr(MEDIA, "decode_wem_file", lambda wem_path: DecodedAudio(np.zeros((int(DECODED_MS * 48), 2), dtype=np.int16), 48000))
 
 
 def activate(game_id):
-    import src.core.app_config as app_config
+    import src.games.app_config as app_config
 
     app_config.switch_active_game(game_id)
 
@@ -72,7 +72,7 @@ def install(tmp_path):
 
 @pytest.fixture
 def editor(qapp, sandbox):
-    from src.gui.backend.hirc_editor_bridge import HircEditorBridge
+    from src.gui.bridges.hirc_editor_bridge import HircEditorBridge
 
     bridge = HircEditorBridge()
     yield bridge
@@ -140,8 +140,8 @@ def test_zzz_music_pcks_come_with_their_folder(editor, tmp_path):
 
 
 def test_edits_are_saved_as_the_draft_and_come_back_with_the_next_scan(editor, install, qapp, sandbox):
-    from src.core.config_manager import get_game_hirc_draft_file
-    from src.gui.backend.hirc_editor_bridge import HircEditorBridge
+    from src.settings.config_manager import get_game_hirc_draft_file
+    from src.gui.bridges.hirc_editor_bridge import HircEditorBridge
 
     scan(editor)
     make_random_pick(editor)
@@ -173,7 +173,7 @@ def test_the_draft_is_kept_per_game(editor, install):
 
 
 def test_a_draft_of_the_first_editor_opens_as_edits(editor, install):
-    from src.core.config_manager import get_game_hirc_draft_file
+    from src.settings.config_manager import get_game_hirc_draft_file
 
     draft_file = get_game_hirc_draft_file("genshin")
     draft_file.parent.mkdir(parents=True, exist_ok=True)
@@ -191,7 +191,7 @@ def test_a_draft_of_the_first_editor_opens_as_edits(editor, install):
 
 def test_a_draft_wem_is_found_by_its_id_when_the_profile_moved(editor, install):
     # Roaming can bring the draft to a machine where its folder sits at another path, and a WEM no remap plays yet still counts.
-    from src.core.config_manager import get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
+    from src.settings.config_manager import get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
 
     wem_dir = get_game_hirc_draft_wem_dir("genshin")
     wem_dir.mkdir(parents=True, exist_ok=True)
@@ -233,7 +233,7 @@ def test_apply_rewrites_the_playlist_in_the_persistent_overlay(editor, install):
 
 
 def test_an_added_wem_lands_in_its_media_pck_and_plays_in_its_clip(editor, install, tmp_path, decoded_wems):
-    from src.core.config_manager import get_game_hirc_draft_wem_dir
+    from src.settings.config_manager import get_game_hirc_draft_wem_dir
 
     scan(editor)
     editor.addWem(str(wem_file(tmp_path)), str(NEW_WEM_ID), "Music0.pck", {"tid": INTRO_TRACK_ID, "ci": 0, "new_sub": False})
@@ -339,7 +339,7 @@ WRITE_SLOTS = {
 
 @pytest.mark.parametrize("slot_name", sorted(WRITE_SLOTS))
 def test_writes_refuse_while_another_write_holds_the_game_lock(editor, install, tmp_path, sandbox, slot_name):
-    from src.core.config_manager import get_game_hirc_draft_file
+    from src.settings.config_manager import get_game_hirc_draft_file
 
     scan(editor)
     make_random_pick(editor)

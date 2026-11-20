@@ -10,9 +10,9 @@ import platform
 import ssl
 import socket
 
-from src.core.logger import get_logger
-from src.core.subprocess_utils import IS_WINDOWS
-from src.core.app_config import CONFIG_DIR_NAME
+from src.system.logger import get_logger
+from src.system.subprocess_utils import IS_WINDOWS
+from src.games.app_config import CONFIG_DIR_NAME
 logger = get_logger(__name__)
 
 FFMPEG_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"

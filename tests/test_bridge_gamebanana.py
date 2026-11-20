@@ -54,7 +54,7 @@ class FakeResponse:
 
 @pytest.fixture
 def fake_gamebanana(monkeypatch, tmp_path):
-    from src.gui.backend import gamebanana_bridge
+    from src.gui.bridges import gamebanana_bridge
 
     routes = {}
     requested_urls = []
@@ -76,7 +76,7 @@ def fake_gamebanana(monkeypatch, tmp_path):
 
 @pytest.fixture
 def gamebanana(qapp, sandbox, fake_gamebanana):
-    from src.gui.backend.gamebanana_bridge import GameBananaBridge
+    from src.gui.bridges.gamebanana_bridge import GameBananaBridge
 
     bridge = GameBananaBridge()
     yield bridge

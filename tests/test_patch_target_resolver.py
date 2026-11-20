@@ -2,9 +2,8 @@ import pytest
 
 from helpers import build_bnk, build_pck, make_game_install, make_wem
 from overlay_builders import bank, bnk_replacement, sound, wem_replacement, write_persist_manifest
-from src.mods.persistent_originals import locate_pck_paths
-from src.wwise.override_pck_patcher import patch_override_pcks
-from src.wwise.patch_target_resolver import (
+from src.mods.override_pck_patcher import patch_override_pcks
+from src.mods.patch_target_resolver import (
     add_streamed_duplicates,
     canonicalize_pck_keys,
     find_patch_pck_sources,
@@ -14,6 +13,7 @@ from src.wwise.patch_target_resolver import (
     soundbank_bnk_ids,
     streamed_wem_pcks,
 )
+from src.mods.persistent_originals import locate_pck_paths
 
 GAME_LAYOUTS = [
     pytest.param("zzz", "Full/SoundBank_SFX_1.pck", "Full/Streamed_SFX_1.pck", "Full/Patch.pck", id="zzz-sfx"),

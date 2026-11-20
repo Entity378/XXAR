@@ -4,14 +4,14 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QCoreApplication, QTranslator
 
-from src.gui.translation_manager import TranslationManager
+from src.gui.bridges.translation_manager import TranslationManager
 
-TRANSLATIONS_DIR = Path(__file__).resolve().parent.parent / "src" / "gui" / "translations"
+TRANSLATIONS_DIR = Path(__file__).resolve().parent.parent / "src" / "gui" / "qml" / "translations"
 SUPPORTED_CODES = [language["code"] for language in TranslationManager.SUPPORTED_LANGUAGES]
 
 
 def parse_ts(language_code):
-    return ElementTree.parse(TRANSLATIONS_DIR / f"zzar_{language_code}.ts").getroot()
+    return ElementTree.parse(TRANSLATIONS_DIR / f"xxar_{language_code}.ts").getroot()
 
 
 def iter_messages(ts_root):
@@ -29,12 +29,12 @@ def test_supported_languages_are_unique_and_start_with_english():
 
 @pytest.mark.parametrize("language_code", SUPPORTED_CODES)
 def test_every_supported_language_ships_source_and_compiled_files(language_code):
-    assert (TRANSLATIONS_DIR / f"zzar_{language_code}.ts").is_file()
-    assert (TRANSLATIONS_DIR / f"zzar_{language_code}.qm").is_file()
+    assert (TRANSLATIONS_DIR / f"xxar_{language_code}.ts").is_file()
+    assert (TRANSLATIONS_DIR / f"xxar_{language_code}.qm").is_file()
 
 
 def test_every_translation_file_belongs_to_a_supported_language():
-    shipped_codes = {path.stem.removeprefix("zzar_") for path in TRANSLATIONS_DIR.glob("zzar_*.*") if path.suffix in (".ts", ".qm")}
+    shipped_codes = {path.stem.removeprefix("xxar_") for path in TRANSLATIONS_DIR.glob("xxar_*.*") if path.suffix in (".ts", ".qm")}
     assert shipped_codes == set(SUPPORTED_CODES)
 
 
@@ -64,7 +64,7 @@ def test_finished_translations_are_not_empty(language_code):
 @pytest.mark.parametrize("language_code", SUPPORTED_CODES)
 def test_compiled_qm_matches_its_ts_source(qapp, language_code):
     translator = QTranslator()
-    assert translator.load(str(TRANSLATIONS_DIR / f"zzar_{language_code}.qm"))
+    assert translator.load(str(TRANSLATIONS_DIR / f"xxar_{language_code}.qm"))
     QCoreApplication.installTranslator(translator)
     try:
         stale_sources = [

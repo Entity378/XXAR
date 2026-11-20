@@ -4,7 +4,7 @@ from collections import Counter
 import pytest
 
 from real_game.real_game_helpers import GAME_IDS, audio_pcks, by_size, installed_game
-from src.core.game_registry import get_game
+from src.games.game_registry import get_game
 from src.mods.persistent_originals import _ground_truth, _parse_hash_sidecar, load_manifest_md5s
 
 pytestmark = pytest.mark.real_game

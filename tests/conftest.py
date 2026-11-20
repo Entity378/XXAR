@@ -42,9 +42,9 @@ def pytest_sessionfinish(session, exitstatus):
 
 @pytest.fixture(autouse=True)
 def isolated_user_dirs(tmp_path, monkeypatch):
-    from src.core import config_manager
-    import src.core.app_config as app_config
-    from src.core.game_registry import DEFAULT_GAME_ID
+    from src.settings import config_manager
+    import src.games.app_config as app_config
+    from src.games.game_registry import DEFAULT_GAME_ID
 
     roaming = tmp_path / "user" / "Roaming"
     local = tmp_path / "user" / "Local"
@@ -61,7 +61,7 @@ def isolated_user_dirs(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def isolated_app_temp_dir(tmp_path, monkeypatch):
     # Source runs put the app temp dir inside the repo, so every module holding get_temp_dir gets a tmp one.
-    from src.core import paths
+    from src.system import paths
 
     app_temp_dir = tmp_path / "app_temp"
 
@@ -78,7 +78,7 @@ def isolated_app_temp_dir(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def no_native_dialogs(monkeypatch):
-    from src.gui.utils.native_dialogs import NativeDialogs
+    from src.gui.native_dialogs import NativeDialogs
 
     def refuse_dialog(*args, **kwargs):
         raise AssertionError("a test tried to open a native file dialog")
@@ -89,7 +89,7 @@ def no_native_dialogs(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def empty_original_id_index_cache():
-    from src.wwise.original_id_index import clear_cache
+    from src.mods.original_id_index import clear_cache
 
     clear_cache()
     yield
@@ -128,7 +128,7 @@ def real_game_audio_dirs():
         pytest.skip("set XXAR_REAL_GAME_TESTS=1 to read the installed games")
     if not REAL_SETTINGS_FILE.exists():
         pytest.skip(f"no XXAR settings at {REAL_SETTINGS_FILE}")
-    from src.core.game_registry import get_audio_settings_keys, get_supported_game_ids
+    from src.games.game_registry import get_audio_settings_keys, get_supported_game_ids
 
     real_settings = json.loads(REAL_SETTINGS_FILE.read_text(encoding="utf-8"))
     audio_dirs = {}

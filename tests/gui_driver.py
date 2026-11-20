@@ -96,7 +96,7 @@ def pump_until(predicate, timeout):
 
 
 def live_workers():
-    from src.gui.backend import base_worker
+    from src.gui.bridges import base_worker
 
     workers = []
     for ref in list(base_worker._registries):
@@ -109,7 +109,7 @@ def live_workers():
 
 
 def run_scenario(application):
-    from src.gui.backend.base_worker import game_lock_holder
+    from src.gui.bridges.base_worker import game_lock_holder
 
     root = application.root
     report["root_window"] = {
@@ -151,7 +151,7 @@ def main():
     block_network()
 
     # In source mode the app's temp dir sits in the repo; the smoke test keeps it inside the throwaway root.
-    import src.core.paths as paths
+    import src.system.paths as paths
     paths._PROJECT_ROOT = Path(os.environ["XXAR_SMOKE_PROJECT_ROOT"])
 
     def abort_hung_run():
@@ -164,11 +164,11 @@ def main():
     watchdog.start()
 
     import XXAR
-    import src.gui.main_qml as main_qml
+    import src.gui.application as application_module
     from PyQt6.QtQml import QQmlApplicationEngine
     from PyQt6.QtWidgets import QApplication
 
-    # main_qml forces the Windows platform plugin on import; the smoke test must stay offscreen.
+    # application.py forces the Windows platform plugin on import; the smoke test must stay offscreen.
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
     install_message_handler()
 
@@ -177,18 +177,18 @@ def main():
             super().__init__(*args, **kwargs)
             self.warnings.connect(lambda errors: report["engine_warnings"].extend(error.toString() for error in errors))
 
-    main_qml.QQmlApplicationEngine = RecordingEngine
+    application_module.QQmlApplicationEngine = RecordingEngine
     application = XXAR.Application(version=XXAR.__version__)
     real_exec = QApplication.exec
 
     def scripted_exec(qt_app):
         from PyQt6.QtCore import QTimer
-        from src.gui.backend.base_worker import game_lock_holder
+        from src.gui.bridges.base_worker import game_lock_holder
 
         snapshot = []
 
         def scenario():
-            from src.gui.backend.base_worker import FunctionWorker
+            from src.gui.bridges.base_worker import FunctionWorker
 
             try:
                 run_scenario(application)

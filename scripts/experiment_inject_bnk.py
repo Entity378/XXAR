@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from src.wwise.override_pck_patcher import BACKUP_SUFFIX, _null_bnk_ids_in_file_table
+from src.mods.override_pck_patcher import BACKUP_SUFFIX, _null_bnk_ids_in_file_table
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
 

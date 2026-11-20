@@ -18,7 +18,7 @@ QML_ERROR_PATTERNS = ("TypeError", "ReferenceError", "is not a type", "Binding l
 
 
 def smoke_settings(installs):
-    from src.core.game_registry import get_audio_settings_keys
+    from src.games.game_registry import get_audio_settings_keys
 
     settings = {
         "selected_game": "zzz",
@@ -58,7 +58,7 @@ def smoke_env(root):
 
 
 def install_enabled_mod(root, env):
-    from src.core import config_manager
+    from src.settings import config_manager
     from src.mods.package_manager import ModPackageManager
 
     package = write_mod_package(root / "packages" / "Smoke Mod.zzar", "Smoke Mod", {STREAMED_PCK: {21: make_wem(3, 256)}})
@@ -172,7 +172,7 @@ def test_game_switch_never_loads_a_missing_logo(smoke_report):
 
 
 def test_the_logo_follows_every_game_switch(smoke_report):
-    from src.core.game_registry import get_game
+    from src.games.game_registry import get_game
 
     for entry in smoke_report["visited"]:
         game = get_game(entry["game"])

@@ -5,8 +5,8 @@ import pytest
 from helpers import build_pck, make_game_install, make_wem
 from overlay_builders import bank, bnk_replacement, sound, wem_replacement, write_persist_manifest
 from src.mods.mod_relinker import GameAudioIndex, relink_metadata, relink_replacements, relink_tracker
-from src.mods.persistent_manager import PersistentModManager
-from src.wwise.override_pck_patcher import patch_override_pcks
+from src.mods.mod_tracker import PersistentModManager
+from src.mods.override_pck_patcher import patch_override_pcks
 
 ENGLISH = {1: "english"}
 

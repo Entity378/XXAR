@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-TRANSLATIONS_DIR = Path(__file__).parent.parent / "src" / "gui" / "translations"
+TRANSLATIONS_DIR = Path(__file__).parent.parent / "src" / "gui" / "qml" / "translations"
 
 def find_lrelease():
     import shutil

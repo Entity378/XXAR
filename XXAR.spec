@@ -26,9 +26,6 @@ def bundled_resources(source='src/resources', destination='resources'):
 
 added_files = [
     ('src/gui/qml', 'src/gui/qml'),
-    ('src/gui/assets', 'src/gui/assets'),
-    ('src/gui/components', 'src/gui/components'),
-    ('src/gui/translations', 'src/gui/translations'),
     *bundled_resources(),
     ('setup_wwise.py', '.'),
     ('setup_windows_audio_tools.py', '.'),
@@ -138,14 +135,14 @@ a = Analysis(
     binaries=extra_binaries,
     datas=added_files,
     hiddenimports=[
-        'src.gui.main_qml',
-        'src.gui.backend.audio_browser_bridge',
-        'src.gui.backend.audio_conversion_bridge',
-        'src.gui.backend.import_worker',
-        'src.gui.backend.mod_manager_bridge',
-        'src.gui.utils.native_dialogs',
-        'src.gui.backend.gamebanana_bridge',
-        'src.gui.backend.update_manager_bridge',
+        'src.gui.application',
+        'src.gui.bridges.audio_browser_bridge',
+        'src.gui.bridges.audio_conversion_bridge',
+        'src.gui.bridges.import_worker',
+        'src.gui.bridges.mod_manager_bridge',
+        'src.gui.native_dialogs',
+        'src.gui.bridges.gamebanana_bridge',
+        'src.gui.bridges.update_manager_bridge',
         'PIL',
         'PIL.Image',
         'PyQt6.QtMultimedia',
@@ -197,7 +194,7 @@ if not sys.platform.startswith('win'):
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
-icon_file = 'src/gui/assets/XXAR/XXAR-Logo2.ico' if sys.platform.startswith('win') else None
+icon_file = 'src/gui/qml/assets/XXAR/XXAR-Logo2.ico' if sys.platform.startswith('win') else None
 
 # Without a VERSIONINFO resource the exe shows no publisher or version anywhere in Windows.
 # Generated from APP_VERSION so a release bump stays a single-file edit.
@@ -205,7 +202,7 @@ version_file = None
 if sys.platform.startswith('win'):
     import re
 
-    with open('src/core/app_config.py', encoding='utf-8') as fh:
+    with open('src/games/app_config.py', encoding='utf-8') as fh:
         app_version = re.search(r'^APP_VERSION\s*=\s*"([^"]+)"', fh.read(), re.M).group(1)
     numeric_version = re.match(r'\d+(?:\.\d+)*', app_version).group(0)
     version_quad = tuple((list(map(int, numeric_version.split('.'))) + [0, 0, 0, 0])[:4])

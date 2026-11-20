@@ -5,8 +5,8 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from src.core.config_manager import get_settings_file
-from src.core.game_registry import build_audio_paths, get_audio_settings_keys, get_game
+from src.games.game_registry import build_audio_paths, get_audio_settings_keys, get_game
+from src.settings.config_manager import get_settings_file
 
 
 def make_wem(seed, payload_size=64):

@@ -16,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.wwise import hirc_patcher as hp
-from src.wwise.bnk_handler import BNKFile
+from src.wwise.bnk_file import BNKFile
 from src.wwise.pck_indexer import PCKIndexer
 
 HIRC_TYPE_MUSIC_TRACK = 0x0B

@@ -36,7 +36,7 @@ class FakeConverter:
 
 @pytest.fixture
 def conversion(qapp, monkeypatch):
-    from src.gui.backend import audio_conversion_bridge
+    from src.gui.bridges import audio_conversion_bridge
 
     FakeConverter.calls = []
     FakeConverter.failure = None
@@ -137,7 +137,7 @@ def test_a_second_conversion_is_refused_while_one_runs(conversion, tmp_path):
 
 @pytest.fixture
 def theme(qapp):
-    from src.gui.backend.ui_theme_bridge import UIThemeBridge
+    from src.gui.bridges.ui_theme_bridge import UIThemeBridge
 
     return UIThemeBridge("zzz")
 
@@ -147,7 +147,7 @@ def theme_properties(bridge):
 
 
 def test_theme_starts_on_the_requested_game(qapp):
-    from src.gui.backend.ui_theme_bridge import UIThemeBridge
+    from src.gui.bridges.ui_theme_bridge import UIThemeBridge
 
     assert theme_properties(UIThemeBridge("hsr")) == ("hsr", "#3f9ec3", "#62b8d8", "#2d7a99")
 

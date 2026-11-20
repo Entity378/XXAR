@@ -7,8 +7,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.wwise.bnk_file import BNKFile
 from src.wwise.pck_indexer import PCKIndexer
-from src.wwise.bnk_handler import BNKFile
 
 
 def extract_patch_pck(pck_path, output_dir):

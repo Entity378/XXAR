@@ -84,7 +84,7 @@ def read_pck_wem(pck_path, wem_id, file_type="wem", lang_id=0):
 
 
 def game_lock_free():
-    from src.gui.backend.base_worker import game_lock_holder, game_write_state
+    from src.gui.bridges.base_worker import game_lock_holder, game_write_state
 
     return game_lock_holder(skip_current_thread=False) is None and not game_write_state().busy
 
@@ -92,7 +92,7 @@ def game_lock_free():
 @contextmanager
 def holding_game_lock():
     # Another registry holds the game lock, the way a write started elsewhere in the app would.
-    from src.gui.backend.base_worker import FunctionWorker, WorkerRegistry, game_write_state
+    from src.gui.bridges.base_worker import FunctionWorker, WorkerRegistry, game_write_state
 
     release = threading.Event()
     registry = WorkerRegistry("test_game_lock")
@@ -107,8 +107,8 @@ def holding_game_lock():
 
 def sandbox_app_environment(monkeypatch):
     # Every native dialog a slot could open answers from dialog_answers instead of showing a window.
-    import src.core.paths as paths
-    from src.gui.utils.native_dialogs import NativeDialogs
+    import src.system.paths as paths
+    from src.gui.native_dialogs import NativeDialogs
 
     answers = {"open_file": "", "open_files": [], "save_file": "", "directory": ""}
     monkeypatch.setattr(NativeDialogs, "get_open_file", staticmethod(lambda *args, **kwargs: answers["open_file"]))

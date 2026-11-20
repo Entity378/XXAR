@@ -6,10 +6,11 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
-from src.core.config_manager import get_tools_dir
-from src.core.paths import get_temp_dir
-from src.core.subprocess_utils import IS_WINDOWS
-from src.core.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
+from src.settings.config_manager import get_tools_dir
+from src.system.localization import localized
+from src.system.paths import get_temp_dir
+from src.system.subprocess_utils import IS_WINDOWS
+from src.system.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
 
 if not IS_WINDOWS:
     from PyQt6.QtCore import QUrl
@@ -203,14 +204,14 @@ class AudioPlayer(QObject):
                     if wav_path.exists() and wav_path != cached_wav:
                         wav_path.unlink()
                 else:
-                    raise FileNotFoundError(f"WAV conversion failed: {wav_path}")
+                    raise FileNotFoundError(localized("WAV conversion failed: %1", wav_path))
 
             self.current_file = cache_key
 
             if IS_WINDOWS:
                 if not self._ffplay_path:
                     raise RuntimeError(
-                        "ffplay not found. Please install the audio tools from the Settings page."
+                        localized("ffplay not found. Please install the audio tools from the Settings page.")
                     )
                 self._stop_ffplay()
 
@@ -233,7 +234,7 @@ class AudioPlayer(QObject):
         self.current_file = None
         if IS_WINDOWS:
             if not self._ffplay_path:
-                raise RuntimeError("ffplay not found. Please install the audio tools from the Settings page.")
+                raise RuntimeError(localized("ffplay not found. Please install the audio tools from the Settings page."))
             self._stop_ffplay()
             self._current_wav_path = url_str
             self._duration_ms = 0

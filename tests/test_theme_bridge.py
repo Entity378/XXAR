@@ -1,8 +1,8 @@
 import pytest
 
-import src.core.app_config as app_config
-from src.core.game_registry import get_supported_game_ids
-from src.gui.backend.ui_theme_bridge import UIThemeBridge
+import src.games.app_config as app_config
+from src.games.game_registry import get_supported_game_ids
+from src.gui.bridges.ui_theme_bridge import UIThemeBridge
 from helpers import record_signal
 
 GAME_IDS = list(get_supported_game_ids())

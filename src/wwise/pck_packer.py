@@ -5,8 +5,8 @@ from io import BytesIO
 from math import ceil
 from pathlib import Path
 
-from src.core.logger import get_logger
-from src.wwise.bnk_handler import BNKFile
+from src.system.logger import get_logger
+from src.wwise.bnk_file import BNKFile
 from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)

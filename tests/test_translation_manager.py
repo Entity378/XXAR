@@ -5,10 +5,10 @@ import pytest
 from PyQt6.QtCore import QCoreApplication, QTranslator
 from PyQt6.QtQml import QQmlComponent, QQmlEngine
 
-from src.gui.translation_manager import TranslationManager
+from src.gui.bridges.translation_manager import TranslationManager
 from helpers import record_signal
 
-TRANSLATIONS_DIR = Path(__file__).resolve().parent.parent / "src" / "gui" / "translations"
+TRANSLATIONS_DIR = Path(__file__).resolve().parent.parent / "src" / "gui" / "qml" / "translations"
 pytestmark = pytest.mark.gui
 
 LABEL_QML = b"""
@@ -18,7 +18,7 @@ QtObject { property string label: qsTranslate("Application", "Search") }
 
 
 def finished_messages(language_code):
-    ts_root = ElementTree.parse(TRANSLATIONS_DIR / f"zzar_{language_code}.ts").getroot()
+    ts_root = ElementTree.parse(TRANSLATIONS_DIR / f"xxar_{language_code}.ts").getroot()
     for context in ts_root.iter("context"):
         context_name = context.findtext("name")
         for message in context.iter("message"):
@@ -88,7 +88,7 @@ def test_same_language_is_a_noop(translation_manager):
     assert language_changes == []
 
 
-@pytest.mark.parametrize("unknown_code", ["xx", "", "../zzar_es"])
+@pytest.mark.parametrize("unknown_code", ["xx", "", "../xxar_es"])
 def test_unknown_language_is_rejected(translation_manager, unknown_code):
     language_changes = record_signal(translation_manager.languageChanged)
     translation_manager.changeLanguage(unknown_code)
@@ -110,7 +110,7 @@ def write_ts(directory, language_code, translation_attributes):
         for index, attributes in enumerate(translation_attributes)
     )
     ts_text = f'<?xml version="1.0" encoding="utf-8"?><TS version="2.1" language="{language_code}"><context><name>Application</name>{messages}</context></TS>'
-    (directory / f"zzar_{language_code}.ts").write_text(ts_text, encoding="utf-8")
+    (directory / f"xxar_{language_code}.ts").write_text(ts_text, encoding="utf-8")
 
 
 def test_is_incomplete_follows_unfinished_markers(translation_manager, tmp_path):
@@ -124,11 +124,11 @@ def test_is_incomplete_follows_unfinished_markers(translation_manager, tmp_path)
 
 
 def test_shipped_japanese_translation_is_flagged_incomplete(translation_manager):
-    has_unfinished = 'type="unfinished"' in (TRANSLATIONS_DIR / "zzar_ja.ts").read_text(encoding="utf-8")
+    has_unfinished = 'type="unfinished"' in (TRANSLATIONS_DIR / "xxar_ja.ts").read_text(encoding="utf-8")
     assert translation_manager.isIncomplete("ja") is has_unfinished
 
 
 def test_compiled_translator_file_loads_directly():
     translator = QTranslator()
-    assert translator.load(str(TRANSLATIONS_DIR / "zzar_es.qm"))
+    assert translator.load(str(TRANSLATIONS_DIR / "xxar_es.qm"))
     assert translator.language() == "es_ES"

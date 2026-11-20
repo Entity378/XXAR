@@ -39,7 +39,7 @@ def sandbox(monkeypatch):
 
 @pytest.fixture
 def browser(qapp, sandbox):
-    from src.gui.backend.audio_browser_bridge import AudioBrowserBridge
+    from src.gui.bridges.audio_browser_bridge import AudioBrowserBridge
 
     bridge = AudioBrowserBridge()
     yield bridge
@@ -329,7 +329,7 @@ def test_write_slots_refuse_while_another_write_holds_the_game_lock(staged_brows
 
 
 def test_game_switch_reloads_the_browser_for_the_new_game(staged_browser, tmp_path):
-    import src.core.app_config as app_config
+    import src.games.app_config as app_config
 
     genshin = make_genshin_install(tmp_path / "games")
     configure_game_in_settings(genshin)

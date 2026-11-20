@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from src.core.app_config import APP_VERSION
-from src.core.config_manager import get_updates_dir
-from src.gui.backend import update_manager_bridge
-from src.gui.backend.update_manager_bridge import UpdateCheckWorker, UpdateDownloadWorker, UpdateManagerBridge
+from src.games.app_config import APP_VERSION
+from src.gui.bridges import update_manager_bridge
+from src.gui.bridges.update_manager_bridge import UpdateCheckWorker, UpdateDownloadWorker, UpdateManagerBridge
+from src.settings.config_manager import get_updates_dir
 from helpers import read_settings, record_signal, wait_until, write_settings
 
 RELEASE_NOTES = "Fixed things."

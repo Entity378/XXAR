@@ -47,7 +47,7 @@ flatpak build-bundle repo \
 ```
 
 The resulting `XXAR-linux-x86_64.flatpak` is the file the auto-updater looks
-for in GitHub releases (see `src/gui/backend/update_manager_bridge.py`).
+for in GitHub releases (see `src/gui/bridges/update_manager_bridge.py`).
 
 ## Auto-update
 

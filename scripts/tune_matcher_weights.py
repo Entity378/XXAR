@@ -34,11 +34,11 @@ sys.path.insert(0, str(REPO_ROOT))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
 from src.audio import constellation
+from src.audio.constellation_index import ConstellationIndex
 from src.audio.converter import AudioConverter
+from src.audio.fingerprint_database import FingerprintDatabase
 from src.audio.matcher import AudioMatcher, DEFAULT_WEIGHTS
-from src.data.constellation_index import ConstellationIndex
-from src.data.fingerprint_database import FingerprintDatabase
-from src.core.config_manager import (
+from src.settings.config_manager import (
     get_game_constellation_index_file,
     get_game_fingerprint_database_file,
 )

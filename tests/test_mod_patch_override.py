@@ -20,8 +20,8 @@ from mod_builders import (
     pck_entries,
     run_apply,
 )
-from src.core.config_manager import get_game_state_dir
-from src.wwise import patch_backup
+from src.mods import patch_backup
+from src.settings.config_manager import get_game_state_dir
 from src.wwise.pck_indexer import PCKIndexer
 
 PATCH_ONLY_WEM_ID = 130001

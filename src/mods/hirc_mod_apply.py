@@ -7,10 +7,11 @@ import tempfile
 from collections import defaultdict
 from pathlib import Path
 
-from src.core.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
-from src.core.logger import get_logger
+from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
 from src.mods.persistent_originals import locate_pck_paths
-from src.wwise.hirc_music import apply_playlist_patches_to_bnk, apply_track_patches_to_bnk
+from src.system.localization import localized
+from src.system.logger import get_logger
+from src.wwise.legacy_music_patches import apply_playlist_patches_to_bnk, apply_track_patches_to_bnk
 from src.wwise.music_bank import apply_object_patches
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
@@ -186,5 +187,5 @@ def apply_hirc_patches(track_patches, playlist_patches, streaming_root, persiste
     if unresolved_bnk_ids:
         logger.warning(f"[HIRC mod] bnk(s) not found in any pck, skipped: {sorted(unresolved_bnk_ids)}")
     if status_cb and apply_summary["patched_files"]:
-        status_cb(f"HIRC patches applied in {apply_summary['patched_files']} bank file(s).")
+        status_cb(localized("HIRC patches applied in %1 bank file(s).", apply_summary['patched_files']))
     return apply_summary

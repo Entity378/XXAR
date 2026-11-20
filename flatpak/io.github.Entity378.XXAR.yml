@@ -143,10 +143,10 @@ modules:
         path: io.github.Entity378.XXAR.desktop
 
       - type: file
-        path: ../src/gui/assets/XXAR/XXAR-Logo2-256.png
+        path: ../src/gui/qml/assets/XXAR/XXAR-Logo2-256.png
 
       - type: file
-        path: ../src/gui/assets/XXAR/XXAR-Logo2-512.png
+        path: ../src/gui/qml/assets/XXAR/XXAR-Logo2-512.png
 
       - type: file
         path: io.github.Entity378.XXAR.metainfo.xml

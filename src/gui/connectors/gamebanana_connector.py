@@ -1,11 +1,11 @@
 import os
 import subprocess
 
-from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
+from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt
 
-from src.core.app_config import APP_NAME
-from src.core.logger import get_logger
-from src.core.subprocess_utils import IS_WINDOWS
+from src.games.app_config import APP_NAME
+from src.system.logger import get_logger
+from src.system.subprocess_utils import IS_WINDOWS
 
 logger = get_logger(__name__)
 
@@ -120,8 +120,8 @@ class GameBananaConnector:
         QMetaObject.invokeMethod(
             self.root, "showConfirmDialog",
             Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", "Download Complete"),
-            Q_ARG("QVariant", f"Saved to:\n{file_path}\n\nOpen containing folder?"),
+            Q_ARG("QVariant", QCoreApplication.translate("Application", "Download Complete")),
+            Q_ARG("QVariant", QCoreApplication.translate("Application", "Saved to:\n%1\n\nOpen containing folder?").replace("%1", str(file_path))),
             Q_ARG("QVariant", "open_non_native_folder"),
             Q_ARG("QVariant", "")
         )

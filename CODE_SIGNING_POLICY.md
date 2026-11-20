@@ -9,7 +9,7 @@
 | `XXAR.exe` | Application executable, inside the installer payload and the portable archive |
 | `XXAR-windows-x64.zip` | Portable archive, containing the same executables |
 
-All binaries carry `ProductName`, `ProductVersion` and `FileVersion` version resources, generated at build time from `APP_VERSION` in [src/core/app_config.py](src/core/app_config.py).
+All binaries carry `ProductName`, `ProductVersion` and `FileVersion` version resources, generated at build time from `APP_VERSION` in [src/games/app_config.py](src/games/app_config.py).
 
 ## Build process
 

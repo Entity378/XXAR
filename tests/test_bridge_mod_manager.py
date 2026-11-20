@@ -29,7 +29,7 @@ def zzz_install(tmp_path):
 
 @pytest.fixture
 def bridge(qapp, zzz_install, sandbox):
-    from src.gui.backend.mod_manager_bridge import ModManagerBridge
+    from src.gui.bridges.mod_manager_bridge import ModManagerBridge
 
     mod_manager = ModManagerBridge()
     yield mod_manager
@@ -190,7 +190,7 @@ def test_clear_mods_removes_the_overlay_but_keeps_mods_enabled(bridge, tmp_path,
 
 
 def test_apply_with_no_game_directory_reports_it(qapp, sandbox):
-    from src.gui.backend.mod_manager_bridge import ModManagerBridge
+    from src.gui.bridges.mod_manager_bridge import ModManagerBridge
 
     bridge = ModManagerBridge()
     errors = record_signal(bridge.errorOccurred)

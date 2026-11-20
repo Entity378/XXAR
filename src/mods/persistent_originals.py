@@ -6,12 +6,13 @@ import json
 import shutil
 from pathlib import Path
 
-from src.core.config_manager import get_game_state_dir
-from src.core.fs_errors import exists_or_raise
-from src.core.game_registry import get_game
-from src.core.logger import get_logger
-from src.wwise.override_pck_patcher import restore_override_pck_backups
-from src.wwise.patch_target_resolver import plain_wem_id
+from src.games.game_registry import get_game
+from src.mods.override_pck_patcher import restore_override_pck_backups
+from src.mods.patch_target_resolver import plain_wem_id
+from src.settings.config_manager import get_game_state_dir
+from src.system.filesystem_errors import exists_or_raise
+from src.system.localization import localized
+from src.system.logger import get_logger
 from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
@@ -360,7 +361,7 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
                 if not s_path.is_file():
                     stats["orphan"] += 1
                     if progress_cb:
-                        progress_cb(f"Warning: no original for modded {rel}")
+                        progress_cb(localized("Warning: no original for modded %1", rel))
                 continue
             try:
                 if not s_path.is_file():
@@ -369,7 +370,7 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
                     stats["promoted"] += 1
                     logger.info(f"[Persistent Originals] Promoted {rel} into StreamingAssets")
                     if progress_cb:
-                        progress_cb(f"Secured original: {rel}")
+                        progress_cb(localized("Secured original: %1", rel))
                 else:
                     s_st = s_path.stat()
                     if (s_st.st_size != st.st_size
@@ -389,7 +390,7 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
             if not s_path.is_file():
                 stats["orphan"] += 1
                 if progress_cb:
-                    progress_cb(f"Warning: no original for modded {rel}")
+                    progress_cb(localized("Warning: no original for modded %1", rel))
             continue
         if manifest:
             # A non-empty manifest lists every original under this root: an unlisted pck is not game data.
@@ -406,7 +407,7 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
                 stats["promoted"] += 1
                 logger.info(f"[Persistent Originals] Promoted {rel} into StreamingAssets (no ground truth)")
                 if progress_cb:
-                    progress_cb(f"Secured original: {rel}")
+                    progress_cb(localized("Secured original: %1", rel))
             except Exception as e:
                 keep.add(rel)
                 logger.error(f"[Persistent Originals] Failed to promote {rel}: {e}")

@@ -7,8 +7,8 @@ from scipy.io import wavfile
 from real_game.real_game_helpers import GAME_IDS, audio_pcks, game_pck_index, installed_game, read_entries, smallest_pck
 from src.audio import constellation
 from src.audio.matcher import AudioMatcher
-from src.core.game_registry import get_game
-from src.gui.backend.audio_games.base_handler import BaseBrowserHandler
+from src.games.base_browser_handler import BaseBrowserHandler
+from src.games.game_registry import get_game
 
 pytestmark = [pytest.mark.real_game, pytest.mark.tools]
 

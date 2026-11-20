@@ -27,8 +27,8 @@ from mod_builders import (
     run_apply,
     snapshot_files,
 )
-from src.core.config_manager import get_game_mod_tracker_file
 from src.mods.package_manager import ModApplicationError
+from src.settings.config_manager import get_game_mod_tracker_file
 
 ALIAS_FIRST_WEM_ID = 300001
 ALIAS_SECOND_WEM_ID = 300002

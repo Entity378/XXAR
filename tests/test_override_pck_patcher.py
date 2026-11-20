@@ -2,8 +2,8 @@ import pytest
 
 from helpers import build_pck, make_game_install, make_wem
 from overlay_builders import bank, bnk_replacement, sound, wem_replacement, with_bank_ids_zeroed, write_persist_manifest
-from src.wwise import patch_backup
-from src.wwise.override_pck_patcher import patch_override_pcks, restore_override_pck_backups
+from src.mods import patch_backup
+from src.mods.override_pck_patcher import patch_override_pcks, restore_override_pck_backups
 
 SFX_OVERRIDE_PCK = build_pck(
     banks=[bank(100, {1001: make_wem(1), 1002: make_wem(2)}), bank(200, {2001: make_wem(3)})],

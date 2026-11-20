@@ -9,13 +9,18 @@ from pathlib import Path
 
 from ffmpeg_normalize import FFmpegNormalize
 
-from src.audio.wwise_wrapper import WwiseConsole
-from src.core.config_manager import get_tools_dir
-from src.core.logger import get_logger
-from src.core.subprocess_utils import IS_WINDOWS
-from src.core.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
+from src.audio.wwise_console import WwiseConsole
+from src.settings.config_manager import get_tools_dir
+from src.system.localization import translatable
+from src.system.localization import localized
+from src.system.logger import get_logger
+from src.system.subprocess_utils import IS_WINDOWS
+from src.system.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
 
 logger = get_logger(__name__)
+
+# Raised in English because callers recognize it by its text, and translated where it is shown.
+WWISE_MISSING_MESSAGE = translatable("Wwise is not installed.\n\nPlease install Wwise from the Settings page to convert WAV files to WEM format.")
 
 # Loudness normalization never pushes the true peak above this.
 TRUE_PEAK_CEILING_DBTP = -1.5
@@ -50,10 +55,7 @@ class AudioConverter:
                 return None
 
             raise RuntimeError(
-                "FFmpeg not found! Install it via your package manager:\n"
-                "  Arch:          sudo pacman -S ffmpeg\n"
-                "  Ubuntu/Debian: sudo apt install ffmpeg\n"
-                "  Fedora:        sudo dnf install ffmpeg"
+                localized("FFmpeg not found! Install it via your package manager:\n  Arch:          sudo pacman -S ffmpeg\n  Ubuntu/Debian: sudo apt install ffmpeg\n  Fedora:        sudo dnf install ffmpeg")
             )
         return ffmpeg
 
@@ -84,15 +86,11 @@ class AudioConverter:
         if not self.vgmstream_path and not self.ffmpeg_path:
             if IS_WINDOWS:
                 raise RuntimeError(
-                    "Audio conversion tools not found.\n\n"
-                    "Please install FFmpeg and vgmstream from the Settings page."
+                    localized("Audio conversion tools not found.\n\nPlease install FFmpeg and vgmstream from the Settings page.")
                 )
             else:
                 raise RuntimeError(
-                    "Audio conversion tools not found.\n\n"
-                    "Please install vgmstream-cli and ffmpeg:\n"
-                    "  Arch Linux: sudo pacman -S vgmstream ffmpeg\n"
-                    "  Ubuntu/Debian: sudo apt install vgmstream-cli ffmpeg"
+                    localized("Audio conversion tools not found.\n\nPlease install vgmstream-cli and ffmpeg:\n  Arch Linux: sudo pacman -S vgmstream ffmpeg\n  Ubuntu/Debian: sudo apt install vgmstream-cli ffmpeg")
                 )
 
         if self.vgmstream_path:
@@ -124,19 +122,11 @@ class AudioConverter:
 
         if IS_WINDOWS:
             raise RuntimeError(
-                f"\n=== Failed to convert {wem_file.name} ===\n"
-                f"WEM files require vgmstream-cli for conversion.\n\n"
-                f"Please install the audio tools from the Settings page.\n"
+                localized("\n=== Failed to convert %1 ===\nWEM files require vgmstream-cli for conversion.\n\nPlease install the audio tools from the Settings page.\n", wem_file.name)
             )
         else:
             raise RuntimeError(
-                f"\n=== Failed to convert {wem_file.name} ===\n"
-                f"WEM files use a custom Wwise audio format that requires vgmstream-cli.\n\n"
-                f"Install vgmstream-cli:\n"
-                f"  Arch Linux (AUR): yay -S vgmstream-cli-bin\n"
-                f"  Ubuntu/Debian:    sudo apt install vgmstream-cli\n"
-                f"  Or build from:    https://github.com/vgmstream/vgmstream\n\n"
-                f"FFmpeg cannot decode this WEM file format.\n"
+                localized("\n=== Failed to convert %1 ===\nWEM files use a custom Wwise audio format that requires vgmstream-cli.\n\nInstall vgmstream-cli:\n  Arch Linux (AUR): yay -S vgmstream-cli-bin\n  Ubuntu/Debian:    sudo apt install vgmstream-cli\n  Or build from:    https://github.com/vgmstream/vgmstream\n\nFFmpeg cannot decode this WEM file format.\n", wem_file.name)
             )
 
     def _reachable_lufs(self, input_file, target_lufs):
@@ -168,15 +158,11 @@ class AudioConverter:
         if not self.ffmpeg_path:
             if IS_WINDOWS:
                 raise RuntimeError(
-                    "FFmpeg not found.\n\n"
-                    "Please install the audio tools from the Settings page."
+                    localized("FFmpeg not found.\n\nPlease install the audio tools from the Settings page.")
                 )
             else:
                 raise RuntimeError(
-                    "FFmpeg not found.\n\n"
-                    "Please install ffmpeg:\n"
-                    "  Arch Linux: sudo pacman -S ffmpeg\n"
-                    "  Ubuntu/Debian: sudo apt install ffmpeg"
+                    localized("FFmpeg not found.\n\nPlease install ffmpeg:\n  Arch Linux: sudo pacman -S ffmpeg\n  Ubuntu/Debian: sudo apt install ffmpeg")
                 )
 
         input_file = Path(input_file)
@@ -225,7 +211,7 @@ class AudioConverter:
                     # Extract the last meaningful line from ffmpeg stderr
                     lines = [l for l in stderr_msg.splitlines() if l.strip()]
                     short_reason = lines[-1] if lines else "unknown error"
-                    raise RuntimeError(f"FFmpeg failed to convert {input_file.name}: {short_reason}")
+                    raise RuntimeError(localized("FFmpeg failed to convert %1: %2", input_file.name, short_reason))
 
             norm_msg = f" (normalized to {normalize_lufs} LUFS)" if normalize else ""
             logger.info(f"Converted: {input_file.name} -> {output_file.name}{norm_msg}")
@@ -241,18 +227,12 @@ class AudioConverter:
         wav_file = Path(wav_file)
 
         if not self.wwise_console:
-            raise RuntimeError(
-                "Wwise is not installed.\n\n"
-                "Please install Wwise from the Settings page to convert WAV files to WEM format."
-            )
+            raise RuntimeError(WWISE_MISSING_MESSAGE)
 
         wwise = WwiseConsole(wwise_dir) if wwise_dir else self.wwise_console
 
         if not wwise.is_installed():
-            raise RuntimeError(
-                "Wwise is not installed.\n\n"
-                "Please install Wwise from the Settings page to convert WAV files to WEM format."
-            )
+            raise RuntimeError(WWISE_MISSING_MESSAGE)
 
         if output_file is None:
             output_dir = wav_file.parent
@@ -267,7 +247,7 @@ class AudioConverter:
                 return output_file
             return result_wem
         except Exception as e:
-            raise RuntimeError(f"Failed to convert {wav_file.name} to .wem: {e}")
+            raise RuntimeError(localized("Failed to convert %1 to .wem: %2", wav_file.name, e))
 
     def any_to_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9):
         input_file = Path(input_file)
@@ -359,10 +339,7 @@ class AudioConverter:
         output_dir.mkdir(parents=True, exist_ok=True)
 
         if not self.wwise_console or not self.wwise_console.is_installed():
-            raise RuntimeError(
-                "Wwise is not installed.\n\n"
-                "Please install Wwise from the Settings page to convert WAV files to WEM format."
-            )
+            raise RuntimeError(WWISE_MISSING_MESSAGE)
 
         wav_files = list(input_dir.glob('*.wav'))
 

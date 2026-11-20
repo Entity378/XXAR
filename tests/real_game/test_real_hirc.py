@@ -16,16 +16,16 @@ from real_game.real_game_helpers import (
     label,
     read_entries,
 )
-from src.gui.backend.audio_games.base_handler import BaseBrowserHandler
-from src.wwise.bnk_handler import BNKFile
-from src.wwise.hirc_music import (
+from src.games.base_browser_handler import BaseBrowserHandler
+from src.wwise import music_bank
+from src.wwise.bnk_file import BNKFile
+from src.wwise.hirc_patcher import scan_bank_for_patch_targets
+from src.wwise.legacy_music_patches import (
     _scan_bnk_music_objects,
     _scan_bnk_playlists,
     apply_playlist_patches_to_bnk,
     apply_track_patches_to_bnk,
 )
-from src.wwise import music_bank
-from src.wwise.hirc_patcher import scan_bank_for_patch_targets
 
 pytestmark = pytest.mark.real_game
 

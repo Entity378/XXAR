@@ -8,7 +8,7 @@ from scipy import signal
 from scipy.fft import dct
 
 from src.audio import constellation
-from src.core.logger import get_logger
+from src.system.logger import get_logger
 
 logger = get_logger(__name__)
 

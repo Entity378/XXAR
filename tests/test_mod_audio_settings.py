@@ -25,8 +25,8 @@ from mod_builders import (
     sound_object,
     write_pkg_version_manifest,
 )
-from src.gui.backend.audio_games import get_browser_handler_class
-from src.wwise.bnk_handler import BNKFile
+from src.games.browser_handlers import get_browser_handler_class
+from src.wwise.bnk_file import BNKFile
 
 SEGMENT_ID = 500
 INTRO_TRACK_ID = 501

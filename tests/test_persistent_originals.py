@@ -15,8 +15,8 @@ from overlay_builders import (
     write_hash_sidecar,
     write_pkg_version,
 )
-from src.core.config_manager import get_game_state_dir
 from src.mods import persistent_originals
+from src.mods import patch_backup
 from src.mods.persistent_originals import (
     cleanup_persistent_overlay,
     load_manifest_md5s,
@@ -25,7 +25,7 @@ from src.mods.persistent_originals import (
     relocate_orphan_sidecars,
     remove_misplaced_copies,
 )
-from src.wwise import patch_backup
+from src.settings.config_manager import get_game_state_dir
 
 ORIGINAL = distinct_pck(1)
 MODDED = distinct_pck(2)

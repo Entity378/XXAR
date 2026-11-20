@@ -10,9 +10,9 @@ from pathlib import Path
 import urllib.request
 import urllib.error
 
-from src.core.logger import get_logger
-from src.core.subprocess_utils import IS_WINDOWS, IS_LINUX, IS_FLATPAK, HOST_SPAWN_KWARGS
-from src.core.app_config import CONFIG_DIR_NAME
+from src.system.logger import get_logger
+from src.system.subprocess_utils import IS_WINDOWS, IS_LINUX, IS_FLATPAK, HOST_SPAWN_KWARGS
+from src.games.app_config import CONFIG_DIR_NAME
 logger = get_logger(__name__)
 
 DEFAULT_WWISE_URL = "https://gitlab.com/ytnshio/ebi/-/raw/main/WWIse.zip"

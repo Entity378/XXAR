@@ -8,12 +8,12 @@ from pathlib import Path
 import pytest
 
 import src.audio.converter as converter_module
-import src.audio.wwise_wrapper as wwise_wrapper
+import src.audio.wwise_console as wwise_console
 from src.audio.converter import AudioConverter
-from src.audio.wwise_wrapper import WwiseConsole
-from src.core import subprocess_utils
-from src.core.app_config import APP_VERSION
-from src.core.config_manager import get_tools_dir
+from src.audio.wwise_console import WwiseConsole
+from src.games.app_config import APP_VERSION
+from src.settings.config_manager import get_tools_dir
+from src.system import subprocess_utils
 
 FFMPEG_BUILD_EXE = ("audio", "ffmpeg", "ffmpeg-master-latest-win64-gpl", "bin", "ffmpeg.exe")
 FFMPEG_PLAIN_EXE = ("audio", "ffmpeg", "bin", "ffmpeg.exe")
@@ -32,7 +32,7 @@ def install_fake_tool(root, *parts):
 
 @pytest.fixture(autouse=True)
 def no_bundled_wwise_project(tmp_path, monkeypatch):
-    monkeypatch.setattr(wwise_wrapper, "_RESOURCE_DIR", tmp_path / "no_bundled_wwise_project")
+    monkeypatch.setattr(wwise_console, "_RESOURCE_DIR", tmp_path / "no_bundled_wwise_project")
 
 
 @pytest.fixture
@@ -57,14 +57,14 @@ def wwise_project(tmp_path):
 
 
 @pytest.fixture
-def frozen_wwise_wrapper(tmp_path):
+def frozen_wwise_console(tmp_path):
     bundled_resources = tmp_path / "bundle" / "resources"
     install_fake_tool(bundled_resources, "WAVtoWEM", "WAVtoWEM.wproj").write_text("<WwiseDocument bundled/>")
     with pytest.MonkeyPatch.context() as frozen_patch:
         frozen_patch.setattr(subprocess_utils, "is_frozen", lambda: True)
         frozen_patch.setattr(subprocess_utils, "get_bundled_resources_dir", lambda: bundled_resources)
-        yield lambda: importlib.reload(wwise_wrapper)
-    importlib.reload(wwise_wrapper)
+        yield lambda: importlib.reload(wwise_console)
+    importlib.reload(wwise_console)
 
 
 @windows_only
@@ -232,7 +232,7 @@ def test_wsources_file_lists_every_wav_against_one_root(tmp_path, wwise_project)
 @windows_only
 def test_wwise_batch_calls_convert_external_source_on_the_project(tmp_path, wwise_project, monkeypatch):
     commands = []
-    monkeypatch.setattr(wwise_wrapper.subprocess, "run", lambda command, **kwargs: commands.append(command) or subprocess.CompletedProcess(command, 0, "", ""))
+    monkeypatch.setattr(wwise_console.subprocess, "run", lambda command, **kwargs: commands.append(command) or subprocess.CompletedProcess(command, 0, "", ""))
     console = WwiseConsole(tmp_path / "wwise", wwise_project)
     output_dir = tmp_path / "out"
     output_dir.mkdir()
@@ -287,12 +287,12 @@ def test_convert_to_wem_raises_when_wwise_writes_nothing(tmp_path, wwise_project
         console.convert_to_wem(wav_file, tmp_path / "out")
 
 
-def test_frozen_build_copies_the_wwise_project_per_version_and_drops_older_copies(frozen_wwise_wrapper):
+def test_frozen_build_copies_the_wwise_project_per_version_and_drops_older_copies(frozen_wwise_console):
     project_copies = get_tools_dir() / "wwise_project"
     (project_copies / "1.0.0" / "WAVtoWEM").mkdir(parents=True)
     (project_copies / "0.9.0").mkdir()
 
-    reloaded = frozen_wwise_wrapper()
+    reloaded = frozen_wwise_console()
 
     current_copy = project_copies / APP_VERSION
     assert reloaded._RESOURCE_DIR == current_copy
@@ -301,12 +301,12 @@ def test_frozen_build_copies_the_wwise_project_per_version_and_drops_older_copie
     assert reloaded.WwiseConsole().project_path == (current_copy / "WAVtoWEM" / "WAVtoWEM.wproj").resolve()
 
 
-def test_frozen_build_keeps_an_existing_copy_of_the_current_version(frozen_wwise_wrapper):
+def test_frozen_build_keeps_an_existing_copy_of_the_current_version(frozen_wwise_console):
     project_copies = get_tools_dir() / "wwise_project"
     install_fake_tool(project_copies, APP_VERSION, "WAVtoWEM", "WAVtoWEM.wproj").write_text("<WwiseDocument local/>")
     (project_copies / "0.9.0").mkdir()
 
-    frozen_wwise_wrapper()
+    frozen_wwise_console()
 
     assert (project_copies / APP_VERSION / "WAVtoWEM" / "WAVtoWEM.wproj").read_text() == "<WwiseDocument local/>"
     assert sorted(path.name for path in project_copies.iterdir()) == sorted(["0.9.0", APP_VERSION])

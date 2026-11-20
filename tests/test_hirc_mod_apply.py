@@ -28,8 +28,8 @@ from mod_builders import (
     write_pkg_version_manifest,
 )
 from src.mods.hirc_mod_apply import apply_hirc_patches
-from src.wwise.bnk_handler import BNKFile
-from src.wwise.hirc_music import _scan_bnk_playlists
+from src.wwise.bnk_file import BNKFile
+from src.wwise.legacy_music_patches import _scan_bnk_playlists
 from src.wwise.music_bank import RS_TYPE_CONTINUOUS_SEQUENCE, RS_TYPE_STEP_RANDOM, parse_music_bank
 
 SEGMENT_ID = 700

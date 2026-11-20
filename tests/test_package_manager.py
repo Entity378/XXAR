@@ -5,7 +5,7 @@ import zipfile
 import pytest
 from PIL import Image
 
-import src.core.app_config as app_config
+import src.games.app_config as app_config
 from helpers import make_wem, read_settings, write_settings
 from mod_builders import (
     EMBEDDED_WEM_ID,
@@ -17,7 +17,6 @@ from mod_builders import (
     mod_entry,
     package_mod,
 )
-from src.core.config_manager import get_custom_mod_library_settings_key, get_game_mod_library_dir
 from src.mods.package_manager import (
     _AUDIO_SETTING_KEYS,
     InvalidModPackageError,
@@ -25,6 +24,7 @@ from src.mods.package_manager import (
     count_replacements,
     is_hirc_mod,
 )
+from src.settings.config_manager import get_custom_mod_library_settings_key, get_game_mod_library_dir
 
 
 @pytest.fixture

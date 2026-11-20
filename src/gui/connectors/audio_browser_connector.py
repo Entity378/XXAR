@@ -3,12 +3,12 @@ import sys
 
 from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt
 
-from src.core.app_config import APP_NAME
-from src.core.config_manager import get_game_sound_database_file
-from src.core.game_registry import DEFAULT_GAME_ID, build_audio_paths, normalize_game_id
-from src.core.logger import get_logger
-from src.core.subprocess_utils import IS_WINDOWS
-from src.gui.utils.native_dialogs import NativeDialogs
+from src.games.app_config import APP_NAME
+from src.games.game_registry import DEFAULT_GAME_ID, build_audio_paths, normalize_game_id
+from src.gui.native_dialogs import NativeDialogs
+from src.settings.config_manager import get_game_sound_database_file
+from src.system.logger import get_logger
+from src.system.subprocess_utils import IS_WINDOWS
 
 logger = get_logger(__name__)
 
@@ -74,6 +74,12 @@ class AudioBrowserConnector:
             lambda tabs: QMetaObject.invokeMethod(
                 self.audio_page, "setLanguageTabs",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", tabs)
+            )
+        )
+        ab.languageTabLabelsChanged.connect(
+            lambda labels: QMetaObject.invokeMethod(
+                self.audio_page, "relabelLanguageTabs",
+                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", labels)
             )
         )
         ab.gameDirectoryReady.connect(

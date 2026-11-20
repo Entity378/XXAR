@@ -16,11 +16,11 @@ from real_game.real_game_helpers import (
     replaceable_bank,
     smallest_pck,
 )
-from src.core.game_registry import get_game
+from src.games.game_registry import get_game
+from src.mods.mod_tracker import PersistentModManager
 from src.mods.package_manager import ModPackageManager
-from src.mods.persistent_manager import PersistentModManager
 from src.mods.persistent_originals import cleanup_persistent_overlay
-from src.wwise.bnk_handler import BNKFile
+from src.wwise.bnk_file import BNKFile
 
 pytestmark = pytest.mark.real_game
 

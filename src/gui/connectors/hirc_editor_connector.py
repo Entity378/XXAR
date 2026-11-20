@@ -1,6 +1,6 @@
 from PyQt6.QtCore import QObject
 
-from src.core.logger import get_logger
+from src.system.logger import get_logger
 
 logger = get_logger(__name__)
 
