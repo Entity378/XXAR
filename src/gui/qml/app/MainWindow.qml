@@ -1016,7 +1016,7 @@ ApplicationWindow {
                                             anchors.fill: parent
                                             cursorShape: Qt.PointingHandCursor
                                             hoverEnabled: true
-                                            onPressed: mouse.accepted = false
+                                            onPressed: function(mouse) { mouse.accepted = false }
                                         }
 
                                         onTriggered: mainWindow.selectGameRequested(modelData.id)

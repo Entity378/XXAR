@@ -74,6 +74,8 @@ Popup {
             boxHeight: 28
             allowDuringWrite: true
             placeholder: picker.placeholder
+            // The search field takes Esc before the popup does, so the picker closes on the field's Esc rather than on a second one.
+            onEscaped: picker.close()
             Connections {
                 target: query.input
                 function onTextEdited() { picker.refresh() }

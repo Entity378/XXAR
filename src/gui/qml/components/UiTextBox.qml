@@ -16,6 +16,8 @@ Rectangle {
     property alias text: field.text
     property bool editing: false
     signal committed(string text)
+    // Esc takes the model value back and drops the focus; a popup the field sits in can close on it too.
+    signal escaped()
 
     implicitHeight: boxHeight
     implicitWidth: 92
@@ -57,6 +59,7 @@ Rectangle {
             box.editing = false
             text = box.value
             focus = false
+            box.escaped()
         }
 
         Text {

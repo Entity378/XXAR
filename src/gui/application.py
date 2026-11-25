@@ -63,6 +63,7 @@ from src.gui.connectors.settings_connector import SettingsConnector
 from src.gui.connectors.update_connector import UpdateConnector
 from src.gui.native_dialogs import NativeDialogs
 from src.settings.config_manager import get_settings_file, normalize_game_id
+from src.system.localization import localized
 
 
 class AutoDetectWorker(BaseWorker):
@@ -202,6 +203,7 @@ class Application(
 
         self.app = None
         self.engine = None
+        self.root = None
         self.mod_manager_bridge = None
         self.audio_browser_bridge = None
         self.audio_conversion_bridge = None
@@ -223,7 +225,19 @@ class Application(
         self._startup_update_check = False
         self.hirc_editor_bridge = None
 
+    def report_uncaught_error(self, error_type, error, error_traceback):
+        # PyQt ends the app on an exception that leaves a slot unless a hook takes it, so it is logged and told in a toast instead.
+        # Ctrl+C in the terminal a source run starts from still quits.
+        if issubclass(error_type, KeyboardInterrupt):
+            QApplication.instance().quit()
+            return
+        logger.error(f"[{APP_NAME}] Unhandled error", exc_info=(error_type, error, error_traceback))
+        if self.root is not None:
+            QMetaObject.invokeMethod(self.root, "showErrorToast", Qt.ConnectionType.QueuedConnection,
+                                     Q_ARG("QVariant", localized("Something went wrong; the details are in the log.")))
+
     def run(self):
+        sys.excepthook = self.report_uncaught_error
         logger.info("=" * 50)
         logger.info(f"{APP_NAME} - {app_config.APP_FULL_NAME}")
         logger.info("QML UI Version")
@@ -569,6 +583,7 @@ class Application(
         )
 
     def on_error_occurred(self, title, message):
+        # The banner reads "title: message", so a message that already says what failed comes with no title, and one that gives only the cause never repeats it.
         full_message = f"{title}: {message}" if title else message
         QMetaObject.invokeMethod(
             self.root,

@@ -49,7 +49,7 @@ Button {
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onPressed: mouse.accepted = false
+        onPressed: function(mouse) { mouse.accepted = false }
     }
 
     UiWriteLock { active: control.writeLocked }

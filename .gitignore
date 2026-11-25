@@ -31,7 +31,6 @@ extracted*/
 output/
 temp*/
 test*/
-!tests/
 verify*/
 tools*/
 dist*/
@@ -40,6 +39,12 @@ prototypes*/
 
 # Archived code kept out of the app (e.g. retired HoYo API downloader)
 archive/
+
+# Tests, their configuration and developer scripts stay on the developer's disk, out of the repo
+tests/
+scripts/
+pytest.ini
+requirements-dev.txt
 
 # OS
 .DS_Store

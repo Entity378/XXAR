@@ -8,8 +8,8 @@ MouseArea {
 
     anchors.fill: parent
     hoverEnabled: true
-    onWheel: wheel.accepted = true
-    onClicked: {
+    onWheel: function(wheel) { wheel.accepted = true }
+    onClicked: function(mouse) {
         if (dialog && dialog.contains(mapToItem(dialog, mouse.x, mouse.y)))
             return
         clickedOutside()

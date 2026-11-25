@@ -1,15 +1,16 @@
 import json
 import os
+import queue
 import re
 import ssl
 import tempfile
+import threading
 import time
-import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, Future, wait
 from pathlib import Path
 
 import py7zr
@@ -240,7 +241,66 @@ def _archive_has_mod(file_id):
     return None
 
 
-class FetchModsWorker(BaseWorker):
+def _fetch_json(url):
+    req = urllib.request.Request(url, headers={'User-Agent': GAMEBANANA_USER_AGENT})
+    with _urlopen(req, timeout=10) as response:
+        return json.loads(response.read().decode('utf-8'))
+
+
+class RequestPoolWorker(BaseWorker):
+    # Its requests run on threads that a cancel stops waiting for, so the worker ends at once instead of after their timeouts.
+    # The tasks still running end on their own and check a plain event, which stays readable once Qt has freed the worker.
+
+    CANCEL_CHECK_SECONDS = 0.2
+
+    def __init__(self):
+        super().__init__()
+        self.cancel_requested = threading.Event()
+
+    def cancel(self):
+        self.cancel_requested.set()
+        super().cancel()
+
+    def is_cancelled(self):
+        return self.cancel_requested.is_set()
+
+    def completed_until_cancelled(self, task, items, concurrent_requests):
+        # Yields each item with its finished future; after a cancel no task starts.
+        # Daemon threads rather than a ThreadPoolExecutor, whose threads Python waits for at exit: a stalled request would keep the closed app alive.
+        queued = queue.SimpleQueue()
+        futures = {}
+        for item in items:
+            future = Future()
+            futures[future] = item
+            queued.put((item, future))
+
+        def run_queued():
+            while not self.is_cancelled():
+                try:
+                    item, future = queued.get_nowait()
+                except queue.Empty:
+                    return
+                try:
+                    future.set_result(task(item))
+                except Exception as error:
+                    future.set_exception(error)
+
+        for _ in range(min(concurrent_requests, len(futures))):
+            threading.Thread(target=run_queued, daemon=True).start()
+        pending = set(futures)
+        while pending and not self.is_cancelled():
+            done, pending = wait(pending, timeout=self.CANCEL_CHECK_SECONDS, return_when=FIRST_COMPLETED)
+            for future in done:
+                yield futures[future], future
+
+    def result_until_cancelled(self, call):
+        # What call() returns, or None once cancelled; a failed call raises as it would on this thread.
+        for _, future in self.completed_until_cancelled(lambda run: run(), [call], 1):
+            return future.result()
+        return None
+
+
+class FetchModsWorker(RequestPoolWorker):
 
     finished = pyqtSignal(bool, object)
 
@@ -273,38 +333,35 @@ class FetchModsWorker(BaseWorker):
 
             logger.info(f"[GameBanana] Fetching sound mods: {url}")
 
-            req = urllib.request.Request(url)
-            req.add_header('User-Agent', GAMEBANANA_USER_AGENT)
+            data = self.result_until_cancelled(lambda: _fetch_json(url))
+            if self.is_cancelled():
+                return
 
-            with _urlopen(req, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
+            mods = []
+            records = data.get('_aRecords', []) if isinstance(data, dict) else data
 
-                mods = []
-                records = data.get('_aRecords', []) if isinstance(data, dict) else data
+            if isinstance(records, list):
+                for mod_data in records:
+                    try:
+                        mod = self._parse_mod_data(mod_data)
+                        if mod:
+                            mods.append(mod)
+                    except Exception as e:
+                        logger.error(f"[GameBanana] Error parsing mod: {e}")
+                        continue
 
-                if isinstance(records, list):
-                    for mod_data in records:
-                        try:
-                            mod = self._parse_mod_data(mod_data)
-                            if mod:
-                                mods.append(mod)
-                        except Exception as e:
-                            logger.error(f"[GameBanana] Error parsing mod: {e}")
-                            continue
-
-                metadata = data.get('_aMetadata', {}) if isinstance(data, dict) else {}
-                total_count = metadata.get('_nRecordCount', 0)
-                logger.info(f"[GameBanana] Parsed {len(mods)} mods from response (total: {total_count})")
-                if self.is_cancelled():
-                    return
-                self.finished.emit(True, (mods, total_count))
+            metadata = data.get('_aMetadata', {}) if isinstance(data, dict) else {}
+            total_count = metadata.get('_nRecordCount', 0)
+            logger.info(f"[GameBanana] Parsed {len(mods)} mods from response (total: {total_count})")
+            self.finished.emit(True, (mods, total_count))
 
         except urllib.error.HTTPError as e:
             self.finished.emit(False, localized("HTTP Error %1: %2", e.code, e.reason))
         except urllib.error.URLError as e:
             self.finished.emit(False, localized("Network Error: %1", e.reason))
         except Exception as e:
-            self.finished.emit(False, localized("Error: %1\n%2", e, traceback.format_exc()))
+            logger.exception("[GameBanana] Request failed")
+            self.finished.emit(False, str(e))
 
     def _parse_mod_data(self, data):
 
@@ -363,7 +420,7 @@ class FetchModsWorker(BaseWorker):
         }
 
 
-class FetchMiscModsWorker(BaseWorker):
+class FetchMiscModsWorker(RequestPoolWorker):
 
     finished = pyqtSignal(bool, object)
 
@@ -387,10 +444,9 @@ class FetchMiscModsWorker(BaseWorker):
             url = f"{GAMEBANANA_API_BASE}/Mod/Index?{filters}&{urllib.parse.urlencode(params)}"
             logger.info(f"[GameBanana] Fetching misc mods: {url}")
 
-            req = urllib.request.Request(url)
-            req.add_header('User-Agent', GAMEBANANA_USER_AGENT)
-            with _urlopen(req, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
+            data = self.result_until_cancelled(lambda: _fetch_json(url))
+            if self.is_cancelled():
+                return
 
             records = data.get('_aRecords', []) if isinstance(data, dict) else data
             if not isinstance(records, list):
@@ -407,26 +463,21 @@ class FetchMiscModsWorker(BaseWorker):
                     logger.error(f"[GameBanana] Error parsing misc mod: {e}")
 
             native_mods = []
-            with ThreadPoolExecutor(max_workers=self.CONCURRENT_CHECKS) as pool:
-                futures = {pool.submit(self._check_mod, mod['id']): mod for mod in candidates}
-                for future in as_completed(futures):
-                    if self.is_cancelled():
-                        break
-                    mod = futures[future]
-                    try:
-                        is_supported, thumbnail = future.result()
-                        if is_supported:
-                            mod['mod_supported'] = True
+            for mod, future in self.completed_until_cancelled(self._check_mod, candidates, self.CONCURRENT_CHECKS):
+                try:
+                    is_supported, thumbnail = future.result()
+                    if is_supported:
+                        mod['mod_supported'] = True
 
-                            if not mod.get('thumbnail') and thumbnail:
-                                mod['thumbnail'] = thumbnail
-                            native_mods.append(mod)
-                    except Exception:
-                        pass
+                        if not mod.get('thumbnail') and thumbnail:
+                            mod['thumbnail'] = thumbnail
+                        native_mods.append(mod)
+                except Exception:
+                    pass
 
-            logger.info(f"[GameBanana] Found {len(native_mods)} {APP_NAME}-native misc mods")
             if self.is_cancelled():
                 return
+            logger.info(f"[GameBanana] Found {len(native_mods)} {APP_NAME}-native misc mods")
             self.finished.emit(True, native_mods)
 
         except urllib.error.HTTPError as e:
@@ -434,7 +485,8 @@ class FetchMiscModsWorker(BaseWorker):
         except urllib.error.URLError as e:
             self.finished.emit(False, localized("Network Error: %1", e.reason))
         except Exception as e:
-            self.finished.emit(False, localized("Error: %1\n%2", e, traceback.format_exc()))
+            logger.exception("[GameBanana] Request failed")
+            self.finished.emit(False, str(e))
 
     def _parse_mod_data(self, data):
         if not isinstance(data, dict):
@@ -491,8 +543,8 @@ class FetchMiscModsWorker(BaseWorker):
             'mod_supported': False,
         }
 
-    def _check_mod(self, mod_id):
-
+    def _check_mod(self, mod):
+        mod_id = mod['id']
         cached_support = _cache_get("mod_support_misc", mod_id)
         cached_thumb = _cache_get("mod_thumbnail", mod_id) or ''
         if cached_support is not None:
@@ -512,6 +564,9 @@ class FetchMiscModsWorker(BaseWorker):
                             _cache_set("mod_thumbnail", mod_id, thumbnail)
                             return (True, thumbnail)
                 for f in data.get('_aFiles', []):
+                    # A check cut short is not cached, since the files left might hold the mod.
+                    if self.is_cancelled():
+                        return (False, '')
                     if isinstance(f, dict):
                         file_id = f.get('_idRow', 0)
                         if file_id and _archive_has_mod(file_id):
@@ -545,7 +600,7 @@ class FetchMiscModsWorker(BaseWorker):
         return ''
 
 
-class FetchModDetailsWorker(BaseWorker):
+class FetchModDetailsWorker(RequestPoolWorker):
 
     finished = pyqtSignal(bool, object)
 
@@ -556,19 +611,21 @@ class FetchModDetailsWorker(BaseWorker):
 
     def work(self):
         try:
-            if self.item_type == 'Mod':
-                self._run_mod_type()
-            else:
-                self._run_sound_type()
+            load_details = self._load_mod_details if self.item_type == 'Mod' else self._load_sound_details
+            mod_details = self.result_until_cancelled(load_details)
+            if self.is_cancelled():
+                return
+            self.finished.emit(True, mod_details)
 
         except urllib.error.HTTPError as e:
             self.finished.emit(False, localized("HTTP Error %1: %2", e.code, e.reason))
         except urllib.error.URLError as e:
             self.finished.emit(False, localized("Network Error: %1", e.reason))
         except Exception as e:
-            self.finished.emit(False, localized("Error: %1\n%2", e, traceback.format_exc()))
+            logger.exception("[GameBanana] Request failed")
+            self.finished.emit(False, str(e))
 
-    def _run_sound_type(self):
+    def _load_sound_details(self):
         fields = "name,Owner().name,text,description,views,likes,date,Files().aFiles(),Preview().sPreviewUrl()"
         url = f"https://api.gamebanana.com/Core/Item/Data?itemtype=Sound&itemid={self.mod_id}&fields={fields}"
         logger.info(f"[GameBanana] Fetching Sound details: {url}")
@@ -582,9 +639,9 @@ class FetchModDetailsWorker(BaseWorker):
         mod_supported = self._check_mod_support(mod_details)
         if mod_details:
             mod_details['mod_supported'] = mod_supported
-        self.finished.emit(True, mod_details)
+        return mod_details
 
-    def _run_mod_type(self):
+    def _load_mod_details(self):
 
         url = f"{GAMEBANANA_API_BASE}/Mod/{self.mod_id}/ProfilePage"
         logger.info(f"[GameBanana] Fetching Mod details (ProfilePage): {url}")
@@ -599,7 +656,7 @@ class FetchModDetailsWorker(BaseWorker):
         mod_supported = self._check_mod_support(mod_details)
         if mod_details:
             mod_details['mod_supported'] = mod_supported or True
-        self.finished.emit(True, mod_details)
+        return mod_details
 
     def _parse_mod_profile_page(self, data):
 
@@ -774,7 +831,7 @@ class FetchModDetailsWorker(BaseWorker):
         return any_supported
 
 
-class FetchThumbnailsWorker(BaseWorker):
+class FetchThumbnailsWorker(RequestPoolWorker):
 
     thumbnailReady = pyqtSignal("qint64", str)
 
@@ -806,7 +863,7 @@ class FetchThumbnailsWorker(BaseWorker):
             if not text:
                 return None
             _, images, _ = extract_media_from_html(text)
-            if not images:
+            if not images or self.is_cancelled():
                 return None
 
             img_url = images[0]
@@ -824,18 +881,14 @@ class FetchThumbnailsWorker(BaseWorker):
         return None
 
     def work(self):
-        with ThreadPoolExecutor(max_workers=self.CONCURRENT_REQUESTS) as pool:
-            futures = {pool.submit(self._fetch_one, mid): mid for mid in self.mod_ids}
-            for future in as_completed(futures):
-                if self.is_cancelled():
-                    break
-                result = future.result()
-                if result:
-                    self.thumbnailReady.emit(result[0], result[1])
+        for _, future in self.completed_until_cancelled(self._fetch_one, self.mod_ids, self.CONCURRENT_REQUESTS):
+            result = future.result()
+            if result:
+                self.thumbnailReady.emit(result[0], result[1])
         _save_cache()
 
 
-class FetchModSupportWorker(BaseWorker):
+class FetchModSupportWorker(RequestPoolWorker):
 
     modSupportReady = pyqtSignal("qint64", bool)
 
@@ -866,6 +919,9 @@ class FetchModSupportWorker(BaseWorker):
             files_data = data.get('_aFiles', []) if isinstance(data, dict) else []
             if isinstance(files_data, list):
                 for file_entry in files_data:
+                    # A check cut short is not cached, since the files left might hold the mod.
+                    if self.is_cancelled():
+                        return None
                     if isinstance(file_entry, dict):
                         file_id = file_entry.get('_idRow', 0)
                         if file_id:
@@ -878,14 +934,10 @@ class FetchModSupportWorker(BaseWorker):
         return (mod_id, False)
 
     def work(self):
-        with ThreadPoolExecutor(max_workers=self.CONCURRENT_REQUESTS) as pool:
-            futures = {pool.submit(self._check_one, mid): mid for mid in self.mod_ids}
-            for future in as_completed(futures):
-                if self.is_cancelled():
-                    break
-                result = future.result()
-                if result:
-                    self.modSupportReady.emit(result[0], result[1])
+        for _, future in self.completed_until_cancelled(self._check_one, self.mod_ids, self.CONCURRENT_REQUESTS):
+            result = future.result()
+            if result:
+                self.modSupportReady.emit(result[0], result[1])
         _save_cache()
 
 
@@ -990,10 +1042,11 @@ class InstallModWorker(BaseWorker):
                     self.finished.emit(True, localized("Installed: %1 v%2", result['mod_name'], result['version']))
 
         except Exception as e:
-            self.finished.emit(False, localized("Install failed: %1\n%2", e, traceback.format_exc()))
+            logger.exception("[GameBanana] Install failed")
+            self.finished.emit(False, str(e))
 
 
-class DownloadModWorker(BaseWorker):
+class DownloadModWorker(RequestPoolWorker):
 
     progress = pyqtSignal(int)
     finished = pyqtSignal(bool, str)
@@ -1006,36 +1059,40 @@ class DownloadModWorker(BaseWorker):
     def work(self):
         try:
             logger.info(f"[GameBanana] Downloading: {self.download_url}")
-
-            req = urllib.request.Request(self.download_url)
-            req.add_header('User-Agent', GAMEBANANA_USER_AGENT)
-
-            with _urlopen(req, timeout=30) as response:
-                total_size = int(response.headers.get('Content-Length', 0))
-                downloaded = 0
-
-                self.save_path.parent.mkdir(parents=True, exist_ok=True)
-
-                with open(self.save_path, 'wb') as f:
-                    while True:
-                        if self.is_cancelled():
-                            return
-                        chunk = response.read(8192)
-                        if not chunk:
-                            break
-
-                        f.write(chunk)
-                        downloaded += len(chunk)
-
-                        if total_size > 0:
-                            progress = int((downloaded / total_size) * 100)
-                            self.progress.emit(progress)
-
+            if not self.result_until_cancelled(self._download):
+                return
             logger.info(f"[GameBanana] Download complete: {self.save_path}")
             self.finished.emit(True, str(self.save_path))
 
         except Exception as e:
-            self.finished.emit(False, localized("Download failed: %1\n%2", e, traceback.format_exc()))
+            logger.exception("[GameBanana] Download failed")
+            self.finished.emit(False, str(e))
+
+    def _download(self):
+        # False when a cancel stopped it partway.
+        req = urllib.request.Request(self.download_url)
+        req.add_header('User-Agent', GAMEBANANA_USER_AGENT)
+
+        with _urlopen(req, timeout=30) as response:
+            total_size = int(response.headers.get('Content-Length', 0))
+            downloaded = 0
+
+            self.save_path.parent.mkdir(parents=True, exist_ok=True)
+
+            with open(self.save_path, 'wb') as f:
+                while True:
+                    if self.is_cancelled():
+                        return False
+                    chunk = response.read(8192)
+                    if not chunk:
+                        return True
+
+                    f.write(chunk)
+                    downloaded += len(chunk)
+
+                    if total_size > 0:
+                        progress = int((downloaded / total_size) * 100)
+                        self.progress.emit(progress)
 
 
 class GameBananaBridge(QObject):
@@ -1069,6 +1126,7 @@ class GameBananaBridge(QObject):
         self._current_download_url = ""
         self._current_download_mod_id = 0
         self._mod_item_types = {}
+        self._fetch_seq = 0
         self._pending_fetch_count = 0
         self._combined_mods = []
         self._sound_mod_ids = []
@@ -1080,14 +1138,14 @@ class GameBananaBridge(QObject):
 
     def _cancel_fetch_pipeline(self):
         # Cooperative cancel; the workers drop their results via is_cancelled() instead of being terminated.
-        self._workers.cancel("fetch")
-        self._workers.cancel("misc_fetch")
-        self._cancel_mod_support()
+        # The next number marks as stale a result the cancelled fetch had already sent.
+        for name in ("fetch", "misc_fetch", "mod_support"):
+            self._workers.cancel(f"{name}:{self._fetch_seq}")
+        self._fetch_seq += 1
         self._pending_fetch_count = 0
         self._combined_mods = []
         self._sound_mod_ids = []
         self._total_sound_mods = 0
-        self.loadingStateChanged.emit(False)
 
     @pyqtSlot("qint64", str)
     def _forward_thumbnail(self, mod_id, url):
@@ -1101,11 +1159,6 @@ class GameBananaBridge(QObject):
     @pyqtSlot(int)
     def _forward_download_progress(self, percent):
         self.downloadProgress.emit(percent)
-
-    def _cancel_mod_support(self):
-        seq = getattr(self, "_mod_support_seq", 0)
-        if seq:
-            self._workers.cancel(f"mod_support:{seq}")
 
     @pyqtSlot(str)
     def setActiveGame(self, game_id):
@@ -1123,6 +1176,7 @@ class GameBananaBridge(QObject):
             return False
 
         self._cancel_fetch_pipeline()
+        self.loadingStateChanged.emit(False)
         self.current_page = 1
         self.cached_mods = []
         self._mod_item_types = {}
@@ -1182,17 +1236,12 @@ class GameBananaBridge(QObject):
 
     @pyqtSlot(int, str, str)
     def fetchMods(self, page=1, sort="default", search=""):
-
-        if self._workers.is_running("fetch") or self._workers.is_running("misc_fetch"):
-            logger.info("[GameBanana] Already fetching mods")
-            return
-
+        # The latest request wins: a page, sort or game asked for while a fetch runs replaces that fetch.
+        self._cancel_fetch_pipeline()
+        seq = self._fetch_seq
         self.current_page = page
         self.current_sort = sort
         self._pending_fetch_count = 2
-        self._combined_mods = []
-        self._sound_mod_ids = []
-        self._total_sound_mods = 0
         self.loadingStateChanged.emit(True)
 
         fetch_worker = FetchModsWorker(
@@ -1201,8 +1250,8 @@ class GameBananaBridge(QObject):
             sort=sort,
             gamebanana_game_id=self._active_gamebanana_game_id,
         )
-        fetch_worker.finished.connect(self._on_sound_mods_partial)
-        self._workers.start("fetch", fetch_worker)
+        fetch_worker.finished.connect(lambda success, data: self._on_sound_mods_partial(seq, success, data))
+        self._workers.start(f"fetch:{seq}", fetch_worker)
 
         misc_fetch_worker = FetchMiscModsWorker(
             page,
@@ -1210,10 +1259,12 @@ class GameBananaBridge(QObject):
             sort=sort,
             gamebanana_game_id=self._active_gamebanana_game_id,
         )
-        misc_fetch_worker.finished.connect(self._on_misc_mods_partial)
-        self._workers.start("misc_fetch", misc_fetch_worker)
+        misc_fetch_worker.finished.connect(lambda success, data: self._on_misc_mods_partial(seq, success, data))
+        self._workers.start(f"misc_fetch:{seq}", misc_fetch_worker)
 
-    def _on_sound_mods_partial(self, success, data):
+    def _on_sound_mods_partial(self, seq, success, data):
+        if seq != self._fetch_seq:
+            return
         if success:
             mods, total_count = data if isinstance(data, tuple) else (data, 0)
             self._total_sound_mods = total_count
@@ -1224,7 +1275,9 @@ class GameBananaBridge(QObject):
         self._pending_fetch_count -= 1
         self._maybe_emit_combined()
 
-    def _on_misc_mods_partial(self, success, data):
+    def _on_misc_mods_partial(self, seq, success, data):
+        if seq != self._fetch_seq:
+            return
         if success and isinstance(data, list):
             for mod in data:
                 self._combined_mods.append(mod)
@@ -1250,12 +1303,9 @@ class GameBananaBridge(QObject):
             logger.info(f"[GameBanana] Loaded {len(data)} mods ({len(self._sound_mod_ids)} Sound + {len(data) - len(self._sound_mod_ids)} Misc {APP_NAME}), total Sound: {self._total_sound_mods}")
 
             if self._sound_mod_ids:
-                # Unique key so a re-fetch is never refused; the prior worker is cancelled cooperatively.
-                self._cancel_mod_support()
-                self._mod_support_seq = getattr(self, "_mod_support_seq", 0) + 1
                 worker = FetchModSupportWorker(self._sound_mod_ids)
                 worker.modSupportReady.connect(self._forward_mod_support)
-                self._workers.start(f"mod_support:{self._mod_support_seq}", worker)
+                self._workers.start(f"mod_support:{self._fetch_seq}", worker)
         else:
             self.errorOccurred.emit(localized("Failed to Load Mods"), str(data))
             logger.error(f"[GameBanana] Error: {data}")
