@@ -10,11 +10,11 @@
 # File size of override PCKs stays identical (only 4 bytes changed per BNK).
 # Originals are backed up in the state dir (see patch_backup) and restored on mod removal.
 
-import shutil
 import struct
 from pathlib import Path
 
 from src.mods import patch_backup
+from src.system.atomic_files import copy_file_atomically
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
@@ -103,11 +103,10 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
             continue
 
         # Restore from clean backup before patching so repeated applies are idempotent.
+        # The nulling that follows writes 4 bytes per entry in place and never changes the size, so only this copy could leave a truncated file.
         try:
-            if override_pck.exists():
-                override_pck.chmod(0o644)
             backup_path.chmod(0o644)
-            shutil.copy2(backup_path, override_pck)
+            copy_file_atomically(backup_path, override_pck)
             override_pck.chmod(0o644)
         except Exception as e:
             logger.error(f"[Override Patcher] Failed to restore from backup: {e}")
@@ -136,7 +135,7 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
         except Exception as e:
             logger.error(f"[Override Patcher] Failed to null BNK IDs in {override_pck.name}: {e}")
             try:
-                shutil.copy2(backup_path, override_pck)
+                copy_file_atomically(backup_path, override_pck)
             except Exception:
                 pass
             continue

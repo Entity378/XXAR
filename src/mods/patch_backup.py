@@ -7,6 +7,7 @@ from pathlib import Path
 import xxhash
 
 from src.settings.config_manager import get_game_state_dir
+from src.system.atomic_files import copy_file_atomically, discard_partial, partial_path, replace_with_partial
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
@@ -135,16 +136,21 @@ def _size_matches(path: Path, expected_size):
 
 def _capture_backup(live_pck, bpath, tag):
     # Copy while hashing so the live file is read once; a decimal-tag mismatch discards the capture.
-    h = xxhash.xxh64()
-    with open(live_pck, "rb") as src, open(bpath, "wb") as dst:
-        for chunk in iter(lambda: src.read(1 << 20), b""):
-            h.update(chunk)
-            dst.write(chunk)
-    if str(tag).isdigit() and h.intdigest() != int(tag):
-        bpath.unlink()
-        return False
-    shutil.copystat(live_pck, bpath)
-    return True
+    # The copy goes to a partial file, which replaces bpath only once it is complete and verified.
+    partial_backup = partial_path(bpath)
+    try:
+        h = xxhash.xxh64()
+        with open(live_pck, "rb") as src, open(partial_backup, "wb") as dst:
+            for chunk in iter(lambda: src.read(1 << 20), b""):
+                h.update(chunk)
+                dst.write(chunk)
+        if str(tag).isdigit() and h.intdigest() != int(tag):
+            return False
+        shutil.copystat(live_pck, partial_backup)
+        replace_with_partial(bpath)
+        return True
+    finally:
+        discard_partial(bpath)
 
 
 def _drop_backup(bpath, rel_key, game_id, ledger):
@@ -168,8 +174,11 @@ def _migrate_legacy_backup(live_pck, persistent_root, game):
     if not legacy.exists():
         return
     try:
+        # Copied whole before the legacy file goes, so a cut move never leaves the only backup half-written.
         bpath.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(legacy), str(bpath))
+        copy_file_atomically(legacy, bpath)
+        legacy.chmod(0o644)
+        legacy.unlink()
         ledger = _load_ledger(game.id)
         ledger[_rel(live_pck, persistent_root).as_posix()] = _current_tag(live_pck, persistent_root, game)
         _save_ledger(game.id, ledger)
@@ -229,11 +238,8 @@ def ensure_backup(live_pck: Path, persistent_root, game):
         _save_ledger(game.id, ledger)
         logger.info(f"[Patch Backup] Captured pristine {live_pck.name} (tag={current_tag})")
     except Exception as e:
+        # The capture goes through a partial file, so bpath is never left half-written; a stale backup stays and is never restored.
         logger.error(f"[Patch Backup] Failed to capture {live_pck.name}: {e}")
-        try:
-            bpath.unlink()
-        except OSError:
-            pass
         return None
     return bpath
 
@@ -259,10 +265,8 @@ def restore_backups(persistent_root: Path, game):
             continue
         try:
             target.parent.mkdir(parents=True, exist_ok=True)
-            if target.exists():
-                target.chmod(0o644)
             bfile.chmod(0o644)
-            shutil.copy2(bfile, target)
+            copy_file_atomically(bfile, target)
             bfile.unlink()
             ledger.pop(live_rel.as_posix(), None)
             restored += 1
@@ -304,9 +308,11 @@ def _adopt_pristine_copy(copy_path, listed, persistent_root, game, ledger):
         slot = backup_path(persistent_root / rel_key, persistent_root, game.id)
         if current_tag != tag or slot.exists():
             continue
+        # The stray copy goes only once the slot holds all of it, like a legacy backup.
         slot.parent.mkdir(parents=True, exist_ok=True)
         copy_path.chmod(0o644)
-        shutil.move(str(copy_path), str(slot))
+        copy_file_atomically(copy_path, slot)
+        copy_path.unlink()
         ledger[rel_key] = tag
         return rel_key
     return None

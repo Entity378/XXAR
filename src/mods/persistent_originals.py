@@ -10,6 +10,7 @@ from src.games.game_registry import get_game
 from src.mods.override_pck_patcher import restore_override_pck_backups
 from src.mods.patch_target_resolver import plain_wem_id
 from src.settings.config_manager import get_game_state_dir
+from src.system.atomic_files import copy_file_atomically
 from src.system.filesystem_errors import exists_or_raise
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -260,10 +261,9 @@ class _Md5Cache:
 
 
 def _copy_original(src, dst):
+    # A truncated copy in StreamingAssets is beyond XXAR's repair, so the copy replaces dst only once complete.
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if dst.exists():
-        dst.chmod(0o644)
-    shutil.copy2(src, dst)
+    copy_file_atomically(src, dst)
     dst.chmod(0o644)
 
 
