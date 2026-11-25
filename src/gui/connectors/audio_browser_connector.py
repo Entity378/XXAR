@@ -42,6 +42,7 @@ class AudioBrowserConnector:
         self.audio_page.playReplacementClicked.connect(ab.playReplacementAudio)
         self.audio_page.playOriginalClicked.connect(ab.playOriginalAudio)
         self.audio_page.applyChangesClicked.connect(ab.applyAllChanges)
+        self.audio_page.removeChangesFromGameClicked.connect(ab.removeChangesFromGame)
         self.audio_page.exportModClicked.connect(ab.exportAsMod)
         self.audio_page.createModPackageRequested.connect(ab.createModPackage)
         self.audio_page.resetAllClicked.connect(ab.resetAllChanges)
@@ -101,6 +102,9 @@ class AudioBrowserConnector:
         ab.exportMetadataDialogReady.connect(self._on_audio_metadata_dialog)
         ab.thumbnailPathSelected.connect(self._on_audio_thumbnail_selected)
         ab.changesCountUpdated.connect(self._on_changes_count_updated)
+        ab.changesInGameUpdated.connect(
+            lambda in_game: self.audio_page.setProperty("changesInGame", in_game)
+        )
         ab.normalizeAudioChanged.connect(
             lambda enabled: self.audio_page.setProperty("normalizeAudioChecked", enabled)
         )

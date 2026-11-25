@@ -248,6 +248,10 @@ def get_game_mod_tracker_file(game_id=DEFAULT_GAME_ID, custom_root=None):
     return get_game_mod_library_dir(game_id, custom_root) / "mod_tracker.json"
 
 
+def get_game_browser_changes_file(game_id=DEFAULT_GAME_ID):
+    return get_game_data_dir(normalize_game_id(game_id)) / "browser_changes.json"
+
+
 def get_game_hirc_draft_file(game_id=DEFAULT_GAME_ID):
     return get_game_data_dir(normalize_game_id(game_id)) / "hirc_mod_draft.json"
 
@@ -281,7 +285,6 @@ def load_settings():
 
 
 def get_game_audio_dirs(game_id):
-    # The game's StreamingAssets and Persistent audio folders as Paths, None when unset.
     # Installs from before the multi-game layout keep the selected game's folders under the single-game keys.
     settings = load_settings()
     streaming_key, persistent_key = get_audio_settings_keys(game_id)

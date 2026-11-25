@@ -19,16 +19,15 @@ from src.gui.bridges.hirc_editor_session import EditorSession
 from src.gui.bridges.hirc_music_library import read_bank_bytes, scan_music_library
 from src.gui.bridges.hirc_playback import AudioOutputWorker, PlaybackEngine
 from src.gui.native_dialogs import NativeDialogs
-from src.mods.hirc_mod_apply import add_wems_to_pck, apply_hirc_patches
-from src.mods.original_id_index import allocate_free_ids
+from src.mods.applied_changes import HIRC_EDITOR, has_changes, load_applied_changes, page_changes, prune_hirc_editor_wems, store_hirc_editor_wems
+from src.mods.game_rebuild import apply_page_changes
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
-from src.mods.persistent_originals import record_written_overlays
 from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.paths import get_temp_dir
 from src.wwise.legacy_music_patches import legacy_object_patches
-from src.wwise.music_bank import patch_source_ids, rename_patch_sources, tree_leaves
+from src.wwise.music_bank import patch_source_ids, tree_leaves
 
 logger = get_logger(__name__)
 
@@ -162,6 +161,7 @@ class HircEditorBridge(QObject):
     playbackChanged = pyqtSignal()
     optionsChanged = pyqtSignal()
     pcmWanted = pyqtSignal(int)
+    changesInGameChanged = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -169,6 +169,7 @@ class HircEditorBridge(QObject):
         self._rows_model = MusicRowsModel(self)
         self._session = EditorSession(active_game_id())
         self._change_count = 0
+        self._changes_in_game = False
         self._playlist_view = {}
         self._segment_view = {}
         self._props_view = {}
@@ -178,6 +179,7 @@ class HircEditorBridge(QObject):
         self._decode_queue = queue.Queue()
         self._decode_lock = threading.Lock()
         self._decode_wanted = set()
+        self._decode_stop = threading.Event()
         self.mediaReady.connect(self._on_media_ready)
         # The engine asks for audio from the output thread, so the request crosses to this thread through a signal.
         self._engine = PlaybackEngine(MEDIA.get_pcm, self.pcmWanted.emit)
@@ -217,6 +219,10 @@ class HircEditorBridge(QObject):
     def changesCount(self):
         return self._change_count
 
+    @pyqtProperty(bool, notify=changesInGameChanged)
+    def changesInGame(self):
+        return self._changes_in_game
+
     @pyqtProperty(str, notify=statusChanged)
     def statusText(self):
         return self._session.status
@@ -253,6 +259,8 @@ class HircEditorBridge(QObject):
         self._scan_status = ""
         self.scanChanged.emit()
         self.publish_all()
+        # Remove from Game follows the new game's changes, not the ones of the game left.
+        self.refresh_changes_in_game()
 
     @pyqtSlot()
     def refresh(self):
@@ -319,6 +327,7 @@ class HircEditorBridge(QObject):
             state = self.legacy_draft_state(state.get("track_patches") or [], state.get("playlist_patches") or [], added)
         self._session.restore_draft(state)
         self.prune_draft_wems()
+        self.refresh_changes_in_game()
 
     def legacy_draft_state(self, track_patches: list, playlist_patches: list, added_sources: dict) -> dict:
         # The first editor's patches become object patches against the game's banks, the way the Mod Manager would apply them.
@@ -424,11 +433,14 @@ class HircEditorBridge(QObject):
 
     def ensure_decoder(self):
         # A request that lands while the decoder is finishing finds it gone, so the decoder looks at the queue again once it ends.
+        # Closing the app cancels it: it stops after the WEM it is on and never starts again.
+        if self._decode_stop.is_set():
+            return
         if not self._decode_queue.empty() and not self._workers.is_running("decode"):
-            self._workers.start("decode", FunctionWorker(self._decode_loop), on_done=self.ensure_decoder)
+            self._workers.start("decode", FunctionWorker(self._decode_loop, cancel_event=self._decode_stop), on_done=self.ensure_decoder)
 
     def _decode_loop(self):
-        while True:
+        while not self._decode_stop.is_set():
             try:
                 wem_id, want_pcm = self._decode_queue.get_nowait()
             except queue.Empty:
@@ -817,27 +829,24 @@ class HircEditorBridge(QObject):
         object_patches = [{"pck_name": bank["pck"], "bnk_id": bank["bnk"], "objects": bank["patches"]} for bank in state["banks"] if bank["patches"]]
         return media_adds, object_patches
 
-    def without_id_collisions(self, media_adds: list, object_patches: list):
-        # A game update can ship an id the draft added, so that add moves to a free id; the saved draft itself keeps its ids.
-        original_ids = self._session.original_ids
-        colliding = [media_add["id"] for media_add in media_adds if media_add["id"] in original_ids]
-        if not colliding:
-            return media_adds, object_patches
-        used = original_ids | {media_add["id"] for media_add in media_adds}
-        for group in object_patches:
-            used |= patch_source_ids(group["objects"])
-        new_id_by_old_id = allocate_free_ids(colliding, used)
-        for group in object_patches:
-            rename_patch_sources(group["objects"], new_id_by_old_id)
-        logger.warning(f"[HIRC Editor] Apply moved colliding WEM ids to free ones: {new_id_by_old_id}")
-        return [dict(media_add, id=new_id_by_old_id.get(media_add["id"], media_add["id"])) for media_add in media_adds], object_patches
+    @staticmethod
+    def added_wem_replacements(media_adds: list) -> dict:
+        # The added WEMs travel as adds, which the rebuild and the Mod Manager move to a free id if the game takes theirs.
+        replacements = {}
+        for media_add in media_adds:
+            replacements.setdefault(media_add["pck"], {})[str(media_add["id"])] = {
+                "wem_path": str(media_add["path"]), "file_type": "wem", "lang_id": 0, "bnk_id": None,
+                "sound_name": media_add.get("name", ""), "is_add": True}
+        return replacements
 
-    @pyqtSlot()
-    def applyChanges(self):
-        media_adds, object_patches = self.draft_payload()
-        if not media_adds and not object_patches:
-            self.toastRequested.emit(localized("Nothing staged to apply."))
-            return
+    def refresh_changes_in_game(self):
+        # Whether the draft applied last is still in the game, for the Remove from Game button.
+        self._changes_in_game = has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR])
+        self.changesInGameChanged.emit()
+
+    def put_changes_in_game(self, media_adds: list, object_patches: list, start_text: str, result_text, failure_text: str):
+        # The editor's part of the game becomes this draft, or nothing, and the game audio is rebuilt with every page's changes.
+        # result_text turns the rebuild's summary into the toast.
         if self._refuse_if_writing():
             return
         game_id = self._session.game_id
@@ -846,30 +855,50 @@ class HircEditorBridge(QObject):
             self.toastRequested.emit(localized("The game's audio folders are not set. Set the game folder in Settings."))
             return
         self.stopPlayback()
-        media_adds, object_patches = self.without_id_collisions(media_adds, object_patches)
-        wem_paths_by_pck = defaultdict(dict)
-        for media_add in media_adds:
-            wem_paths_by_pck[media_add["pck"]][media_add["id"]] = media_add["path"]
         result = {}
 
         def work():
-            # The bank pcks are cloned fresh from StreamingAssets, so an edit reverted in the draft leaves the game too.
-            written_paths = [add_wems_to_pck(streaming_root, persistent_root, pck_name, wem_paths) for pck_name, wem_paths in wem_paths_by_pck.items()]
-            summary = apply_hirc_patches([], [], streaming_root, persistent_root, fresh_clone=True, object_patches=object_patches)
-            written_paths += summary["written_paths"]
-            record_written_overlays(game_id, persistent_root, written_paths)
-            result.update(adds=len(media_adds), banks=summary["patched_bnks"])
+            stored_paths_by_id = store_hirc_editor_wems(game_id, {media_add["id"]: media_add["path"] for media_add in media_adds})
+            stored_adds = [dict(media_add, path=stored_paths_by_id[media_add["id"]]) for media_add in media_adds]
+            changes = page_changes(replacements=self.added_wem_replacements(stored_adds), hirc_object_patches=object_patches)
+            result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root)
+            prune_hirc_editor_wems(game_id, stored_paths_by_id)
 
         def on_done():
-            if "banks" not in result:
-                self.toastRequested.emit(localized("Apply failed; nothing in the draft was lost. See the log for details."))
-                return
-            text = localized("Applied to the game: %1 bank(s) rewritten, %2 WEM(s) added.", result["banks"], result["adds"])
+            self.refresh_changes_in_game()
+            text = result_text(result["summary"]) if "summary" in result else failure_text
             self.set_status(text)
             self.toastRequested.emit(text)
 
-        self.set_status(localized("Applying the draft to the game…"))
+        self.set_status(start_text)
         self._workers.start_write("apply", FunctionWorker(work), self._notify_write, on_done=on_done)
+
+    @pyqtSlot()
+    def applyChanges(self):
+        # An empty draft applied takes the editor's earlier changes out of the game.
+        media_adds, object_patches = self.draft_payload()
+        if not media_adds and not object_patches:
+            if self._changes_in_game:
+                self.removeChangesFromGame()
+            else:
+                self.toastRequested.emit(localized("Nothing staged to apply."))
+            return
+        draft_banks = {(group["pck_name"], int(group["bnk_id"])) for group in object_patches}
+
+        def result_text(summary):
+            # The toast counts the draft's banks and WEMs the game took, as the rebuild also rewrites what the other pages put in the game.
+            rewritten = [bank for bank in draft_banks if bank[0] not in summary["failed_pcks"] and bank[1] not in summary["missing_bnk_ids"]]
+            added = [media_add for media_add in media_adds if media_add["pck"] not in summary["skipped_missing_original"]]
+            return localized("Applied to the game: %1 bank(s) rewritten, %2 WEM(s) added.", len(rewritten), len(added))
+
+        self.put_changes_in_game(media_adds, object_patches, localized("Applying the draft to the game…"), result_text,
+                                 localized("Apply failed; nothing in the draft was lost. See the log for details."))
+
+    @pyqtSlot()
+    def removeChangesFromGame(self):
+        # Take the editor's changes out of the game and keep the draft, for a game with only the other pages' changes.
+        self.put_changes_in_game([], [], localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
+                                 localized("Remove from Game failed; nothing in the draft was lost. See the log for details."))
 
     @pyqtSlot(result=str)
     def browseThumbnail(self):
@@ -899,11 +928,7 @@ class HircEditorBridge(QObject):
             return
         if not file_name.lower().endswith(app_config.MOD_FILE_EXT.lower()):
             file_name += app_config.MOD_FILE_EXT
-        # The added WEMs travel as adds, which the Mod Manager moves to a free id if the game takes theirs.
-        replacements = {}
-        for media_add in media_adds:
-            replacements.setdefault(media_add["pck"], {})[str(media_add["id"])] = {
-                "wem_path": media_add["path"], "file_type": "wem", "lang_id": 0, "bnk_id": None, "sound_name": media_add.get("name", ""), "is_add": True}
+        replacements = self.added_wem_replacements(media_adds)
         metadata = {"name": name or "Untitled", "author": author or "", "version": version, "description": description or ""}
         game_id = self._session.game_id
         result = {}

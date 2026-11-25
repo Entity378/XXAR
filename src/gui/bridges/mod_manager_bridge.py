@@ -23,15 +23,14 @@ from src.games.game_registry import (
 from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_lock_holder, game_write_state, refuse_if_writing
 from src.gui.native_dialogs import NativeDialogs
-from src.mods.mod_tracker import PersistentModManager
+from src.mods.applied_changes import MOD_MANAGER, page_changes
+from src.mods.game_rebuild import ModApplicationError, apply_page_changes
 from src.mods.package_manager import (
     _AUDIO_SETTING_KEYS,
     InvalidModPackageError,
-    ModApplicationError,
     ModPackageManager,
     count_replacements,
 )
-from src.mods.persistent_originals import cleanup_persistent_overlay
 from src.settings.config_manager import (
     get_custom_mod_library_root,
     get_settings_file,
@@ -39,7 +38,6 @@ from src.settings.config_manager import (
     resolve_mod_library_dir,
     set_mod_library_dir,
 )
-from src.system.filesystem_errors import is_file_locked_error, is_permission_error
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.subprocess_utils import IS_WINDOWS, SUBPROCESS_KWARGS, is_frozen
@@ -93,10 +91,11 @@ class WwiseSetupWorker(BaseWorker):
                     logger.info("[Wwise Setup] Full output:")
                     for line in output_lines:
                         logger.info(f"  {line}")
-                    self.finished.emit(False, localized("Setup failed (see logs for details):\n\n%1", error_preview))
+                    self.finished.emit(False, localized("Wwise setup failed (see the log for details):\n\n%1", error_preview))
 
         except Exception as e:
-            self.finished.emit(False, str(e))
+            logger.exception("[Wwise Setup] Setup failed")
+            self.finished.emit(False, localized("Wwise setup failed (see the log for details):\n\n%1", e))
 
 
 class WindowsAudioToolsSetupWorker(BaseWorker):
@@ -146,10 +145,11 @@ class WindowsAudioToolsSetupWorker(BaseWorker):
                     logger.info("[Audio Tools Setup] Full output:")
                     for line in output_lines:
                         logger.info(f"  {line}")
-                    self.finished.emit(False, localized("Setup failed (see logs for details):\n\n%1", error_preview))
+                    self.finished.emit(False, localized("Audio tools setup failed (see the log for details):\n\n%1", error_preview))
 
         except Exception as e:
-            self.finished.emit(False, str(e))
+            logger.exception("[Audio Tools Setup] Setup failed")
+            self.finished.emit(False, localized("Audio tools setup failed (see the log for details):\n\n%1", e))
 
 
 class ModManagerBridge(QObject):
@@ -186,11 +186,7 @@ class ModManagerBridge(QObject):
         self._refresh_pending = False
         game_write_state().busyChanged.connect(self._on_game_write_busy_changed)
 
-        self.persistent_mod_manager = PersistentModManager(game_id=self.active_game_id)
-        self.mod_package_manager = ModPackageManager(
-            persistent_mod_manager=self.persistent_mod_manager,
-            game_id=self.active_game_id,
-        )
+        self.mod_package_manager = ModPackageManager(game_id=self.active_game_id)
 
         self.load_settings()
 
@@ -235,27 +231,11 @@ class ModManagerBridge(QObject):
                         self.active_game_id, settings=settings
                     )
 
-                    persistent_base = (
-                        self.persistent_mod_manager.persistent_base_path
-                        if self.persistent_mod_manager
-                        else None
-                    )
-                    self.persistent_mod_manager = PersistentModManager(
-                        persistent_base_path=persistent_base,
-                        tracker_path=new_library / "mod_tracker.json",
-                        game_id=self.active_game_id,
-                    )
                     self.mod_package_manager = ModPackageManager(
                         mod_library_path=str(new_library),
-                        persistent_mod_manager=self.persistent_mod_manager,
                         game_id=self.active_game_id,
                     )
                     logger.info(f"[Mod Manager]   Mods dir: {new_library}")
-
-                    if self.persistent_dir:
-                        self.persistent_mod_manager.set_persistent_path(
-                            self.persistent_dir
-                        )
 
                     self.modCreationModeChanged.emit(self.mod_creation_mode)
 
@@ -337,7 +317,7 @@ class ModManagerBridge(QObject):
                 localized("Wwise has been successfully downloaded and installed.\n\nYou can now use mod creation features.")
             )
         else:
-            self.errorOccurred.emit(localized("Wwise Setup Failed"), message)
+            self.errorOccurred.emit("", message)
 
     @pyqtSlot()
     def checkAudioToolsInstalled(self):
@@ -410,7 +390,7 @@ class ModManagerBridge(QObject):
                 localized("FFmpeg and vgmstream have been successfully downloaded and installed.\n\nYou can now convert audio files for modding.")
             )
         else:
-            self.errorOccurred.emit(localized("Audio Tools Setup Failed"), message)
+            self.errorOccurred.emit("", message)
 
     @pyqtSlot(result=list)
     def getInstalledMods(self):
@@ -456,7 +436,7 @@ class ModManagerBridge(QObject):
             self.progressUpdate.emit(localized("Mod enabled") if enabled else localized("Mod disabled"))
         except Exception as e:
             logger.error(f"[Mod Manager] ERROR: Failed to toggle mod: {str(e)}")
-            self.errorOccurred.emit(localized("Error"), localized("Failed to toggle mod: %1", e))
+            self.errorOccurred.emit("", localized("Failed to toggle mod: %1", e))
 
     @pyqtSlot()
     def enableAllMods(self):
@@ -469,7 +449,7 @@ class ModManagerBridge(QObject):
             self.refreshMods()
         except Exception as e:
             logger.error(f"[Mod Manager] ERROR: Failed to enable all mods: {str(e)}")
-            self.errorOccurred.emit(localized("Error"), localized("Failed to enable all mods: %1", e))
+            self.errorOccurred.emit("", localized("Failed to enable all mods: %1", e))
 
     @pyqtSlot()
     def disableAllMods(self):
@@ -482,12 +462,12 @@ class ModManagerBridge(QObject):
             self.refreshMods()
         except Exception as e:
             logger.error(f"[Mod Manager] ERROR: Failed to disable all mods: {str(e)}")
-            self.errorOccurred.emit(localized("Error"), localized("Failed to disable all mods: %1", e))
+            self.errorOccurred.emit("", localized("Failed to disable all mods: %1", e))
 
     @pyqtSlot()
     def clearMods(self):
-        # Revert the game to its original audio while leaving every mod enabled in the manager.
-        # It wipes the Persistent overlay and the applied-mod tracker; "Apply Mods" re-applies later.
+        # Take the mods out of the game while leaving every mod enabled in the manager; "Apply Mods" puts them back.
+        # The Browser's and the HIRC editor's changes stay in the game.
         logger.info("[Mod Manager] Clearing applied mods from the game...")
         if self._refuse_if_writing():
             return
@@ -509,22 +489,12 @@ class ModManagerBridge(QObject):
         game_id = self.active_game_id
         game_audio_dir = self.game_audio_dir
         persistent_path = Path(self.persistent_dir)
-        persistent_mod_manager = self.persistent_mod_manager
 
         def work():
             try:
                 self.progressUpdate.emit(localized("Clearing mods from game..."))
-                modded_keys = set(persistent_mod_manager.get_all_replacements().keys())
-                if persistent_path.exists():
-                    stats = cleanup_persistent_overlay(
-                        game_id,
-                        game_audio_dir,
-                        persistent_path,
-                        modded_keys,
-                        progress_cb=lambda msg: self.progressUpdate.emit(msg),
-                    )
-                    logger.info(f"[Mod Manager] Clear mods cleanup: {stats}")
-                persistent_mod_manager.clear_all_replacements()
+                apply_page_changes(game_id, MOD_MANAGER, page_changes(), game_audio_dir, persistent_path,
+                                   lambda message, current, total: self.progressUpdate.emit(message))
                 logger.info("[Mod Manager] Mods cleared from game; manager enabled-states untouched")
                 self.progressUpdate.emit(localized("Mods cleared (still enabled in the manager)"))
             except Exception as e:
@@ -613,7 +583,7 @@ class ModManagerBridge(QObject):
             self.errorOccurred.emit(localized("Invalid Mod Package"), str(e))
         except Exception as e:
             logger.error(f"[Mod Manager] ERROR: Failed to install mod: {str(e)}")
-            self.errorOccurred.emit(localized("Error"), localized("Failed to install mod: %1", e))
+            self.errorOccurred.emit("", localized("Failed to install mod: %1", e))
 
     @pyqtSlot(str)
     def removeMod(self, mod_uuid):
@@ -628,7 +598,7 @@ class ModManagerBridge(QObject):
             self.refreshMods()
         except Exception as e:
             logger.error(f"[Mod Manager] ERROR: Failed to remove mod: {str(e)}")
-            self.errorOccurred.emit(localized("Error"), localized("Failed to remove mod: %1", e))
+            self.errorOccurred.emit("", localized("Failed to remove mod: %1", e))
 
     @pyqtSlot(list)
     def removeMods(self, mod_uuids):
@@ -651,7 +621,7 @@ class ModManagerBridge(QObject):
             self.refreshMods()
 
         if errors:
-            self.errorOccurred.emit(localized("Error"), localized("Failed to remove some mods: %1", "; ".join(errors)))
+            self.errorOccurred.emit("", localized("Failed to remove some mods: %1", "; ".join(errors)))
 
     @pyqtSlot()
     def refreshMods(self):
@@ -796,32 +766,13 @@ class ModManagerBridge(QObject):
             self._report_write_failure(e, localized("Failed to apply mods: %1", e))
 
     def _start_apply(self):
-        game_id = self.active_game_id
         game_audio_dir = self.game_audio_dir
         persistent_dir = self.persistent_dir
-        persistent_mod_manager = self.persistent_mod_manager
         mod_package_manager = self.mod_package_manager
         conflict_preferences = dict(self.conflict_preferences)
 
         def work():
             try:
-                # Both must be set: Path("") is Path("."), which exists and would clean the cwd.
-                persistent_path = Path(persistent_dir) if (persistent_dir and game_audio_dir) else None
-                if persistent_path is not None and persistent_path.exists():
-                    try:
-                        self.progressUpdate.emit(localized("Cleaning up old PCK files..."))
-                        modded_keys = set(persistent_mod_manager.get_all_replacements().keys())
-                        stats = cleanup_persistent_overlay(
-                            game_id,
-                            game_audio_dir,
-                            persistent_path,
-                            modded_keys,
-                            progress_cb=lambda msg: self.progressUpdate.emit(msg),
-                        )
-                        logger.info(f"[Mod Manager] Persistent cleanup: {stats}")
-                    except Exception as e:
-                        logger.error(f"[Mod Manager] Warning: Failed to clean up Persistent folder: {e}")
-
                 self.progressUpdate.emit(localized("Applying mods..."))
 
                 def progress_callback(message, current, total):
@@ -863,13 +814,11 @@ class ModManagerBridge(QObject):
         self._workers.start_write(name, FunctionWorker(work), self.alertDialogRequested.emit, on_done=self.refreshMods if refresh else None)
 
     def _report_write_failure(self, error, fallback_message):
-        # A file held open by the game needs the game closed, not admin rights.
-        if is_file_locked_error(error):
-            self.alertDialogRequested.emit(*alert_dialogs.game_files_in_use())
-        elif is_permission_error(error):
-            self.alertDialogRequested.emit(*alert_dialogs.permission_denied())
+        dialog = alert_dialogs.write_failure(error)
+        if dialog:
+            self.alertDialogRequested.emit(*dialog)
         else:
-            self.errorOccurred.emit(localized("Error"), fallback_message)
+            self.errorOccurred.emit("", fallback_message)
 
     @pyqtSlot(str)
     def simulateApplyError(self, kind):
@@ -894,7 +843,7 @@ class ModManagerBridge(QObject):
             raise ModApplicationError("Simulated failure with no permission cause")
         except Exception as e:
             logger.error(f"[Mod Manager] ERROR: Failed to apply mods: {str(e)}")
-            self._report_write_failure(e, f"Failed to apply mods: {str(e)}")
+            self._report_write_failure(e, localized("Failed to apply mods: %1", e))
 
     @pyqtSlot(result=str)
     def getModLibraryPath(self):
@@ -1198,7 +1147,7 @@ class ModManagerBridge(QObject):
                     self.progressUpdate.emit(localized("Mod exported to %1", Path(save_path).name))
                 except Exception as e:
                     logger.exception(f"[Mod Manager] ERROR: Failed to export mod: {str(e)}")
-                    self.errorOccurred.emit(localized("Export Error"), localized("Failed to export mod: %1", e))
+                    self.errorOccurred.emit("", localized("Failed to export mod: %1", e))
 
             # The export reads the mod library, so it holds the game lock like a write.
             # Otherwise a Remove could delete the mod's files halfway through.
@@ -1206,4 +1155,4 @@ class ModManagerBridge(QObject):
 
         except Exception as e:
             logger.exception(f"[Mod Manager] ERROR: Failed to export mod: {str(e)}")
-            self.errorOccurred.emit(localized("Export Error"), localized("Failed to export mod: %1", e))
+            self.errorOccurred.emit("", localized("Failed to export mod: %1", e))

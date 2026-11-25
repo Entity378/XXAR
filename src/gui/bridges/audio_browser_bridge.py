@@ -1,3 +1,4 @@
+import copy
 import hashlib
 import json
 import os
@@ -49,36 +50,26 @@ from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegist
 from src.gui.bridges.update_manager_bridge import _urlopen
 from src.gui.native_dialogs import NativeDialogs
 from src.mods import patch_backup
+from src.mods.applied_changes import BROWSER, has_changes, load_applied_changes, migrate_legacy_mod_tracker, page_changes
+from src.mods.game_rebuild import apply_page_changes
 from src.mods.mod_relinker import relink_tracker
 from src.mods.mod_tracker import PersistentModManager
-from src.mods.override_pck_patcher import patch_override_pcks
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
 from src.mods.patch_backup import BACKUP_SUFFIX
-from src.mods.patch_target_resolver import (
-    add_streamed_duplicates,
-    canonicalize_pck_keys,
-    find_patch_pck_sources,
-    install_whole_patch_bnks,
-    resolve_and_extract,
-    soundbank_bnk_ids,
-    streamed_wem_pcks,
-)
-from src.mods.persistent_originals import cleanup_persistent_overlay, locate_pck_paths, record_written_overlays
+from src.mods.patch_target_resolver import find_patch_pck_sources, soundbank_bnk_ids
 from src.settings.config_manager import (
     get_config_dir,
     get_game_constellation_index_file,
     get_game_fingerprint_database_file,
-    get_game_mod_tracker_file,
     get_game_sound_database_file,
     get_settings_file,
 )
-from src.system.filesystem_errors import is_file_locked_error, is_permission_error
+from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.paths import get_base_path, get_temp_dir
 from src.system.temp_cache_manager import TempCacheManager
 from src.wwise.bnk_indexer import BNKIndexer, count_didx_wems
 from src.wwise.pck_indexer import PCKIndexer
-from src.wwise.pck_packer import PCKPacker
 
 logger = get_logger(__name__)
 
@@ -112,7 +103,7 @@ class ReplaceAudioWorker(BaseWorker):
     progress = pyqtSignal(str)
     finished = pyqtSignal(bool, str)
 
-    def __init__(self, custom_file_path, meta, normalize, mod_manager, audio_root=None, persistent_root=None, normalize_lufs=-9):
+    def __init__(self, custom_file_path, meta, normalize, mod_manager, audio_root=None, normalize_lufs=-9):
         super().__init__()
         self.custom_file_path = custom_file_path
         self.meta = meta
@@ -120,11 +111,9 @@ class ReplaceAudioWorker(BaseWorker):
         self.normalize_lufs = normalize_lufs
         self.mod_manager = mod_manager
         self.audio_root = audio_root
-        self.persistent_root = persistent_root
 
     def work(self):
         try:
-            pck_file_path = Path(self.meta["pck_path"])
             pck_filename = _staging_pck_key(self.meta, self.audio_root)
 
             if self.meta["type"] == "wem":
@@ -156,10 +145,6 @@ class ReplaceAudioWorker(BaseWorker):
                 "wem" if bnk_id is None else "bnk",
                 lang_id, bnk_id,
             )
-
-            # Base must be the audio root: pck_filename can already include the lang folder.
-            persistent_path = self.persistent_root if self.persistent_root else pck_file_path.parent
-            self.mod_manager.set_persistent_path(str(persistent_path))
 
             self.finished.emit(True,
                 QCoreApplication.translate("Application", "Replacement staged: %1 (ID: %2) - Click 'Apply Changes' to activate").replace("%1", pck_filename).replace("%2", str(file_id))
@@ -278,6 +263,7 @@ class AudioBrowserBridge(QObject):
     exportMetadataDialogReady = pyqtSignal(object, arguments=["metadata"])
     thumbnailPathSelected = pyqtSignal(str, arguments=["path"])
     changesCountUpdated = pyqtSignal(int, arguments=["count"])
+    changesInGameUpdated = pyqtSignal(bool, arguments=["inGame"])
     normalizeAudioChanged = pyqtSignal(bool, arguments=["enabled"])
     normalizeTargetLufsChanged = pyqtSignal(int, arguments=["lufs"])
     hideEmptyBnkChanged = pyqtSignal(bool, arguments=["enabled"])
@@ -396,9 +382,7 @@ class AudioBrowserBridge(QObject):
         # Returns True when at least one tab was repointed.
         if not self.game_root_dir or not self.language_folders:
             return False
-        game = self._active_game()
-        streaming_root = Path(self._audio_root) if self._audio_root else Path(self.game_root_dir).joinpath(*game.game_audio_subpath)
-        persistent_root = Path(self.game_root_dir).joinpath(*game.persistent_audio_subpath)
+        streaming_root, persistent_root = self._audio_roots()
         repointed = False
         for info in self.language_folders.values():
             try:
@@ -476,12 +460,11 @@ class AudioBrowserBridge(QObject):
         self.constellation_index = ConstellationIndex(
             sqlite_path=get_game_constellation_index_file(normalized)
         )
-        self.mod_manager = PersistentModManager(
-            tracker_path=get_game_mod_tracker_file(normalized),
-            game_id=normalized,
-        )
+        migrate_legacy_mod_tracker(normalized)
+        self.mod_manager = PersistentModManager(game_id=normalized)
         self._active_db_game_id = normalized
         self._emit_changes_count()
+        self._emit_changes_in_game()
 
     @staticmethod
     def _detect_game_mode_from_path(path, default=DEFAULT_GAME_ID):
@@ -1805,9 +1788,7 @@ class AudioBrowserBridge(QObject):
         self.loadingStarted.emit(QCoreApplication.translate("Application", "Converting audio..."))
         self.statusUpdate.emit(QCoreApplication.translate("Application", "Processing your custom audio..."))
 
-        game = self._active_game()
-        persistent_root = Path(self.game_root_dir).joinpath(*game.persistent_audio_subpath) if self.game_root_dir else None
-        worker = ReplaceAudioWorker(filename, meta, normalize, self.mod_manager, self._audio_root, persistent_root, self.normalize_target_lufs)
+        worker = ReplaceAudioWorker(filename, meta, normalize, self.mod_manager, self._audio_root, self.normalize_target_lufs)
         worker.progress.connect(self._on_replace_progress)
         worker.finished.connect(self._on_replace_finished)
         # The worker stages the replacement into the tracker, so it holds the game lock like a write.
@@ -1831,7 +1812,7 @@ class AudioBrowserBridge(QObject):
         else:
             self.statusUpdate.emit(QCoreApplication.translate("Application", "Error: Failed to stage replacement"))
             self.errorOccurred.emit(
-                QCoreApplication.translate("Application", "Error"),
+                "",
                 QCoreApplication.translate("Application", "Failed to stage replacement:\n%1").replace("%1", message)
             )
 
@@ -1896,7 +1877,6 @@ class AudioBrowserBridge(QObject):
             return
 
         try:
-            pck_file_path = Path(meta["pck_path"])
             pck_filename = _staging_pck_key(meta, self._audio_root)
 
             self.statusUpdate.emit(QCoreApplication.translate("Application", "Creating silent audio replacement..."))
@@ -1948,35 +1928,27 @@ class AudioBrowserBridge(QObject):
                 lang_id, bnk_id,
             )
 
-            # Base must be the audio root: pck_filename can already include the lang folder.
-            game = self._active_game()
-            persistent_path = Path(self.game_root_dir).joinpath(*game.persistent_audio_subpath) if self.game_root_dir else pck_file_path.parent
-            self.mod_manager.set_persistent_path(str(persistent_path))
-
             self.statusUpdate.emit(QCoreApplication.translate("Application", "Audio muted: %1 (ID: %2) - Click 'Apply Changes' to activate").replace("%1", pck_filename).replace("%2", str(file_id)))
             self._emit_changes_count()
 
         except Exception as e:
             self.statusUpdate.emit(QCoreApplication.translate("Application", "Error: Failed to mute audio"))
-            self.errorOccurred.emit(QCoreApplication.translate("Application", "Error"), QCoreApplication.translate("Application", "Failed to mute audio:\n%1").replace("%1", str(e)))
+            self.errorOccurred.emit("", QCoreApplication.translate("Application", "Failed to mute audio:\n%1").replace("%1", str(e)))
             logger.exception("unhandled")
 
     def _get_user_replacements(self, mod_manager=None):
-        # The tracker is the live dict and a write worker may be adding to it, so each level
-        # is snapshotted with list() before being walked.
+        # The draft is a live dict a write worker may be adding to, so each level is copied before it is walked.
         all_replacements = (mod_manager or self.mod_manager).get_all_replacements()
-        filtered = {}
-        for pck_name, files in list(all_replacements.items()):
-            user_files = {fid: info for fid, info in list(files.items())
-                          if info.get('source') != 'mod_manager'}
-            if user_files:
-                filtered[pck_name] = user_files
-        return filtered
+        return {pck_name: dict(files) for pck_name, files in list(all_replacements.items()) if files}
 
     def _emit_changes_count(self):
         replacements = self._get_user_replacements()
         count = sum(len(files) for files in replacements.values())
         self.changesCountUpdated.emit(count)
+
+    def _emit_changes_in_game(self):
+        # What the Browser has in the game changes only with its own writes and with the game.
+        self.changesInGameUpdated.emit(has_changes(load_applied_changes(self._active_db_game_id)[BROWSER]))
 
     @pyqtSlot()
 
@@ -2054,10 +2026,36 @@ class AudioBrowserBridge(QObject):
         self.changesReady.emit(changes)
         self.statusUpdate.emit(QCoreApplication.translate("Application", "Showing %1 replacement(s)").replace("%1", str(len(changes))))
 
+    def _audio_roots(self):
+        # The StreamingAssets and Persistent audio roots of the Browser's game.
+        game = self._active_game()
+        streaming_root = Path(self._audio_root) if self._audio_root else Path(self.game_root_dir).joinpath(*game.game_audio_subpath)
+        return streaming_root, Path(self.game_root_dir).joinpath(*game.persistent_audio_subpath)
+
+    def _put_browser_changes_in_game(self, game_id, replacements, streaming_root, persistent_root):
+        # The Browser's part of the game becomes these replacements, and the game audio is rebuilt with every page's changes.
+        summary = apply_page_changes(game_id, BROWSER, page_changes(replacements=replacements), streaming_root, persistent_root,
+                                     lambda message, current, total: self.statusUpdate.emit(message))
+        for pck_name in summary["skipped_missing_original"]:
+            self.statusUpdate.emit(QCoreApplication.translate("Application", "Warning: %1 not found, skipping").replace("%1", pck_name))
+
+    def _report_write_failure(self, error, fallback_message):
+        dialog = alert_dialogs.write_failure(error)
+        if dialog:
+            self.alertDialogRequested.emit(*dialog)
+        else:
+            self.errorOccurred.emit("", fallback_message)
+        logger.exception("[Audio Browser] Game write failed")
+
+    def _after_game_write(self):
+        self._reload_language_tab_if_repointed()
+        self._emit_changes_count()
+        self._emit_changes_in_game()
+
     @pyqtSlot()
     def applyAllChanges(self):
 
-        replacements = self.mod_manager.get_all_replacements()
+        replacements = self._get_user_replacements()
         if not self.game_root_dir:
             if replacements:
                 self.errorOccurred.emit(
@@ -2068,7 +2066,7 @@ class AudioBrowserBridge(QObject):
                 )
             else:
                 self.errorOccurred.emit(
-                    QCoreApplication.translate("Application", "No Changes"),
+                    "",
                     QCoreApplication.translate("Application", "No changes to apply."),
                 )
             return
@@ -2076,253 +2074,51 @@ class AudioBrowserBridge(QObject):
         if self._refuse_if_writing():
             return
         mod_manager = self.mod_manager
-        handler = self._active_browser_handler
-        active_game = self._active_game()
-        game_root_dir = self.game_root_dir
-        audio_root = self._audio_root
+        game = self._active_game()
+        streaming_root, persistent_root = self._audio_roots()
 
         def work():
             try:
-                game = active_game
-                streaming_base = (
-                    Path(audio_root)
-                    if audio_root
-                    else Path(game_root_dir).joinpath(*game.game_audio_subpath)
-                )
-                persistent_path = Path(game_root_dir).joinpath(
-                    *game.persistent_audio_subpath
-                )
-
-                # Always rebuild from a clean Persistent state when applying changes.
-                if persistent_path.exists():
-                    self.statusUpdate.emit(
-                        QCoreApplication.translate(
-                            "Application", "Cleaning up Persistent folder..."
-                        )
-                    )
-
-                    modded_keys = set(mod_manager.get_all_replacements().keys())
-                    stats = cleanup_persistent_overlay(
-                        game.id,
-                        streaming_base,
-                        persistent_path,
-                        modded_keys,
-                        progress_cb=lambda msg: self.statusUpdate.emit(msg),
-                    )
-                    logger.info(f"[Audio Browser] Persistent cleanup: {stats}")
-                    if stats["deleted"] > 0:
-                        self.statusUpdate.emit(
-                            QCoreApplication.translate(
-                                "Application",
-                                "Cleaned up %1 modded PCK file(s) from Persistent folder",
-                            ).replace("%1", str(stats["deleted"]))
-                        )
-                    else:
-                        self.statusUpdate.emit(
-                            QCoreApplication.translate(
-                                "Application", "No modded PCK files found in Persistent folder"
-                            )
-                        )
-                elif not replacements:
-                    self.errorOccurred.emit(
-                        QCoreApplication.translate("Application", "No Changes"),
-                        QCoreApplication.translate(
-                            "Application",
-                            "No changes to apply and no Persistent folder found.",
-                        ),
-                    )
-                    return
-
-                if not replacements:
-                    return
-
-                # Relink targets against the current game (Patch-aware) before resolving.
-                # A Patch override shadowing a streamed/SoundBank target is retargeted to Patch.pck/bnk for the resolve below.
+                # The draft is repaired against the current game first, so a later export carries the repair too.
                 try:
-                    relink_tracker(
-                        mod_manager, streaming_base, game,
-                        progress_callback=lambda msg: self.statusUpdate.emit(msg),
-                    )
+                    relink_tracker(mod_manager, streaming_root, game, progress_callback=lambda message: self.statusUpdate.emit(message))
                 except Exception:
                     logger.exception("[Audio Browser] Relink before apply failed")
-
-                # The resolver rewrites keys in place: never hand it the live tracker.
-                resolved_replacements = {pck: {key: dict(info) for key, info in files.items()}
-                                for pck, files in mod_manager.get_all_replacements().items()}
-
-                # Merge bare and folder-qualified keys naming the same pck before anything consumes them.
-                # Aliased buckets rebuild the same pck twice and the second output clobbers the first.
-                try:
-                    merged_aliases = canonicalize_pck_keys(resolved_replacements, streaming_base, game)
-                    if merged_aliases:
-                        logger.info(f"[Audio Browser] Merged {merged_aliases} aliased pck bucket(s) into canonical keys")
-                except Exception as e:
-                    logger.error(f"[Audio Browser] Warning: pck key canonicalization failed: {e}")
-
-                # Index the streamed pcks once and share it with both the resolver and the mirror step below.
-                streamed_index = streamed_wem_pcks(streaming_base, game)
-
-                # Remap protected-PCK entries to StreamingAssets and pre-extract pristine BNK content.
-                patch_bnk_content = {}
-                try:
-                    patch_info = resolve_and_extract(
-                        resolved_replacements, streaming_base, persistent_path, game,
-                        streamed_index=streamed_index,
-                    )
-                    patch_bnk_content = patch_info.get("patch_bnk_content", {})
-                    if patch_info.get("remapped"):
-                        logger.info(f"[Audio Browser] Remapped {patch_info['remapped']} protected-PCK entries to SoundBank/Streamed targets")
-                    if patch_info.get("orphan_added"):
-                        logger.info(f"[Audio Browser] Added {patch_info['orphan_added']} orphan Patch BNK(s) whole into a host SoundBank")
-                    if patch_info.get("dropped"):
-                        logger.warning(f"[Audio Browser] WARNING: {patch_info['dropped']} protected-PCK entries had no matching PCK, dropped")
-                except Exception as e:
-                    logger.error(f"[Audio Browser] Warning: patch target resolution failed: {e}")
-
-                # Also patch the streamed copy of any WEM that lives both in a BNK and in a Streamed_*.pck.
-                try:
-                    mirrored = add_streamed_duplicates(resolved_replacements, streaming_base, game, streamed_index=streamed_index)
-                    if mirrored:
-                        logger.info(f"[Audio Browser] Mirrored {mirrored} BNK patch(es) into their streamed duplicate pck")
-                except Exception as e:
-                    logger.error(f"[Audio Browser] Warning: streamed-duplicate mirroring failed: {e}")
-
-                total_files = sum(len(files) for files in resolved_replacements.values())
-                self.statusUpdate.emit(QCoreApplication.translate("Application", "Applying %1 change(s)...").replace("%1", str(total_files)))
-
-                for pck_filename, files in resolved_replacements.items():
-                    # Defensive: protected PCKs should have been remapped above.
-                    if game.is_protected_pck(pck_filename):
-                        logger.info(f"[Audio Browser] Skipping rebuild of protected PCK {pck_filename} (unexpected post-remap)")
-                        continue
-
-                    # The output mirrors the source subpath so the game actually loads the overlay.
-                    pck_file_path, output_pck = locate_pck_paths(
-                        streaming_base, persistent_path, pck_filename, entries=files,
-                    )
-                    if pck_file_path is None:
-                        self.statusUpdate.emit(QCoreApplication.translate("Application", "Warning: %1 not found, skipping").replace("%1", pck_filename))
-                        continue
-
-                    # Base must be the audio root: pck_filename can already include the lang folder.
-                    persistent_path.mkdir(parents=True, exist_ok=True)
-                    mod_manager.set_persistent_path(str(persistent_path))
-
-                    self.statusUpdate.emit(QCoreApplication.translate("Application", "Creating modded %1...").replace("%1", pck_filename))
-                    output_pck.parent.mkdir(parents=True, exist_ok=True)
-
-                    if output_pck.exists():
-                        output_pck.chmod(0o644)
-
-                    packer = PCKPacker(str(pck_file_path), str(output_pck))
-                    packer.load_original_pck()
-
-                    logger.info(f"[Apply] Packing {pck_filename}")
-                    logger.info(f"[Apply] Original PCK: {pck_file_path}")
-                    logger.info(f"[Apply] Language map: {packer.language_names}")
-
-                    self.statusUpdate.emit(QCoreApplication.translate("Application", "Adding %1 replacement(s) to %2...").replace("%1", str(len(files))).replace("%2", pck_filename))
-
-                    bnk_wem_maps = {}   # {bnk_id: {wem_id: wem_path}}
-                    bnk_lang_ids = {}   # {bnk_id: lang_id} fallback
-
-                    for file_id, repl_info in files.items():
-                        repl_wem = Path(repl_info["wem_path"])
-                        if not repl_wem.exists():
-                            self.statusUpdate.emit(QCoreApplication.translate("Application", "Warning: %1 not found, skipping").replace("%1", repl_wem.name))
-                            continue
-
-                        logger.info(f"[Apply] Replacing file_id={file_id}, lang_id={repl_info['lang_id']}, type={repl_info['file_type']}")
-
-                        if repl_info["file_type"] == "wem":
-                            packer.replace_file(int(file_id), str(repl_wem), repl_info["lang_id"])
-                        else:
-                            repl_bnk_id = repl_info.get("bnk_id")
-                            if not repl_bnk_id:
-                                continue
-                            plain_wem_id = int(self._tracker_plain_file_id(file_id))
-                            bnk_wem_maps.setdefault(int(repl_bnk_id), {})[plain_wem_id] = str(repl_wem)
-                            bnk_lang_ids[int(repl_bnk_id)] = repl_info.get("lang_id", 0)
-
-                    # Pristine override content scoped to this pck (keyed by bnk_id), so the rebuild uses its own language.
-                    pck_patch_content = patch_bnk_content.get(pck_filename, {})
-
-                    install_whole_patch_bnks(packer, bnk_wem_maps.keys(), pck_patch_content, bnk_lang_ids)
-
-                    # Schedule transport-only merges so pristine override BNKs aren't lost when patch_override_pcks nulls them.
-                    touched_bnks = set(bnk_wem_maps.keys())
-                    for patch_bnk_id in list(pck_patch_content.keys()):
-                        if patch_bnk_id in touched_bnks:
-                            continue
-                        if any(patch_bnk_id in bnks for bnks in packer.soundbank_titles.values()):
-                            bnk_wem_maps[patch_bnk_id] = {}
-
-                    for bnk_id, wem_map in bnk_wem_maps.items():
-                        lang_id = None
-                        for search_lang_id, bnks in packer.soundbank_titles.items():
-                            if bnk_id in bnks:
-                                lang_id = search_lang_id
-                                break
-                        if lang_id is None:
-                            lang_id = bnk_lang_ids.get(bnk_id, 0)
-                            logger.warning(f"[Apply] Warning: BNK {bnk_id} not found in {pck_filename}, skipping merge")
-                            continue
-
-                        patch_wems = None
-                        if bnk_id in pck_patch_content:
-                            patch_wems = pck_patch_content[bnk_id].get("wems")
-
-                        packer.merge_bnk_wems(
-                            bnk_id, wem_map, patch_bnk_wems=patch_wems, lang_id=lang_id,
-                        )
-
-                    self.statusUpdate.emit(QCoreApplication.translate("Application", "Packing %1...").replace("%1", pck_filename))
-                    packer.pack(use_patching=False)
-                    packer.close()
-
-                    output_pck.chmod(0o644)
-
-                try:
-                    patch_override_pcks(
-                        persistent_path,
-                        resolved_replacements,
-                        game,
-                        streaming_root=streaming_base,
-                        progress_callback=lambda msg: self.statusUpdate.emit(msg),
-                    )
-                except Exception as e:
-                    logger.error(f"[Audio Browser] Warning: Override PCK patching failed: {e}")
-
-                post_pack_steps = getattr(
-                    handler, "apply_post_pack_steps", None
-                )
-                if callable(post_pack_steps):
-                    post_step_result = post_pack_steps(resolved_replacements)
-                    record_written_overlays(game.id, persistent_path, post_step_result.get("written_paths"))
-
-
-                self.statusUpdate.emit(QCoreApplication.translate("Application", "Successfully applied %1 change(s)!").replace("%1", str(total_files)))
-
+                staged = copy.deepcopy(self._get_user_replacements(mod_manager))
+                change_count = str(sum(len(files) for files in staged.values()))
+                self.statusUpdate.emit(QCoreApplication.translate("Application", "Applying %1 change(s)...").replace("%1", change_count))
+                self._put_browser_changes_in_game(game.id, staged, streaming_root, persistent_root)
+                self.statusUpdate.emit(QCoreApplication.translate("Application", "Successfully applied %1 change(s)!").replace("%1", change_count))
             except Exception as e:
                 self.statusUpdate.emit(QCoreApplication.translate("Application", "Failed to apply changes"))
-                # A file held open by the game needs the game closed, not admin rights.
-                if is_file_locked_error(e):
-                    self.alertDialogRequested.emit(*alert_dialogs.game_files_in_use())
-                elif is_permission_error(e):
-                    self.alertDialogRequested.emit(*alert_dialogs.permission_denied())
-                else:
-                    self.errorOccurred.emit(QCoreApplication.translate("Application", "Error"), QCoreApplication.translate("Application", "Failed to apply changes:\n%1").replace("%1", str(e)))
-                logger.exception("unhandled")
+                self._report_write_failure(e, QCoreApplication.translate("Application", "Failed to apply changes:\n%1").replace("%1", str(e)))
 
-        self._start_write("apply", FunctionWorker(work), on_done=self._reload_language_tab_if_repointed)
+        self._start_write("apply", FunctionWorker(work), on_done=self._after_game_write)
+
+    @pyqtSlot()
+    def removeChangesFromGame(self):
+        # Take the Browser's changes out of the game and keep them staged, for a game with only the other pages' changes.
+        if not self.game_root_dir or self._refuse_if_writing():
+            return
+        game_id = self._active_game().id
+        streaming_root, persistent_root = self._audio_roots()
+
+        def work():
+            try:
+                self._put_browser_changes_in_game(game_id, {}, streaming_root, persistent_root)
+                self.statusUpdate.emit(localized("Changes removed from the game."))
+            except Exception as e:
+                self.statusUpdate.emit(localized("Failed to remove changes from the game"))
+                self._report_write_failure(e, localized("Failed to remove changes from the game:\n%1", e))
+
+        self._start_write("remove", FunctionWorker(work), on_done=self._after_game_write)
 
     @pyqtSlot()
     def exportAsMod(self):
 
         replacements = self._get_user_replacements()
         if not replacements:
-            self.errorOccurred.emit(QCoreApplication.translate("Application", "No Replacements"),
-                                    QCoreApplication.translate("Application", "No audio replacements found. Replace some audio files first."))
+            self.errorOccurred.emit("", QCoreApplication.translate("Application", "No audio replacements found. Replace some audio files first."))
             return
 
         self.exportMetadataDialogReady.emit(self._imported_mod_metadata or {})
@@ -2343,7 +2139,7 @@ class AudioBrowserBridge(QObject):
 
         replacements = self._get_user_replacements()
         if not replacements:
-            self.errorOccurred.emit(QCoreApplication.translate("Application", "No Replacements"), QCoreApplication.translate("Application", "No audio replacements found."))
+            self.errorOccurred.emit("", QCoreApplication.translate("Application", "No audio replacements found."))
             return
         if self._refuse_if_writing():
             return
@@ -2380,7 +2176,7 @@ class AudioBrowserBridge(QObject):
                     logger.exception("[Audio Browser] Relink before export failed")
             try:
                 self.statusUpdate.emit(QCoreApplication.translate("Application", "Creating mod package..."))
-                mod_pkg = ModPackageManager(persistent_mod_manager=mod_manager, game_id=game_mode)
+                mod_pkg = ModPackageManager(game_id=game_mode)
 
                 metadata = {
                     "name": name,
@@ -2394,7 +2190,7 @@ class AudioBrowserBridge(QObject):
                 mod_pkg.create_mod_package(filename, metadata, replacements, thumb_path)
                 self.statusUpdate.emit(QCoreApplication.translate("Application", "Mod package created: %1").replace("%1", Path(filename).name))
             except Exception as e:
-                self.errorOccurred.emit(QCoreApplication.translate("Application", "Export Error"), QCoreApplication.translate("Application", "Failed to create mod package:\n%1").replace("%1", str(e)))
+                self.errorOccurred.emit("", QCoreApplication.translate("Application", "Failed to create mod package:\n%1").replace("%1", str(e)))
 
         self._start_write("export", FunctionWorker(work))
 
@@ -2449,7 +2245,7 @@ class AudioBrowserBridge(QObject):
                 self.statusUpdate.emit(QCoreApplication.translate("Application", "Could not find replacement for file %1").replace("%1", display_id))
 
         except Exception as e:
-            self.errorOccurred.emit(QCoreApplication.translate("Application", "Error"), QCoreApplication.translate("Application", "Failed to remove change: %1").replace("%1", str(e)))
+            self.errorOccurred.emit("", QCoreApplication.translate("Application", "Failed to remove change: %1").replace("%1", str(e)))
 
     @pyqtSlot(str)
     def playReplacementAudio(self, wem_path):
@@ -2556,85 +2352,30 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def resetAllChanges(self):
-
+        # Drop every staged change and take the Browser's changes out of the game; the other pages' changes stay.
         if self._refuse_if_writing():
             return
         mod_manager = self.mod_manager
-        active_game = self._active_game()
+        game_id = self._active_game().id
         game_root_dir = self.game_root_dir
-        audio_root = self._audio_root
+        streaming_root, persistent_root = self._audio_roots() if game_root_dir else (None, None)
         result = {}
 
         def work():
-            stats = mod_manager.get_stats()
-
             try:
-                cleaned_files = 0
-
-                if game_root_dir:
-                    game = active_game
-                    persistent_path = Path(game_root_dir).joinpath(
-                        *game.persistent_audio_subpath
-                    )
-                    if persistent_path.exists():
-                        streaming_base = (
-                            Path(audio_root)
-                            if audio_root
-                            else Path(game_root_dir).joinpath(*game.game_audio_subpath)
-                        )
-                        modded_keys = set(mod_manager.get_all_replacements().keys())
-                        cleanup_stats = cleanup_persistent_overlay(
-                            game.id,
-                            streaming_base,
-                            persistent_path,
-                            modded_keys,
-                            progress_cb=lambda msg: self.statusUpdate.emit(msg),
-                        )
-                        cleaned_files = cleanup_stats["deleted"]
-                        logger.info(f"[Audio Browser] Reset cleanup: {cleanup_stats}")
-
-                if cleaned_files == 0 and mod_manager.persistent_base_path:
-                    for pck_name in stats["pcks"]:
-                        if active_game.is_protected_pck(pck_name):
-                            continue
-                        pck_path = mod_manager.get_persistent_pck_path(pck_name)
-                        if not pck_path.exists():
-                            continue
-                        try:
-                            pck_path.chmod(0o644)
-                            pck_path.unlink()
-                            cleaned_files += 1
-                        except Exception as e:
-                            logger.error(f"[Audio Browser] Failed to delete {pck_path}: {e}")
-
-                if cleaned_files == 0 and stats["modded_pcks"] == 0:
-                    self.statusUpdate.emit(
-                        QCoreApplication.translate("Application", "No replacements to reset")
-                    )
-                    return
-
+                # The rebuild runs first, so a failed one leaves the draft as it was, and none runs while the Browser has nothing in the game.
+                if game_root_dir and has_changes(load_applied_changes(game_id)[BROWSER]):
+                    self._put_browser_changes_in_game(game_id, {}, streaming_root, persistent_root)
                 mod_manager.clear_all_replacements()
-
                 result["reset"] = True
-
-                if cleaned_files > 0:
-                    self.statusUpdate.emit(
-                        QCoreApplication.translate(
-                            "Application", "All changes reset (%1 PCK file(s) removed)."
-                        ).replace("%1", str(cleaned_files))
-                    )
-                else:
-                    self.statusUpdate.emit(
-                        QCoreApplication.translate("Application", "All changes reset")
-                    )
+                self.statusUpdate.emit(QCoreApplication.translate("Application", "All changes reset"))
             except Exception as e:
-                self.errorOccurred.emit(QCoreApplication.translate("Application", "Error"), QCoreApplication.translate("Application", "Failed to reset: %1").replace("%1", str(e)))
+                self._report_write_failure(e, QCoreApplication.translate("Application", "Failed to reset: %1").replace("%1", str(e)))
 
         def on_done():
             if result.get("reset"):
                 self._imported_mod_metadata = None
-            self._reload_language_tab_if_repointed()
-            self._emit_changes_count()
+            self._after_game_write()
 
         self._start_write("reset", FunctionWorker(work), on_done=on_done)
 
@@ -2688,7 +2429,7 @@ class AudioBrowserBridge(QObject):
             self.tagDialogReady.emit(sound_info)
 
         except Exception as e:
-            self.errorOccurred.emit(QCoreApplication.translate("Application", "Error"), QCoreApplication.translate("Application", "Failed to load sound info:\n%1").replace("%1", str(e)))
+            self.errorOccurred.emit("", QCoreApplication.translate("Application", "Failed to load sound info:\n%1").replace("%1", str(e)))
 
     @pyqtSlot(str, str, str, str, str, str)
     def saveTag(self, item_id, item_type, pck_path, name, tags_text, notes):
@@ -2716,7 +2457,7 @@ class AudioBrowserBridge(QObject):
             del self._tag_context
 
         except Exception as e:
-            self.errorOccurred.emit(QCoreApplication.translate("Application", "Error"), QCoreApplication.translate("Application", "Failed to save tag:\n%1").replace("%1", str(e)))
+            self.errorOccurred.emit("", QCoreApplication.translate("Application", "Failed to save tag:\n%1").replace("%1", str(e)))
 
     @pyqtSlot()
     def findMatchingSound(self):
@@ -2809,10 +2550,11 @@ class AudioBrowserBridge(QObject):
             if not vgmstream_path:
                 missing.append("vgmstream-cli")
             if missing:
-                msg = QCoreApplication.translate(
-                    "Application",
-                    "%1 not found. Install audio tools from Settings first.",
-                ).replace("%1", " and ".join(missing))
+                # Both names go in as placeholders, so each language joins them with its own word.
+                if len(missing) == 2:
+                    msg = localized("%1 and %2 not found. Install audio tools from Settings first.", *missing)
+                else:
+                    msg = localized("%1 not found. Install audio tools from Settings first.", missing[0])
                 QMetaObject.invokeMethod(
                     self, "_onMatchError",
                     Qt.ConnectionType.QueuedConnection,
@@ -3194,7 +2936,7 @@ class AudioBrowserBridge(QObject):
             try:
                 self.statusUpdate.emit(QCoreApplication.translate("Application", "Importing %1 mod for editing...").replace("%1", app_config.MOD_FILE_EXT))
 
-                mod_pkg = ModPackageManager(persistent_mod_manager=mod_manager, game_id=game_mode)
+                mod_pkg = ModPackageManager(game_id=game_mode)
                 metadata = mod_pkg.validate_mod_package(mod_path)
 
                 # HIRC-editor mods carry track patches the Browser can't represent; refuse before touching current changes.
@@ -3337,7 +3079,7 @@ class AudioBrowserBridge(QObject):
             except Exception as e:
                 self.statusUpdate.emit(QCoreApplication.translate("Application", "Failed to import %1").replace("%1", app_config.MOD_FILE_EXT))
                 self.errorOccurred.emit(
-                    QCoreApplication.translate("Application", "Import Error"),
+                    "",
                     QCoreApplication.translate("Application", "Failed to import %1 mod for editing:\n\n%2").replace("%1", app_config.MOD_FILE_EXT).replace("%2", str(e))
                 )
                 logger.exception("unhandled")

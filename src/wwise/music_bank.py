@@ -5,6 +5,7 @@ import copy
 import struct
 
 from src.system.logger import get_logger
+from src.wwise.hirc_objects import bank_version, read_hirc_object
 
 logger = get_logger(__name__)
 
@@ -89,12 +90,12 @@ def fnv1_hash(name: str) -> int:
     return value
 
 
-def _hirc_payload(content: bytes):
+def chunk_span(content: bytes, tag: bytes):
     # A bnk is a run of tagged chunks, and the music objects live in its HIRC chunk.
     position = 0
     while position + 8 <= len(content):
         size = struct.unpack_from("<I", content, position + 4)[0]
-        if content[position:position + 4] == b"HIRC":
+        if content[position:position + 4] == tag:
             return position + 8, min(position + 8 + size, len(content))
         position += 8 + size
     return None
@@ -102,7 +103,7 @@ def _hirc_payload(content: bytes):
 
 def iter_hirc_objects(content: bytes):
     # Yield (obj_type, obj_id, data_start, data_end) for every object, its data starting with the id.
-    payload = _hirc_payload(content)
+    payload = chunk_span(content, b"HIRC")
     if payload is None or payload[0] + 4 > payload[1]:
         return
     start, end = payload
@@ -360,10 +361,25 @@ def clip_span(clip: dict):
     return clip["play_at"] + clip["begin_trim"], clip["play_at"] + clip["src_dur"] + clip["end_trim"]
 
 
-def _read_track_tail(content: bytes, body_start: int, data_end: int) -> int:
-    # The track type byte sits before the 4-byte look-ahead time, unless a Switch track keeps its switch parameters in between.
-    if data_end - 5 >= body_start and content[data_end - 5] in (0, 1, 2):
-        return data_end - 5
+def _read_track_tail(content: bytes, data_start: int, body_start: int, data_end: int) -> int:
+    # The track type byte sits before the 4-byte look-ahead time, unless a Switch track keeps its switch and transition parameters in between.
+    # Bytes that fit both are read field by field, since a Switch transition often ends with a 0 that passes for a Normal track's type.
+    switch_offset = _switch_type_offset(content, body_start, data_end)
+    normal_offset = data_end - 5 if data_end - 5 >= body_start and content[data_end - 5] in (0, 1, 2) else None
+    if switch_offset is not None and normal_offset is not None:
+        fields = read_hirc_object(HIRC_TYPE_MUSIC_TRACK, bank_version(content), content, data_start, data_end)
+        if fields["track_type"] != TRACK_TYPE_SWITCH:
+            return normal_offset
+        return data_end - 4 - _TRACK_TRANS_PARAMS_SIZE - 14 - 4 * len(fields["switch_params"]["switch_associations"])
+    if switch_offset is not None:
+        return switch_offset
+    if normal_offset is not None:
+        return normal_offset
+    raise ValueError("track type not found")
+
+
+def _switch_type_offset(content: bytes, body_start: int, data_end: int):
+    # The last byte that would hold a Switch type, with its switch and transition parameters ending right before the look-ahead time.
     for type_offset in range(data_end - 4 - _TRACK_TRANS_PARAMS_SIZE - 14, body_start - 1, -1):
         if content[type_offset] != TRACK_TYPE_SWITCH:
             continue
@@ -371,7 +387,14 @@ def _read_track_tail(content: bytes, body_start: int, data_end: int) -> int:
         switch_count = struct.unpack_from("<I", content, type_offset + 10)[0]
         if group_type <= 1 and switch_count <= 1024 and type_offset + 14 + 4 * switch_count + _TRACK_TRANS_PARAMS_SIZE + 4 == data_end:
             return type_offset
-    raise ValueError("track type not found")
+    return None
+
+
+def default_switch_subtrack(layout: dict) -> int:
+    # The subtrack a Switch track plays for its group's default value, or -1 when no subtrack is tied to that value.
+    default_value, count = struct.unpack_from("<II", layout["switch_params"], 5)
+    values = struct.unpack_from(f"<{count}I", layout["switch_params"], 13)
+    return values.index(default_value) if default_value in values else -1
 
 
 def _read_track(content: bytes, data_start: int, data_end: int):
@@ -398,7 +421,7 @@ def _read_track(content: bytes, data_start: int, data_end: int):
             clip["fade_out"], clip["curve_out"], clip["fade_out_end"] = _fade_out_of(points)
         else:
             clip["automations"].append({"type": automation_type, "points": points})
-    type_offset = _read_track_tail(content, reader.offset, data_end)
+    type_offset = _read_track_tail(content, data_start, reader.offset, data_end)
     node_params = content[reader.offset:type_offset]
     track = {"clips": clips, "type": content[type_offset], "sub_count": sub_count,
              "src_list": [entry["source_id"] for entry in source_entries], "vol": _node_volume(node_params)}
@@ -623,9 +646,23 @@ def write_music_object(model: dict, layouts: dict, obj_type: int, obj_id: int) -
     raise ValueError(f"music object type {obj_type:#x} is not writable")
 
 
+def rebuild_hirc(content: bytes, replaced: dict, inserted_before: dict, appended: list) -> bytes:
+    # Objects keep their order; a new object goes right before the one it serves, as Wwise writes an event's actions before it.
+    span = chunk_span(content, b"HIRC")
+    parts = []
+    for obj_type, obj_id, data_start, data_end in iter_hirc_objects(content):
+        for new_type, new_body in inserted_before.get((obj_type, obj_id), []):
+            parts.append(struct.pack("<BI", new_type, len(new_body)) + new_body)
+        body = replaced.get((obj_type, obj_id))
+        parts.append(content[data_start - 5:data_end] if body is None else struct.pack("<BI", obj_type, len(body)) + body)
+    parts += [struct.pack("<BI", new_type, len(new_body)) + new_body for new_type, new_body in appended]
+    hirc = struct.pack("<I", len(parts)) + b"".join(parts)
+    return content[:span[0] - 8] + b"HIRC" + struct.pack("<I", len(hirc)) + hirc + content[span[1]:]
+
+
 def write_music_bank(content: bytes, model: dict, layouts: dict, object_ids: set) -> bytes:
     # Rebuild the HIRC chunk with the listed objects written from the model and every other object byte for byte.
-    payload = _hirc_payload(content)
+    payload = chunk_span(content, b"HIRC")
     if payload is None:
         raise ValueError("the bnk has no HIRC chunk")
     start, end = payload

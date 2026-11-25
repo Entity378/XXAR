@@ -11,24 +11,18 @@ from pathlib import Path
 from PIL import Image
 
 from src.games.app_config import APP_VERSION as app_version
-from src.games.browser_handlers import get_browser_handler_class
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
-from src.mods.hirc_mod_apply import apply_hirc_patches
+from src.mods.applied_changes import MOD_MANAGER, has_changes, page_changes
+from src.mods.game_rebuild import apply_page_changes
 from src.mods.mod_relinker import GameAudioIndex, relink_metadata
-from src.mods.override_pck_patcher import patch_override_pcks
-from src.mods.patch_target_resolver import add_streamed_duplicates, canonicalize_pck_keys, install_whole_patch_bnks, resolve_and_extract, streamed_wem_pcks
-from src.mods.persistent_originals import locate_pck_paths, record_written_overlays
 from src.settings.config_manager import (
     get_settings_file,
     normalize_game_id,
     resolve_mod_library_dir,
 )
-from src.system.filesystem_errors import exists_or_raise
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.paths import get_temp_dir
-from src.wwise.music_bank import patch_source_ids, rename_patch_sources
-from src.wwise.pck_packer import PCKPacker
 
 logger = get_logger(__name__)
 
@@ -45,20 +39,7 @@ def _get_active_game_id():
     return DEFAULT_GAME_ID
 
 
-def _find_overlay_pck(persistent_audio_dir: Path, pck_name):
-    # The overlay a tracker key points at: direct join, else the same basename anywhere under Persistent.
-    direct = persistent_audio_dir / pck_name
-    if direct.exists():
-        return direct
-    return next(persistent_audio_dir.rglob(Path(pck_name).name), direct)
-
-
 class InvalidModPackageError(Exception):
-
-    pass
-
-
-class ModApplicationError(Exception):
 
     pass
 
@@ -144,7 +125,7 @@ def _extract_audio_settings(file_info):
 
 class ModPackageManager:
 
-    def __init__(self, mod_library_path=None, persistent_mod_manager=None, game_id=None):
+    def __init__(self, mod_library_path=None, game_id=None):
 
         self.game_id = normalize_game_id(game_id) if game_id else _get_active_game_id()
         if mod_library_path:
@@ -153,7 +134,6 @@ class ModPackageManager:
             self.mod_library_path = resolve_mod_library_dir(self.game_id)
         self.mods_dir = self.mod_library_path / 'mods'
         self.config_path = self.mod_library_path / 'mod_config.json'
-        self.persistent_mod_manager = persistent_mod_manager
         self.mod_config = {}
 
         self.mods_dir.mkdir(parents=True, exist_ok=True)
@@ -777,397 +757,23 @@ class ModPackageManager:
             logger.info(f"[Mod Manager] Collected {sum(len(group['objects']) for group in result)} HIRC object patch(es)")
         return result
 
-    @staticmethod
-    def _entry_wem_id(key: str, info):
-        raw = info.get('file_id') or (key.split('|')[-1] if '|' in key else key)
-        try:
-            return int(raw)
-        except (TypeError, ValueError):
-            return None
-
-    def _reallocate_add_collisions(self, resolved, hirc_patches, streaming_root, object_patches=()):
-        # Move every is_add entry whose id already exists in the originals to a free id.
-        # Rewrite the source remaps and the object patches that pointed at it.
-        # Mutate resolved and the patches in place and return the old->new map.
-        from src.mods.original_id_index import allocate_free_ids, get_original_id_index
-        orig_ids = get_original_id_index(streaming_root)
-        if not orig_ids:
-            return {}
-
-        colliding = []
-        used = set(orig_ids)
-        for files in resolved.values():
-            for key, info in files.items():
-                rid = self._entry_wem_id(key, info)
-                if rid is None:
-                    continue
-                used.add(rid)
-                if info.get('is_add') and rid in orig_ids:
-                    colliding.append(rid)
-        for patch in (hirc_patches or []):
-            for remap in (patch.get('source_remaps') or []):
-                try:
-                    used.add(int(remap['new_source_id']))
-                except (KeyError, TypeError, ValueError):
-                    pass
-        for group in object_patches:
-            used.update(patch_source_ids(group.get('objects') or []))
-
-        if not colliding:
-            return {}
-        rename = allocate_free_ids(colliding, used)
-
-        # Rekey the colliding add entries to their new id.
-        for files in resolved.values():
-            for key in list(files.keys()):
-                info = files[key]
-                rid = self._entry_wem_id(key, info)
-                if rid in rename and info.get('is_add'):
-                    new_id = rename[rid]
-                    info['file_id'] = str(new_id)
-                    new_key = (f"{info['bnk_id']}|{new_id}"
-                               if info.get('bnk_id') is not None else str(new_id))
-                    del files[key]
-                    files[new_key] = info
-        # Rewrite remaps that targeted a reallocated id.
-        for patch in (hirc_patches or []):
-            for remap in (patch.get('source_remaps') or []):
-                try:
-                    nid = int(remap['new_source_id'])
-                except (KeyError, TypeError, ValueError):
-                    continue
-                if nid in rename:
-                    remap['new_source_id'] = rename[nid]
-        for group in object_patches:
-            rename_patch_sources(group.get('objects') or [], rename)
-
-        logger.warning(f"[Mod Manager] Reallocated {len(rename)} colliding add id(s): {rename}")
-        return rename
-
     def apply_mods(self, game_audio_dir, persistent_audio_dir, progress_callback=None, conflict_preferences=None):
-
+        # Put the enabled mods in the game in place of the ones applied before, keeping what the Browser and the HIRC editor put in.
         game_audio_dir = Path(game_audio_dir)
-        persistent_audio_dir = Path(persistent_audio_dir)
         game = get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
-
-        if not exists_or_raise(game_audio_dir):
-            raise ModApplicationError(localized("Game audio directory not found: %1", game_audio_dir))
-
-        persistent_audio_dir.mkdir(parents=True, exist_ok=True)
-
-        # Migrate installed mods to the current game version before resolving, so a game
-        # update that moved sounds to other PCKs doesn't silently break them.
+        # Installed mods move to the current game version first, so an update that moved sounds to other pcks does not break them.
         self.migrate_installed_mods(game_audio_dir, game)
-
         if progress_callback:
             progress_callback(localized("Resolving mod conflicts..."), 0, 1)
-
-        resolved = self.resolve_conflicts(preferences=conflict_preferences)
-        merged_hirc_patches = self._collect_hirc_patches()
-        merged_playlist_patches = self._collect_hirc_playlist_patches()
-        merged_object_patches = self._collect_hirc_object_patches()
-
-        # Merge bare and folder-qualified keys naming the same pck before anything consumes them.
-        # Aliased buckets rebuild the same pck twice and the second output clobbers the first.
-        try:
-            merged_aliases = canonicalize_pck_keys(resolved, game_audio_dir, game)
-            if merged_aliases:
-                logger.info(f"[Mod Manager] Merged {merged_aliases} aliased pck bucket(s) into canonical keys")
-        except Exception as e:
-            logger.error(f"[Mod Manager] Warning: pck key canonicalization failed: {e}")
-
-        # An add whose id already exists in the originals would overwrite original audio.
-        # Move it to a free id before anything is written.
-        try:
-            rename = self._reallocate_add_collisions(resolved, merged_hirc_patches, game_audio_dir, merged_object_patches)
-            if rename and progress_callback:
-                progress_callback(
-                    localized("Reallocated %1 colliding WEM id(s) to free id(s)", len(rename)), 0, 1
-                )
-        except Exception as e:
-            logger.error(f"[Mod Manager] Add-collision reallocation failed: {e}")
-
-        # Index the streamed pcks once and share it with both the resolver and the mirror step below.
-        streamed_index = streamed_wem_pcks(game_audio_dir, game)
-
-        # Remap entries from protected override PCKs to their StreamingAssets target.
-        # Also pre-extract pristine BNK content for the main loop to merge.
-        patch_bnk_content = {}
-        try:
-            patch_info = resolve_and_extract(
-                resolved, game_audio_dir, persistent_audio_dir, game,
-                streamed_index=streamed_index,
-            )
-            patch_bnk_content = patch_info.get("patch_bnk_content", {})
-            if patch_info.get("remapped"):
-                logger.info(f"[Mod Manager] Remapped {patch_info['remapped']} protected-PCK entries to SoundBank/Streamed targets")
-            if patch_info.get("orphan_added"):
-                logger.info(f"[Mod Manager] Added {patch_info['orphan_added']} orphan Patch BNK(s) whole into a host SoundBank")
-            if patch_info.get("dropped"):
-                logger.warning(f"[Mod Manager] WARNING: {patch_info['dropped']} protected-PCK entries had no matching PCK, dropped")
-        except Exception as e:
-            logger.error(f"[Mod Manager] Warning: patch target resolution failed: {e}")
-
-        # Also patch the streamed copy of any WEM that lives both in a BNK and in a Streamed_*.pck.
-        try:
-            mirrored = add_streamed_duplicates(resolved, game_audio_dir, game, streamed_index=streamed_index)
-            if mirrored:
-                logger.info(f"[Mod Manager] Mirrored {mirrored} BNK patch(es) into their streamed duplicate pck")
-        except Exception as e:
-            logger.error(f"[Mod Manager] Warning: streamed-duplicate mirroring failed: {e}")
-
-        if self.persistent_mod_manager:
-            old_replacements = self.persistent_mod_manager.get_all_replacements()
-            self.persistent_mod_manager.clear_all_replacements()
-        else:
-            old_replacements = {}
-
-        if not resolved and not merged_hirc_patches and not merged_playlist_patches and not merged_object_patches:
-            if progress_callback:
-                progress_callback(localized("No mods enabled - cleaning up..."), 0, 1)
-
-            deleted_count = 0
-            for pck_name in old_replacements.keys():
-                if game.is_protected_pck(pck_name):
-                    continue
-                pck_path = _find_overlay_pck(persistent_audio_dir, pck_name)
-                if pck_path.exists():
-                    try:
-
-                        pck_path.chmod(0o644)
-                        pck_path.unlink()
-                        deleted_count += 1
-                        logger.info(f"Deleted {pck_name} from Persistent folder")
-                    except Exception as e:
-                        logger.error(f"Warning: Failed to delete {pck_name}: {e}")
-
-            if progress_callback:
-                progress_callback(localized("Cleaned up %1 PCK file(s)", deleted_count), 1, 1)
-
-            return
-
-        pcks_to_remove = set(old_replacements.keys()) - set(resolved.keys())
-        if pcks_to_remove:
-            if progress_callback:
-                progress_callback(localized("Removing %1 PCK file(s) from disabled mods...", len(pcks_to_remove)), 0, 1)
-
-            for pck_name in pcks_to_remove:
-                if game.is_protected_pck(pck_name):
-                    continue
-                pck_path = _find_overlay_pck(persistent_audio_dir, pck_name)
-                if pck_path.exists():
-                    try:
-
-                        pck_path.chmod(0o644)
-                        pck_path.unlink()
-                        logger.info(f"Deleted {pck_name} from Persistent folder (mod disabled)")
-                    except Exception as e:
-                        logger.error(f"Warning: Failed to delete {pck_name}: {e}")
-
-        pck_list = list(resolved.keys())
-        total_pcks = len(pck_list)
-        applied_pcks = 0
-        skipped_missing_original = []
-
-        for idx, pck_name in enumerate(pck_list):
-            if progress_callback:
-                progress_callback(localized("Processing %1...", pck_name), idx, total_pcks)
-
-            # Skip protected PCKs that slipped past remapping; rebuilding them produces a broken stub.
-            if game.is_protected_pck(pck_name):
-                logger.info(f"[Mod Manager] Skipping rebuild of protected PCK {pck_name} (unexpected post-remap)")
-                continue
-
-            original_pck, output_pck = locate_pck_paths(
-                game_audio_dir, persistent_audio_dir, pck_name, entries=resolved[pck_name],
-            )
-            if original_pck is None:
-                logger.warning(f"Warning: Original PCK not found: {pck_name}, skipping...")
-                skipped_missing_original.append(pck_name)
-                continue
-            output_pck.parent.mkdir(parents=True, exist_ok=True)
-
-            if output_pck.exists():
-                try:
-                    output_pck.chmod(0o644)
-                except Exception as e:
-                    logger.error(f"Warning: Failed to remove read-only from {output_pck}: {e}")
-
-            temp_dir = Path(tempfile.mkdtemp(prefix='mod_apply_', dir=str(get_temp_dir())))
-
-            try:
-
-                packer = PCKPacker(str(original_pck), str(output_pck))
-                packer.load_original_pck()
-
-                direct_wems = {}   # {wem_id: (wem_path, lang_id)}
-                bnk_wems = defaultdict(dict)
-                bnk_lang_ids = {}  # {bnk_id: lang_id} for fallback
-
-                for key, file_info in resolved[pck_name].items():
-                    wem_path = file_info['wem_path']
-
-                    if not Path(wem_path).exists():
-                        logger.warning(f"Warning: WEM file not found: {wem_path}, skipping...")
-                        continue
-
-                    raw_id = file_info.get('file_id') or (key.split('|')[-1] if '|' in key else key)
-                    actual_wem_id = int(raw_id)
-                    lang_id = file_info.get('lang_id', 0)
-
-                    if file_info.get('bnk_id'):
-                        bnk_id = file_info['bnk_id']
-                        bnk_wems[bnk_id][actual_wem_id] = wem_path
-                        bnk_lang_ids[bnk_id] = lang_id
-                    else:
-                        direct_wems[actual_wem_id] = (wem_path, lang_id)
-
-                for wem_id, (wem_path, lang_id) in direct_wems.items():
-                    packer.replace_file(wem_id, wem_path, lang_id=lang_id)
-
-                # Pristine override content scoped to this pck (keyed by bnk_id), so the rebuild uses its own language.
-                pck_patch_content = patch_bnk_content.get(pck_name, {})
-
-                install_whole_patch_bnks(packer, bnk_wems.keys(), pck_patch_content, bnk_lang_ids)
-
-                # Schedule untouched-but-overridden BNKs so pristine Patch.pck WEMs aren't lost when the override BNK is nulled.
-                touched_bnks = set(bnk_wems.keys())
-                for patch_bnk_id in list(pck_patch_content.keys()):
-                    if patch_bnk_id in touched_bnks:
-                        continue
-                    if any(patch_bnk_id in bnks for bnks in packer.soundbank_titles.values()):
-                        bnk_wems[patch_bnk_id] = {}
-
-                for bnk_id, wem_map in bnk_wems.items():
-                    lang_id = None
-                    for search_lang_id, bnks in packer.soundbank_titles.items():
-                        if bnk_id in bnks:
-                            lang_id = search_lang_id
-                            break
-
-                    if lang_id is None:
-                        logger.warning(f"Warning: BNK {bnk_id} not found in {pck_name}, skipping merge")
-                        continue
-
-                    patch_wems = None
-                    if bnk_id in pck_patch_content:
-                        patch_wems = pck_patch_content[bnk_id].get("wems")
-
-                    packer.merge_bnk_wems(
-                        bnk_id, wem_map, patch_bnk_wems=patch_wems, lang_id=lang_id,
-                    )
-
-                packer.pack(use_patching=False)
-
-                output_pck.chmod(0o644)
-                applied_pcks += 1
-
-            except Exception as e:
-                raise ModApplicationError(localized("Failed to process %1: %2", pck_name, e)) from e
-            finally:
-                # Release file handles on Windows or they block the mod swap-in.
-                if 'packer' in locals():
-                    packer.close()
-
-                if temp_dir.exists():
-                    shutil.rmtree(temp_dir)
-
-        try:
-            override_cb = None
-            if progress_callback:
-                override_cb = lambda msg: progress_callback(
-                    msg, total_pcks, max(total_pcks, 1)
-                )
-            patch_override_pcks(
-                persistent_audio_dir, resolved, game,
-                streaming_root=game_audio_dir,
-                progress_callback=override_cb,
-            )
-        except Exception as e:
-            logger.error(f"[Mod Manager] Warning: Override PCK patching failed: {e}")
-
-        try:
-            active_game_id = detect_game_id_from_path(
-                game_audio_dir, default=DEFAULT_GAME_ID
-            )
-            handler_cls = get_browser_handler_class(active_game_id)
-            post_steps = getattr(handler_cls, "apply_post_mod_manager_steps", None)
-            if callable(post_steps):
-                status_callback = None
-                if progress_callback:
-                    status_callback = (
-                        lambda msg: progress_callback(
-                            msg, total_pcks, max(total_pcks, 1)
-                        )
-                    )
-                post_step_result = post_steps(
-                    resolved,
-                    streaming_root=game_audio_dir,
-                    persistent_root=persistent_audio_dir,
-                    resolved_pck_names=pck_list,
-                    status_callback=status_callback,
-                )
-                record_written_overlays(game.id, persistent_audio_dir, post_step_result.get("written_paths"))
-        except Exception as e:
-            raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e
-
-        # Apply the add-mod HIRC object patches, track patches (source-id remap, loop, volume) and playlist patches.
-        # Run last so it stacks on the rebuilt overlays and the loop/volume post step.
-        # Cleanup reset Persistent to pristine this run, so old_source_id checks match.
-        try:
-            if merged_hirc_patches or merged_playlist_patches or merged_object_patches:
-                hirc_cb = None
-                if progress_callback:
-                    hirc_cb = lambda msg: progress_callback(
-                        msg, total_pcks, max(total_pcks, 1)
-                    )
-                hirc_summary = apply_hirc_patches(
-                    merged_hirc_patches,
-                    merged_playlist_patches,
-                    streaming_root=game_audio_dir,
-                    persistent_root=persistent_audio_dir,
-                    fresh_clone=False,
-                    status_cb=hirc_cb,
-                    object_patches=merged_object_patches,
-                )
-                record_written_overlays(game.id, persistent_audio_dir, hirc_summary.get("written_paths"))
-        except Exception as e:
-            raise ModApplicationError(localized("Failed to apply HIRC track patches: %1", e)) from e
-
-        if self.persistent_mod_manager:
-
-            persistent_format = {}
-            for pck_name, files in resolved.items():
-                persistent_format[pck_name] = {}
-                for key, file_info in files.items():
-                    actual_wem_id = file_info.get('file_id', key)
-                    bnk_id = file_info.get('bnk_id')
-                    # Same key as PersistentModManager.add_replacement, so two bnks embedding one WEM id stay apart.
-                    tracker_key = f"{bnk_id}|{actual_wem_id}" if bnk_id is not None else str(actual_wem_id)
-                    tracker_entry = {
-                        'wem_path': file_info['wem_path'],
-                        'file_type': file_info.get('file_type', 'wem'),
-                        'lang_id': file_info.get('lang_id', 0),
-                        'bnk_id': bnk_id,
-                        'date_modified': datetime.now().isoformat(),
-                        'source': 'mod_manager'
-                    }
-                    for audio_key in _AUDIO_SETTING_KEYS:
-                        if audio_key in file_info:
-                            tracker_entry[audio_key] = file_info[audio_key]
-                    persistent_format[pck_name][tracker_key] = tracker_entry
-
-            self.persistent_mod_manager.import_replacements_from_mods(persistent_format)
-
-        if progress_callback:
-            if skipped_missing_original:
-                progress_callback(
-                    localized("Applied %1 of %2 PCK(s); %3 skipped (original audio missing)", applied_pcks, total_pcks, len(skipped_missing_original)),
-                    total_pcks, total_pcks,
-                )
-            else:
-                progress_callback(localized("Applied %1 PCK(s) successfully", total_pcks), total_pcks, total_pcks)
-        return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original}
+        mod_changes = page_changes(
+            replacements=self.resolve_conflicts(preferences=conflict_preferences),
+            hirc_track_patches=self._collect_hirc_patches(),
+            hirc_playlist_patches=self._collect_hirc_playlist_patches(),
+            hirc_object_patches=self._collect_hirc_object_patches(),
+        )
+        if not has_changes(mod_changes) and progress_callback:
+            progress_callback(localized("No mods enabled - cleaning up..."), 0, 1)
+        return apply_page_changes(game.id, MOD_MANAGER, mod_changes, game_audio_dir, persistent_audio_dir, progress_callback)
 
     def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None, hirc_playlist_patches=None,
                            hirc_object_patches=None):

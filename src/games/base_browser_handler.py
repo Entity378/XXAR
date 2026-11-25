@@ -1,14 +1,12 @@
-import os
 import re
-import shutil
 import struct
-import tempfile
 from io import BytesIO
 from pathlib import Path
 
 from PyQt6.QtCore import QCoreApplication
 
 from src.games.game_registry import get_game
+from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
@@ -385,124 +383,6 @@ class BaseBrowserHandler:
             return None
         return None
 
-    def apply_post_pack_steps(self, replacements):
-        if not self.game.loop_point_patching_supported:
-            return {"patched_files": 0, "patched_ids": 0}
-
-        duration_ms_by_track = self._collect_loop_patch_targets(replacements)
-        volume_db_by_track = self._collect_volume_patch_targets(replacements)
-        if not duration_ms_by_track and not volume_db_by_track:
-            return {"patched_files": 0, "patched_ids": 0}
-
-        game_root = (
-            self.bridge.game_root_dir
-            if self.bridge and self.bridge.game_root_dir
-            else None
-        )
-
-        streaming_root = game_root.joinpath(*self.game.game_audio_subpath) if game_root else None
-        persistent_root = game_root.joinpath(*self.game.persistent_audio_subpath) if game_root else None
-
-        if not streaming_root or not streaming_root.exists():
-            raise FileNotFoundError(
-                QCoreApplication.translate(
-                    "Application",
-                    "Could not locate Streaming AudioAssets folder.",
-                )
-            )
-
-        if not persistent_root or not persistent_root.exists():
-            raise FileNotFoundError(
-                QCoreApplication.translate(
-                    "Application",
-                    "Could not locate Persistent AudioAssets folder.",
-                )
-            )
-
-        bank_files = self._find_bank_pck_files(streaming_root)
-        titlescreen_pcks = self._find_titlescreen_pcks(streaming_root)
-        if not bank_files and not titlescreen_pcks:
-            return {"patched_files": 0, "patched_ids": 0}
-
-        source_ids = set(duration_ms_by_track.keys()) | set(volume_db_by_track.keys())
-        patched_file_count = 0
-        patched_track_ids = set()
-        written_paths = []
-
-        for bank_source in bank_files:
-            rel_parent = bank_source.parent.relative_to(streaming_root)
-            bank_target_dir = persistent_root / rel_parent
-            bank_target_dir.mkdir(parents=True, exist_ok=True)
-            bank_target = bank_target_dir / bank_source.name
-
-            scan_source = bank_target if bank_target.exists() else bank_source
-            try:
-                raw = scan_source.read_bytes()
-            except Exception:
-                continue
-
-            did_patch = self._patch_bank_content(
-                raw, bank_target, scan_source, source_ids,
-                duration_ms_by_track, volume_db_by_track,
-                patched_track_ids,
-            )
-            if did_patch:
-                patched_file_count += 1
-                written_paths.append(bank_target)
-
-        for titlescreen_pck in titlescreen_pcks:
-            titlescreen_target = persistent_root / titlescreen_pck.relative_to(streaming_root)
-            titlescreen_target.parent.mkdir(parents=True, exist_ok=True)
-
-            scan_source = titlescreen_target if titlescreen_target.exists() else titlescreen_pck
-            try:
-                raw = scan_source.read_bytes()
-            except Exception:
-                continue
-
-            did_patch = self._patch_bank_content(
-                raw, titlescreen_target, scan_source, source_ids,
-                duration_ms_by_track, volume_db_by_track,
-                patched_track_ids,
-            )
-            if did_patch:
-                patched_file_count += 1
-                written_paths.append(titlescreen_target)
-
-        # Protected override PCKs (Patch.pck/Hotfix.pck) still hold the HIRC Wwise loads for any BNK that wasn't nulled, so patch them too.
-        # allow_grow=False keeps these size-preserving: loop points and existing-volume overwrites apply, a volume insert is skipped (a grow would corrupt the file and trigger a re-download).
-        for override_pck in self._find_override_pcks(persistent_root):
-            try:
-                override_pck.chmod(0o644)
-                raw = override_pck.read_bytes()
-            except Exception:
-                continue
-            did_patch = self._patch_bank_content(
-                raw, override_pck, override_pck, source_ids,
-                duration_ms_by_track, volume_db_by_track,
-                patched_track_ids, allow_grow=False,
-            )
-            if did_patch:
-                patched_file_count += 1
-
-        result = {
-            "patched_files": patched_file_count,
-            "patched_ids": len(patched_track_ids),
-            "written_paths": written_paths,
-        }
-        if result["patched_files"] > 0:
-            label = self.game.short_label
-            self._emit_status(
-                QCoreApplication.translate(
-                    "Application",
-                    "%3 loop points patched in %1 bank file(s) for %2 track ID(s).",
-                )
-                .replace("%1", str(result["patched_files"]))
-                .replace("%2", str(result["patched_ids"]))
-                .replace("%3", label)
-            )
-        return result
-
     @classmethod
     def apply_post_mod_manager_steps(
         cls,
@@ -698,17 +578,9 @@ class BaseBrowserHandler:
         if vol_result["patched"] + vol_result["inserted"] + dur_result["patched_offsets"] <= 0:
             return False
 
-        if base_file != target_path:
-            shutil.copy2(base_file, target_path)
-
-        # Some source PCKs (notably Minimum.pck) are delivered with the read-only attribute set.
-        # shutil.copy2 preserves it, and a subsequent write_bytes would then raise PermissionError.
-        try:
-            target_path.chmod(0o644)
-        except Exception:
-            pass
-
-        target_path.write_bytes(content)
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        with replaced_when_written(target_path) as partial_pck:
+            partial_pck.write_bytes(content)
         patched_track_ids.update(dur_result["patched_source_ids"])
         logger.info(f"[HIRC Patch] Wrote {len(content)} bytes to {target_path}")
         return True
@@ -784,39 +656,23 @@ class BaseBrowserHandler:
         if not patches:
             return False
 
+        # The patches come from base_file's own index, so every bnk is found.
         target_path.parent.mkdir(parents=True, exist_ok=True)
-        fd, tmp_name = tempfile.mkstemp(suffix=".pck", dir=str(target_path.parent))
-        os.close(fd)
-        tmp_path = Path(tmp_name)
-        packer = None
-        packed = False
-        applied = 0
         try:
-            packer = PCKPacker(base_file, tmp_path)
-            packer.load_original_pck()
-            for bnk_id, lang_id, new_bytes, psids in patches:
-                if packer.replace_bnk_raw(bnk_id, new_bytes, lang_id):
-                    applied += 1
-                    patched_track_ids.update(psids)
-            if applied > 0:
-                packer.pack(use_patching=False)
-                packed = True
+            with replaced_when_written(target_path) as partial_pck:
+                packer = PCKPacker(base_file, partial_pck)
+                try:
+                    packer.load_original_pck()
+                    for bnk_id, lang_id, new_bytes, psids in patches:
+                        if packer.replace_bnk_raw(bnk_id, new_bytes, lang_id):
+                            patched_track_ids.update(psids)
+                    packer.pack(use_patching=False)
+                finally:
+                    packer.close()
         except Exception:
             logger.exception(f"[HIRC Patch] rebuild failed for {target_path.name}")
-        finally:
-            if packer is not None:
-                packer.close()
-
-        if not packed:
-            tmp_path.unlink(missing_ok=True)
             return False
-
-        try:
-            target_path.chmod(0o644)
-        except Exception:
-            pass
-        os.replace(tmp_path, target_path)
-        logger.info(f"[HIRC Patch] Rebuilt {target_path.name}: {applied} bnk(s) patched (volume-insert path)")
+        logger.info(f"[HIRC Patch] Rebuilt {target_path.name}: {len(patches)} bnk(s) patched (volume-insert path)")
         return True
 
     def _find_bank_pck_files(self, audio_root):

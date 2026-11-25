@@ -130,6 +130,16 @@ UiDialogFrame {
             onClicked: overlay.close()
         }
         UiButton {
+            text: qsTranslate("Application", "Remove from Game")
+            visible: hircEditorBackend.changesInGame
+            buttonColor: Theme.cardBackground
+            textColor: Theme.textPrimary
+            onClicked: {
+                overlay.close()
+                hircEditorBackend.removeChangesFromGame()
+            }
+        }
+        UiButton {
             text: qsTranslate("Application", "Apply Changes")
             enabled: overlay.rows.length > 0
             onClicked: {

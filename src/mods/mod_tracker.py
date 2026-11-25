@@ -3,29 +3,25 @@ from datetime import datetime
 from pathlib import Path
 
 from src.games.game_registry import DEFAULT_GAME_ID
-from src.settings.config_manager import get_game_mod_tracker_file
+from src.settings.config_manager import get_game_browser_changes_file
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
 
 
+# The Browser's staged replacements, one file per game, which its Apply puts in the game.
 class PersistentModManager:
 
-    def __init__(self, persistent_base_path=None, tracker_path=None, game_id=None):
+    def __init__(self, tracker_path=None, game_id=None):
 
-        self.persistent_base_path = Path(persistent_base_path) if persistent_base_path else None
         if tracker_path:
             self.mod_tracker_path = tracker_path
         else:
-            self.mod_tracker_path = get_game_mod_tracker_file(game_id or DEFAULT_GAME_ID)
+            self.mod_tracker_path = get_game_browser_changes_file(game_id or DEFAULT_GAME_ID)
         self.mod_tracker_path.parent.mkdir(parents=True, exist_ok=True)
         self.mod_tracker = {}
 
         self.load_tracker()
-
-    def set_persistent_path(self, path):
-
-        self.persistent_base_path = Path(path)
 
     def add_replacement(self, pck_filename, file_id, wem_path: str, file_type='wem', lang_id=0, bnk_id=None, loop_point_mode='auto', loop_point_manual_ms=0, volume_enabled=True, volume_db=0.0):
 
@@ -91,13 +87,6 @@ class PersistentModManager:
             return True
         return False
 
-    def get_persistent_pck_path(self, pck_filename):
-
-        if not self.persistent_base_path:
-            raise ValueError("Persistent path not set")
-
-        return self.persistent_base_path / pck_filename
-
     def load_tracker(self):
 
         try:
@@ -116,17 +105,6 @@ class PersistentModManager:
         except Exception as e:
             logger.error(f"Warning: Failed to save mod tracker: {e}")
 
-    def get_stats(self):
-
-        total_pcks = len(self.mod_tracker)
-        total_replacements = sum(len(repl) for repl in self.mod_tracker.values())
-
-        return {
-            'modded_pcks': total_pcks,
-            'total_replacements': total_replacements,
-            'pcks': list(self.mod_tracker.keys())
-        }
-
     def export_mod_list(self, export_path):
 
         export_path = Path(export_path)
@@ -140,9 +118,4 @@ class PersistentModManager:
     def clear_all_replacements(self):
 
         self.mod_tracker = {}
-        self.save_tracker()
-
-    def import_replacements_from_mods(self, resolved_mods):
-
-        self.mod_tracker = resolved_mods
         self.save_tracker()

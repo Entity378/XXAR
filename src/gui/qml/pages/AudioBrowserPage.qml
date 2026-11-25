@@ -42,6 +42,7 @@ Item {
     signal importModForEditingClicked()
     signal showChangesClicked()
     signal applyChangesClicked()
+    signal removeChangesFromGameClicked()
     signal exportModClicked()
     signal createModPackageRequested(string name, string author, string version, string description, string thumbnailPath)
     signal resetAllClicked()
@@ -81,6 +82,7 @@ Item {
     property int normalizeTargetLufs: -9
     property string highlightItemId: ""
     property int changesCount: 0
+    property bool changesInGame: false
     property bool tagDbDownloading: false
     property int tagDbEntryCount: 0
     property bool tagDbNotifyVisible: false
@@ -266,7 +268,7 @@ Item {
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onPressed: mouse.accepted = false
+                            onPressed: function(mouse) { mouse.accepted = false }
                         }
 
                         delegate: ItemDelegate {
@@ -1171,7 +1173,7 @@ Item {
                                 onDoubleClicked: {
                                     treeItemDoubleClicked(model.itemId, model.itemType, model.pckPath || "")
                                 }
-                                onClicked: {
+                                onClicked: function(mouse) {
                                     if (mouse.button === Qt.RightButton) {
                                         var isWem = model.itemType.indexOf("WEM") !== -1
                                         if (isWem) {
@@ -2585,13 +2587,13 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             propagateComposedEvents: true
-                            onPressed: {
+                            onPressed: function(mouse) {
 
                                 if (mouse.x <= 70) {
                                     mouse.accepted = false
                                 }
                             }
-                            onClicked: {
+                            onClicked: function(mouse) {
 
                                 if (mouse.x > 70) {
                                     audioBrowserBackend.navigateToSearchResult(
@@ -3265,6 +3267,18 @@ Item {
                     spacing: Theme.spacingSmall
 
                     Item { Layout.fillWidth: true }
+
+                    UiButton {
+                        text: qsTranslate("Application", "Remove from Game")
+                        buttonColor: Theme.disabledAccent
+                        textColor: Theme.textPrimary
+                        visible: changesInGame
+                        onClicked: {
+                            removeChangesFromGameClicked()
+                            changesOverlay.closing = true
+                            changesHideTimer.start()
+                        }
+                    }
 
                     UiButton {
                         text: qsTranslate("Application", "Apply Changes")

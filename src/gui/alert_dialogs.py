@@ -5,8 +5,18 @@ from PyQt6.QtCore import QCoreApplication
 
 import src.games.app_config as app_config
 from src.games.app_config import APP_NAME
+from src.system.filesystem_errors import is_file_locked_error, is_permission_error
 
 _MAX_LISTED_PCKS = 8
+
+
+def write_failure(error):
+    # A file held open by the game needs the game closed, not admin rights; any other error gets the caller's own message, so this returns None.
+    if is_file_locked_error(error):
+        return game_files_in_use()
+    if is_permission_error(error):
+        return permission_denied()
+    return None
 
 
 def permission_denied():
