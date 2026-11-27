@@ -614,18 +614,6 @@ class Application(
             Q_ARG("QVariant", f"../assets/{app_config.ASSETS_DIR}/YuzuhaSilly.png")
         )
 
-    def on_wwise_error_dialog(self, title, message):
-        QMetaObject.invokeMethod(
-            self.root,
-            "showAlertDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", title),
-            Q_ARG("QVariant", message),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
-        )
-
     def on_audio_success_dialog(self, title, message, image_path):
         QMetaObject.invokeMethod(
             self.root,

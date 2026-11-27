@@ -151,11 +151,7 @@ class ReplaceAudioWorker(BaseWorker):
             )
 
         except RuntimeError as e:
-            error_msg = str(e)
-            if "Wwise is not installed" in error_msg or "Wwise Not" in error_msg:
-                self.finished.emit(False, "WWISE:" + error_msg)
-            else:
-                self.finished.emit(False, error_msg)
+            self.finished.emit(False, str(e))
         except Exception as e:
             logger.exception("unhandled")
             self.finished.emit(False, str(e))
@@ -252,7 +248,6 @@ class AudioBrowserBridge(QObject):
     gameDirectoryReady = pyqtSignal(str, arguments=["path"])
     errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
     alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "stickerPath"])
-    wwiseErrorDialog = pyqtSignal(str, str, arguments=["title", "message"])
     successDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "imagePath"])
     searchResultsReady = pyqtSignal(str, list, arguments=["query", "results"])
     navigateToItem = pyqtSignal(str, str, str, arguments=["fileId", "pckPath", "bnkId"])
@@ -1113,7 +1108,7 @@ class AudioBrowserBridge(QObject):
                 })
 
             # Surface override-only WEMs (Patch/Hotfix BNKs) under the StreamingAssets SoundBank so staged replacements target a stable PCK name.
-            # Skipped when this BNK is itself an orphan shown under Patch.pck — its WEMs are already listed above.
+            # Skipped when this BNK is itself an orphan shown under Patch.pck, since its WEMs are already listed above.
             existing_wem_ids = {w["wem_id"] for w in wem_list}
             try:
                 if self.game_root_dir and not bnk_data.get("pck_name"):
@@ -1804,11 +1799,6 @@ class AudioBrowserBridge(QObject):
         if success:
             self.statusUpdate.emit(message)
             self._emit_changes_count()
-        elif message.startswith("WWISE:"):
-            self.wwiseErrorDialog.emit(
-                QCoreApplication.translate("Application", "Wwise Required"),
-                QCoreApplication.translate("Application", message[6:])
-            )
         else:
             self.statusUpdate.emit(QCoreApplication.translate("Application", "Error: Failed to stage replacement"))
             self.errorOccurred.emit(
@@ -1908,19 +1898,8 @@ class AudioBrowserBridge(QObject):
             converter = AudioConverter()
             try:
                 wem_file = converter.wav_to_wem(str(silent_wav))
-            except RuntimeError as e:
-                error_msg = str(e)
-
-                if "Wwise is not installed" in error_msg or "Wwise Not" in error_msg:
-                    self.wwiseErrorDialog.emit(QCoreApplication.translate("Application", "Wwise Required"), QCoreApplication.translate("Application", error_msg))
-                    silent_wav.unlink()
-                    return
-                else:
-                    raise
             finally:
-
-                if silent_wav.exists():
-                    silent_wav.unlink()
+                silent_wav.unlink(missing_ok=True)
 
             self.mod_manager.add_replacement(
                 pck_filename, file_id, str(wem_file),

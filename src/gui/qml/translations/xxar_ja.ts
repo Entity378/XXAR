@@ -1597,8 +1597,8 @@ Click 'Install %1 Mod' to get started.</source>
         </message>
         <message>
             <location filename="../pages/SettingsPage.qml" line="1174" />
-            <source>Enable tools for creating new mods (requires Wwise).</source>
-            <translation>新しいMODを作成するためのツールを有効にします（Wwiseが必要です）。</translation>
+            <source>Enable tools for creating new mods.</source>
+            <translation>新しいMODを作成するためのツールを有効にします。</translation>
         </message>
         <message>
             <location filename="../pages/SettingsPage.qml" line="1234" />
@@ -1609,12 +1609,6 @@ Click 'Install %1 Mod' to get started.</source>
             <location filename="../pages/SettingsPage.qml" line="1263" />
             <source>Redo Tutorial</source>
             <translation>チュートリアルをもう一度見る</translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="703" />
-            <location filename="../pages/SettingsPage.qml" line="1380" />
-            <source>Wwise Setup</source>
-            <translation>Wwiseのセットアップ</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="723" />
@@ -1772,18 +1766,6 @@ Discord: Entity378
             <location filename="../pages/SettingsPage.qml" line="1242" />
             <source>Walk through the main features of %1 with a guided tutorial.</source>
             <translation>ガイド付きチュートリアルで %1 の主な機能を確認できます。</translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="710" />
-            <location filename="../pages/SettingsPage.qml" line="1388" />
-            <source>Wwise is required to convert audio files for %1.</source>
-            <translation>%1 用のオーディオファイルを変換するにはWwiseが必要です。</translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="813" />
-            <location filename="../pages/SettingsPage.qml" line="1496" />
-            <source>Run Automated Setup</source>
-            <translation>自動セットアップを実行</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="874" />
@@ -2247,11 +2229,6 @@ Discord: Entity378
             <translation>ゲームフォルダーを設定しましょう</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="103" />
-            <source>Set up Wwise for mod creation</source>
-            <translation>MOD制作用にWwiseをセットアップ</translation>
-        </message>
-        <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="104" />
             <source>Install audio conversion tools</source>
             <translation>オーディオ変換ツールをインストール</translation>
@@ -2315,16 +2292,6 @@ own %1 mod packages</source>
             <location filename="../dialogs/WelcomeDialog.qml" line="901" />
             <source>INSTALLED ✓</source>
             <translation>インストール済み ✓</translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="839" />
-            <source>Wwise is installed and ready! You can start creating mods.</source>
-            <translation>Wwiseはインストール済みで、準備完了です！MODの制作を始められます。</translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="840" />
-            <source>You can install Wwise later from the Settings page</source>
-            <translation>Wwiseは後から「設定」ページでインストールできます。</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="1010" />
@@ -3499,15 +3466,6 @@ own %1 mod packages</source>
             <translation>シャッフル</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="23" />
-            <source>Wwise is not installed.
-
-Please install Wwise from the Settings page to convert WAV files to WEM format.</source>
-            <translation>Wwiseがインストールされていません。
-
-WAVファイルをWEM形式に変換するには、「設定」ページからWwiseをインストールしてください。</translation>
-        </message>
-        <message>
             <location filename="../../../audio/converter.py" line="58" />
             <source>FFmpeg not found! Install it via your package manager:
   Arch:          sudo pacman -S ffmpeg
@@ -3626,11 +3584,6 @@ ffmpegをインストールしてください：
             <location filename="../../../audio/wwise_console.py" line="171" />
             <source>WEM file not created from %1</source>
             <translation>%1 からWEMファイルが作成されませんでした。</translation>
-        </message>
-        <message>
-            <location filename="../../../audio/wwise_console.py" line="219" />
-            <source>WwiseConsole exited with code %1</source>
-            <translation>WwiseConsoleがコード %1 で終了しました。</translation>
         </message>
         <message>
             <location filename="../../../games/base_browser_handler.py" line="32" />
@@ -4108,11 +4061,6 @@ This will be added in a future update. (i hope)</source>
             <location filename="../../bridges/audio_browser_bridge.py" line="1359" />
             <source>Playback: %1</source>
             <translation>再生状態：%1</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1809" />
-            <source>Wwise Required</source>
-            <translation>Wwiseが必要です</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="1813" />
@@ -6377,11 +6325,6 @@ UUID: %3</translation>
             <translation>  %1（%2）：単体 %3 個 + BNK埋め込み %4 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="308" />
-            <source>Starting Wwise setup...</source>
-            <translation>Wwiseのセットアップを開始中...</translation>
-        </message>
-        <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="375" />
             <source>Starting Windows audio tools setup...</source>
             <translation>Windowsオーディオツールのセットアップを開始中...</translation>
@@ -6410,25 +6353,6 @@ UUID: %3</translation>
             <location filename="../../bridges/mod_manager_bridge.py" line="1013" />
             <source>Save %1 Mod Package</source>
             <translation>%1 MODパッケージを保存</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="313" />
-            <source>Wwise setup complete</source>
-            <translation>Wwiseのセットアップが完了しました。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="316" />
-            <source>Wwise Setup Complete</source>
-            <translation>Wwiseのセットアップ完了</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="317" />
-            <source>Wwise has been successfully downloaded and installed.
-
-You can now use mod creation features.</source>
-            <translation>Wwiseのダウンロードとインストールが完了しました。
-
-MOD制作機能を使用できるようになりました。</translation>
         </message>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="363" />
@@ -6509,15 +6433,6 @@ MOD制作用にオーディオファイルを変換できるようになりま�
             <location filename="../../bridges/mod_manager_bridge.py" line="1047" />
             <source>Export Mod as %1</source>
             <translation>MODを %1 形式でエクスポート</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="98" />
-            <source>Wwise setup failed (see the log for details):
-
-%1</source>
-            <translation>Wwiseのセットアップに失敗しました（詳細はログを参照してください）：
-
-%1</translation>
         </message>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="152" />
@@ -6677,11 +6592,6 @@ MODを有効にして「MODを適用」をクリックすると使用できま�
             <location filename="../../bridges/mod_manager_bridge.py" line="1158" />
             <source>Failed to export mod: %1</source>
             <translation>MODのエクスポートに失敗しました：%1</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="62" />
-            <source>Wwise setup failed or was cancelled.</source>
-            <translation>Wwiseのセットアップに失敗したか、キャンセルされました。</translation>
         </message>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="115" />
@@ -6857,32 +6767,6 @@ Open containing folder?</source>
             <location filename="../../connectors/mod_manager_connector.py" line="71" />
             <source>%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)</source>
             <translation>%1 MODパッケージ (*%2);;ZIPファイル (*.zip);;すべてのファイル (*)</translation>
-        </message>
-        <message>
-            <location filename="../../connectors/settings_connector.py" line="573" />
-            <source>Wwise Setup Warning</source>
-            <translation>Wwiseセットアップの警告</translation>
-        </message>
-        <message>
-            <location filename="../../connectors/settings_connector.py" line="574" />
-            <source>You are about to download licensed software from Audiokinetic.
-
-By proceeding, you acknowledge that:
-* You are downloading software directly from Audiokinetic
-* This software is subject to Audiokinetic's licensing terms
-* You use this software at your own risk
-* Entity378 and other XXAR contributors are not responsible for any issues
-
-Do you want to continue?</source>
-            <translation>Audiokineticのライセンスソフトウェアをダウンロードしようとしています。
-
-続行すると、以下の内容に同意したものとみなされます：
-* Audiokineticから直接ソフトウェアをダウンロードすること
-* このソフトウェアにはAudiokineticのライセンス条項が適用されること
-* このソフトウェアは自己責任で使用すること
-* Entity378およびその他のXXARの貢献者は、いかなる問題についても責任を負わないこと
-
-続行しますか？</translation>
         </message>
         <message>
             <location filename="../../connectors/settings_connector.py" line="671" />

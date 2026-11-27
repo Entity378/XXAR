@@ -1588,7 +1588,7 @@ Click 'Install %1 Mod' to get started.</source>
         </message>
         <message>
             <location filename="../pages/SettingsPage.qml" line="1174" />
-            <source>Enable tools for creating new mods (requires Wwise).</source>
+            <source>Enable tools for creating new mods.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -1599,12 +1599,6 @@ Click 'Install %1 Mod' to get started.</source>
         <message>
             <location filename="../pages/SettingsPage.qml" line="1263" />
             <source>Redo Tutorial</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="703" />
-            <location filename="../pages/SettingsPage.qml" line="1380" />
-            <source>Wwise Setup</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -1752,18 +1746,6 @@ I only speak English and Italian.</source>
         <message>
             <location filename="../pages/SettingsPage.qml" line="1242" />
             <source>Walk through the main features of %1 with a guided tutorial.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="710" />
-            <location filename="../pages/SettingsPage.qml" line="1388" />
-            <source>Wwise is required to convert audio files for %1.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="813" />
-            <location filename="../pages/SettingsPage.qml" line="1496" />
-            <source>Run Automated Setup</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -2228,11 +2210,6 @@ I only speak English and Italian.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="103" />
-            <source>Set up Wwise for mod creation</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="104" />
             <source>Install audio conversion tools</source>
             <translation type="unfinished"></translation>
@@ -2293,16 +2270,6 @@ own %1 mod packages</source>
             <location filename="../dialogs/WelcomeDialog.qml" line="730" />
             <location filename="../dialogs/WelcomeDialog.qml" line="901" />
             <source>INSTALLED ✓</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="839" />
-            <source>Wwise is installed and ready! You can start creating mods.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="840" />
-            <source>You can install Wwise later from the Settings page</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -3478,13 +3445,6 @@ own %1 mod packages</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="23" />
-            <source>Wwise is not installed.
-
-Please install Wwise from the Settings page to convert WAV files to WEM format.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../../../audio/converter.py" line="58" />
             <source>FFmpeg not found! Install it via your package manager:
   Arch:          sudo pacman -S ffmpeg
@@ -3572,11 +3532,6 @@ Please install ffmpeg:
         <message>
             <location filename="../../../audio/wwise_console.py" line="171" />
             <source>WEM file not created from %1</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../../audio/wwise_console.py" line="219" />
-            <source>WwiseConsole exited with code %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -4028,11 +3983,6 @@ This will be added in a future update. (i hope)</source>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="1359" />
             <source>Playback: %1</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1809" />
-            <source>Wwise Required</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -6272,11 +6222,6 @@ UUID: %3</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="308" />
-            <source>Starting Wwise setup...</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="375" />
             <source>Starting Windows audio tools setup...</source>
             <translation type="unfinished"></translation>
@@ -6304,23 +6249,6 @@ UUID: %3</source>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="1013" />
             <source>Save %1 Mod Package</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="313" />
-            <source>Wwise setup complete</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="316" />
-            <source>Wwise Setup Complete</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="317" />
-            <source>Wwise has been successfully downloaded and installed.
-
-You can now use mod creation features.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -6396,13 +6324,6 @@ You can now convert audio files for modding.</source>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="1047" />
             <source>Export Mod as %1</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="98" />
-            <source>Wwise setup failed (see the log for details):
-
-%1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -6550,11 +6471,6 @@ Enable the mod and click 'Apply Mods' to use it.</source>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="1158" />
             <source>Failed to export mod: %1</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="62" />
-            <source>Wwise setup failed or was cancelled.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -6725,24 +6641,6 @@ Open containing folder?</source>
         <message>
             <location filename="../../connectors/mod_manager_connector.py" line="71" />
             <source>%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../connectors/settings_connector.py" line="573" />
-            <source>Wwise Setup Warning</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../connectors/settings_connector.py" line="574" />
-            <source>You are about to download licensed software from Audiokinetic.
-
-By proceeding, you acknowledge that:
-* You are downloading software directly from Audiokinetic
-* This software is subject to Audiokinetic's licensing terms
-* You use this software at your own risk
-* Entity378 and other XXAR contributors are not responsible for any issues
-
-Do you want to continue?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>

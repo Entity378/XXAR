@@ -543,7 +543,7 @@ Item {
                                 ctx.beginPath()
                                 ctx.arc(cx, cy, r, 0, Math.PI * 2)
                                 ctx.stroke()
-                                // accent arc (~270°)
+                                // accent arc (~270 degrees)
                                 ctx.strokeStyle = Theme.primaryAccent
                                 ctx.lineWidth = 5
                                 ctx.lineCap = "round"

@@ -767,7 +767,7 @@ class HircEditorBridge(QObject):
         self.start_conversion(path, wem_id, stage)
 
     def start_conversion(self, audio_path: str, wem_id: int, stage):
-        # Wwise converts on a worker that holds the game lock, then stage(length_ms) puts the WEM in the draft.
+        # The conversion runs on a worker that holds the game lock, then stage(length_ms) puts the WEM in the draft.
         wem_path = get_game_hirc_draft_wem_dir(self._session.game_id) / f"{wem_id}.wem"
         worker = WemConvertWorker(Path(audio_path), wem_path, wem_id)
         worker.finished_ok.connect(lambda length_ms: self.after_edit(stage(length_ms)))

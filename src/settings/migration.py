@@ -229,6 +229,18 @@ def _delete_file(path: Path) -> None:
         _log(f"Could not remove {path}: {e}")
 
 
+def _drop_wwise_tools() -> None:
+    # XXAR now writes WEMs itself, so the Wwise it downloaded and its per-version project copies are dead weight.
+    if IS_WINDOWS:
+        local_data = _localappdata_xxar()
+    else:
+        local_data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / "XXAR"
+    if local_data is None:
+        return
+    for name in ("wwise", "wwise_project"):
+        _delete_dir(local_data / "tools" / name)
+
+
 def _read_selected_game(roaming: Path) -> str:
     settings_path = roaming / "settings.json"
     try:
@@ -324,12 +336,13 @@ def _migrate_legacy_mod_state(roaming: Path) -> None:
 def run_migrations() -> None:
     global _log_path
 
+    _log_path = _resolve_log_path()
+    _drop_wwise_tools()
+
     appdata = _appdata_xxar()
     localappdata = _localappdata_xxar()
     if appdata is None or localappdata is None:
         return
-
-    _log_path = _resolve_log_path()
 
     needs_migration = (
         (localappdata / "games").exists()

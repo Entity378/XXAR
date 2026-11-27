@@ -16,8 +16,6 @@ Item {
     property int currentPage: 1
     property string gameDirectory: ""
     property string gameDataFolderName: gameDataFolder
-    property bool wwiseInstalled: false
-    property bool isInstallingWwise: false
     property bool audioToolsInstalled: false
     property bool isInstallingAudioTools: false
     property bool isAutoDetecting: false
@@ -33,8 +31,6 @@ Item {
     signal welcomeLanguageChanged(string langCode)
     signal browseGameDirClicked()
     signal autoDetectClicked()
-    signal checkWwiseClicked()
-    signal runWwiseSetupClicked()
     signal checkAudioToolsClicked()
     signal runAudioToolsSetupClicked()
     signal startTutorialClicked()
@@ -100,8 +96,7 @@ Item {
                 text: currentPage === 1 ? qsTranslate("Application", "Which game do you want to mod?") :
                         currentPage === 2 ? qsTranslate("Application", "Choose how you want to use %1").replace("%1", appName) :
                         currentPage === 3 ? qsTranslate("Application", "Let's set up your game directory") + (selectedGames.length > 1 ? " — " + currentGameDisplayName : "") :
-                        currentPage === 4 ? qsTranslate("Application", "Set up Wwise for mod creation") :
-                        currentPage === 5 ? qsTranslate("Application", "Install audio conversion tools") :
+                        currentPage === 4 ? qsTranslate("Application", "Install audio conversion tools") :
                         qsTranslate("Application", "Everything looks good!")
 
                 color: "#aaaaaa"
@@ -116,9 +111,9 @@ Item {
                 anchors.horizontalCenter: parent.horizontalCenter
 
                 Repeater {
-                    model: (selectedMode === "maker" && Qt.platform.os === "windows") ? 6 : (selectedMode === "maker" ? 5 : 4)
+                    model: (selectedMode === "maker" && Qt.platform.os === "windows") ? 5 : 4
                     Rectangle {
-                        width: (selectedMode === "maker" && Qt.platform.os === "windows") ? 86 : (selectedMode === "maker" ? 108 : 140)
+                        width: (selectedMode === "maker" && Qt.platform.os === "windows") ? 108 : 140
                         height: 6
                         radius: 3
                         color: index < currentPage ? Theme.primaryAccent : "#3c3d3f"
@@ -685,177 +680,6 @@ Item {
 
                         Rectangle {
                             width: parent.width
-                            height: wwiseColumn.height + 40
-                            color: "#1a1a1a"
-                            radius: 15
-                            border.color: "#3c3d3f"
-                            border.width: 1
-
-                            Column {
-                                id: wwiseColumn
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: 20
-                                spacing: 15
-
-                                Text {
-                                    text: qsTranslate("Application", "Wwise Setup")
-                                    color: Theme.primaryAccent
-                                    font.family: "Audiowide"
-                                    font.pixelSize: 20
-                                }
-
-                                Text {
-                                    text: qsTranslate("Application", "Wwise is required to convert audio files for %1.").replace("%1", gameName)
-                                    color: "#888888"
-                                    font.family: "Alatsi"
-                                    font.pixelSize: 14
-                                    wrapMode: Text.WordWrap
-                                    width: parent.width
-                                }
-
-                                Row {
-                                    spacing: 10
-                                    width: parent.width
-
-                                    Text {
-                                        text: qsTranslate("Application", "Status:")
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
-                                        font.pixelSize: 16
-                                    }
-
-                                    Text {
-                                        text: wwiseInstalled ? qsTranslate("Application", "INSTALLED ✓") : qsTranslate("Application", "NOT INSTALLED")
-                                        color: wwiseInstalled ? Theme.accentDark : "#e91a1a"
-                                        font.family: "Alatsi"
-                                        font.pixelSize: 16
-                                        font.bold: false
-                                    }
-
-                                    Item { width: 1; height: 1; Layout.fillWidth: true }
-
-                                    Rectangle {
-                                        width: 100
-                                        height: 36
-                                        color: checkBtnMouse.pressed ? "#444444" : (checkBtnMouse.containsMouse ? "#666666" : "#555555")
-                                        radius: 20
-                                        visible: !isInstallingWwise
-                                        Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
-
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: qsTranslate("Application", "Check")
-                                            color: "#ffffff"
-                                            font.family: "Alatsi"
-                                            font.pixelSize: 14
-                                        }
-
-                                        MouseArea {
-                                            id: checkBtnMouse
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                            cursorShape: Qt.PointingHandCursor
-                                            onClicked: checkWwiseClicked()
-                                        }
-                                    }
-                                }
-
-                                Rectangle {
-                                    width: parent.width
-                                    height: 50
-                                    color: wwiseInstalled ? "#3c3d3f" : (setupBtnMouse.pressed ? Theme.accentDark : setupBtnMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
-                                    radius: 10
-                                    opacity: (wwiseInstalled || isInstallingWwise) ? 0.5 : 1.0
-                                    visible: !wwiseInstalled || isInstallingWwise
-                                    Behavior on color { ColorAnimation { duration: 100 } }
-                                    Behavior on opacity { NumberAnimation { duration: 150 } }
-
-                                    Row {
-                                        anchors.centerIn: parent
-                                        spacing: 10
-
-                                        Item {
-                                            width: 20
-                                            height: 20
-                                            visible: isInstallingWwise
-
-                                            RotationAnimation on rotation {
-                                                from: 0
-                                                to: 360
-                                                duration: 1000
-                                                loops: Animation.Infinite
-                                                running: isInstallingWwise
-                                            }
-
-                                            Canvas {
-                                                id: welcomeWwiseSpinnerCanvas
-                                                anchors.fill: parent
-                                                onPaint: {
-                                                    var ctx = getContext("2d");
-                                                    ctx.reset();
-                                                    ctx.beginPath();
-                                                    ctx.arc(10, 10, 7, 0, Math.PI * 1.5);
-                                                    ctx.strokeStyle = Theme.accentDark;
-                                                    ctx.lineWidth = 2.5;
-                                                    ctx.stroke();
-                                                }
-
-                                                Connections {
-                                                    target: uiTheme
-                                                    function onThemeChanged() { welcomeWwiseSpinnerCanvas.requestPaint() }
-                                                }
-                                            }
-                                        }
-
-                                        Text {
-                                            text: isInstallingWwise ? qsTranslate("Application", "Installing...") : qsTranslate("Application", "Run Automated Setup")
-                                            color: "#000000"
-                                            font.family: "Alatsi"
-                                            font.pixelSize: 16
-                                            font.bold: false
-                                        }
-                                    }
-
-                                    MouseArea {
-                                        id: setupBtnMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: !wwiseInstalled && !isInstallingWwise
-                                        cursorShape: (wwiseInstalled || isInstallingWwise) ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (!wwiseInstalled && !isInstallingWwise) {
-                                                isInstallingWwise = true
-                                                runWwiseSetupClicked()
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        Text {
-                            text: wwiseInstalled ?
-                                  qsTranslate("Application", "Wwise is installed and ready! You can start creating mods.") :
-                                  qsTranslate("Application", "You can install Wwise later from the Settings page")
-                            color: "#666666"
-                            font.family: "Alatsi"
-                            font.pixelSize: 12
-                            font.italic: true
-                            width: parent.width
-                            horizontalAlignment: Text.AlignHCenter
-                        }
-                    }
-                }
-
-                Item {
-                    Column {
-                        anchors.centerIn: parent
-                        width: parent.width
-                        spacing: 20
-
-                        Rectangle {
-                            width: parent.width
                             height: audioToolsColumn.height + 40
                             color: "#1a1a1a"
                             radius: 15
@@ -1103,7 +927,7 @@ Item {
                                     return
                                 }
                                 currentPage = 2
-                            } else if (selectedMode === "install" && currentPage === 6) {
+                            } else if (currentPage === 5 && (selectedMode === "install" || Qt.platform.os !== "windows")) {
                                 // Back to last game's directory page
                                 gameSetupIndex = selectedGames.length - 1
                                 var lastGame = selectedGames[gameSetupIndex]
@@ -1111,8 +935,6 @@ Item {
                                 gameSelected(lastGame)
                                 setGameDirectory(gameDirectories[lastGame] || "")
                                 currentPage = 3
-                            } else if (selectedMode === "maker" && currentPage === 6 && Qt.platform.os !== "windows") {
-                                currentPage = 4
                             } else {
                                 currentPage = currentPage - 1
                             }
@@ -1138,7 +960,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        text: currentPage === 6 ? qsTranslate("Application", "Start Tutorial") : qsTranslate("Application", "Continue >")
+                        text: currentPage === 5 ? qsTranslate("Application", "Start Tutorial") : qsTranslate("Application", "Continue >")
                         color: parent.canContinue ? Theme.textOnAccent : "#999999"
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeMedium
@@ -1152,7 +974,7 @@ Item {
                         onClicked: {
                             if (!parent.canContinue) return
 
-                            // Page 1: Game selection → Mode selection
+                            // Page 1: from Game selection to Mode selection
                             if (currentPage === 1) {
                                 selectedGame = selectedGames[0]
                                 gameSelected(selectedGames[0])
@@ -1161,7 +983,7 @@ Item {
                                 return
                             }
 
-                            // Page 3: Game directory — cycle through selected games
+                            // Page 3: Game directory, cycling through selected games
                             if (currentPage === 3) {
                                 // Save current game's directory
                                 var dirs = gameDirectories
@@ -1179,37 +1001,22 @@ Item {
                                     return
                                 }
 
-                                // All games done — advance
-                                if (selectedMode === "install") {
-                                    currentPage = 6
-                                } else {
+                                // All games done, so advance; only a mod maker on Windows sets up the audio tools here
+                                if (selectedMode === "maker" && Qt.platform.os === "windows") {
                                     currentPage = 4
-                                    checkWwiseClicked()
+                                    checkAudioToolsClicked()
+                                } else {
+                                    currentPage = 5
                                 }
                                 return
                             }
 
-                            if (selectedMode === "install") {
-                                if (currentPage === 6) {
-                                    startTutorialClicked()
-                                    modeSelected(selectedMode)
-                                    hide()
-                                }
-                            } else if (selectedMode === "maker") {
-                                if (currentPage === 4) {
-                                    if (Qt.platform.os === "windows") {
-                                        currentPage = 5
-                                        checkAudioToolsClicked()
-                                    } else {
-                                        currentPage = 6
-                                    }
-                                } else if (currentPage === 5) {
-                                    currentPage = 6
-                                } else if (currentPage === 6) {
-                                    startTutorialClicked()
-                                    modeSelected(selectedMode)
-                                    hide()
-                                }
+                            if (currentPage === 4) {
+                                currentPage = 5
+                            } else if (currentPage === 5) {
+                                startTutorialClicked()
+                                modeSelected(selectedMode)
+                                hide()
                             }
                         }
                     }

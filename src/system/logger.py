@@ -1,5 +1,3 @@
-#File + stdout logging. Rotates at 5 MB × 5 files (~25 MB max on disk).
-
 from __future__ import annotations
 
 import logging

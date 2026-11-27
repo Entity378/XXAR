@@ -22,7 +22,7 @@ All binaries carry `ProductName`, `ProductVersion` and `FileVersion` version res
 
 The released artifacts contain only code from this repository plus its open-source Python dependencies, listed in [requirements.txt](requirements.txt) and bundled by PyInstaller. No proprietary or closed-source component is included in, or distributed with, any released binary.
 
-XXAR uses three external audio tools at runtime — Audiokinetic Wwise, FFmpeg and vgmstream. **None of them is redistributed by this project.** They are downloaded by the user, on an explicit action in the application, into `%LOCALAPPDATA%\XXAR\tools\`, by [setup_wwise.py](setup_wwise.py) and [setup_windows_audio_tools.py](setup_windows_audio_tools.py). The repository contains only `src/resources/WAVtoWEM/WAVtoWEM.wproj`, a Wwise project configuration file authored by this project.
+XXAR uses two external audio tools at runtime — FFmpeg and vgmstream. **Neither is redistributed by this project.** They are downloaded by the user, on an explicit action in the application, into `%LOCALAPPDATA%\XXAR\tools\`, by [setup_windows_audio_tools.py](setup_windows_audio_tools.py). XXAR writes the WEM audio format itself and needs no Audiokinetic software. To do so it bundles `src/resources/vorbis_codebooks/packed_codebooks_aoTuV_603.bin`, the Vorbis codebook table published by the open-source [ww2ogg](https://github.com/hcs64/ww2ogg) project under the BSD-3-Clause license, whose text ships next to it.
 
 ## What XXAR changes on the user's system
 

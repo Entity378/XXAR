@@ -8,33 +8,33 @@ set -e
 
 APPDIR="/app/share/xxar"
 
-# ── FFmpeg extension (mounted at /app/lib/ffmpeg) ──
+# -- FFmpeg extension (mounted at /app/lib/ffmpeg) --
 if [ -d "/app/lib/ffmpeg/bin" ]; then
     export PATH="/app/lib/ffmpeg/bin:$PATH"
 fi
 
-# ── vgmstream-cli (built by the manifest into /app/bin) ──
+# -- vgmstream-cli (built by the manifest into /app/bin) --
 export PATH="/app/bin:$PATH"
 
-# ── GStreamer ──
+# -- GStreamer --
 # Use the runtime's GStreamer, not anything PyInstaller might have bundled.
 export GST_PLUGIN_SYSTEM_PATH="/usr/lib/x86_64-linux-gnu/gstreamer-1.0"
 unset GST_PLUGIN_PATH
 
-# ── Qt platform ──
+# -- Qt platform --
 export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland;xcb}"
 
-# ── Library paths ──
+# -- Library paths --
 # Prepend runtime libs so system libwayland/libssl/libcrypto take priority over
-# anything PyInstaller bundled — bundled libwayland from the build distro
+# anything PyInstaller bundled, since bundled libwayland from the build distro
 # breaks EGL on the user's compositor.
 export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:/app/lib/ffmpeg/lib:${LD_LIBRARY_PATH}"
 
-# ── Flatpak flag ──
+# -- Flatpak flag --
 # Tells the app it is running in a Flatpak (gates self-update path,
 # subprocess spawning, tool install locations).
 export XXAR_FLATPAK=1
 
-# ── Launch ──
+# -- Launch --
 cd "$APPDIR"
 exec "$APPDIR/XXAR" "$@"

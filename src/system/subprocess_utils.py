@@ -19,7 +19,7 @@ if IS_WINDOWS:
     _si = subprocess.STARTUPINFO()
     _si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     SUBPROCESS_KWARGS = {"startupinfo": _si}
-    # Drop PyInstaller's _MEIPASS from PATH — Windows scans it when resolving
+    # Drop PyInstaller's _MEIPASS from PATH, since Windows scans it when resolving child executables.
     if hasattr(sys, '_MEIPASS'):
         _clean_env = os.environ.copy()
         _meipass = sys._MEIPASS
@@ -32,7 +32,7 @@ else:
     SUBPROCESS_KWARGS = {}
 
 
-# flatpak-spawn, wine and every host binary they start must not inherit PyInstaller's LD_LIBRARY_PATH.
+# flatpak-spawn and every host binary it starts must not inherit PyInstaller's LD_LIBRARY_PATH.
 # The bundled libraries win over the host ones and the process dies on a symbol error before it runs.
 HOST_SPAWN_KWARGS = dict(SUBPROCESS_KWARGS)
 if IS_LINUX:
@@ -58,7 +58,6 @@ def get_bundle_root() -> Path:
         return Path(meipass)
     if getattr(sys, 'frozen', False):
         return Path(sys.executable).resolve().parent
-    # src/system/subprocess_utils.py → project root
     return Path(__file__).resolve().parent.parent.parent
 
 

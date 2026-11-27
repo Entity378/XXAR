@@ -46,7 +46,7 @@ You can replace any audio in the supported games: character voice lines, sound e
 - **Audio Browser** - Browse every sound in the game, organized by type and language. Preview, play, replace, or mute sounds right in the app. You can even rename sounds and give them searchable tags.
 - **GameBanana Integration** - Browse, download, and install audio mods directly from GameBanana for each supported game.
 - **Mod Creator / Converter** - Build your own mod packages or convert existing loose-file mods into the XXAR format.
-- **Audio Converter** - Convert between MP3, WAV, OGG, FLAC, AAC, M4A, and WEM. XXAR handles the Wwise encoding automatically. Supports batch conversion and LUFS-based audio normalization.
+- **Audio Converter** - Convert between MP3, WAV, OGG, FLAC, AAC, M4A, and WEM. XXAR writes the game's WEM format itself, no Wwise install needed. Supports batch conversion and LUFS-based audio normalization.
 - **Auto Updater** - Automatically updates XXAR when a new version is released.
 - **Cross-Platform** - Works on both Windows and Linux (Flatpak available).
 - **Translations** - Available in English, Spanish, and Japanese.
@@ -88,7 +88,7 @@ Or use the provided launcher scripts:
 
 On first launch, XXAR will try to auto-detect your game installation. If it can't find it, point it to the game's data folder (e.g., `ZenlessZoneZero_Data`, `GenshinImpact_Data`, or `StarRail_Data`).
 
-You'll also be prompted to set up **Wwise** (needed for converting audio to the game's format) and **FFmpeg/vgmstream** (for general audio conversion). The app auto-installs both.
+You'll also be prompted to set up **FFmpeg/vgmstream** (for audio conversion and playback). On Windows the app installs them for you.
 
 ## How It Works
 
@@ -113,7 +113,7 @@ SoundBank_SFX_1.pck
 - **FFmpeg** - for audio format conversion (Linux)
 - **vgmstream** - for WEM playback and conversion (Linux)
 
-XXAR can set up FFmpeg, vgmstream, and Wwise for you through the built-in setup wizards.
+On Windows, XXAR can set up FFmpeg and vgmstream for you through the built-in setup wizards.
 
 ## Contributing
 
@@ -125,6 +125,7 @@ Found a bug or have an idea? Open an issue! Pull requests are welcome too.
 - **failsafe65** - For making the original audio modding scripts.
 - **mob159** - For improving on failsafe65's PCK extraction and packing scripts which have been used as reference.
 - **Thoronium** - For making HAMM and for making the Wwise project file.
+- **[hcs64](https://github.com/hcs64/ww2ogg)** - For ww2ogg, whose Vorbis codebook table XXAR writes WEM files with (BSD license).
 - **noirs_rf** - For making a free concept ZZZ design which this program's design is based on.
 - **Retrotecho** - For making the first ZZAR logo design.
 - **alver_418** - Maker of Zenless Tools, for making the Chat generator which assets of it were used.

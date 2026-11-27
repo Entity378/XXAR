@@ -14,7 +14,7 @@ XXAR makes network requests only in the situations listed below. All of them are
 | When the user accepts an available update | `github.com` | Downloads the installer for the new version |
 | When the audio browser loads sound names | `raw.githubusercontent.com` | Fetches the community sound-name database published in this repository |
 | When the user opens the GameBanana page in the app | `gamebanana.com`, `api.gamebanana.com`, `img.youtube.com` | Lists mods, downloads a mod the user selected, and loads preview images |
-| When the user starts the tool setup from the application | `gitlab.com`, `github.com` | Downloads Audiokinetic Wwise, FFmpeg and vgmstream into the local tools directory |
+| When the user starts the tool setup from the application | `github.com` | Downloads FFmpeg and vgmstream into the local tools directory |
 
 Only the update check runs without an explicit user action, once per launch in packaged builds. It can be turned off with **Settings → Updates → Check Automatically at Startup**; the choice is stored as `auto_check_updates` in `settings.json`. Every other request in the table is the direct result of the user opening a page or pressing a button. Running XXAR from source performs no update check at all.
 

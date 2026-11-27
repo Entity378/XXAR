@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "../app"
 
-// The small pill toggles of the timeline (tog): Mute, Solo, Replace…, the time format and the clip picker.
+// The small pill toggles of the timeline (tog): Mute, Solo, Replace, the time format and the clip picker.
 Rectangle {
     id: toggle
 

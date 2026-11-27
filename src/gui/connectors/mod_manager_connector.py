@@ -129,19 +129,9 @@ class ModManagerConnector:
                 self.pending_remove_uuids = []
             else:
                 logger.error("[Mod Manager] Error: No mods pending for removal")
-        elif action_id == "wwise_setup":
-            logger.info("[Wwise Setup] User confirmed, starting download and installation")
-            self.mod_manager_bridge.startWwiseSetup()
 
     def on_dialog_cancelled(self, action_id):
         logger.info(f"[Dialog] Cancelled action: {action_id}")
-
-        if action_id == "wwise_setup":
-            logger.info("[Wwise Setup] User cancelled, resetting installation state")
-            if self.settings_page:
-                self.settings_page.setProperty("isInstallingWwise", False)
-            if self.welcome_dialog:
-                self.welcome_dialog.setProperty("isInstallingWwise", False)
 
     def on_conflicts_detected(self, conflicts):
         logger.info(f"[Mod Manager] Showing per-file conflict resolution dialog with {len(conflicts)} conflicts")

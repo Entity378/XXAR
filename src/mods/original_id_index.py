@@ -19,7 +19,6 @@ _REALLOC_BASE = 0xF0000000
 
 
 def build_original_id_index(streaming_root: Path) -> set:
-    # Every bank/sound/external id across the StreamingAssets PCKs (index tables only — no WEM data).
     ids = set()
     if not streaming_root or not streaming_root.exists():
         return ids

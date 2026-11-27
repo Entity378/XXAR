@@ -309,7 +309,7 @@ Item {
         onTriggered: if (modManagerBackend) modManagerBackend.playSound(Qt.resolvedUrl("../assets/" + assetsDir + "/Knock-Knock-audio.wav").toString())
     }
 
-    // Intro screen — shown before tutorial starts
+    // Intro screen, shown before tutorial starts
     Rectangle {
         id: introOverlay
         anchors.fill: parent
@@ -379,7 +379,7 @@ Item {
                     id: srarIntroAnim
                     running: showingIntro && appName !== "ZZAR"
                     loops: 1
-                    // bob up — quick burst
+                    // bob up: quick burst
                     NumberAnimation { target: phoneImage; property: "bobOffset"; to: -14; duration: 220; easing.type: Easing.OutQuad }
                     // fall back with gravity + small squash overshoot
                     NumberAnimation { target: phoneImage; property: "bobOffset"; to: 3;   duration: 360; easing.type: Easing.InQuad }
@@ -390,7 +390,7 @@ Item {
                     NumberAnimation { target: notifBadge; property: "badgeScale"; to: 1.0; duration: 120; easing.type: Easing.InQuad }
                 }
 
-                // Notification badge (SRAR only) — positioned relative to Item, outside clip
+                // Notification badge (SRAR only), positioned relative to Item, outside clip
                 Rectangle {
                     id: notifBadge
                     visible: appName !== "ZZAR"

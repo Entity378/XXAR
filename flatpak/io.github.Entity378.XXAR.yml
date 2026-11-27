@@ -1,5 +1,5 @@
-# XXAR — HoYoverse Audio Replacer (ZZZ / Genshin / HSR)
-# Flatpak manifest — wraps the PyInstaller bundle with system dependencies.
+# XXAR - HoYoverse Audio Replacer (ZZZ / Genshin / HSR)
+# Flatpak manifest that wraps the PyInstaller bundle with system dependencies.
 #
 # Build:   flatpak-builder --force-clean build-dir flatpak/io.github.Entity378.XXAR.yml
 # Install: flatpak-builder --user --install --force-clean build-dir flatpak/io.github.Entity378.XXAR.yml
@@ -17,7 +17,7 @@ command: xxar
 
 # AppStream validation disabled: the older KDE 5.15 SDK lacked
 # `appstream-compose`, so the post-build step crashed with "No such file or
-# directory". Worth retesting on KDE 6.8 — newer SDKs may ship it. The
+# directory". Worth retesting on KDE 6.8, since newer SDKs may ship it. The
 # metainfo XML still installs under /app/share/metainfo/.
 appstream-compose: false
 
@@ -42,13 +42,13 @@ finish-args:
   # GPU (Qt Quick scene graph needs hardware rendering for layered effects)
   - --device=dri
 
-  # Network — Wwise download, GameBanana mod browser, GitHub release polling
+  # Network: GameBanana mod browser, GitHub release polling
   - --share=network
 
-  # Filesystem — game install dirs, mod packages, audio files
+  # Filesystem: game install dirs, mod packages, audio files
   - --filesystem=home
 
-  # Host access — Wine for WwiseConsole.exe, and `flatpak install` for self-update
+  # Host access: `flatpak install` for self-update
   - --talk-name=org.freedesktop.Flatpak
 
   # Environment
@@ -65,7 +65,7 @@ cleanup:
   - '*.la'
 
 modules:
-  # ── vgmstream-cli: WEM audio decoder ──
+  # -- vgmstream-cli: WEM audio decoder --
   # Only Vorbis/MPEG decoding paths are needed for HoYoverse WEMs. Disable
   # codecs that require git fetching at build time (g719, atrac9, celt, speex)
   # since flatpak-builder sandboxes builds without network access.
@@ -90,10 +90,10 @@ modules:
     post-install:
       - install -Dm755 cli/vgmstream-cli /app/bin/vgmstream-cli
 
-  # ── unrar: required by GameBananaBridge to extract .rar mod packages ──
+  # -- unrar: required by GameBananaBridge to extract .rar mod packages --
   # The KDE Platform doesn't ship unrar; rarfile (the Python lib) shells out
-  # to it. License: rarlab "freeware" — redistribution of the unrar binary is
-  # explicitly permitted. Source URL bumps occasionally on rarlab.com — when
+  # to it. License: rarlab "freeware"; redistribution of the unrar binary is
+  # explicitly permitted. Source URL bumps occasionally on rarlab.com; when
   # bumping, update the sha256 with `sha256sum unrarsrc-X.Y.Z.tar.gz`.
   - name: unrar
     buildsystem: simple
@@ -106,13 +106,13 @@ modules:
         sha256: 3d7b402ce7b9825af32a5f593379269e742c883d9d276527be19d0e9f6a114f9
         strip-components: 0
 
-  # ── ffmpeg extension mount point ──
+  # -- ffmpeg extension mount point --
   - name: ffmpeg-extension-setup
     buildsystem: simple
     build-commands:
       - mkdir -p /app/lib/ffmpeg
 
-  # ── XXAR application bundle ──
+  # -- XXAR application bundle --
   # The PyInstaller onefolder output is copied wholesale into /app/share/xxar/.
   # The wrapper script in /app/bin/xxar exec's the binary inside it.
   - name: xxar

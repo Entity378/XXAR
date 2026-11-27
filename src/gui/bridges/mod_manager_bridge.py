@@ -45,59 +45,6 @@ from src.system.subprocess_utils import IS_WINDOWS, SUBPROCESS_KWARGS, is_frozen
 logger = get_logger(__name__)
 
 
-class WwiseSetupWorker(BaseWorker):
-    finished = pyqtSignal(bool, str)
-
-    def work(self):
-        try:
-            if is_frozen():
-
-                import setup_wwise
-
-                success = setup_wwise.run_setup_from_gui()
-
-                if success:
-                    self.finished.emit(True, "Wwise setup completed successfully!")
-                else:
-                    self.finished.emit(False, localized("Wwise setup failed or was cancelled."))
-            else:
-
-                cmd = [sys.executable, "setup_wwise.py"]
-                process = subprocess.Popen(
-                    cmd,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    stdin=subprocess.DEVNULL,
-                    text=True,
-                    bufsize=1,
-                    **SUBPROCESS_KWARGS,
-                )
-                self.set_process(process)
-
-                output_lines = []
-                for line in iter(process.stdout.readline, ''):
-                    if line:
-                        line_stripped = line.rstrip()
-                        output_lines.append(line_stripped)
-                        logger.info(f"[Wwise Setup] {line_stripped}")
-
-                process.wait()
-
-                if process.returncode == 0:
-                    self.finished.emit(True, "Wwise setup completed successfully!")
-                else:
-                    error_preview = '\n'.join(output_lines[-10:]) if len(output_lines) > 10 else '\n'.join(output_lines)
-                    logger.error(f"[Wwise Setup] ERROR: Process failed with code {process.returncode}")
-                    logger.info("[Wwise Setup] Full output:")
-                    for line in output_lines:
-                        logger.info(f"  {line}")
-                    self.finished.emit(False, localized("Wwise setup failed (see the log for details):\n\n%1", error_preview))
-
-        except Exception as e:
-            logger.exception("[Wwise Setup] Setup failed")
-            self.finished.emit(False, localized("Wwise setup failed (see the log for details):\n\n%1", e))
-
-
 class WindowsAudioToolsSetupWorker(BaseWorker):
 
     finished = pyqtSignal(bool, str)
@@ -162,10 +109,7 @@ class ModManagerBridge(QObject):
     errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
     alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "stickerPath"])
 
-    wwiseStatusChanged = pyqtSignal(bool, arguments=["installed"])
     modCreationModeChanged = pyqtSignal(bool, arguments=["enabled"])
-    wwiseSetupSuccess = pyqtSignal(str, str, arguments=["title", "message"])
-    wwiseSetupConfirmation = pyqtSignal(arguments=[])
     conflictsDetected = pyqtSignal(list, arguments=["conflicts"])
     modConflictsDetected = pyqtSignal(list, list, arguments=["modConflicts", "fileConflicts"])
     modInstallSuccess = pyqtSignal(str, str, str, arguments=["title", "message", "imagePath"])
@@ -280,44 +224,6 @@ class ModManagerBridge(QObject):
             logger.info(f"[Mod Manager] Mod creation mode set to: {enabled}")
         except Exception as e:
             logger.error(f"Error saving mod creation mode: {e}")
-
-    @pyqtSlot()
-    def checkWwiseInstalled(self):
-
-        wwise_console = get_tools_dir() / "wwise" / "WWIse" / "Authoring" / "x64" / "Release" / "bin" / "WwiseConsole.exe"
-        is_installed = wwise_console.exists()
-        logger.info(f"[Mod Manager] Wwise check path: {wwise_console}")
-        logger.info(f"[Mod Manager] Wwise installed: {is_installed}")
-        self.wwiseStatusChanged.emit(is_installed)
-        return is_installed
-
-    @pyqtSlot()
-    def runWwiseSetup(self):
-
-        self.wwiseSetupConfirmation.emit()
-
-    @pyqtSlot()
-    def startWwiseSetup(self):
-
-        if self._workers.is_running("wwise"):
-            return
-
-        worker = WwiseSetupWorker()
-        worker.finished.connect(self._on_wwise_setup_finished)
-        self._workers.start("wwise", worker)
-        self.progressUpdate.emit(localized("Starting Wwise setup..."))
-
-    def _on_wwise_setup_finished(self, success, message):
-
-        if success:
-            self.progressUpdate.emit(localized("Wwise setup complete"))
-            self.checkWwiseInstalled()
-            self.wwiseSetupSuccess.emit(
-                localized("Wwise Setup Complete"),
-                localized("Wwise has been successfully downloaded and installed.\n\nYou can now use mod creation features.")
-            )
-        else:
-            self.errorOccurred.emit("", message)
 
     @pyqtSlot()
     def checkAudioToolsInstalled(self):

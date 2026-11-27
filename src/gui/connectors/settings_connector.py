@@ -326,12 +326,6 @@ class SettingsConnector:
         self.settings_page.modCreationModeToggled.connect(
             self.mod_manager_bridge.setModCreationMode
         )
-        self.settings_page.checkWwiseClicked.connect(
-            self.mod_manager_bridge.checkWwiseInstalled
-        )
-        self.settings_page.runWwiseSetupClicked.connect(
-            self.mod_manager_bridge.runWwiseSetup
-        )
         self.settings_page.checkAudioToolsClicked.connect(
             self.mod_manager_bridge.checkAudioToolsInstalled
         )
@@ -348,15 +342,6 @@ class SettingsConnector:
 
         self.mod_manager_bridge.modCreationModeChanged.connect(
             self.on_mod_creation_mode_changed
-        )
-        self.mod_manager_bridge.wwiseStatusChanged.connect(
-            self.on_wwise_status_changed
-        )
-        self.mod_manager_bridge.wwiseSetupConfirmation.connect(
-            self.on_wwise_setup_confirmation
-        )
-        self.mod_manager_bridge.wwiseSetupSuccess.connect(
-            self.on_wwise_setup_success
         )
         self.mod_manager_bridge.audioToolsStatusChanged.connect(
             self.on_audio_tools_status_changed
@@ -387,12 +372,6 @@ class SettingsConnector:
         self.welcome_dialog.gameSelected.connect(self.on_welcome_game_selected)
         self.welcome_dialog.browseGameDirClicked.connect(self.on_welcome_browse_game_dir)
         self.welcome_dialog.autoDetectClicked.connect(self.on_welcome_auto_detect)
-        self.welcome_dialog.checkWwiseClicked.connect(
-            self.mod_manager_bridge.checkWwiseInstalled
-        )
-        self.welcome_dialog.runWwiseSetupClicked.connect(
-            self.mod_manager_bridge.runWwiseSetup
-        )
         self.welcome_dialog.checkAudioToolsClicked.connect(
             self.mod_manager_bridge.checkAudioToolsInstalled
         )
@@ -400,9 +379,6 @@ class SettingsConnector:
             self.mod_manager_bridge.runAudioToolsSetup
         )
 
-        self.mod_manager_bridge.wwiseStatusChanged.connect(
-            self.on_welcome_wwise_status_changed
-        )
         self.mod_manager_bridge.audioToolsStatusChanged.connect(
             self.on_welcome_audio_tools_status_changed
         )
@@ -464,9 +440,6 @@ class SettingsConnector:
         self.settings_page.setProperty(
             "autoCheckUpdates", bool(settings.get("auto_check_updates", True))
         )
-
-        if mod_creation_mode:
-            self.mod_manager_bridge.checkWwiseInstalled()
 
         # The bridge probes Linux PATH internally; safe to call unconditionally.
         self.mod_manager_bridge.checkAudioToolsInstalled()
@@ -561,42 +534,6 @@ class SettingsConnector:
 
         if self.settings_page:
             self.settings_page.setProperty("modCreationEnabled", enabled)
-            if enabled:
-                self.mod_manager_bridge.checkWwiseInstalled()
-
-    def on_wwise_status_changed(self, installed):
-        if self.settings_page:
-            self.settings_page.setProperty("wwiseInstalled", installed)
-            self.settings_page.setProperty("isInstallingWwise", False)
-
-    def on_wwise_setup_confirmation(self):
-        title = QCoreApplication.translate("Application", "Wwise Setup Warning")
-        message = QCoreApplication.translate("Application", "You are about to download licensed software from Audiokinetic.\n\n"
-            "By proceeding, you acknowledge that:\n"
-            "* You are downloading software directly from Audiokinetic\n"
-            "* This software is subject to Audiokinetic's licensing terms\n"
-            "* You use this software at your own risk\n"
-            "* Entity378 and other XXAR contributors are not responsible for any issues\n\n"
-            "Do you want to continue?")
-        QMetaObject.invokeMethod(
-            self.root,
-            "showConfirmDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", title),
-            Q_ARG("QVariant", message),
-            Q_ARG("QVariant", "wwise_setup"),
-            Q_ARG("QVariant", f"../assets/{app_config.ASSETS_DIR}/BellNervous.png")
-        )
-
-    def on_wwise_setup_success(self, title, message):
-        QMetaObject.invokeMethod(
-            self.root,
-            "showSuccessDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", title),
-            Q_ARG("QVariant", message),
-            Q_ARG("QVariant", ""),
-        )
 
     def on_audio_tools_status_changed(self, installed):
         logger.info(f"[{APP_NAME}] on_audio_tools_status_changed called: installed={installed}")
@@ -1258,11 +1195,6 @@ class SettingsConnector:
             Q_ARG("QVariant", ""),
             Q_ARG("QVariant", ""),
         )
-
-    def on_welcome_wwise_status_changed(self, installed):
-        if self.welcome_dialog:
-            self.welcome_dialog.setProperty("wwiseInstalled", installed)
-            self.welcome_dialog.setProperty("isInstallingWwise", False)
 
     def on_welcome_audio_tools_status_changed(self, installed):
         logger.info(f"[{APP_NAME}] on_welcome_audio_tools_status_changed called: installed={installed}")

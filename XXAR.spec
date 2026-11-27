@@ -4,30 +4,11 @@ import glob
 
 block_cipher = None
 
-# When building for Flatpak, skip bundling GStreamer/Qt system plugins —
-# the Flatpak runtime provides them instead.
 is_flatpak_build = os.environ.get('XXAR_FLATPAK_BUILD') == '1'
-
-# Wwise recreates these inside the project the moment anything is converted, so they are not in
-# the repository and must not reach a release either: together they were 48 MB of every download.
-wwise_regenerated_folders = ('.cache', 'Originals')
-
-
-def bundled_resources(source='src/resources', destination='resources'):
-    files = []
-    for folder, subfolders, names in os.walk(source):
-        if os.path.basename(folder) == 'WAVtoWEM':
-            subfolders[:] = [s for s in subfolders if s not in wwise_regenerated_folders]
-        relative = os.path.relpath(folder, source)
-        target = destination if relative == '.' else os.path.join(destination, relative)
-        files += [(os.path.join(folder, name), target) for name in names]
-    return files
-
 
 added_files = [
     ('src/gui/qml', 'src/gui/qml'),
-    *bundled_resources(),
-    ('setup_wwise.py', '.'),
+    ('src/resources', 'resources'),
     ('setup_windows_audio_tools.py', '.'),
 ]
 
@@ -154,7 +135,7 @@ a = Analysis(
     runtime_hooks=[],
     excludes=[
         # Heavy ML/audio libs used only by scripts/ (transcribe_tag.py,
-        # speaker_cluster.py) — not by the app itself. Without these excludes
+        # speaker_cluster.py), not by the app itself. Without these excludes
         # pyinstaller-hooks-contrib auto-collects torch (+CUDA) and blows the
         # bundle up to several GB.
         'torch',
@@ -179,7 +160,7 @@ a = Analysis(
 # module uses dlopen() to load OpenSSL at runtime using the bare filename
 # (e.g. "libssl.so.1.1"). If we exclude these from the bundle, Qt cannot find
 # them next to Qt6Network and TLS fails ("TLS initialization failed").
-# Bundling the CI's OpenSSL 1.x alongside the CI's Qt6Network is correct —
+# Bundling the CI's OpenSSL 1.x alongside the CI's Qt6Network is correct:
 # they were built together. The bundled copies live in the dist folder and
 # are found before any system OpenSSL via LD_LIBRARY_PATH set by the
 # PyInstaller bootloader, so there is no conflict with the user's system

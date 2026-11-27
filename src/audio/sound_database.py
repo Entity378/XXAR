@@ -23,7 +23,7 @@ class SoundDatabase:
         self._by_file_id = None
 
     def ensure_loaded(self):
-        # Deferred to first access — the JSON read isn't needed at app boot.
+        # Deferred to first access, since the JSON read isn't needed at app boot.
         if self._loaded:
             return
         self.load()

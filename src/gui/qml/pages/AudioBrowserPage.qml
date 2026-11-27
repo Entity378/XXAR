@@ -2710,7 +2710,7 @@ Item {
                 property int _fixedTotal: colFileId + colTagged + colType + colModified + colActions + colLoop + colVol
                 property int _rowSpacing: 8
                 property int _rowPadding: 24  // 12 left + 12 right
-                property int _gaps: 7 * _rowSpacing  // 8 columns → 7 gaps
+                property int _gaps: 7 * _rowSpacing  // 8 columns have 7 gaps
                 property int _availableWidth: changesDialog.width - 40 - _rowPadding - _gaps
                 property int colReplaced: Math.max(80, _availableWidth - _fixedTotal)
 

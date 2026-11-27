@@ -4,7 +4,7 @@
 #
 # The WEM transport (moving Patch.pck BNK content into the dest SoundBank so
 # no audio is lost when the override BNK is nulled) is handled earlier in the
-# rebuild pipeline — see PCKPacker.merge_bnk_wems() combined with pristine
+# rebuild pipeline; see PCKPacker.merge_bnk_wems() combined with pristine
 # BNK extraction done by patch_target_resolver.resolve_and_extract().
 #
 # File size of override PCKs stays identical (only 4 bytes changed per BNK).

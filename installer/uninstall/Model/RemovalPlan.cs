@@ -100,7 +100,7 @@ namespace XXAR.Uninstall
             Tools = new RemovalGroup
             {
                 Title = "Downloaded tools and caches",
-                Detail = "Wwise, FFmpeg and vgmstream, plus caches and logs. They are downloaded again on demand.",
+                Detail = "FFmpeg and vgmstream, plus caches and logs. They are downloaded again on demand.",
             };
             foreach (var folder in RemovalLocations.RuntimeDataFolders)
                 Tools.Folders.Add(Path.Combine(RemovalLocations.LocalDataRoot, folder));

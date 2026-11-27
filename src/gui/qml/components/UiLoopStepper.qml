@@ -1,7 +1,7 @@
 import QtQuick 2.15
 import "../app"
 
-// How many times an item plays: − and + step the count, ∞ loops until the music changes.
+// How many times an item plays: the minus and plus buttons step the count, and the infinity button loops until the music changes.
 Rectangle {
     id: stepper
 

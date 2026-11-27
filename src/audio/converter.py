@@ -2,6 +2,7 @@ import json
 import math
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -9,21 +10,42 @@ from pathlib import Path
 
 from ffmpeg_normalize import FFmpegNormalize
 
-from src.audio.wwise_console import WwiseConsole
 from src.settings.config_manager import get_tools_dir
-from src.system.localization import translatable
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.subprocess_utils import IS_WINDOWS
 from src.system.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
+from src.wwise.wem_vorbis import ogg_vorbis_to_wem
 
 logger = get_logger(__name__)
 
-# Raised in English because callers recognize it by its text, and translated where it is shown.
-WWISE_MISSING_MESSAGE = translatable("Wwise is not installed.\n\nPlease install Wwise from the Settings page to convert WAV files to WEM format.")
-
 # Loudness normalization never pushes the true peak above this.
 TRUE_PEAK_CEILING_DBTP = -1.5
+
+# Wwise's "Vorbis Quality High", the setting every WEM was converted with when Wwise did it.
+WEM_VORBIS_QUALITY = 10
+# Wwise stores nothing above 48 kHz, and its Vorbis codebooks only cover mono and stereo.
+WEM_MAX_SAMPLE_RATE = 48000
+WEM_MAX_CHANNELS = 2
+
+
+def _wav_channels_and_rate(wav_file):
+    with open(wav_file, "rb") as handle:
+        header = handle.read(12)
+        if header[:4] != b"RIFF" or header[8:12] != b"WAVE":
+            return None
+        while True:
+            chunk_header = handle.read(8)
+            if len(chunk_header) < 8:
+                return None
+            chunk_id = chunk_header[:4]
+            chunk_size = struct.unpack("<I", chunk_header[4:])[0]
+            if chunk_id == b"fmt ":
+                fmt = handle.read(8)
+                if len(fmt) < 8:
+                    return None
+                return struct.unpack_from("<HI", fmt, 2)
+            handle.seek(chunk_size + (chunk_size & 1), 1)
 
 
 class AudioConverter:
@@ -32,7 +54,6 @@ class AudioConverter:
 
         self.ffmpeg_path = self._find_ffmpeg()
         self.vgmstream_path = self._find_vgmstream()
-        self.wwise_console = WwiseConsole()
 
     def _find_ffmpeg(self):
 
@@ -153,17 +174,20 @@ class AudioConverter:
         )
         return headroom_lufs
 
+    def _require_ffmpeg(self):
+        if self.ffmpeg_path:
+            return
+        if IS_WINDOWS:
+            raise RuntimeError(
+                localized("FFmpeg not found.\n\nPlease install the audio tools from the Settings page.")
+            )
+        raise RuntimeError(
+            localized("FFmpeg not found.\n\nPlease install ffmpeg:\n  Arch Linux: sudo pacman -S ffmpeg\n  Ubuntu/Debian: sudo apt install ffmpeg")
+        )
+
     def any_to_wav(self, input_file, output_file=None, sample_rate=48000, channels=2, normalize=True, normalize_lufs=-9):
 
-        if not self.ffmpeg_path:
-            if IS_WINDOWS:
-                raise RuntimeError(
-                    localized("FFmpeg not found.\n\nPlease install the audio tools from the Settings page.")
-                )
-            else:
-                raise RuntimeError(
-                    localized("FFmpeg not found.\n\nPlease install ffmpeg:\n  Arch Linux: sudo pacman -S ffmpeg\n  Ubuntu/Debian: sudo apt install ffmpeg")
-                )
+        self._require_ffmpeg()
 
         input_file = Path(input_file)
         tmp_generated = False
@@ -222,37 +246,39 @@ class AudioConverter:
             if tmp_generated and not wrote_output:
                 output_file.unlink(missing_ok=True)
 
-    def wav_to_wem(self, wav_file, output_file=None, wwise_dir=None):
-
+    def wav_to_wem(self, wav_file, output_file=None):
+        # libvorbis encodes at the quality Wwise used and wem_vorbis rewrites the stream as Wwise would have written it.
+        self._require_ffmpeg()
         wav_file = Path(wav_file)
+        output_file = Path(output_file) if output_file else wav_file.with_suffix('.wem')
 
-        if not self.wwise_console:
-            raise RuntimeError(WWISE_MISSING_MESSAGE)
-
-        wwise = WwiseConsole(wwise_dir) if wwise_dir else self.wwise_console
-
-        if not wwise.is_installed():
-            raise RuntimeError(WWISE_MISSING_MESSAGE)
-
-        if output_file is None:
-            output_dir = wav_file.parent
-        else:
-            output_file = Path(output_file)
-            output_dir = output_file.parent
+        command = [self.ffmpeg_path, '-hide_banner', '-loglevel', 'error', '-i', str(wav_file)]
+        wav_format = _wav_channels_and_rate(wav_file)
+        # A header that cannot be read gets the app's own format, 48 kHz stereo.
+        if wav_format is None or wav_format[1] > WEM_MAX_SAMPLE_RATE:
+            command += ['-ar', str(WEM_MAX_SAMPLE_RATE)]
+        if wav_format is None or wav_format[0] > WEM_MAX_CHANNELS:
+            command += ['-ac', str(WEM_MAX_CHANNELS)]
+        command += ['-c:a', 'libvorbis', '-q:a', str(WEM_VORBIS_QUALITY), '-f', 'ogg', '-']
+        result = subprocess.run(command, capture_output=True, **_subprocess_kwargs)
+        if result.returncode != 0:
+            lines = [line for line in result.stderr.decode('utf-8', errors='replace').splitlines() if line.strip()]
+            raise RuntimeError(localized("Failed to convert %1 to .wem: %2", wav_file.name, lines[-1] if lines else result.returncode))
 
         try:
-            result_wem = wwise.convert_to_wem(wav_file, output_dir)
-            if output_file and result_wem != output_file:
-                shutil.move(str(result_wem), str(output_file))
-                return output_file
-            return result_wem
-        except Exception as e:
+            wem_bytes = ogg_vorbis_to_wem(result.stdout)
+        except (ValueError, OSError) as e:
             raise RuntimeError(localized("Failed to convert %1 to .wem: %2", wav_file.name, e))
+        output_file.parent.mkdir(parents=True, exist_ok=True)
+        output_file.write_bytes(wem_bytes)
+        logger.info(f"Converted: {wav_file.name} -> {output_file.name}")
+        return output_file
 
     def any_to_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9):
         input_file = Path(input_file)
+        output_file = Path(output_file) if output_file else input_file.with_suffix('.wem')
 
-        # Fast path: a plain .wav with no normalization goes straight to Wwise.
+        # Fast path: a plain .wav with no normalization goes straight to the encoder.
         if input_file.suffix.lower() == '.wav' and not normalize:
             return self.wav_to_wem(input_file, output_file)
 
@@ -260,14 +286,7 @@ class AudioConverter:
             tmp_wav = Path(tmp.name)
         try:
             self.any_to_wav(input_file, tmp_wav, normalize=normalize, normalize_lufs=normalize_lufs)
-            wem = self.wav_to_wem(tmp_wav, output_file)
-            # Wwise names output after the (temp) input stem; restore the original stem when caller didn't pin a target.
-            if output_file is None:
-                target = input_file.with_suffix('.wem')
-                if wem != target and wem.exists():
-                    shutil.move(wem, target)
-                    wem = target
-            return wem
+            return self.wav_to_wem(tmp_wav, output_file)
         finally:
             tmp_wav.unlink(missing_ok=True)
 
@@ -337,9 +356,7 @@ class AudioConverter:
             output_dir = Path(output_dir)
 
         output_dir.mkdir(parents=True, exist_ok=True)
-
-        if not self.wwise_console or not self.wwise_console.is_installed():
-            raise RuntimeError(WWISE_MISSING_MESSAGE)
+        self._require_ffmpeg()
 
         wav_files = list(input_dir.glob('*.wav'))
 
@@ -347,15 +364,12 @@ class AudioConverter:
             logger.info(f"No .wav files found in {input_dir}")
             return []
 
-        if not normalize:
-            return self.wwise_console.batch_convert_to_wem(wav_files, output_dir)
-
         converted = []
         for wav_file in wav_files:
+            wem_file = output_dir / wav_file.with_suffix('.wem').name
             try:
-                self.any_to_wem(wav_file, output_dir / wav_file.with_suffix('.wem').name,
-                                normalize=True, normalize_lufs=normalize_lufs)
-                converted.append(output_dir / wav_file.with_suffix('.wem').name)
+                self.any_to_wem(wav_file, wem_file, normalize=normalize, normalize_lufs=normalize_lufs)
+                converted.append(wem_file)
             except Exception as e:
                 logger.error(f"Error converting {wav_file.name}: {e}")
         return converted
@@ -369,7 +383,7 @@ def main():
         logger.info("Modes:")
         logger.info("  wem2wav  - Convert .wem to .wav (default)")
         logger.info("  any2wav  - Convert any audio format to .wav")
-        logger.info("  wav2wem  - Convert .wav to .wem (requires Wwise)")
+        logger.info("  wav2wem  - Convert .wav to .wem")
         logger.info("")
         logger.info("Examples:")
         logger.info("  python audio_converter.py extracted/")

@@ -17,8 +17,6 @@ Item {
     signal saveSettingsClicked(string gamePath)
     signal targetGameChanged(string gameId)
     signal modCreationModeToggled(bool enabled)
-    signal checkWwiseClicked()
-    signal runWwiseSetupClicked()
     signal checkAudioToolsClicked()
     signal runAudioToolsSetupClicked()
     signal checkForUpdatesClicked()
@@ -41,8 +39,6 @@ Item {
     property string modsDirectory: ""
     property string defaultModsDirectory: ""
     property bool modCreationEnabled: false
-    property bool wwiseInstalled: false
-    property bool isInstallingWwise: false
     property bool audioToolsInstalled: false
     property bool isInstallingAudioTools: false
     property bool isAutoDetecting: false
@@ -1171,7 +1167,7 @@ Item {
                                     }
 
                                     Text {
-                                        text: qsTranslate("Application", "Enable tools for creating new mods (requires Wwise).")
+                                        text: qsTranslate("Application", "Enable tools for creating new mods.")
                                         color: "#888888"
                                         font.family: "Alatsi"
                                         font.pixelSize: 14
@@ -1354,162 +1350,6 @@ Item {
                                         onClicked: {
                                             settingsPage.hircEditorEnabled = !settingsPage.hircEditorEnabled
                                             hircEditorToggled(settingsPage.hircEditorEnabled)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        width: parent.width
-                        height: wwiseContent.height + 40
-                        color: "#333333"
-                        radius: 20
-                        visible: currentCategory === 1 && settingsPage.modCreationEnabled
-
-                        Column {
-                            id: wwiseContent
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.top: parent.top
-                            anchors.margins: 20
-                            spacing: 15
-
-                            Text {
-                                text: qsTranslate("Application", "Wwise Setup")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
-                                font.pixelSize: 24
-                                font.weight: Font.Normal
-                            }
-
-                            Text {
-                                text: qsTranslate("Application", "Wwise is required to convert audio files for %1.").replace("%1", gameName)
-                                color: "#888888"
-                                font.family: "Alatsi"
-                                font.pixelSize: 14
-                                wrapMode: Text.WordWrap
-                                width: parent.width
-                            }
-
-                            RowLayout {
-                                spacing: 10
-
-                                Text {
-                                    text: qsTranslate("Application", "Status:")
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
-                                    font.pixelSize: 16
-                                }
-
-                                Text {
-                                    text: settingsPage.wwiseInstalled ? qsTranslate("Application", "INSTALLED") : qsTranslate("Application", "NOT INSTALLED")
-                                    color: settingsPage.wwiseInstalled ? Theme.accentDark : "#e91a1a"
-                                    font.family: "Alatsi"
-                                    font.pixelSize: 16
-                                    font.bold: false
-                                }
-
-                                Item { Layout.fillWidth: true }
-
-                                Item {
-                                    width: 100
-                                    height: 36
-                                    visible: !settingsPage.isInstallingWwise
-
-                                    Rectangle {
-                                        anchors.fill: parent
-                                        color: checkBtnMouse.pressed ? "#444444" : "#555555"
-                                        radius: 20
-                                    }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: qsTranslate("Application", "Check")
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
-                                        font.pixelSize: 14
-                                    }
-
-                                    MouseArea {
-                                        id: checkBtnMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: checkWwiseClicked()
-                                    }
-                                }
-                            }
-
-                            Item {
-                                width: parent.width
-                                height: 45
-                                visible: !settingsPage.wwiseInstalled || settingsPage.isInstallingWwise
-
-                                Rectangle {
-                                    anchors.fill: parent
-                                    color: settingsPage.wwiseInstalled ? "#3c3d3f" : (setupBtnMouse.pressed ? Theme.accentDark : setupBtnMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
-                                    radius: 10
-                                    opacity: (settingsPage.wwiseInstalled || settingsPage.isInstallingWwise) ? 0.5 : 1.0
-                                    Behavior on color { ColorAnimation { duration: 100 } }
-                                }
-
-                                Row {
-                                    anchors.centerIn: parent
-                                    spacing: 10
-
-                                    Item {
-                                        width: 20
-                                        height: 20
-                                        visible: settingsPage.isInstallingWwise
-
-                                        RotationAnimation on rotation {
-                                            from: 0
-                                            to: 360
-                                            duration: 1000
-                                            loops: Animation.Infinite
-                                            running: settingsPage.isInstallingWwise
-                                        }
-
-                                        Canvas {
-                                            id: settingsWwiseSpinnerCanvas
-                                            anchors.fill: parent
-                                            onPaint: {
-                                                var ctx = getContext("2d");
-                                                ctx.reset();
-                                                ctx.beginPath();
-                                                ctx.arc(10, 10, 7, 0, Math.PI * 1.5);
-                                                ctx.strokeStyle = Theme.accentDark;
-                                                ctx.lineWidth = 2.5;
-                                                ctx.stroke();
-                                            }
-
-                                            Connections {
-                                                target: uiTheme
-                                                function onThemeChanged() { settingsWwiseSpinnerCanvas.requestPaint() }
-                                            }
-                                        }
-                                    }
-
-                                    Text {
-                                        text: settingsPage.isInstallingWwise ? qsTranslate("Application", "Installing...") : qsTranslate("Application", "Run Automated Setup")
-                                        color: "#000000"
-                                        font.family: "Alatsi"
-                                        font.pixelSize: 16
-                                        font.bold: false
-                                    }
-                                }
-
-                                MouseArea {
-                                    id: setupBtnMouse
-                                    anchors.fill: parent
-                                    hoverEnabled: !settingsPage.wwiseInstalled && !settingsPage.isInstallingWwise
-                                    cursorShape: (settingsPage.wwiseInstalled || settingsPage.isInstallingWwise) ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                    onClicked: {
-                                        if (!settingsPage.wwiseInstalled && !settingsPage.isInstallingWwise) {
-                                            settingsPage.isInstallingWwise = true
-                                            runWwiseSetupClicked()
                                         }
                                     }
                                 }

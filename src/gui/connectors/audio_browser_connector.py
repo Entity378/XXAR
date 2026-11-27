@@ -91,7 +91,6 @@ class AudioBrowserConnector:
         )
         ab.errorOccurred.connect(self.on_error_occurred)
         ab.alertDialogRequested.connect(self.on_alert_dialog_requested)
-        ab.wwiseErrorDialog.connect(self.on_wwise_error_dialog)
         ab.successDialogRequested.connect(self.on_audio_success_dialog)
         ab.searchResultsReady.connect(self._on_audio_search_results)
         ab.navigateToItem.connect(self._on_audio_navigate_to_item)
