@@ -14,17 +14,34 @@ RowLayout {
     property var advancedOpen: ({})
     readonly property var playlist: hircEditorBackend.playlist
     readonly property var options: hircEditorBackend.options
+    readonly property string playlistId: String(playlist.id)
     property int dragItemId: 0
     property int dropTargetId: 0
     property string dropPosition: ""
     // The first line of a timing check is as tall as its Show button, so the icon, the title and the button share one centre.
     readonly property real checkLineHeight: 26
+    // Every row keeps room for the longest "was" note of the tree, so the loop steppers and the menus stay in columns.
+    readonly property real wasWidth: (playlist.tree_rows || []).reduce(function(widest, row) { return Math.max(widest, row.was ? Math.ceil(wasMetrics.advanceWidth(row.was)) : 0) }, 0)
     signal showCheck(var segmentId, real ms)
     signal openMenu(Item anchor, var entries, var handler)
 
+    // Another playlist shows its tree and its pane from the top, and the two tabs of the pane do not share a place.
+    onPlaylistIdChanged: {
+        treeScroll.contentY = 0
+        paneScroll.contentY = 0
+    }
+    onPaneChanged: paneScroll.contentY = 0
+
+    // A wide tree keeps a row of a random group with its "was" note on one line; a narrow one gives its rows two lines.
     function treeWidth() {
         var width = viewportWidth
-        return narrow ? Math.max(320, Math.min(380, width * 0.32)) : Math.max(380, Math.min(560, width * 0.34))
+        return narrow ? Math.max(320, Math.min(380, width * 0.32)) : Math.max(440, Math.min(560, width * 0.35))
+    }
+
+    FontMetrics {
+        id: wasMetrics
+        font.family: Theme.fontFamily
+        font.pixelSize: 10
     }
 
     function setAdvancedOpen(key, open) {
@@ -97,8 +114,10 @@ RowLayout {
             anchors.rightMargin: 12
             spacing: 6
 
+            // As tall as the tabs of the panel beside it, so the tree and the first card start at the same height.
             RowLayout {
                 Layout.fillWidth: true
+                Layout.preferredHeight: paneTabs.height
                 Text {
                     Layout.fillWidth: true
                     text: qsTranslate("Application", "SEQUENCE GROUPS")
@@ -109,12 +128,10 @@ RowLayout {
                 }
                 UiSmallButton {
                     id: addSegmentButton
-                    buttonHeight: 24
                     text: qsTranslate("Application", "+ Segment")
                     onClicked: segmentPicker.openFor(addSegmentButton)
                 }
                 UiSmallButton {
-                    buttonHeight: 24
                     text: qsTranslate("Application", "+ Group")
                     onClicked: hircEditorBackend.addGroupItem()
                 }
@@ -132,7 +149,7 @@ RowLayout {
 
                 ColumnLayout {
                     id: treeColumn
-                    width: treeScroll.width - 8
+                    width: treeScroll.width
                     spacing: 3
 
                     Repeater {
@@ -142,6 +159,8 @@ RowLayout {
                         HircTreeRow {
                             Layout.fillWidth: true
                             item: modelData
+                            wasWidth: view.wasWidth
+                            stacked: view.narrow
                             rsOptions: view.options.rs
                             dropSide: view.dropTargetId === modelData.id ? view.dropPosition : ""
                             playing: hircEditorBackend.playing && hircEditorBackend.playItemId === modelData.id
@@ -160,30 +179,26 @@ RowLayout {
                         Layout.fillWidth: true
                         Layout.topMargin: 6
                         open: view.advancedOpen["item"] === true
-                        note: view.playlist.item ? qsTranslate("Application", "raw fields of %1 %2").arg(view.playlist.item.is_group ? qsTranslate("Application", "group") : qsTranslate("Application", "item")).arg(view.playlist.item.id) : ""
+                        note: view.playlist.item ? qsTranslate("Application", "raw fields of %1 %2").arg(view.playlist.item.is_group ? qsTranslate("Application", "group") : qsTranslate("Application", "item")).arg(String(view.playlist.item.id)) : ""
                         onToggled: function(open) { view.setAdvancedOpen("item", open) }
 
                         UiFieldGrid {
                             Layout.fillWidth: true
                             minCell: 140
-                            UiFieldCell { Layout.fillWidth: true; label: qsTranslate("Application", "Item id"); ReadOnlyValue { text: view.playlist.item ? String(view.playlist.item.id) : "" } }
-                            UiFieldCell { Layout.fillWidth: true; label: qsTranslate("Application", "Segment"); ReadOnlyValue { text: view.playlist.item ? view.playlist.item.seg_text : "" } }
-                            UiFieldCell { Layout.fillWidth: true; label: qsTranslate("Application", "Children"); ReadOnlyValue { text: view.playlist.item ? String(view.playlist.item.children) : "" } }
-                            UiFieldCell { Layout.fillWidth: true; label: qsTranslate("Application", "Play type"); ReadOnlyValue { text: view.playlist.item ? view.playlist.item.rs_text : "" } }
                             UiFieldCell {
                                 Layout.fillWidth: true; label: qsTranslate("Application", "Loop min")
-                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.loop_min : 0); onCommitted: function(text) { hircEditorBackend.setItemField("loop_min", Number(text)) } }
+                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.loop_min : 0); onCommitted: function(text) { hircEditorBackend.setItemField("loop_min", text) } }
                             }
                             UiFieldCell {
                                 Layout.fillWidth: true; label: qsTranslate("Application", "Loop max")
-                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.loop_max : 0); onCommitted: function(text) { hircEditorBackend.setItemField("loop_max", Number(text)) } }
+                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.loop_max : 0); onCommitted: function(text) { hircEditorBackend.setItemField("loop_max", text) } }
                             }
                             UiFieldCell {
                                 Layout.fillWidth: true; label: qsTranslate("Application", "Weight")
-                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.weight : 0); onCommitted: function(text) { hircEditorBackend.setItemField("weight", Number(text)) } }
+                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.weight : 0); onCommitted: function(text) { hircEditorBackend.setItemField("weight", text) } }
                             }
                             UiFieldCell {
-                                Layout.fillWidth: true; label: qsTranslate("Application", "Weights")
+                                Layout.fillWidth: true
                                 UiCheckLabel { text: qsTranslate("Application", "Use weight"); checked: view.playlist.item ? view.playlist.item.use_weight === true : false; onToggledByUser: function(on) { hircEditorBackend.setItemField("use_weight", on) } }
                             }
                         }
@@ -207,6 +222,7 @@ RowLayout {
             spacing: 6
 
             UiPillTabs {
+                id: paneTabs
                 current: view.pane
                 items: [
                     { key: "trans", text: qsTranslate("Application", "Transitions"), count: (view.playlist.rules || []).length },
@@ -228,7 +244,7 @@ RowLayout {
 
                 ColumnLayout {
                     id: paneColumn
-                    width: paneScroll.width - 8
+                    width: paneScroll.width
                     spacing: 8
 
                     Repeater {
@@ -244,7 +260,6 @@ RowLayout {
 
                     UiSmallButton {
                         visible: view.pane === "trans"
-                        Layout.topMargin: 0
                         text: qsTranslate("Application", "+ Rule from the open segment")
                         onClicked: hircEditorBackend.addRule()
                     }
@@ -307,7 +322,7 @@ RowLayout {
                                     Text {
                                         visible: modelData.seg_id !== 0
                                         Layout.topMargin: 2
-                                        text: qsTranslate("Application", "segment %1 · %2").arg(modelData.seg_id).arg(modelData.seg_label)
+                                        text: modelData.seg_label
                                         color: Theme.textFaint
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 11
@@ -347,26 +362,18 @@ RowLayout {
         id: segmentPicker
         title: qsTranslate("Application", "Add a segment of this bank")
         placeholder: qsTranslate("Application", "Segment id or name")
+        // Only this bank's segments can join the playlist, so a typed id that matches none of them is not offered.
+        emptyText: qsTranslate("Application", "No segment of this bank matches.")
         rowsFor: function(query) {
             var rows = []
             var segments = view.playlist.all_segments || []
             var needle = query.trim().toLowerCase()
             for (var i = 0; i < segments.length && rows.length < 400; i++) {
                 if (!needle || segments[i].label.toLowerCase().indexOf(needle) >= 0)
-                    rows.push({ kind: "item", id: segments[i].id, name: segments[i].label, where: "" })
+                    rows.push({ kind: "item", id: segments[i].id, name: segments[i].name, where: "" })
             }
             return rows
         }
         onPicked: function(row) { hircEditorBackend.addSegmentItem(row.id) }
-    }
-
-    component ReadOnlyValue: Text {
-        width: parent ? parent.width : 100
-        height: 26
-        verticalAlignment: Text.AlignVCenter
-        color: Theme.textPrimary
-        font.family: Theme.fontFamily
-        font.pixelSize: 12
-        elide: Text.ElideRight
     }
 }

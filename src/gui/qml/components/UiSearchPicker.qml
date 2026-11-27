@@ -10,6 +10,7 @@ Popup {
     property string title: ""
     property string placeholder: ""
     property string footerText: ""
+    property string emptyText: qsTranslate("Application", "Nothing matches. Type a whole id to use it anyway.")
     property var rowsFor: function(query) { return [] }
     property var rows: []
     signal picked(var row)
@@ -99,7 +100,7 @@ Popup {
             ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
             delegate: Rectangle {
-                width: ListView.view.width - 6
+                width: ListView.view.width
                 height: modelData.kind === "head" ? 24 : 30
                 radius: 8
                 color: modelData.kind === "head" ? "transparent"
@@ -170,7 +171,7 @@ Popup {
             visible: picker.rows.length === 0
             Layout.fillWidth: true
             Layout.margins: 10
-            text: qsTranslate("Application", "Nothing matches. Type a whole id to use it anyway.")
+            text: picker.emptyText
             color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 12

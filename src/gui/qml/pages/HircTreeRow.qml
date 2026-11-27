@@ -11,6 +11,9 @@ Rectangle {
     property var rsOptions: []
     property string dropSide: ""
     property bool playing: false
+    property real wasWidth: 0
+    // On a narrow page the controls take a line of their own under the name, so none of them runs past the row.
+    property bool stacked: false
     signal picked()
     signal menuRequested(Item anchor)
     signal gripPressed(real sceneY)
@@ -75,11 +78,13 @@ Rectangle {
 
             Item {
                 Layout.fillWidth: true
-                Layout.minimumWidth: 104 + row.item.depth * 16
+                // A group's label is short, so it keeps only the width it needs and leaves the rest to the play type.
+                Layout.minimumWidth: (row.item.kind === "g" ? Math.min(104, groupText.implicitWidth + 12 + nameLabel.implicitWidth + 2 * labelRow.spacing) : 104) + row.item.depth * 16
                 Layout.preferredHeight: 22
                 clip: true
 
                 RowLayout {
+                    id: labelRow
                     x: row.item.depth * 16
                     width: parent.width - x
                     anchors.verticalCenter: parent.verticalCenter
@@ -120,9 +125,12 @@ Rectangle {
                         font.pixelSize: 13
                         elide: Text.ElideRight
                     }
+                    // The segment's id gives way to the name on a short row, and moves to the tooltip.
                     Text {
-                        visible: row.item.kind === "s"
-                        text: qsTranslate("Application", "seg %1").arg(row.item.seg)
+                        id: segLabel
+                        readonly property bool wanted: row.item.kind === "s" && (row.item.seg_text || "") !== ""
+                        visible: wanted && labelRow.width >= 9 + nameLabel.implicitWidth + implicitWidth + 3 * labelRow.spacing
+                        text: row.item.seg_text || ""
                         color: Theme.textFaint
                         font.family: Theme.fontFamily
                         font.pixelSize: 10
@@ -138,7 +146,7 @@ Rectangle {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: row.picked()
                 }
-                UiTipArea { text: nameLabel.truncated ? nameLabel.text : ""; hoverSource: pickMouse }
+                UiTipArea { text: segLabel.wanted && !segLabel.visible ? qsTranslate("Application", "%1 (%2)").arg(nameLabel.text).arg(segLabel.text) : nameLabel.truncated ? nameLabel.text : ""; hoverSource: pickMouse }
             }
 
             UiSelectBox {
@@ -149,71 +157,19 @@ Rectangle {
                 Layout.preferredWidth: 146
                 boxHeight: 26
                 boxColor: Theme.cardBackground
+                // On the grey of the loop buttons beside it the arrow is as light as their signs.
+                arrowColor: Theme.textPrimary
                 options: row.rsOptions
                 value: row.item.rs
                 onPicked: function(value) { hircEditorBackend.setPlayType(row.item.id, Number(value)) }
             }
 
-            Row {
-                id: chanceRow
-                visible: row.item.in_random === true
-                spacing: 3
-                UiTextBox {
-                    width: 46
-                    boxHeight: 26
-                    centered: true
-                    numeric: true
-                    value: String(row.item.chance)
-                    enabled: row.item.chance_enabled === true
-                    opacity: enabled ? 1 : 0.5
-                    color: Theme.cardBackground
-                    onCommitted: function(text) { hircEditorBackend.setChance(row.item.id, Number(text)) }
-                }
-                Text {
-                    text: "%"
-                    color: Theme.textMuted
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 11
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-            }
+            ItemControls { visible: !row.stacked }
+        }
 
-            UiLoopStepper {
-                loop: row.item.loop
-                onStepped: function(delta) { hircEditorBackend.stepLoop(row.item.id, delta) }
-                onInfiniteToggled: hircEditorBackend.toggleInfinite(row.item.id)
-            }
-
-            Text {
-                visible: row.item.was !== ""
-                text: row.item.was || ""
-                color: Theme.primaryAccent
-                font.family: Theme.fontFamily
-                font.pixelSize: 10
-            }
-
-            Rectangle {
-                id: moreButton
-                Layout.preferredWidth: 26
-                Layout.preferredHeight: 26
-                radius: 8
-                color: moreMouse.containsMouse ? Theme.raisedColorLight : "transparent"
-                Text {
-                    anchors.centerIn: parent
-                    text: "⋯"
-                    color: moreMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
-                    font.family: Theme.fontFamilySymbols
-                    font.pixelSize: 15
-                }
-                UiMouseArea {
-                    id: moreMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    dimParentWhileLocked: false
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: row.menuRequested(moreButton)
-                }
-            }
+        ItemControls {
+            visible: row.stacked
+            Layout.alignment: Qt.AlignRight
         }
 
         Row {
@@ -238,7 +194,7 @@ Rectangle {
                     numeric: true
                     color: Theme.cardBackground
                     value: String(row.item.avoid)
-                    onCommitted: function(text) { hircEditorBackend.setAvoid(row.item.id, Number(text)) }
+                    onCommitted: function(text) { hircEditorBackend.setAvoid(row.item.id, text) }
                 }
             }
             UiCheckLabel {
@@ -247,6 +203,72 @@ Rectangle {
                 boxHeight: 24
                 checked: row.item.shuffle === true
                 onToggledByUser: function(on) { hircEditorBackend.setShuffle(row.item.id, on) }
+            }
+        }
+    }
+
+    // The chance, the loop count, the game's loop count before the edit and the item menu.
+    component ItemControls: RowLayout {
+        spacing: 8
+
+        Row {
+            visible: row.item.in_random === true
+            spacing: 3
+            UiTextBox {
+                width: 46
+                boxHeight: 26
+                centered: true
+                numeric: true
+                value: String(row.item.chance)
+                enabled: row.item.chance_enabled === true
+                opacity: enabled ? 1 : 0.5
+                color: Theme.cardBackground
+                onCommitted: function(text) { hircEditorBackend.setChance(row.item.id, text) }
+            }
+            Text {
+                text: "%"
+                color: Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: 11
+                anchors.verticalCenter: parent.verticalCenter
+            }
+        }
+
+        UiLoopStepper {
+            loop: row.item.loop
+            onStepped: function(delta) { hircEditorBackend.stepLoop(row.item.id, delta) }
+            onInfiniteToggled: hircEditorBackend.toggleInfinite(row.item.id)
+        }
+
+        Text {
+            visible: row.wasWidth > 0 || (row.item.was || "") !== ""
+            Layout.preferredWidth: row.wasWidth > 0 ? row.wasWidth : implicitWidth
+            text: row.item.was || ""
+            color: Theme.primaryAccent
+            font.family: Theme.fontFamily
+            font.pixelSize: 10
+        }
+
+        Rectangle {
+            id: moreButton
+            Layout.preferredWidth: 26
+            Layout.preferredHeight: 26
+            radius: 8
+            color: moreMouse.containsMouse ? Theme.raisedColorLight : "transparent"
+            Text {
+                anchors.centerIn: parent
+                text: "⋯"
+                color: moreMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                font.family: Theme.fontFamilySymbols
+                font.pixelSize: 15
+            }
+            UiMouseArea {
+                id: moreMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                dimParentWhileLocked: false
+                cursorShape: Qt.PointingHandCursor
+                onClicked: row.menuRequested(moreButton)
             }
         }
     }

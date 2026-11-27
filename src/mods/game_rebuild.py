@@ -9,6 +9,7 @@ from src.games.browser_handlers import get_browser_handler_class
 from src.games.game_registry import get_game
 from src.mods.applied_changes import HIRC_PATCH_KEYS, PAGES, load_applied_changes, save_applied_changes
 from src.mods.hirc_mod_apply import apply_hirc_patches
+from src.mods.legacy_mods import upgrade_legacy_game_state
 from src.mods.mod_relinker import GameAudioIndex, relink_replacements
 from src.mods.original_id_index import allocate_free_ids, get_original_id_index
 from src.mods.override_pck_patcher import patch_override_pcks
@@ -38,6 +39,7 @@ def apply_page_changes(game_id, page, changes, streaming_root, persistent_root, 
     streaming_root = Path(streaming_root)
     if not exists_or_raise(streaming_root):
         raise ModApplicationError(localized("Game audio directory not found: %1", streaming_root))
+    upgrade_legacy_game_state(game_id, streaming_root, persistent_root)
     applied = load_applied_changes(game_id)
     previous_page_keys = set(applied[page]["replacements"])
     applied[page] = changes
@@ -53,9 +55,9 @@ def _entry_wem_id(tracker_key, info):
         return None
 
 
-def _reallocate_add_collisions(replacements, track_patches, streaming_root, object_patches) -> dict:
+def _reallocate_add_collisions(replacements, streaming_root, object_patches) -> dict:
     # Move every is_add entry whose id already exists in the originals to a free id, so an add never overwrites original audio.
-    # The source remaps and object patches that play it follow; everything is changed in place and the old->new map returned.
+    # The object patches that play it follow; everything is changed in place and the old->new map returned.
     original_ids = get_original_id_index(streaming_root)
     if not original_ids:
         return {}
@@ -69,12 +71,6 @@ def _reallocate_add_collisions(replacements, track_patches, streaming_root, obje
             used_ids.add(wem_id)
             if info.get("is_add") and wem_id in original_ids:
                 colliding_ids.append(wem_id)
-    for patch in track_patches:
-        for remap in patch.get("source_remaps") or []:
-            try:
-                used_ids.add(int(remap["new_source_id"]))
-            except (KeyError, TypeError, ValueError):
-                pass
     for group in object_patches:
         used_ids.update(patch_source_ids(group.get("objects") or []))
     if not colliding_ids:
@@ -90,14 +86,6 @@ def _reallocate_add_collisions(replacements, track_patches, streaming_root, obje
                 info["file_id"] = str(new_id)
                 del entries[tracker_key]
                 entries[f"{info['bnk_id']}|{new_id}" if info.get("bnk_id") is not None else str(new_id)] = info
-    for patch in track_patches:
-        for remap in patch.get("source_remaps") or []:
-            try:
-                new_source_id = int(remap["new_source_id"])
-            except (KeyError, TypeError, ValueError):
-                continue
-            if new_source_id in new_id_by_old_id:
-                remap["new_source_id"] = new_id_by_old_id[new_source_id]
     for group in object_patches:
         rename_patch_sources(group.get("objects") or [], new_id_by_old_id)
     logger.warning(f"[Game rebuild] Reallocated {len(new_id_by_old_id)} colliding add id(s): {new_id_by_old_id}")
@@ -200,10 +188,10 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         for pck_name, entries in page_replacements.items():
             replacements.setdefault(pck_name, {}).update(entries)
     hirc_patches = {key: [patch for page in PAGES for patch in copy.deepcopy(applied[page][key])] for key in HIRC_PATCH_KEYS}
-    track_patches, object_patches = hirc_patches["hirc_track_patches"], hirc_patches["hirc_object_patches"]
+    object_patches = hirc_patches["hirc_object_patches"]
 
     try:
-        new_id_by_old_id = _reallocate_add_collisions(replacements, track_patches, streaming_root, object_patches)
+        new_id_by_old_id = _reallocate_add_collisions(replacements, streaming_root, object_patches)
         if new_id_by_old_id:
             report(localized("Reallocated %1 colliding WEM id(s) to free id(s)", len(new_id_by_old_id)), 0, 1)
     except Exception as e:
@@ -275,9 +263,8 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
 
         # The HIRC patches run last, so they stack on the rebuilt overlays and on the loop and volume step.
         try:
-            hirc_summary = apply_hirc_patches(track_patches, hirc_patches["hirc_playlist_patches"], streaming_root, persistent_root, status_cb=report_step,
-                                              object_patches=object_patches, node_prop_patches=hirc_patches["hirc_node_prop_patches"],
-                                              bank_edits=hirc_patches["hirc_bank_edits"])
+            hirc_summary = apply_hirc_patches(streaming_root, persistent_root, status_cb=report_step, object_patches=object_patches,
+                                              node_prop_patches=hirc_patches["hirc_node_prop_patches"], bank_edits=hirc_patches["hirc_bank_edits"])
             written_paths += hirc_summary["written_paths"]
         except Exception as e:
             raise ModApplicationError(localized("Failed to apply HIRC track patches: %1", e)) from e

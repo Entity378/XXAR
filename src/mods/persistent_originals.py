@@ -188,28 +188,35 @@ def _candidate_contains(candidate, target_ids):
         return False
 
 
-def locate_pck_paths(streaming_root: Path, persistent_root: Path, pck_name: str, entries=None):
-    # Every rebuild resolves here: source under StreamingAssets, output mirroring its subpath under Persistent.
-    # pck_name may be a bare name or a folder-qualified key; (None, None) when no source exists.
+def locate_source_pck(streaming_root: Path, pck_name: str, entries=None):
+    # The StreamingAssets pck a name stands for, or None; pck_name may be a bare name or a folder-qualified key.
+    # Of several pcks with the name, the shallowest one that holds the entries' ids is taken.
     direct = streaming_root / pck_name
     if exists_or_raise(direct):
-        return direct, persistent_root / pck_name
+        return direct
     # A stale full-path key has nothing to search for relatively.
     if Path(pck_name).is_absolute():
-        return None, None
+        return None
     candidates = sorted(streaming_root.rglob(pck_name), key=lambda pck: (len(pck.parts), pck))
     if not candidates:
-        return None, None
-    chosen = candidates[0]
+        return None
     if len(candidates) > 1:
         target_ids = _entry_target_ids(entries)
         if target_ids:
             for candidate in candidates:
                 if _candidate_contains(candidate, target_ids):
-                    chosen = candidate
-                    break
-    rel = chosen.relative_to(streaming_root)
-    return chosen, persistent_root / rel
+                    return candidate
+    return candidates[0]
+
+
+def locate_pck_paths(streaming_root: Path, persistent_root: Path, pck_name: str, entries=None):
+    # Every rebuild resolves here: source under StreamingAssets, output mirroring its subpath under Persistent; (None, None) when no source exists.
+    source = locate_source_pck(streaming_root, pck_name, entries)
+    if source is None:
+        return None, None
+    if source == streaming_root / pck_name:
+        return source, persistent_root / pck_name
+    return source, persistent_root / source.relative_to(streaming_root)
 
 
 class _Md5Cache:

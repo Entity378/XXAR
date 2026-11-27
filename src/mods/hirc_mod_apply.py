@@ -6,13 +6,12 @@ from collections import defaultdict
 from pathlib import Path
 
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
-from src.mods.persistent_originals import locate_pck_paths
+from src.mods.persistent_originals import locate_source_pck
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.hirc_bank_edits import apply_bank_edits
 from src.wwise.hirc_node_props import apply_node_prop_patches
-from src.wwise.legacy_music_patches import apply_playlist_patches_to_bnk, apply_track_patches_to_bnk
 from src.wwise.music_bank import apply_object_patches
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
@@ -56,10 +55,10 @@ def _patchable_pck(pck_path, streaming_root, game) -> bool:
     return pck_path is not None and pck_path.is_file() and pck_path.is_relative_to(streaming_root) and not game.is_protected_pck(pck_path.name)
 
 
-def _bank_pcks(streaming_root, persistent_root, named_pcks, game):
+def bank_pcks(streaming_root, named_pcks, game):
     # A bnk is found by id wherever the game keeps it: in the pck its patch names, then in the soundbank pcks, then in any other pck.
     # GI keeps many music banks outside the soundbank glob (Minimum, BeyondUGC, MusicGame), and the protected overrides are never written.
-    candidates = [locate_pck_paths(streaming_root, persistent_root, pck_name)[0] for pck_name in dict.fromkeys(named_pcks) if pck_name]
+    candidates = [locate_source_pck(streaming_root, pck_name) for pck_name in dict.fromkeys(named_pcks) if pck_name]
     candidates += sorted(streaming_root.rglob(game.soundbank_pck_glob)) + sorted(streaming_root.rglob("*.pck"))
     seen = set()
     for pck_path in candidates:
@@ -68,13 +67,12 @@ def _bank_pcks(streaming_root, persistent_root, named_pcks, game):
             yield pck_path
 
 
-def apply_hirc_patches(track_patches, playlist_patches, streaming_root, persistent_root, status_cb=None, object_patches=None,
-                       node_prop_patches=None, bank_edits=None):
-    # Object patches rewrite whole objects and run first, so property patches, bank edits and the track and playlist patches of older mods stack on them.
+def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_patches=None, node_prop_patches=None, bank_edits=None):
+    # Object patches rewrite whole objects and run first, so property patches and bank edits stack on them.
     # Each bnk is found by id; the summary counts patched files and bnks, lists the overlays written, the pcks that failed and the bnks not found.
     apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": []}
     missing_bnk_ids = set()
-    if not track_patches and not playlist_patches and not object_patches and not node_prop_patches and not bank_edits:
+    if not object_patches and not node_prop_patches and not bank_edits:
         return apply_summary
     streaming_root = Path(streaming_root) if streaming_root else None
     persistent_root = Path(persistent_root) if persistent_root else None
@@ -83,20 +81,12 @@ def apply_hirc_patches(track_patches, playlist_patches, streaming_root, persiste
         return apply_summary
     game = get_game(detect_game_id_from_path(streaming_root, default=DEFAULT_GAME_ID))
 
-    track_patches_by_bnk_id = defaultdict(list)
-    for patch in track_patches or []:
-        if patch.get("bnk_id") is not None:
-            track_patches_by_bnk_id[int(patch["bnk_id"])].append(patch)
-    playlist_patches_by_bnk_id = defaultdict(list)
-    for patch in playlist_patches or []:
-        if patch.get("bnk_id") is not None:
-            playlist_patches_by_bnk_id[int(patch["bnk_id"])].append(patch)
     # An object group goes to the pck it names, as the editor patches each copy of a bank on its own.
     # A group whose pck is gone, as in a mod made before a game update, goes by bnk id to the first pck that holds the bnk.
     object_groups = [(int(group["bnk_id"]), group.get("pck_name"), group.get("objects") or [])
                      for group in object_patches or [] if group.get("bnk_id") is not None]
     present_object_pcks = {pck_name for _, pck_name, _ in object_groups
-                           if pck_name and _patchable_pck(locate_pck_paths(streaming_root, persistent_root, pck_name)[0], streaming_root, game)}
+                           if pck_name and _patchable_pck(locate_source_pck(streaming_root, pck_name), streaming_root, game)}
     # Property patches stay in the pck they name, since a voice bnk has the same id in every language pck.
     node_patches_by_pck = defaultdict(lambda: defaultdict(list))
     for group in node_prop_patches or []:
@@ -107,14 +97,12 @@ def apply_hirc_patches(track_patches, playlist_patches, streaming_root, persiste
     for edit in bank_edits or []:
         if edit.get("bnk_id") is not None and edit.get("pck_name"):
             bank_edits_by_pck[edit["pck_name"]][int(edit["bnk_id"])].append(edit)
-    unresolved_bnk_ids = (set(track_patches_by_bnk_id) | set(playlist_patches_by_bnk_id)
-                          | {bnk_id for bnk_id, pck_name, _ in object_groups if pck_name not in present_object_pcks})
+    unresolved_bnk_ids = {bnk_id for bnk_id, pck_name, _ in object_groups if pck_name not in present_object_pcks}
     unresolved_named_pcks = set(node_patches_by_pck) | set(bank_edits_by_pck) | present_object_pcks
-    named_pcks = [patch.get("pck_name") for patch in [*(node_prop_patches or []), *(bank_edits or []), *(object_patches or []), *(track_patches or []),
-                                                         *(playlist_patches or [])]]
+    named_pcks = [patch.get("pck_name") for patch in [*(node_prop_patches or []), *(bank_edits or []), *(object_patches or [])]]
 
     # The scan stops once every requested bnk and every named pck has been found.
-    for bank_pck in _bank_pcks(streaming_root, persistent_root, named_pcks, game):
+    for bank_pck in bank_pcks(streaming_root, named_pcks, game):
         if not unresolved_bnk_ids and not unresolved_named_pcks:
             break
         try:
@@ -144,7 +132,7 @@ def apply_hirc_patches(track_patches, playlist_patches, streaming_root, persiste
             bank_info_by_id = {
                 bank["id"]: bank for bank in PCKIndexer(str(source_pck)).build_index().get("banks", [])
             }
-            # Patch each bnk in memory, since an object rewrite or a volume insert can change its size.
+            # Patch each bnk in memory, since an object rewrite or an inserted property can change its size.
             # Then write size-preserving edits in place, or repack the whole pck if any bnk changed size.
             modified = {}  # bnk_id -> (lang_id, new_bytes)
             resized = False
@@ -164,20 +152,13 @@ def apply_hirc_patches(track_patches, playlist_patches, streaming_root, persiste
                     new_bytes, node_count = apply_node_prop_patches(new_bytes, node_patches_here.get(bnk_id, []))
                     new_bytes, edit_count = apply_bank_edits(new_bytes, bank_edits_here.get(bnk_id, []))
                     object_count += node_count + edit_count
-                    bnk_bytes = bytearray(new_bytes)
-                    patch_counts = apply_track_patches_to_bnk(bnk_bytes, track_patches_by_bnk_id.get(bnk_id, []) if found_by_id else [])
-                    playlist_fields = apply_playlist_patches_to_bnk(bnk_bytes, playlist_patches_by_bnk_id.get(bnk_id, []) if found_by_id else [])
                     # A bnk the patches write back byte for byte leaves its pck alone.
-                    if object_count + patch_counts["remaps"] + patch_counts["loops"] + patch_counts["volumes"] + playlist_fields <= 0 or bnk_bytes == source_bytes:
+                    if object_count <= 0 or new_bytes == source_bytes:
                         continue
-                    modified[bnk_id] = (bank_info["lang_id"], bytes(bnk_bytes))
-                    if len(bnk_bytes) != bank_info["size"]:
+                    modified[bnk_id] = (bank_info["lang_id"], bytes(new_bytes))
+                    if len(new_bytes) != bank_info["size"]:
                         resized = True
-                    logger.info(
-                        f"[HIRC mod] {pck_name}:{bnk_id} -> {object_count} object(s), "
-                        f"{patch_counts['remaps']} remap(s), {patch_counts['loops']} loop(s), "
-                        f"{patch_counts['volumes']} volume(s), {playlist_fields} playlist field(s)"
-                    )
+                    logger.info(f"[HIRC mod] {pck_name}:{bnk_id} -> {object_count} object(s)")
 
             if not modified:
                 continue

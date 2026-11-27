@@ -164,27 +164,18 @@ def _drop_backup(bpath, rel_key, game_id, ledger):
     _save_ledger(game_id, ledger)
 
 
-def _migrate_legacy_backup(live_pck, persistent_root, game):
-    # Move a legacy co-located Persistent backup into the state dir before any read or capture.
-    # Runs on access so no entry point can act on a missing state-dir backup while the live is nulled.
+def store_backup_copy(source, live_pck, persistent_root, game) -> bool:
+    # A pristine copy of the live file kept elsewhere becomes its backup, tagged with the override's current version.
+    # A slot that already holds a backup keeps it, and then the copy is not taken.
     bpath = backup_path(live_pck, persistent_root, game.id)
     if bpath is None or bpath.exists():
-        return
-    legacy = Path(live_pck).with_name(Path(live_pck).name + BACKUP_SUFFIX)
-    if not legacy.exists():
-        return
-    try:
-        # Copied whole before the legacy file goes, so a cut move never leaves the only backup half-written.
-        bpath.parent.mkdir(parents=True, exist_ok=True)
-        copy_file_atomically(legacy, bpath)
-        legacy.chmod(0o644)
-        legacy.unlink()
-        ledger = _load_ledger(game.id)
-        ledger[_rel(live_pck, persistent_root).as_posix()] = _current_tag(live_pck, persistent_root, game)
-        _save_ledger(game.id, ledger)
-        logger.info(f"[Patch Backup] Migrated legacy backup {legacy.name} into the state dir")
-    except Exception as e:
-        logger.error(f"[Patch Backup] Failed to migrate legacy backup {legacy.name}: {e}")
+        return False
+    bpath.parent.mkdir(parents=True, exist_ok=True)
+    copy_file_atomically(source, bpath)
+    ledger = _load_ledger(game.id)
+    ledger[_rel(live_pck, persistent_root).as_posix()] = _current_tag(live_pck, persistent_root, game)
+    _save_ledger(game.id, ledger)
+    return True
 
 
 def _is_stale(rel_key, current_tag, ledger):
@@ -197,7 +188,6 @@ def _is_stale(rel_key, current_tag, ledger):
 def pristine_path(live_pck, persistent_root, game):
     # Read side: the valid backup when present, else the live file (itself pristine for a fresh version).
     live_pck = str(live_pck)
-    _migrate_legacy_backup(live_pck, persistent_root, game)
     bpath = backup_path(live_pck, persistent_root, game.id)
     if bpath is None:
         return live_pck
@@ -213,7 +203,6 @@ def pristine_path(live_pck, persistent_root, game):
 def ensure_backup(live_pck: Path, persistent_root, game):
     # Write side: capture a pristine backup when missing, or recapture when the game's tag says the override changed.
     # The live file is verified against the manifest (size, then xxh64 while copying), so a non-pristine live is never enshrined.
-    _migrate_legacy_backup(live_pck, persistent_root, game)
     bpath = backup_path(live_pck, persistent_root, game.id)
     if bpath is None:
         return None
@@ -365,17 +354,3 @@ def repair_backups(persistent_root: Path, game):
     if ledger != loaded_ledger:
         _save_ledger(game.id, ledger)
     return adopted
-
-
-def migrate_persistent_backups(persistent_root: Path, game):
-    # Bulk move of any legacy co-located Persistent backups into the state dir (per-access migration is the safety net).
-    if not persistent_root or not persistent_root.exists():
-        return 0
-    moved = 0
-    for old in persistent_root.rglob(f"*{BACKUP_SUFFIX}"):
-        original_name = old.name[:-len(BACKUP_SUFFIX)]
-        if not game.is_protected_pck(original_name):
-            continue
-        _migrate_legacy_backup(old.with_name(original_name), persistent_root, game)
-        moved += 1
-    return moved

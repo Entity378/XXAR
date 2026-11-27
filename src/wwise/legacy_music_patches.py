@@ -1,6 +1,4 @@
-# The track and playlist patches of mods made with the first HIRC editor, applied to raw bnk bytes by object id.
-# The current editor reads and writes music objects through src.wwise.music_bank instead.
-
+import bisect
 import struct
 from collections import defaultdict
 from io import BytesIO
@@ -245,21 +243,16 @@ def _scan_bnk_music_objects(
         if ds_l is not None and de_l is not None:
             track_ranges.append((ds_l, de_l, o))
     track_ranges.sort(key=lambda t: t[0])
-
-    def _find_owner(off):
-        # Linear-ish scan; ranges are non-overlapping and sorted by start.
-        # For typical bnks (hundreds of tracks) this is plenty fast.
-        for ds_l, de_l, owner in track_ranges:
-            if ds_l <= off < de_l:
-                return owner
-            if ds_l > off:
-                return None
-        return None
+    range_starts = [ds_l for ds_l, _, _ in track_ranges]
 
     seen_track_ids = set()
     for vp in targets.volume_patches:
-        owner = _find_owner(vp.volume_value_offset)
-        if owner is None:
+        # The ranges never overlap, so only the last one starting at or before the offset can hold it, and bisection finds it.
+        position = bisect.bisect_right(range_starts, vp.volume_value_offset) - 1
+        if position < 0:
+            continue
+        _, de_l, owner = track_ranges[position]
+        if vp.volume_value_offset >= de_l:
             continue
         # A located AkPropBundle means a Volume can be inserted or overwritten here.
         # Sourceless placeholder tracks never reach this, so they stay non-insertable.
@@ -289,7 +282,6 @@ def _scan_bnk_music_objects(
 
 def _link_playlist_tree(items: list, segment_ids: set) -> bool:
     # A group owns the next num_children subtrees and a leaf plays a segment of this bank.
-    # Sets each item's parent_index and depth, and fails unless the items form one tree rooted at a group.
     next_position = 0
 
     def visit(parent_index, depth):
@@ -309,41 +301,35 @@ def _link_playlist_tree(items: list, segment_ids: set) -> bool:
     return bool(items) and items[0]["num_children"] > 0 and visit(None, 0) and next_position == len(items)
 
 
-def _parse_playlist_items(content: bytes, ds: int, de: int, segment_ids: set) -> Optional[List[dict]]:
-    # The playlist closes a MusicRanSeqCntr as a u32 count followed by its items.
-    # The longest run that forms a valid tree wins, since a shorter one can be a subtree of the real playlist.
-    for count in range((de - ds - 8) // _PLAYLIST_ITEM_SIZE, 0, -1):
-        items_start = de - count * _PLAYLIST_ITEM_SIZE
-        if struct.unpack_from("<I", content, items_start - 4)[0] != count:
-            continue
-        items = []
-        for index in range(count):
-            item_offset = items_start + index * _PLAYLIST_ITEM_SIZE
-            segment_id, item_id, num_children, rs_type, loop_count = struct.unpack_from("<IIIih", content, item_offset)
-            items.append({
-                "index": index,
-                "item_id": item_id,
-                "segment_id": segment_id,
-                "num_children": num_children,
-                "rs_type": rs_type,
-                "loop_count": loop_count,
-                "offset": item_offset,
-            })
-        if _link_playlist_tree(items, segment_ids):
-            return items
-    return None
-
-
 def _scan_bnk_playlists(content: bytes):
-    # Return [(playlist_obj_id, items)] for every playlist whose tree could be read.
     objects = list(iter_hirc_objects(content))
     segment_ids = {obj_id for obj_type, obj_id, _, _ in objects if obj_type == HIRC_TYPE_MUSIC_SEGMENT}
     playlists = []
     for obj_type, obj_id, ds, de in objects:
-        if obj_type == HIRC_TYPE_MUSIC_RANSEQ:
-            items = _parse_playlist_items(content, ds, de, segment_ids)
-            if items is not None:
+        if obj_type != HIRC_TYPE_MUSIC_RANSEQ:
+            continue
+        # The playlist closes a MusicRanSeqCntr as a u32 count followed by its items.
+        # The longest run that forms a valid tree wins, since a shorter one can be a subtree of the real playlist.
+        for count in range((de - ds - 8) // _PLAYLIST_ITEM_SIZE, 0, -1):
+            items_start = de - count * _PLAYLIST_ITEM_SIZE
+            if struct.unpack_from("<I", content, items_start - 4)[0] != count:
+                continue
+            items = []
+            for index in range(count):
+                item_offset = items_start + index * _PLAYLIST_ITEM_SIZE
+                segment_id, item_id, num_children, rs_type, loop_count = struct.unpack_from("<IIIih", content, item_offset)
+                items.append({
+                    "index": index,
+                    "item_id": item_id,
+                    "segment_id": segment_id,
+                    "num_children": num_children,
+                    "rs_type": rs_type,
+                    "loop_count": loop_count,
+                    "offset": item_offset,
+                })
+            if _link_playlist_tree(items, segment_ids):
                 playlists.append((obj_id, items))
+                break
     return playlists
 
 
@@ -458,8 +444,6 @@ def apply_track_patches_to_bnk(bnk_bytes: bytearray, patches_for_bnk: list) -> d
 
 
 def apply_playlist_patches_to_bnk(bnk_bytes: bytearray, playlist_patches_for_bnk: list) -> int:
-    # Set group play types and loop counts by playlist item id in place, so the bnk keeps its size.
-    # Returns how many fields changed; an id that a game update removed is skipped with a warning.
     if not isinstance(bnk_bytes, bytearray):
         raise TypeError("bnk_bytes must be a bytearray (mutated in place)")
     item_edits_by_playlist_id = defaultdict(list)

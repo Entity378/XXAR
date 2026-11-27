@@ -4,14 +4,23 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// Current Changes: one row per staged object, like the draft, each with its own Revert.
+// Current Changes: one row per staged object, like the draft, each with an arrow to where it is made and its own Revert.
 UiDialogFrame {
     id: overlay
 
     property var rows: []
+    signal showRequested(string tab)
 
     function refresh() {
         rows = hircEditorBackend.changeRows()
+    }
+
+    function showChange(rev) {
+        var tab = hircEditorBackend.showChange(rev)
+        if (tab === "")
+            return
+        close()
+        showRequested(tab)
     }
 
     title: qsTranslate("Application", "Current Changes (%1)").arg(rows.length)
@@ -27,6 +36,7 @@ UiDialogFrame {
         Layout.preferredHeight: 30
         radius: 8
         color: Theme.surfaceDark
+        // As in the Browser, the rows are as wide as the header, and Actions is centred over the arrows and the Revert buttons.
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 12
@@ -35,7 +45,7 @@ UiDialogFrame {
             Text { Layout.preferredWidth: 84; text: qsTranslate("Application", "Type"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
             Text { Layout.preferredWidth: 200; text: qsTranslate("Application", "Target"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
             Text { Layout.fillWidth: true; text: qsTranslate("Application", "Change"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-            Text { Layout.preferredWidth: 76; text: qsTranslate("Application", "Actions"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+            Text { Layout.preferredWidth: 112; horizontalAlignment: Text.AlignHCenter; text: qsTranslate("Application", "Actions"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
         }
     }
 
@@ -50,7 +60,7 @@ UiDialogFrame {
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
         delegate: Rectangle {
-            width: ListView.view.width - 6
+            width: ListView.view.width
             height: changeRow.implicitHeight + 18
             radius: 8
             color: Theme.surfaceDark
@@ -87,15 +97,46 @@ UiDialogFrame {
                     spacing: 2
                     Repeater {
                         model: modelData.lines
-                        Text {
+                        // A line that wraps goes on under its text, not under its bullet.
+                        Row {
                             width: parent.width
-                            text: "• " + modelData
-                            color: Theme.textPrimary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 12
-                            wrapMode: Text.WordWrap
+                            Text { id: lineBullet; text: "• "; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                            Text {
+                                width: parent.width - lineBullet.width
+                                text: modelData
+                                color: Theme.textPrimary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                wrapMode: Text.WordWrap
+                            }
                         }
                     }
+                }
+                // A change with no page of its own keeps the arrow's room, so the Revert buttons stay in a column.
+                Rectangle {
+                    Layout.preferredWidth: 26
+                    Layout.preferredHeight: 26
+                    radius: 13
+                    opacity: modelData.can_show === true ? 1 : 0
+                    color: showMouse.containsMouse ? Qt.lighter(Theme.cardBackground, 1.1) : Theme.cardBackground
+                    Text {
+                        anchors.centerIn: parent
+                        text: "↗"
+                        color: Theme.textPrimary
+                        font.family: Theme.fontFamilySymbols
+                        font.pixelSize: 13
+                    }
+                    UiMouseArea {
+                        id: showMouse
+                        anchors.fill: parent
+                        enabled: modelData.can_show === true
+                        hoverEnabled: true
+                        allowDuringWrite: true
+                        dimParentWhileLocked: false
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: overlay.showChange(modelData.rev)
+                    }
+                    UiTipArea { text: qsTranslate("Application", "Show it in the editor"); hoverSource: showMouse }
                 }
                 UiSmallButton {
                     Layout.preferredWidth: 76

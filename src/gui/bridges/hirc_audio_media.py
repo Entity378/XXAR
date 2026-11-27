@@ -18,7 +18,8 @@ logger = get_logger(__name__)
 
 PEAK_STEP_MS = 10
 OUTPUT_RATE = 48000
-PCM_CACHE_BYTES = 1200 * 1024 * 1024
+PCM_CACHE_BYTES = 512 * 1024 * 1024
+PEAK_CACHE_BYTES = 64 * 1024 * 1024
 
 
 class DecodedAudio:
@@ -33,46 +34,13 @@ class DecodedAudio:
         return len(self.frames) * 1000 / self.sample_rate
 
 
-def wav_to_audio(wav_bytes: bytes) -> DecodedAudio:
-    with wave.open(io.BytesIO(wav_bytes), "rb") as wav_file:
-        channels, sample_width, sample_rate = wav_file.getnchannels(), wav_file.getsampwidth(), wav_file.getframerate()
-        raw = wav_file.readframes(wav_file.getnframes())
-    if sample_width != 2:
-        raise ValueError(f"unsupported sample width {sample_width}")
-    samples = np.frombuffer(raw, dtype=np.int16).reshape(-1, channels)
-    if channels == 1:
-        samples = np.repeat(samples, 2, axis=1)
-    elif channels > 2:
-        samples = samples[:, :2]
-    if sample_rate != OUTPUT_RATE:
-        # The player mixes at 48 kHz, so other rates are resampled once here rather than at every block.
-        from scipy.signal import resample_poly
-        divisor = math.gcd(OUTPUT_RATE, sample_rate)
-        resampled = resample_poly(samples.astype(np.float32), OUTPUT_RATE // divisor, sample_rate // divisor, axis=0)
-        samples = np.clip(resampled, -32768, 32767).astype(np.int16)
-        sample_rate = OUTPUT_RATE
-    return DecodedAudio(np.ascontiguousarray(samples), sample_rate)
-
-
-def peaks_of(audio: DecodedAudio) -> np.ndarray:
-    # One absolute peak every 10 ms per channel, scaled to 0..1, is what the timeline draws.
-    step = max(1, round(audio.sample_rate * PEAK_STEP_MS / 1000))
-    count = -(-len(audio.frames) // step)
-    padded = np.zeros((count * step, 2), dtype=np.int16)
-    padded[:len(audio.frames)] = audio.frames
-    blocks = np.abs(padded.reshape(count, step, 2).astype(np.int32)).max(axis=1)
-    return (blocks.T / 32768.0).astype(np.float32)
-
-
 class MediaStore:
-    # Decodes the WEMs the timeline shows, keeps their peaks on disk and their PCM in memory for the player.
-    # A game WEM is read from its pck, and one the draft added from the draft's WEM folder, where it is named by its id.
-
     def __init__(self):
         self.game_id = ""
         self.media_index = {}
         self.added_wem_dir = None
-        self.peaks = {}
+        self.peaks = OrderedDict()
+        self.peak_bytes = 0
         self.pcm = OrderedDict()
         self.pcm_bytes = 0
         self.lock = threading.Lock()
@@ -84,7 +52,8 @@ class MediaStore:
             self.game_id = game_id
             self.media_index = media_index
             self.added_wem_dir = added_wem_dir
-            self.peaks = {}
+            self.peaks.clear()
+            self.peak_bytes = 0
             self.pcm.clear()
             self.pcm_bytes = 0
             self.failed = set()
@@ -94,9 +63,9 @@ class MediaStore:
         return wem_path if wem_path is not None and wem_path.exists() else None
 
     def forget(self, wem_id: int):
-        # A WEM converted again under the same id is decoded afresh.
         with self.lock:
-            self.peaks.pop(wem_id, None)
+            if wem_id in self.peaks:
+                self.peak_bytes -= self.peaks.pop(wem_id).nbytes
             if wem_id in self.pcm:
                 self.pcm_bytes -= self.pcm.pop(wem_id).frames.nbytes
             self.failed.discard(wem_id)
@@ -105,7 +74,21 @@ class MediaStore:
         return get_cache_dir() / "hirc_editor" / "peaks" / self.game_id / f"{wem_id}_{location['size']}.npy"
 
     def get_peaks(self, wem_id: int):
-        return self.peaks.get(wem_id)
+        with self.lock:
+            peaks = self.peaks.get(wem_id)
+            if peaks is not None:
+                self.peaks.move_to_end(wem_id)
+            return peaks
+
+    def remember_peaks(self, wem_id: int, peaks):
+        with self.lock:
+            if wem_id in self.peaks:
+                self.peak_bytes -= self.peaks.pop(wem_id).nbytes
+            self.peaks[wem_id] = peaks
+            self.peak_bytes += peaks.nbytes
+            while self.peak_bytes > PEAK_CACHE_BYTES and len(self.peaks) > 1:
+                _, dropped = self.peaks.popitem(last=False)
+                self.peak_bytes -= dropped.nbytes
 
     def get_pcm(self, wem_id: int):
         with self.lock:
@@ -131,20 +114,10 @@ class MediaStore:
         if not peaks_path.exists():
             return False
         try:
-            self.peaks[wem_id] = np.load(peaks_path)
+            self.remember_peaks(wem_id, np.load(peaks_path))
             return True
         except (OSError, ValueError):
             return False
-
-    def remember_pcm(self, wem_id: int, audio: DecodedAudio):
-        with self.lock:
-            if wem_id in self.pcm:
-                self.pcm_bytes -= self.pcm.pop(wem_id).frames.nbytes
-            self.pcm[wem_id] = audio
-            self.pcm_bytes += audio.frames.nbytes
-            while self.pcm_bytes > PCM_CACHE_BYTES and len(self.pcm) > 1:
-                _, dropped = self.pcm.popitem(last=False)
-                self.pcm_bytes -= dropped.frames.nbytes
 
     def decode(self, wem_id: int) -> DecodedAudio:
         if self.converter is None:
@@ -170,7 +143,24 @@ class MediaStore:
             raise RuntimeError("vgmstream is not installed")
         # vgmstream would loop a WEM with loop points twice and fade it, so -i plays it once as stored.
         result = subprocess.run([self.converter.vgmstream_path, "-i", "-p", str(wem_path)], capture_output=True, check=True, **SUBPROCESS_KWARGS)
-        return wav_to_audio(result.stdout)
+        wav_bytes = result.stdout
+        with wave.open(io.BytesIO(wav_bytes), "rb") as wav_file:
+            channels, sample_width, sample_rate = wav_file.getnchannels(), wav_file.getsampwidth(), wav_file.getframerate()
+            raw = wav_file.readframes(wav_file.getnframes())
+        if sample_width != 2:
+            raise ValueError(f"unsupported sample width {sample_width}")
+        samples = np.frombuffer(raw, dtype=np.int16).reshape(-1, channels)
+        if channels == 1:
+            samples = np.repeat(samples, 2, axis=1)
+        elif channels > 2:
+            samples = samples[:, :2]
+        if sample_rate != OUTPUT_RATE:
+            from scipy.signal import resample_poly
+            divisor = math.gcd(OUTPUT_RATE, sample_rate)
+            resampled = resample_poly(samples.astype(np.float32), OUTPUT_RATE // divisor, sample_rate // divisor, axis=0)
+            samples = np.clip(resampled, -32768, 32767).astype(np.int16)
+            sample_rate = OUTPUT_RATE
+        return DecodedAudio(np.ascontiguousarray(samples), sample_rate)
 
     def process(self, wem_id: int, want_pcm: bool) -> bool:
         if not want_pcm and self.load_cached_peaks(wem_id):
@@ -181,8 +171,13 @@ class MediaStore:
             logger.warning(f"[HIRC Editor] WEM {wem_id} not decoded: {e}")
             self.failed.add(wem_id)
             return False
-        peaks = peaks_of(audio)
-        self.peaks[wem_id] = peaks
+        step = max(1, round(audio.sample_rate * PEAK_STEP_MS / 1000))
+        count = -(-len(audio.frames) // step)
+        padded = np.zeros((count * step, 2), dtype=np.int16)
+        padded[:len(audio.frames)] = audio.frames
+        blocks = np.abs(padded.reshape(count, step, 2).astype(np.int32)).max(axis=1)
+        peaks = (blocks.T / 32768.0).astype(np.float32)
+        self.remember_peaks(wem_id, peaks)
         location = self.media_index.get(wem_id)
         if location is not None:
             peaks_path = self.peaks_file(wem_id, location)
@@ -191,7 +186,14 @@ class MediaStore:
                 np.save(peaks_path, peaks)
             except OSError:
                 pass
-        self.remember_pcm(wem_id, audio)
+        with self.lock:
+            if wem_id in self.pcm:
+                self.pcm_bytes -= self.pcm.pop(wem_id).frames.nbytes
+            self.pcm[wem_id] = audio
+            self.pcm_bytes += audio.frames.nbytes
+            while self.pcm_bytes > PCM_CACHE_BYTES and len(self.pcm) > 1:
+                _, dropped = self.pcm.popitem(last=False)
+                self.pcm_bytes -= dropped.frames.nbytes
         return True
 
 

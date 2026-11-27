@@ -11,26 +11,35 @@ Rectangle {
     property var playlistView: ({})
     property var options: hircEditorBackend.options
     property bool advancedOpen: false
+    // The advanced fields are made the first time the section opens, and then stay, so most cards never make them.
+    property bool advancedMade: false
+    // The ends a rule can name, any segment and then the container's segments; a page of many rules can hand every card one list.
+    property var endChoices: [{ text: playlistView.any_label || qsTranslate("Application", "Any segment"), value: "any" }]
+        .concat((playlistView.segments || []).map(function(segment) { return { text: segment.label, value: String(segment.id) } }))
     readonly property string repeatsText: qsTranslate("Application", "Applies when %1 repeats").arg(playlistView.seg_name || "")
+    // Wide enough, the header and the fields are two halves, leaving on the left and entering on the right; narrower, one under the other.
+    readonly property bool twoColumns: column.width >= 412
     signal advancedToggled(bool open)
 
+    TextMetrics {
+        id: titleMetrics
+        font.family: Theme.fontFamily
+        font.pixelSize: 12
+        text: qsTranslate("Application", "Rule %1").arg("88")
+    }
+
+    // An end that is not one of the choices, like an object of another bank, is offered by its id.
     function endOptions(current) {
-        var list = [{ text: qsTranslate("Application", "Any segment"), value: "any" }]
-        var segments = playlistView.segments || []
-        var found = current === "any"
-        for (var i = 0; i < segments.length; i++) {
-            list.push({ text: segments[i].label, value: String(segments[i].id) })
-            if (String(segments[i].id) === current)
-                found = true
-        }
-        if (!found && current !== "multi")
-            list.push({ text: qsTranslate("Application", "Object %1").arg(current), value: current })
-        return list
+        var known = current === "multi" || endChoices.some(function(choice) { return choice.value === current })
+        return known ? endChoices : endChoices.concat([{ text: qsTranslate("Application", "Object %1").arg(String(current)), value: current }])
     }
 
     function set(key, value) {
         hircEditorBackend.setRuleField(rule.id, key, value)
     }
+
+    onAdvancedOpenChanged: if (advancedOpen) advancedMade = true
+    Component.onCompleted: advancedMade = advancedOpen
 
     implicitHeight: column.implicitHeight + 20
     radius: 12
@@ -54,72 +63,104 @@ Rectangle {
             Layout.bottomMargin: -3
         }
 
-        RowLayout {
+        // The header takes the two halves of the columns below: where the rule comes from over Leaving, where it goes over Entering.
+        GridLayout {
             Layout.fillWidth: true
-            spacing: 8
+            columns: card.twoColumns ? 2 : 1
+            columnSpacing: 12
+            rowSpacing: 6
 
-            Text {
-                text: qsTranslate("Application", "Rule %1").arg(card.rule.id)
-                color: Theme.textPrimary
-                font.family: Theme.fontFamily
-                font.pixelSize: 12
-                UiTipArea {
-                    text: card.rule.index === 0
-                          ? qsTranslate("Application", "Rule 1 (Any → Any) is used when no other rule matches, and it always stays.")
-                          : qsTranslate("Application", "When several rules match a change, the lowest one in this list wins.")
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 100
+                spacing: 8
+
+                // As wide as a two-digit title, so the boxes of every rule line up.
+                Text {
+                    id: ruleTitle
+                    Layout.minimumWidth: Math.ceil(titleMetrics.advanceWidth)
+                    text: qsTranslate("Application", "Rule %1").arg(String(card.rule.id))
+                    color: Theme.textPrimary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                    UiTipArea {
+                        text: card.rule.index === 0
+                              ? qsTranslate("Application", "Rule 1 (Any → Any) is used when no other rule matches, and it always stays.")
+                              : qsTranslate("Application", "When several rules match a change, the lowest one in this list wins.")
+                    }
                 }
+                Text { id: fromLabel; text: qsTranslate("Application", "from"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                UiSelectBox {
+                    visible: card.rule.from !== "multi"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 60
+                    Layout.preferredWidth: 150
+                    boxColor: Theme.surfaceDark
+                    options: card.endOptions(card.rule.from)
+                    value: card.rule.from
+                    onPicked: function(value) { card.set("from", value) }
+                }
+                Text {
+                    visible: card.rule.from === "multi"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 150
+                    text: card.rule.from_text
+                    color: Theme.textPrimary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                    elide: Text.ElideRight
+                }
+                // On two lines the from box leaves the room of the buttons below it, so both boxes end together.
+                Item { visible: !card.twoColumns; Layout.preferredWidth: ruleActions.width }
             }
-            Text { text: qsTranslate("Application", "from"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-            UiSelectBox {
-                visible: card.rule.from !== "multi"
+
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.minimumWidth: 60
-                Layout.preferredWidth: 150
-                boxColor: Theme.surfaceDark
-                options: card.endOptions(card.rule.from)
-                value: card.rule.from
-                onPicked: function(value) { card.set("from", value) }
-            }
-            Text {
-                visible: card.rule.from === "multi"
-                Layout.fillWidth: true
-                text: card.rule.from_text
-                color: Theme.textPrimary
-                font.family: Theme.fontFamily
-                font.pixelSize: 12
-                elide: Text.ElideRight
-            }
-            Text { text: qsTranslate("Application", "to"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-            UiSelectBox {
-                visible: card.rule.to !== "multi"
-                Layout.fillWidth: true
-                Layout.minimumWidth: 60
-                Layout.preferredWidth: 150
-                boxColor: Theme.surfaceDark
-                options: card.endOptions(card.rule.to)
-                value: card.rule.to
-                onPicked: function(value) { card.set("to", value) }
-            }
-            Text {
-                visible: card.rule.to === "multi"
-                Layout.fillWidth: true
-                text: card.rule.to_text
-                color: Theme.textPrimary
-                font.family: Theme.fontFamily
-                font.pixelSize: 12
-                elide: Text.ElideRight
-            }
-            Row {
-                spacing: 0
-                RuleAction { text: "▲"; enabled: card.rule.can_up === true; tip: qsTranslate("Application", "Move up (lower priority)"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "up") }
-                RuleAction { text: "▼"; enabled: card.rule.can_down === true; tip: qsTranslate("Application", "Move down (higher priority)"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "down") }
-                RuleAction { text: "✕"; enabled: card.rule.can_delete === true; tip: qsTranslate("Application", "Remove the rule"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "del") }
+                Layout.preferredWidth: 100
+                spacing: 8
+
+                // On two lines "to" ends where "from" ends above it, so both boxes start together.
+                Text {
+                    Layout.preferredWidth: card.twoColumns ? implicitWidth : ruleTitle.width + 8 + fromLabel.width
+                    horizontalAlignment: Text.AlignRight
+                    text: qsTranslate("Application", "to")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                }
+                UiSelectBox {
+                    visible: card.rule.to !== "multi"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 60
+                    Layout.preferredWidth: 150
+                    boxColor: Theme.surfaceDark
+                    options: card.endOptions(card.rule.to)
+                    value: card.rule.to
+                    onPicked: function(value) { card.set("to", value) }
+                }
+                Text {
+                    visible: card.rule.to === "multi"
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 150
+                    text: card.rule.to_text
+                    color: Theme.textPrimary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                    elide: Text.ElideRight
+                }
+                Row {
+                    id: ruleActions
+                    spacing: 0
+                    RuleAction { text: "▲"; enabled: card.rule.can_up === true; tip: qsTranslate("Application", "Move up (lower priority)"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "up") }
+                    RuleAction { text: "▼"; enabled: card.rule.can_down === true; tip: qsTranslate("Application", "Move down (higher priority)"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "down") }
+                    RuleAction { text: "✕"; enabled: card.rule.can_delete === true; tip: qsTranslate("Application", "Remove the rule"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "del") }
+                }
             }
         }
 
         GridLayout {
             Layout.fillWidth: true
-            columns: width >= 412 ? 2 : 1
+            columns: card.twoColumns ? 2 : 1
             columnSpacing: 12
             rowSpacing: 12
 
@@ -129,12 +170,12 @@ Rectangle {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Exit source at")
                     tip: qsTranslate("Application", "When the game leaves this playlist, for example on a state change, the playing segment goes on until this point. Between the items of the playlist the segment changes at its Exit cue.")
-                    UiSelectBox { width: parent.width; options: card.options.exit_at; value: card.rule.exit_at; onPicked: function(value) { card.set("exit_at", value) } }
+                    UiSelectBox { width: parent.width; boxColor: Theme.surfaceDark; options: card.options.exit_at; value: card.rule.exit_at; onPicked: function(value) { card.set("exit_at", value) } }
                 }
                 UiFieldCell {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Fade-out (ms)")
-                    UiTextBox { width: parent.width; numeric: true; value: String(card.rule.fade_out); onCommitted: function(text) { card.set("fade_out", text) } }
+                    UiTextBox { width: parent.width; color: Theme.surfaceDark; numeric: true; value: String(card.rule.fade_out); onCommitted: function(text) { card.set("fade_out", text) } }
                 }
                 UiFieldCell {
                     Layout.fillWidth: true
@@ -148,12 +189,12 @@ Rectangle {
                 UiFieldCell {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Sync to")
-                    UiSelectBox { width: parent.width; options: card.options.sync_to; value: card.rule.sync_to; onPicked: function(value) { card.set("sync_to", value) } }
+                    UiSelectBox { width: parent.width; boxColor: Theme.surfaceDark; options: card.options.sync_to; value: card.rule.sync_to; onPicked: function(value) { card.set("sync_to", value) } }
                 }
                 UiFieldCell {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Fade-in (ms)")
-                    UiTextBox { width: parent.width; numeric: true; value: String(card.rule.fade_in); onCommitted: function(text) { card.set("fade_in", text) } }
+                    UiTextBox { width: parent.width; color: Theme.surfaceDark; numeric: true; value: String(card.rule.fade_in); onCommitted: function(text) { card.set("fade_in", text) } }
                 }
                 UiFieldCell {
                     Layout.fillWidth: true
@@ -171,89 +212,94 @@ Rectangle {
             note: card.rule.in_use || ""
             onToggled: function(open) { card.advancedToggled(open) }
 
-            GridLayout {
+            Loader {
                 Layout.fillWidth: true
-                columns: Math.max(1, Math.floor((width + 12) / (280 + 12)))
-                columnSpacing: 12
-                rowSpacing: 12
+                active: card.advancedMade
+                sourceComponent: GridLayout {
+                    columns: Math.max(1, Math.floor((width + 12) / (280 + 12)))
+                    columnSpacing: 12
+                    rowSpacing: 12
 
-                RuleColumn {
-                    title: qsTranslate("Application", "Leaving")
-                    UiFieldCell {
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Cue filter")
-                        UiTextBox { width: parent.width; value: card.rule.cue_filter || ""; placeholder: qsTranslate("Application", "any cue"); onCommitted: function(text) { card.set("cue_filter", text) } }
-                    }
-                    UiFieldCell {
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Fade-out offset (ms)")
-                        UiTextBox { width: parent.width; numeric: true; value: String(card.rule.fade_out_offset); onCommitted: function(text) { card.set("fade_out_offset", text) } }
-                    }
-                    UiFieldCell {
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Fade-out curve")
-                        UiSelectBox { width: parent.width; options: card.options.curves; value: card.rule.curve_out; onPicked: function(value) { card.set("curve_out", value) } }
-                    }
-                }
-                RuleColumn {
-                    title: qsTranslate("Application", "Entering")
-                    UiFieldCell {
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Jump to")
-                        UiSelectBox {
-                            width: parent.width
-                            options: [{ text: qsTranslate("Application", "Start of playlist"), value: 0 }].concat((card.playlistView.leaves || []).map(function(leaf) { return { text: leaf.label, value: leaf.id } }))
-                            value: card.rule.jump_to
-                            onPicked: function(value) { card.set("jump_to", value) }
+                    RuleColumn {
+                        title: qsTranslate("Application", "Leaving")
+                        UiFieldCell {
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Cue filter")
+                            UiTextBox { width: parent.width; color: Theme.surfaceDark; value: card.rule.cue_filter || ""; placeholder: qsTranslate("Application", "any cue"); onCommitted: function(text) { card.set("cue_filter", text) } }
+                        }
+                        UiFieldCell {
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Fade-out offset (ms)")
+                            UiTextBox { width: parent.width; color: Theme.surfaceDark; numeric: true; value: String(card.rule.fade_out_offset); onCommitted: function(text) { card.set("fade_out_offset", text) } }
+                        }
+                        UiFieldCell {
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Fade-out curve")
+                            UiSelectBox { width: parent.width; boxColor: Theme.surfaceDark; options: card.options.curves; value: card.rule.curve_out; onPicked: function(value) { card.set("curve_out", value) } }
                         }
                     }
-                    UiFieldCell {
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Fade-in offset (ms)")
-                        UiTextBox { width: parent.width; numeric: true; value: String(card.rule.fade_in_offset); onCommitted: function(text) { card.set("fade_in_offset", text) } }
-                    }
-                    UiFieldCell {
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Fade-in curve")
-                        UiSelectBox { width: parent.width; options: card.options.curves; value: card.rule.curve_in; onPicked: function(value) { card.set("curve_in", value) } }
-                    }
-                }
-                RuleColumn {
-                    title: qsTranslate("Application", "Transition segment")
-                    UiFieldCell {
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Segment")
-                        tip: qsTranslate("Application", "Optional segment played between the source and the destination. It has its own fades, pre-entry and post-exit, separate from the source and destination ones.")
-                        UiSelectBox {
-                            width: parent.width
-                            options: [{ text: qsTranslate("Application", "None"), value: 0 }].concat((card.playlistView.all_segments || []).map(function(segment) { return { text: segment.label, value: segment.id } }))
-                            value: card.rule.trans_seg
-                            onPicked: function(value) { card.set("trans_seg", value) }
+                    RuleColumn {
+                        title: qsTranslate("Application", "Entering")
+                        UiFieldCell {
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Jump to")
+                            UiSelectBox {
+                                width: parent.width
+                                boxColor: Theme.surfaceDark
+                                options: [{ text: qsTranslate("Application", "Start of playlist"), value: 0 }].concat((card.playlistView.leaves || []).map(function(leaf) { return { text: leaf.label, value: leaf.id } }))
+                                value: card.rule.jump_to
+                                onPicked: function(value) { card.set("jump_to", value) }
+                            }
+                        }
+                        UiFieldCell {
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Fade-in offset (ms)")
+                            UiTextBox { width: parent.width; color: Theme.surfaceDark; numeric: true; value: String(card.rule.fade_in_offset); onCommitted: function(text) { card.set("fade_in_offset", text) } }
+                        }
+                        UiFieldCell {
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Fade-in curve")
+                            UiSelectBox { width: parent.width; boxColor: Theme.surfaceDark; options: card.options.curves; value: card.rule.curve_in; onPicked: function(value) { card.set("curve_in", value) } }
                         }
                     }
-                    UiFieldCell {
-                        visible: card.rule.trans_seg !== 0
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Transition fade-in (ms)")
-                        UiTextBox { width: parent.width; numeric: true; value: String(card.rule.trans_fade_in); onCommitted: function(text) { card.set("trans_fade_in", text) } }
-                    }
-                    UiFieldCell {
-                        visible: card.rule.trans_seg !== 0
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Transition fade-out (ms)")
-                        UiTextBox { width: parent.width; numeric: true; value: String(card.rule.trans_fade_out); onCommitted: function(text) { card.set("trans_fade_out", text) } }
-                    }
-                    UiFieldCell {
-                        visible: card.rule.trans_seg !== 0
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Transition pickup")
-                        UiCheckLabel { text: qsTranslate("Application", "Play its pre-entry"); checked: card.rule.trans_pre_entry === true; onToggledByUser: function(on) { card.set("trans_pre_entry", on) } }
-                    }
-                    UiFieldCell {
-                        visible: card.rule.trans_seg !== 0
-                        Layout.fillWidth: true
-                        label: qsTranslate("Application", "Transition tail")
-                        UiCheckLabel { text: qsTranslate("Application", "Play its post-exit"); checked: card.rule.trans_post_exit === true; onToggledByUser: function(on) { card.set("trans_post_exit", on) } }
+                    RuleColumn {
+                        title: qsTranslate("Application", "Transition segment")
+                        UiFieldCell {
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Segment")
+                            tip: qsTranslate("Application", "Optional segment played between the source and the destination. It has its own fades, pre-entry and post-exit, separate from the source and destination ones.")
+                            UiSelectBox {
+                                width: parent.width
+                                boxColor: Theme.surfaceDark
+                                options: [{ text: qsTranslate("Application", "None"), value: 0 }].concat((card.playlistView.all_segments || []).map(function(segment) { return { text: segment.label, value: segment.id } }))
+                                value: card.rule.trans_seg
+                                onPicked: function(value) { card.set("trans_seg", value) }
+                            }
+                        }
+                        UiFieldCell {
+                            visible: card.rule.trans_seg !== 0
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Transition fade-in (ms)")
+                            UiTextBox { width: parent.width; color: Theme.surfaceDark; numeric: true; value: String(card.rule.trans_fade_in); onCommitted: function(text) { card.set("trans_fade_in", text) } }
+                        }
+                        UiFieldCell {
+                            visible: card.rule.trans_seg !== 0
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Transition fade-out (ms)")
+                            UiTextBox { width: parent.width; color: Theme.surfaceDark; numeric: true; value: String(card.rule.trans_fade_out); onCommitted: function(text) { card.set("trans_fade_out", text) } }
+                        }
+                        UiFieldCell {
+                            visible: card.rule.trans_seg !== 0
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Transition pickup")
+                            UiCheckLabel { text: qsTranslate("Application", "Play its pre-entry"); checked: card.rule.trans_pre_entry === true; onToggledByUser: function(on) { card.set("trans_pre_entry", on) } }
+                        }
+                        UiFieldCell {
+                            visible: card.rule.trans_seg !== 0
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Transition tail")
+                            UiCheckLabel { text: qsTranslate("Application", "Play its post-exit"); checked: card.rule.trans_post_exit === true; onToggledByUser: function(on) { card.set("trans_post_exit", on) } }
+                        }
                     }
                 }
             }

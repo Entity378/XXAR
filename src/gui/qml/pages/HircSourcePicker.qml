@@ -1,18 +1,15 @@
 import QtQuick 2.15
 import "../components"
 
-// The source of a clip, or the WEM of a new subtrack: the WEMs added in the draft, the ones of the bank, or any id typed in.
 UiSearchPicker {
-    id: sourcePicker
-
     property var target: ({})
     signal addWemRequested(var target)
 
     function openForTarget(anchor, wantedTarget) {
         target = wantedTarget
         title = wantedTarget.new_sub
-                ? qsTranslate("Application", "New subtrack of track %1").arg(wantedTarget.tid)
-                : qsTranslate("Application", "Source of clip %1 · track %2").arg(wantedTarget.ci + 1).arg(wantedTarget.tid)
+                ? qsTranslate("Application", "New subtrack of track %1").arg(String(wantedTarget.tid))
+                : qsTranslate("Application", "Source of clip %1 · track %2").arg(wantedTarget.ci + 1).arg(String(wantedTarget.tid))
         openFor(anchor)
     }
 

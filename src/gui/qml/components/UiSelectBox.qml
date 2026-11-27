@@ -11,6 +11,7 @@ UiComboBox {
     property int boxHeight: 26
     property int fontSize: 12
     property color boxColor: Theme.raisedColor
+    property color arrowColor: Theme.textFaint
     signal picked(var value)
 
     function indexOfValue(wanted) {
@@ -54,7 +55,7 @@ UiComboBox {
         x: select.width - width - 8
         y: (select.height - height) / 2
         text: "▾"
-        color: Theme.textFaint
+        color: select.arrowColor
         font.family: Theme.fontFamilySymbols
         font.pixelSize: 11
     }

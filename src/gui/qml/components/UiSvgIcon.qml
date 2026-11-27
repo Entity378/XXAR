@@ -23,6 +23,7 @@ Item {
         "undo": { box: 16, paths: [{ d: "M5 4L2 7l3 3M2.5 7H10a3.5 3.5 0 0 1 0 7H7", stroke: 1.5 }] },
         "redo": { box: 16, paths: [{ d: "M11 4l3 3-3 3M13.5 7H6a3.5 3.5 0 0 0 0 7h3", stroke: 1.5 }] },
         "switch": { box: 16, paths: [{ d: "M2 5h9l-2-2M14 11H5l2 2", stroke: 1.5 }] },
+        "segment": { box: 16, paths: [{ d: "M2 4h12v8h-12z", stroke: 1.4 }, { d: "M5 7v2M7 5.5v5M9 6.5v3M11 7.5v1", stroke: 1.4 }] },
         "note": { box: 16, paths: [{ d: "M6 12V3l7-1.5v9", stroke: 1.5 }, { d: "M2.5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9.5 10.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", fill: true }] },
         "bank": { box: 16, paths: [{ d: "M4 3h8a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z", stroke: 1.5 }, { d: "M5 6.5h6M5 9.5h4", stroke: 1.5 }] },
         "search": { box: 16, paths: [{ d: "M2.5 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0", stroke: 1.5 }, { d: "M10.5 10.5L14 14", stroke: 1.5 }] }

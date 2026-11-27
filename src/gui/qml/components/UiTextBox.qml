@@ -27,8 +27,15 @@ Rectangle {
     border.color: field.activeFocus ? Theme.primaryAccent : Theme.lineColorLight
     clip: true
 
-    onValueChanged: if (!editing) field.text = value
-    Component.onCompleted: field.text = value
+    // Setting the text puts the cursor at its end, so a field narrower than its text would show the end; out of editing it shows the start.
+    function showValue() {
+        field.text = value
+        if (!field.activeFocus)
+            field.cursorPosition = 0
+    }
+
+    onValueChanged: if (!editing) showValue()
+    Component.onCompleted: showValue()
 
     UiTextInput {
         id: field
@@ -47,11 +54,12 @@ Rectangle {
         allowDuringWrite: box.allowDuringWrite
         inputMethodHints: box.numeric ? Qt.ImhFormattedNumbersOnly : Qt.ImhNone
         onTextEdited: box.editing = true
+        onActiveFocusChanged: if (!activeFocus) cursorPosition = 0
         // The commit comes last, since it can rebuild the view this field belongs to.
         onEditingFinished: {
             var typed = text
             box.editing = false
-            text = box.value
+            box.showValue()
             if (typed !== box.value)
                 box.committed(typed)
         }

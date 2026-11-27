@@ -62,6 +62,7 @@ from src.gui.connectors.mod_manager_connector import ModManagerConnector
 from src.gui.connectors.settings_connector import SettingsConnector
 from src.gui.connectors.update_connector import UpdateConnector
 from src.gui.native_dialogs import NativeDialogs
+from src.mods.legacy_mods import upgrade_legacy_state_of_every_game
 from src.settings.config_manager import get_settings_file, normalize_game_id
 from src.system.localization import localized
 
@@ -310,6 +311,8 @@ class Application(
             self.translation_manager.changeLanguage(saved_lang)
         # Before any bridge reads them, so the Mod Manager and the Browser agree on every game's audio root.
         self._refresh_stored_audio_dirs()
+        # Then data an older XXAR left becomes today's, so no page reads it in its old layout.
+        upgrade_legacy_state_of_every_game()
         self.mod_manager_bridge = ModManagerBridge()
         self.audio_browser_bridge = AudioBrowserBridge()
         # Stop its threads and close the constellation index in the right order at exit.

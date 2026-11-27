@@ -25,10 +25,14 @@ ColumnLayout {
     property real cursor: 0
     property var liveVolumes: ({})
     readonly property bool playingHere: hircEditorBackend.playing && hircEditorBackend.playSegmentId === segment.id
+    readonly property bool heldHere: (hircEditorBackend.playing || hircEditorBackend.paused) && hircEditorBackend.playSegmentId === segment.id
     readonly property real shownCursor: playingHere ? hircEditorBackend.playPosition : cursor
     property var muted: ({})
     property var soloed: ({})
     property string playMode: "segment"
+    // A segment no playlist holds plays on its own.
+    readonly property bool inPlaylist: hircEditorBackend.page.kind === "playlist"
+    readonly property string effectiveMode: inPlaylist ? playMode : "segment"
     property bool loopOn: true
     property string statusOverride: ""
     property var liveEntry: null
@@ -43,23 +47,57 @@ ColumnLayout {
     readonly property real laneWidth: Math.max(Math.ceil(msToX(viewLength)), flick.width)
     readonly property bool sideways: laneWidth > flick.width + 0.5
     readonly property int trackHeight: Math.max(18, Math.floor((area.height - (sideways ? 10 : 0) - 30 - 51) / Math.max(1, tracks.length)) - 1)
-    readonly property string trackSize: trackHeight >= 102 ? "full" : trackHeight >= 82 ? "medium" : trackHeight >= 60 ? "compact" : "tiny"
     readonly property real entryMs: liveEntry !== null ? liveEntry : (segment.entry || 0)
     readonly property real exitMs: liveExit !== null ? liveExit : (segment.exit || 0)
     readonly property bool hasSelection: selA !== null && selB !== null && selA !== selB
-    readonly property bool anySolo: Object.keys(soloed).some(function(key) { return soloed[key] })
+    // A solo counts within the segment shown, as the player counts it within each segment it plays.
+    readonly property bool anySolo: tracks.some(function(track) { return soloed[track.id] === true })
+    // The flags of the cue lane in the order they are drawn: Entry, Exit, then the custom cues.
+    readonly property var flags: [{ ms: entryMs, text: qsTranslate("Application", "Entry") }, { ms: exitMs, text: qsTranslate("Application", "Exit") }]
+        .concat((segment.cues || []).map(function(cue, index) { return { ms: index === liveCueIndex && liveCueMs !== null ? liveCueMs : cue.ms, text: cue.name || qsTranslate("Application", "(unnamed)") } }))
+
+    readonly property int flagMinWidth: 8
+
+    // A flag of the cue lane ends short of the next flag on its right, as Audacity's labels do, so close cues never cover each other.
+    function nextFlagX(ms) {
+        var x = posX(ms)
+        return flags.reduce(function(nearest, other) { var otherX = posX(other.ms); return otherX >= x + flagMinWidth && otherX < nearest ? otherX : nearest }, Infinity)
+    }
+
+    // Flags closer than the narrowest flag share one place, where the first of them in drawing order stands for the rest until a zoom parts them.
+    // So Entry and Exit stay in sight and in reach.
+    function flagLead(order) {
+        if (order >= flags.length)
+            return order
+        var x = posX(flags[order].ms)
+        for (var i = 0; i < order; i++) {
+            if (Math.abs(posX(flags[i].ms) - x) < flagMinWidth && flagLead(i) === i)
+                return i
+        }
+        return order
+    }
+
+    function flagsLedBy(order) {
+        var names = []
+        for (var i = order + 1; i < flags.length; i++) {
+            if (flagLead(i) === order)
+                names.push(flags[i].text)
+        }
+        return names
+    }
 
     function msToX(ms) { return ms / 1000 * pps }
     function xToMs(x) { return x / pps * 1000 }
     function posX(ms) { return msToX(ms - view0) }
     function posMs(x) { return xToMs(x) + view0 }
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)) }
-    // Cues, trims, clips and selections snap to the chosen step, counted from the Entry plus the grid offset.
+    // Cues, trims, clips and selections snap to the chosen step, counted from the Entry as the ruler counts its bars.
+    // The grid offset moves only the grid of the transitions that leave at Next grid.
     function snap(ms, free) {
         if (!snapOn || free)
             return Math.round(ms)
         var step = snapMode === "bar" ? segment.bar_ms : snapMode === "beat" ? segment.beat_ms : snapMode === "eighth" ? segment.beat_ms / 2 : 10
-        var origin = snapMode === "ms10" ? 0 : segment.entry + segment.grid_offset
+        var origin = snapMode === "ms10" ? 0 : segment.entry
         return Math.round(origin + Math.round((ms - origin) / step) * step)
     }
     function maxPps() { return Math.min(400, 30000 / (viewLength / 1000)) }
@@ -100,7 +138,7 @@ ColumnLayout {
 
     function setCursor(ms) {
         cursor = ms
-        if (playingHere && playMode === "segment")
+        if (playingHere && effectiveMode === "segment")
             hircEditorBackend.seek(ms)
     }
 
@@ -130,7 +168,7 @@ ColumnLayout {
             hircEditorBackend.pausePlayback()
             return
         }
-        hircEditorBackend.play(playMode, cursor, hasSelection ? Math.min(selA, selB) : -1, hasSelection ? Math.max(selA, selB) : -1, loopOn)
+        hircEditorBackend.play(effectiveMode, cursor, hasSelection ? Math.min(selA, selB) : -1, hasSelection ? Math.max(selA, selB) : -1, loopOn)
     }
 
     onMutedChanged: pushTrackGains()
@@ -159,6 +197,26 @@ ColumnLayout {
 
     function trackAudible(trackId) {
         return !muted[trackId] && (!anySolo || soloed[trackId])
+    }
+
+    // The subtrack the player plays for a track, the first one unless picked otherwise, or -1 for the game's own pick at every pass.
+    function subtrackChoice(track) {
+        var choice = hircEditorBackend.subtrackChoices[String(track.id)]
+        return choice === undefined ? 0 : Math.min(choice, Math.max(1, track.nsub || 1) - 1)
+    }
+
+    // The subtrack row a lane lights: the fixed one, or with the game's pick the one of the pass playing or paused here.
+    // -1 lights every row before anything here plays, and -2 none, when the game's pick has no subtrack.
+    function audibleSubtrack(track) {
+        if ((track.nsub || 1) < 2)
+            return -1
+        var choice = subtrackChoice(track)
+        if (choice >= 0)
+            return choice
+        var picked = hircEditorBackend.playSubtracks[String(track.id)]
+        if (!heldHere || picked === undefined)
+            return -1
+        return picked >= 0 ? picked : -2
     }
 
     function toggleIn(map, key) {
@@ -192,11 +250,12 @@ ColumnLayout {
             anchors.fill: parent
             spacing: 0
 
+            // Every control of the toolbar is as tall as the transport buttons, in both widths.
             RowLayout {
                 id: toolbar
                 Layout.fillWidth: true
-                Layout.leftMargin: timeline.narrow ? 8 : 10
-                Layout.rightMargin: timeline.narrow ? 8 : 10
+                Layout.leftMargin: timeline.narrow ? 8 : 12
+                Layout.rightMargin: timeline.narrow ? 8 : 12
                 Layout.topMargin: 5
                 Layout.bottomMargin: 5
                 spacing: timeline.narrow ? 3 : 6
@@ -213,12 +272,11 @@ ColumnLayout {
                 ToolGroup {
                     UiPillTabs {
                         tabPadding: timeline.narrow ? 7 : 9
-                        tabHeight: 22
-                        current: timeline.playMode
+                        tabHeight: timeline.narrow ? 22 : 24
+                        current: timeline.effectiveMode
                         items: [
-                            { key: "segment", text: qsTranslate("Application", "Segment"), tip: qsTranslate("Application", "Play the open segment on its own, looping from the Exit back to the Entry.") },
-                            { key: "playlist", text: qsTranslate("Application", "Playlist"), tip: qsTranslate("Application", "Play follows the playlist and its transition rules; the timeline shows each segment while it plays.") }
-                        ]
+                            { key: "segment", text: qsTranslate("Application", "Segment"), tip: qsTranslate("Application", "Play the open segment on its own, looping from the Exit back to the Entry.") }
+                        ].concat(timeline.inPlaylist ? [{ key: "playlist", text: qsTranslate("Application", "Playlist"), tip: qsTranslate("Application", "Play follows the playlist and its transition rules; the timeline shows each segment while it plays.") }] : [])
                         onPicked: function(key) {
                             hircEditorBackend.stopPlayback()
                             timeline.playMode = key
@@ -227,19 +285,19 @@ ColumnLayout {
                 }
                 ToolRule {}
                 ToolGroup {
-                    UiIconButton { compact: timeline.narrow; icon: "zin"; tip: qsTranslate("Application", "Zoom in"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↑")], ["Ctrl", "+"]]; onClicked: timeline.zoomBy(2) }
-                    UiIconButton { compact: timeline.narrow; icon: "zout"; tip: qsTranslate("Application", "Zoom out"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↓")], ["Ctrl", "−"]]; onClicked: timeline.zoomBy(0.5) }
-                    UiIconButton { compact: timeline.narrow; icon: "zsel"; tip: qsTranslate("Application", "Fit selection"); onClicked: timeline.zoomToSelection() }
-                    UiIconButton { compact: timeline.narrow; icon: "zfit"; tip: qsTranslate("Application", "Fit segment"); onClicked: timeline.fitSegment() }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "zin"; tip: qsTranslate("Application", "Zoom in"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↑")], ["Ctrl", "+"]]; onClicked: timeline.zoomBy(2) }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "zout"; tip: qsTranslate("Application", "Zoom out"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↓")], ["Ctrl", "−"]]; onClicked: timeline.zoomBy(0.5) }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "zsel"; tip: qsTranslate("Application", "Fit selection"); onClicked: timeline.zoomToSelection() }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "zfit"; tip: qsTranslate("Application", "Fit segment"); onClicked: timeline.fitSegment() }
                 }
                 ToolRule {}
                 ToolGroup {
-                    UiIconButton { compact: timeline.narrow; icon: "undo"; allowDuringWrite: false; enabled: hircEditorBackend.canUndo; tip: qsTranslate("Application", "Undo"); onClicked: hircEditorBackend.undo() }
-                    UiIconButton { compact: timeline.narrow; icon: "redo"; allowDuringWrite: false; enabled: hircEditorBackend.canRedo; tip: qsTranslate("Application", "Redo"); onClicked: hircEditorBackend.redo() }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "undo"; allowDuringWrite: false; enabled: hircEditorBackend.canUndo; tip: qsTranslate("Application", "Undo"); onClicked: hircEditorBackend.undo() }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "redo"; allowDuringWrite: false; enabled: hircEditorBackend.canRedo; tip: qsTranslate("Application", "Redo"); onClicked: hircEditorBackend.redo() }
                 }
                 Item { Layout.fillWidth: true }
                 Rectangle {
-                    Layout.preferredHeight: timeline.narrow ? 22 : 26
+                    Layout.preferredHeight: timeline.narrow ? 28 : 30
                     Layout.preferredWidth: timeText.implicitWidth + (timeline.narrow ? 12 : 16)
                     radius: 10
                     color: "#0b0c0d"
@@ -250,7 +308,7 @@ ColumnLayout {
                         text: {
                             var small = "<font size='1' color='" + Theme.textMuted + "'>"
                             if (timeline.timeFormat === "bars") {
-                                var relative = timeline.shownCursor - timeline.segment.entry - timeline.segment.grid_offset
+                                var relative = timeline.shownCursor - timeline.segment.entry
                                 var bar = Math.floor(relative / timeline.segment.bar_ms)
                                 var beat = (relative - bar * timeline.segment.bar_ms) / timeline.segment.beat_ms + 1
                                 return String(bar + 1).padStart(3, "0") + small + " " + qsTranslate("Application", "bar") + " </font>" + beat.toFixed(2) + small + " " + qsTranslate("Application", "beat") + "</font>"
@@ -288,8 +346,8 @@ ColumnLayout {
                         color: Theme.surfaceDark
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
                             Text {
                                 Layout.fillWidth: true
                                 text: timeline.timeFormat === "time" ? qsTranslate("Application", "min:sec") : qsTranslate("Application", "bars")
@@ -297,7 +355,9 @@ ColumnLayout {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 11
                             }
+                            // Rectangular like the buttons of the track heads under it.
                             UiToggleButton {
+                                radius: 5
                                 text: timeline.timeFormat === "time" ? qsTranslate("Application", "Show bars") : qsTranslate("Application", "Show time")
                                 onClicked: timeline.timeFormat = timeline.timeFormat === "time" ? "bars" : "time"
                             }
@@ -313,7 +373,7 @@ ColumnLayout {
                                 height: timeline.trackHeight
                                 track: modelData
                                 trackCount: timeline.tracks.length
-                                sizeLevel: timeline.trackSize
+                                subtrackChoice: timeline.subtrackChoice(modelData)
                                 muted: timeline.muted[modelData.id] === true
                                 soloed: timeline.soloed[modelData.id] === true
                                 onMuteToggled: timeline.muted = timeline.toggleIn(timeline.muted, modelData.id)
@@ -327,7 +387,8 @@ ColumnLayout {
                                     if (value !== current || modelData.vol === null)
                                         hircEditorBackend.setTrackVolume(trackId, value)
                                 }
-                                onMenuRequested: function(anchor) { timeline.openTrackMenu(anchor, modelData.id) }
+                                onMenuRequested: function(anchor) { timeline.openTrackMenu(anchor, modelData, hasSubtracks && !pickerShown, sizeLevel === "tiny") }
+                                onSubtrackPicked: function(choice) { hircEditorBackend.setSubtrackChoice(modelData.id, choice) }
                             }
                         }
                     }
@@ -338,10 +399,9 @@ ColumnLayout {
                         color: Theme.surfaceDark
                         RowLayout {
                             anchors.fill: parent
-                            anchors.leftMargin: 10
-                            anchors.rightMargin: 10
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
                             Text { Layout.fillWidth: true; text: qsTranslate("Application", "Cues"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                            Text { text: qsTranslate("Application", "label track"); color: Theme.textFaint; font.family: Theme.fontFamily; font.pixelSize: 11 }
                         }
                     }
                 }
@@ -428,6 +488,7 @@ ColumnLayout {
                                     timelineView: timeline
                                     track: modelData
                                     muted: !timeline.trackAudible(modelData.id)
+                                    audibleSub: timeline.audibleSubtrack(modelData)
                                 }
                             }
                         }
@@ -561,8 +622,8 @@ ColumnLayout {
 
             RowLayout {
                 Layout.fillWidth: true
-                Layout.leftMargin: 10
-                Layout.rightMargin: 10
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
                 Layout.topMargin: 6
                 Layout.bottomMargin: 6
                 spacing: 14
@@ -648,21 +709,54 @@ ColumnLayout {
         onSourcePickerRequested: function(anchor, target) { sourcePicker.openForTarget(anchor, target) }
     }
 
+    // A typed start or end selects up to the segment's other cue when nothing is selected, and an emptied field drops the selection.
+    // Text that is no time leaves the selection as it was.
     function setSelectionText(startText, endText) {
-        var start = startText !== null ? hircEditorBackend.parseTime(startText) : (hasSelection ? Math.min(selA, selB) : null)
-        var end = endText !== null ? hircEditorBackend.parseTime(endText) : (hasSelection ? Math.max(selA, selB) : null)
-        if (start !== null && end !== null && start !== end) {
-            selA = start
-            selB = end
-        } else {
+        var typed = (startText !== null ? startText : endText).trim()
+        if (typed === "") {
             selA = null
             selB = null
+            return
         }
+        var parsed = hircEditorBackend.parseTime(typed)
+        if (parsed === null || parsed === undefined) {
+            page.toast(qsTranslate("Application", "%1 is not a time.").arg(typed))
+            return
+        }
+        var start = startText !== null ? parsed : (hasSelection ? Math.min(selA, selB) : entryMs)
+        var end = endText !== null ? parsed : (hasSelection ? Math.max(selA, selB) : exitMs)
+        if (start === end) {
+            page.toast(qsTranslate("Application", "A selection needs a start and an end that differ."))
+            return
+        }
+        selA = Math.min(start, end)
+        selB = Math.max(start, end)
     }
 
-    function openTrackMenu(anchor, trackId) {
-        page.openMenu(anchor, hircEditorBackend.trackMenu(trackId), function(action) {
-            if (action === "addwem")
+    // A head too short for its buttons or its subtrack picker leaves the same choices to the track menu.
+    function openTrackMenu(anchor, track, offerSubtracks, offerButtons) {
+        var trackId = track.id
+        var entries = hircEditorBackend.trackMenu(trackId)
+        if (offerButtons) {
+            entries = entries.concat([{ sep: true }, { label: qsTranslate("Application", "Mute") + (timeline.muted[trackId] === true ? "  ✓" : ""), action: "mute" }])
+            if (timeline.tracks.length > 1)
+                entries.push({ label: qsTranslate("Application", "Solo") + (timeline.soloed[trackId] === true ? "  ✓" : ""), action: "solo" })
+        }
+        if (offerSubtracks) {
+            var choice = subtrackChoice(track)
+            entries = entries.concat([{ sep: true }, { head: qsTranslate("Application", "Subtrack") }])
+            for (var sub = 0; sub < track.nsub; sub++)
+                entries.push({ label: String(sub + 1) + (choice === sub ? "  ✓" : ""), action: "sub:" + sub })
+            entries.push({ label: qsTranslate("Application", "Game") + (choice === -1 ? "  ✓" : ""), action: "sub:-1" })
+        }
+        page.openMenu(anchor, entries, function(action) {
+            if (action === "mute")
+                timeline.muted = timeline.toggleIn(timeline.muted, trackId)
+            else if (action === "solo")
+                timeline.soloed = timeline.toggleIn(timeline.soloed, trackId)
+            else if (action.indexOf("sub:") === 0)
+                hircEditorBackend.setSubtrackChoice(trackId, Number(action.slice(4)))
+            else if (action === "addwem")
                 addWemOverlay.openFor({ tid: trackId, ci: timeline.selectedClipOf(trackId), new_sub: false })
             else if (action === "addsub")
                 sourcePicker.openForTarget(anchor, { tid: trackId, ci: 0, new_sub: true })
@@ -733,6 +827,9 @@ ColumnLayout {
         property bool custom: false
         property string text: ""
         property real ms: 0
+        readonly property int order: which === "entry" ? 0 : which === "exit" ? 1 : 2 + cueIndex
+        readonly property var led: timeline.flagsLedBy(order)
+        visible: timeline.flagLead(order) === order
         x: timeline.posX(ms) - 1
         y: 5
         width: flagRect.width
@@ -740,7 +837,7 @@ ColumnLayout {
         z: 6
         Rectangle {
             id: flagRect
-            width: flagText.implicitWidth + 13
+            width: Math.max(timeline.flagMinWidth, Math.min(flagText.implicitWidth + 13, timeline.nextFlagX(flag.ms) - flag.x - 3))
             height: 18
             color: flag.custom ? "#3a3d44" : (flagMouse.pressed ? Theme.accentLight : Theme.primaryAccent)
             topRightRadius: 6
@@ -749,13 +846,16 @@ ColumnLayout {
             Text {
                 id: flagText
                 x: 6
+                width: flagRect.width - 9
                 anchors.verticalCenter: parent.verticalCenter
                 text: flag.text
                 color: flag.custom ? Theme.textPrimary : Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
+                elide: Text.ElideRight
             }
         }
+        UiTipArea { text: flag.led.length ? [flag.text].concat(flag.led).join(" · ") : flagText.truncated ? flag.text : ""; hoverSource: flagMouse }
         UiMouseArea {
             id: flagMouse
             anchors.fill: parent

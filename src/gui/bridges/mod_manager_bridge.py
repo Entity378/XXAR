@@ -372,8 +372,6 @@ class ModManagerBridge(QObject):
 
     @pyqtSlot()
     def clearMods(self):
-        # Take the mods out of the game while leaving every mod enabled in the manager; "Apply Mods" puts them back.
-        # The Browser's and the HIRC editor's changes stay in the game.
         logger.info("[Mod Manager] Clearing applied mods from the game...")
         if self._refuse_if_writing():
             return
@@ -982,8 +980,9 @@ class ModManagerBridge(QObject):
                 if thumbnail_file.exists():
                     thumbnail_path = str(thumbnail_file)
 
+            # A music editor mod can carry only HIRC edits, with no audio to look for.
             wem_dir = mod_dir / 'wem_files'
-            if not wem_dir.exists():
+            if full_metadata.get('replacements') and not wem_dir.exists():
                 self.errorOccurred.emit(localized("Error"), localized("Mod audio files not found"))
                 return
 
@@ -1035,11 +1034,13 @@ class ModManagerBridge(QObject):
             hirc_patches = full_metadata.get('hirc_patches')
             hirc_playlist_patches = full_metadata.get('hirc_playlist_patches')
             hirc_object_patches = full_metadata.get('hirc_object_patches')
+            hirc_node_prop_patches = full_metadata.get('hirc_node_prop_patches')
+            hirc_bank_edits = full_metadata.get('hirc_bank_edits')
+            hirc_editor_draft = full_metadata.get('hirc_editor_draft')
 
             def work():
                 try:
                     self.progressUpdate.emit(localized("Exporting %1...", mod_name))
-                    # Forward the HIRC patches so re-export round-trips an editor mod, not a bare WEM add.
                     mod_package_manager.create_mod_package(
                         save_path,
                         export_metadata,
@@ -1048,6 +1049,9 @@ class ModManagerBridge(QObject):
                         hirc_patches=hirc_patches,
                         hirc_playlist_patches=hirc_playlist_patches,
                         hirc_object_patches=hirc_object_patches,
+                        hirc_node_prop_patches=hirc_node_prop_patches,
+                        hirc_bank_edits=hirc_bank_edits,
+                        hirc_editor_draft=hirc_editor_draft,
                     )
                     logger.info(f"[Mod Manager] Mod exported successfully to: {save_path}")
                     self.progressUpdate.emit(localized("Mod exported to %1", Path(save_path).name))

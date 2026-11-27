@@ -14,6 +14,8 @@ Rectangle {
     readonly property int contentTop: 12
     readonly property int sectionHeaderHeight: 21
     readonly property var segment: hircEditorBackend.segment
+    // On a segment's own page the path above names its id, so the section title leaves it out.
+    readonly property bool onSegmentPage: (hircEditorBackend.page || {}).kind === "segment"
     readonly property var props: hircEditorBackend.props
     readonly property var options: hircEditorBackend.options
     readonly property var clip: props.clip || {}
@@ -22,7 +24,6 @@ Rectangle {
 
     function setMode(key, mode) {
         modes = Object.assign({}, modes, { [key]: mode })
-        modes = copy
     }
 
     function advanced(key) {
@@ -33,11 +34,13 @@ Rectangle {
     color: Theme.surfaceDark
 
     UiPillTabs {
+        id: narrowTabs
         visible: box.narrow
         z: 2
         anchors.right: parent.right
-        anchors.rightMargin: 14
-        y: box.contentTop + (box.sectionHeaderHeight - height) / 2
+        anchors.rightMargin: 12
+        // A section's header row grows to the height of these tabs, so taller tabs start at its top.
+        y: box.contentTop + Math.max(0, box.sectionHeaderHeight - height) / 2
         tabHeight: 20
         current: box.tab
         items: [
@@ -48,24 +51,25 @@ Rectangle {
         onPicked: function(key) { box.tab = key }
     }
 
+    // The same 12 px at the sides as the timeline above and the panels of the other tabs.
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
         anchors.topMargin: box.contentTop
         anchors.bottomMargin: 12
         spacing: 0
 
+        // The three preferred widths are the sections' shares of the row, which grows them in that ratio.
         Section {
             id: segmentSection
             key: "seg"
-            Layout.preferredWidth: 0
-            Layout.horizontalStretchFactor: 25
-            note: box.props.seg_note || ""
+            Layout.preferredWidth: 250
+            // The segment's name is in the page's title or in the tab above, so the section shows its id and its colour only.
             titleItem: Row {
                 spacing: 10
                 Text {
-                    text: qsTranslate("Application", "SEGMENT %1").arg(box.segment.id)
+                    text: box.onSegmentPage ? qsTranslate("Application", "SEGMENT") : qsTranslate("Application", "SEGMENT %1").arg(String(box.segment.id))
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -73,24 +77,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Rectangle { width: 9; height: 9; radius: 3; color: box.segment.color || Theme.textFaint; anchors.verticalCenter: parent.verticalCenter }
-                Text {
-                    text: box.segment.label || ""
-                    color: Theme.textPrimary
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                Rectangle {
-                    visible: box.segment.edited === true
-                    width: editedText.implicitWidth + 16
-                    height: 17
-                    radius: 8.5
-                    color: Theme.primaryAccent
-                    anchors.verticalCenter: parent.verticalCenter
-                    Text { id: editedText; anchors.centerIn: parent; text: qsTranslate("Application", "edited"); color: Theme.textOnAccent; font.family: Theme.fontFamily; font.pixelSize: 11 }
-                }
             }
-            titleTip: qsTranslate("Application", "Segment %1 · %2").arg(box.segment.id).arg(box.segment.label || "")
 
             UiFieldGrid {
                 Layout.fillWidth: true
@@ -101,17 +88,16 @@ Rectangle {
                 PropField { label: qsTranslate("Application", "Entry cue"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.segment.entry || 0); onCommitted: function(text) { hircEditorBackend.setSegmentField("entry", text) } } }
                 PropField { label: qsTranslate("Application", "Exit cue"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.segment.exit || 0); onCommitted: function(text) { hircEditorBackend.setSegmentField("exit", text) } } }
                 PropField { label: qsTranslate("Application", "Duration"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.segment.dur || 0); onCommitted: function(text) { hircEditorBackend.setSegmentField("dur", text) } } }
-                PropField { label: qsTranslate("Application", "Loop body"); ReadOnly { text: hircEditorBackend.formatShort((box.segment.exit || 0) - (box.segment.entry || 0)) } }
                 PropField {
                     label: qsTranslate("Application", "Tempo (BPM)")
-                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round((box.segment.tempo || 0) * 1000) / 1000); onCommitted: function(text) { hircEditorBackend.setSegmentField("tempo", Number(text)) } }
+                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round((box.segment.tempo || 0) * 1000) / 1000); onCommitted: function(text) { hircEditorBackend.setSegmentField("tempo", text) } }
                 }
                 PropField {
                     label: qsTranslate("Application", "Time signature")
                     RowLayout {
                         width: parent.width
                         spacing: 4
-                        UiTextBox { Layout.fillWidth: true; boxHeight: 31; fontSize: 13; numeric: true; value: String(box.segment.sig_n || 4); onCommitted: function(text) { hircEditorBackend.setSegmentField("sig_n", Number(text)) } }
+                        UiTextBox { Layout.fillWidth: true; boxHeight: 31; fontSize: 13; numeric: true; value: String(box.segment.sig_n || 4); onCommitted: function(text) { hircEditorBackend.setSegmentField("sig_n", text) } }
                         Text { text: "/"; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
                         UiSelectBox {
                             Layout.fillWidth: true
@@ -135,12 +121,12 @@ Rectangle {
                     UiTextBox {
                         width: parent.width; boxHeight: 31; fontSize: 13; numeric: true
                         value: String(Math.round((box.segment.grid_period || box.segment.bar_ms) * 1000) / 1000)
-                        onCommitted: function(text) { hircEditorBackend.setSegmentField("grid_period", Number(text)) }
+                        onCommitted: function(text) { hircEditorBackend.setSegmentField("grid_period", text) }
                     }
                 }
                 PropField {
                     label: qsTranslate("Application", "Grid offset (ms)"); tip: qsTranslate("Application", "Only used by transitions that leave at Next grid.")
-                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round(box.segment.grid_offset || 0)); onCommitted: function(text) { hircEditorBackend.setSegmentField("grid_offset", Number(text)) } }
+                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round(box.segment.grid_offset || 0)); onCommitted: function(text) { hircEditorBackend.setSegmentField("grid_offset", text) } }
                 }
                 PropField {
                     label: qsTranslate("Application", "Meter")
@@ -217,22 +203,28 @@ Rectangle {
         Separator { visible: !box.narrow }
 
         Section {
+            id: trackSection
             key: "trk"
-            Layout.preferredWidth: 0
-            Layout.horizontalStretchFactor: 17
+            Layout.preferredWidth: 170
             note: box.props.trk_note || ""
+            hasContent: box.props.has_track === true
+            titleTruncated: trackTitle.truncated
             titleItem: Text {
-                text: box.props.has_track ? qsTranslate("Application", "TRACK %1").arg(box.props.track_id) : qsTranslate("Application", "NO TRACK")
+                id: trackTitle
+                width: Math.min(implicitWidth, trackSection.titleWidth)
+                text: box.props.has_track ? qsTranslate("Application", "TRACK %1").arg(String(box.props.track_id)) : qsTranslate("Application", "NO TRACK")
                 color: Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
                 font.letterSpacing: 1
+                elide: Text.ElideRight
             }
-            titleTip: box.props.has_track ? qsTranslate("Application", "Track %1").arg(box.props.track_id) : ""
+            titleTip: box.props.has_track ? qsTranslate("Application", "Track %1").arg(String(box.props.track_id)) : ""
 
             UiFieldGrid {
                 Layout.fillWidth: true
-                fixedColumns: box.narrow ? 3 : 1
+                // Two fields side by side, as wide as the fields of the sections beside it.
+                fixedColumns: box.narrow ? 3 : 2
                 columnSpacing: 12
                 rowSpacing: 10
                 visible: box.props.has_track === true && !box.advanced("trk")
@@ -259,13 +251,21 @@ Rectangle {
                             value: box.props.type
                             onPicked: function(value) { hircEditorBackend.setTrackType(box.props.track_id, Number(value)) }
                         }
-                        Text { text: "×" + (box.props.nsub || 1); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                        Text {
+                            visible: (box.props.nsub || 1) > 1
+                            text: "×" + (box.props.nsub || 1)
+                            color: Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 13
+                            UiTipArea { text: qsTranslate("Application", "Subtracks of this track") }
+                        }
                     }
                 }
             }
             UiFieldGrid {
                 Layout.fillWidth: true
-                fixedColumns: box.narrow ? 3 : 1
+                // Two fields side by side, as wide as the fields of the sections beside it.
+                fixedColumns: box.narrow ? 3 : 2
                 columnSpacing: 12
                 rowSpacing: 10
                 visible: box.props.has_track === true && box.advanced("trk")
@@ -274,13 +274,14 @@ Rectangle {
                     tip: qsTranslate("Application", "The WEMs the track loads. A clip plays only a WEM that is in this list; picking a source keeps the list in step.")
                     UiSelectBox {
                         width: parent.width; boxHeight: 31; fontSize: 13
-                        options: (box.props.src_list || []).map(function(id, index, list) { return { text: qsTranslate("Application", "%1 of %2").replace("%1", index + 1).replace("%2", list.length) + " · " + id, value: index } })
+                        // The entry's WEM id is in the field beside it, so the choice names the entry only.
+                        options: (box.props.src_list || []).map(function(id, index, list) { return { text: qsTranslate("Application", "Entry %1 of %2").replace("%1", index + 1).replace("%2", list.length), value: index } })
                         value: box.props.source_index || 0
                         onPicked: function(value) { hircEditorBackend.selectSourceEntry(Number(value)) }
                     }
                 }
                 PropField {
-                    label: qsTranslate("Application", "WEM id of entry %1").arg((box.props.source_index || 0) + 1)
+                    label: qsTranslate("Application", "WEM id")
                     UiTextBox {
                         width: parent.width; boxHeight: 31; fontSize: 13; numeric: true
                         value: (box.props.src_list || []).length ? String(box.props.src_list[box.props.source_index || 0]) : ""
@@ -294,13 +295,12 @@ Rectangle {
 
         Section {
             key: "clip"
-            Layout.preferredWidth: 0
-            Layout.horizontalStretchFactor: 30
-            note: box.props.clip_note || ""
+            Layout.preferredWidth: 300
+            hasContent: box.props.has_clip === true
             titleItem: Row {
                 spacing: 5
                 Text {
-                    text: qsTranslate("Application", "CLIP")
+                    text: box.props.has_track ? qsTranslate("Application", "CLIP") : qsTranslate("Application", "NO CLIP")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -315,7 +315,7 @@ Rectangle {
                         model: (box.props.clip_count || 0) > 1 ? box.props.clip_count : 0
                         UiToggleButton {
                             text: String(index + 1)
-                            boxHeight: 17
+                            boxHeight: 20
                             fontSize: 10
                             sidePadding: 7
                             checked: box.props.clip_index === index
@@ -323,16 +323,10 @@ Rectangle {
                         }
                     }
                 }
+                // The Source field under it names the clip's WEM; a lone clip needs no number and no count.
                 Text {
-                    visible: (box.props.clip_count || 0) <= 1
-                    text: box.props.has_clip ? "1" : ""
-                    color: Theme.textMuted
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 11
-                    anchors.verticalCenter: parent.verticalCenter
-                }
-                Text {
-                    text: box.props.has_clip ? qsTranslate("Application", "OF %1 · WEM %2").arg(box.props.clip_count).arg(box.clip.src) : qsTranslate("Application", "NONE ON THIS TRACK")
+                    visible: box.props.has_track === true && ((box.props.clip_count || 0) > 1 || !box.props.has_clip)
+                    text: box.props.has_clip ? qsTranslate("Application", "OF %1").arg(box.props.clip_count) : qsTranslate("Application", "NONE ON THIS TRACK")
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 11
@@ -442,6 +436,9 @@ Rectangle {
         property string note: ""
         property string titleTip: ""
         property alias titleItem: titleRow.data
+        property bool titleTruncated: false
+        property bool hasContent: true
+        readonly property real titleWidth: titleHolder.width
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.alignment: Qt.AlignTop
@@ -454,18 +451,22 @@ Rectangle {
             Layout.rightMargin: box.narrow ? 210 : 0
             spacing: 6
             Item {
+                id: titleHolder
                 Layout.fillWidth: true
                 Layout.preferredHeight: box.sectionHeaderHeight
                 clip: true
-                UiTipArea { text: titleRow.implicitWidth > parent.width ? section.titleTip : "" }
+                UiTipArea { text: titleRow.implicitWidth > parent.width || section.titleTruncated ? section.titleTip : "" }
                 Row {
                     id: titleRow
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
+            // A section with nothing in it has no fields to switch between.
+            // In the narrow layout it shares its row with the section tabs, so it takes their height.
             Rectangle {
+                visible: section.hasContent
                 Layout.preferredWidth: modeRow.implicitWidth + 4
-                Layout.preferredHeight: modeRow.implicitHeight + 4
+                Layout.preferredHeight: box.narrow ? narrowTabs.height : modeRow.implicitHeight + 4
                 radius: height / 2
                 color: Theme.raisedColor
                 Row {
@@ -473,6 +474,7 @@ Rectangle {
                     anchors.centerIn: parent
                     spacing: 0
                     ModeButton { text: qsTranslate("Application", "Fields"); selected: !box.advanced(section.key); onClicked: box.setMode(section.key, "fields") }
+                    // The dot marks an edit made in Advanced, as an edited row of the music list has one.
                     ModeButton {
                         text: qsTranslate("Application", "Advanced")
                         selected: box.advanced(section.key)
@@ -493,8 +495,8 @@ Rectangle {
         property string tip: ""
         signal clicked()
         width: modeLabel.implicitWidth + 12 + (dot ? 10 : 0)
-        height: 16
-        radius: 8
+        height: box.narrow ? narrowTabs.height - 4 : 16
+        radius: height / 2
         color: selected ? Theme.primaryAccent : "transparent"
         Row {
             anchors.centerIn: parent
@@ -504,7 +506,7 @@ Rectangle {
                 text: mode.text
                 color: mode.selected ? Theme.textOnAccent : modeMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
                 font.family: Theme.fontFamily
-                font.pixelSize: 10
+                font.pixelSize: box.narrow ? 12 : 10
                 anchors.verticalCenter: parent.verticalCenter
             }
             Rectangle {

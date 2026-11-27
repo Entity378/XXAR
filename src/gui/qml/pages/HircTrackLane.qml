@@ -10,6 +10,8 @@ Item {
     property var timelineView: null
     property var track: ({})
     property bool muted: false
+    // The subtrack row that plays, lit while the others stay dim: -1 lights every row, -2 none.
+    property int audibleSub: -1
     property int dragIndex: -1
     property var dragClip: null
     property string dragKind: ""
@@ -107,6 +109,7 @@ Item {
         viewStartMs: lane.timelineView ? lane.timelineView.posMs(x) : 0
         pixelsPerSecond: lane.timelineView ? lane.timelineView.pps : 6
         subCount: lane.subCount
+        audibleSub: lane.audibleSub
         accent: Theme.primaryAccent
         muted: lane.muted
         revision: hircEditorBackend.waveRevision
@@ -155,9 +158,12 @@ Item {
             y: 6 + clip.sub * lane.rowHeight
             width: Math.max(4, lane.timelineView.msToX(clip.src_dur))
             height: Math.max(1, lane.rowHeight - 4)
+            // A row that is not heard is dimmed, apart from its subtrack label, which stays readable over the waveform.
+            readonly property real fade: lane.audibleSub === -1 || clip.sub === lane.audibleSub ? 1 : 0.35
 
             Rectangle {
                 anchors.fill: parent
+                opacity: overlay.fade
                 color: "transparent"
                 radius: 6
                 border.width: modelData.selected ? 2 : modelData.replaced ? 1 : 0
@@ -167,25 +173,43 @@ Item {
 
             Rectangle {
                 id: bar
+                // A bar too low for its text shows none, rather than a slice of it.
+                readonly property bool roomForText: height >= 14
                 x: overlay.audibleLeft
                 width: Math.max(4, overlay.audibleRight - overlay.audibleLeft)
                 height: Math.min(18, overlay.height)
+                opacity: overlay.fade
                 color: Theme.accentDark
                 clip: true
                 topLeftRadius: overlay.audibleLeft < 1 ? 6 : 0
                 topRightRadius: overlay.width - overlay.audibleRight < 1 ? 6 : 0
+                // The name takes what the length on the right leaves and ends in an ellipsis, so the two never overlap.
                 Row {
+                    id: clipName
+                    visible: bar.roomForText
                     x: 6
+                    width: Math.max(0, bar.width - 12 - (clipLength.visible ? clipLength.width + 8 : 0))
                     height: parent.height
                     spacing: 6
-                    Text { text: "WEM " + overlay.clip.src; color: Theme.textOnAccent; font.family: Theme.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
-                    Text { text: overlay.clip.src_name || ""; color: Theme.textOnAccent; opacity: 0.75; font.family: Theme.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+                    clip: true
+                    Text { id: clipWem; text: "WEM " + overlay.clip.src; color: Theme.textOnAccent; font.family: Theme.fontFamily; font.pixelSize: 11; anchors.verticalCenter: parent.verticalCenter }
+                    Text {
+                        width: Math.max(0, clipName.width - clipWem.width - clipName.spacing)
+                        elide: Text.ElideRight
+                        text: overlay.clip.src_name || ""
+                        color: Theme.textOnAccent
+                        opacity: 0.75
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
                 }
                 Text {
+                    id: clipLength
                     anchors.right: parent.right
                     anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: bar.width > 160
+                    visible: bar.width > 160 && bar.roomForText
                     text: hircEditorBackend.formatShort(overlay.clip.src_dur + overlay.clip.end_trim - overlay.clip.begin_trim)
                     color: Theme.textOnAccent
                     font.family: Theme.fontFamily
@@ -202,13 +226,14 @@ Item {
                 }
             }
 
-            TrimHandle { x: overlay.audibleLeft - 1; kind: "trim-l"; clipIndex: index }
-            TrimHandle { x: overlay.audibleRight - 8; kind: "trim-r"; clipIndex: index }
-            FadeHandle { x: lane.timelineView.msToX(overlay.clip.begin_trim + overlay.clip.fade_in) - 5; kind: "fade-in"; clipIndex: index }
-            FadeHandle { x: lane.timelineView.msToX(overlay.clip.src_dur + overlay.clip.end_trim - overlay.clip.fade_out) - 5; kind: "fade-out"; clipIndex: index }
+            TrimHandle { x: overlay.audibleLeft - 1; opacity: overlay.fade; kind: "trim-l"; clipIndex: index }
+            TrimHandle { x: overlay.audibleRight - 8; opacity: overlay.fade; kind: "trim-r"; clipIndex: index }
+            FadeHandle { x: lane.timelineView.msToX(overlay.clip.begin_trim + overlay.clip.fade_in) - 5; opacity: overlay.fade; kind: "fade-in"; clipIndex: index }
+            FadeHandle { x: lane.timelineView.msToX(overlay.clip.src_dur + overlay.clip.end_trim - overlay.clip.fade_out) - 5; opacity: overlay.fade; kind: "fade-out"; clipIndex: index }
 
+            // The label needs the room under the bar, so a row too low for both leaves it out.
             Rectangle {
-                visible: lane.subCount > 1
+                visible: lane.subCount > 1 && overlay.height >= bar.height + 18
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.rightMargin: 4
@@ -216,13 +241,13 @@ Item {
                 width: subText.implicitWidth + 8
                 height: 13
                 radius: 3
-                color: Qt.rgba(0, 0, 0, 0.55)
+                color: Theme.surfaceDark
                 z: 2
                 Text {
                     id: subText
                     anchors.centerIn: parent
                     text: qsTranslate("Application", "subtrack %1").arg(overlay.clip.sub + 1)
-                    color: Theme.textMuted
+                    color: overlay.fade < 1 ? Theme.textFaint : Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 9
                 }

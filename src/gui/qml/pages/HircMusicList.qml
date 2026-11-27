@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// The music of the game: each bank, its switches and their playlists, with the search and the filter chips.
+// The music list beside the editor: the banks, the switches as the game nests them, and the playlists and segments under each.
 Rectangle {
     id: panel
 
@@ -16,12 +16,12 @@ Rectangle {
 
     Connections {
         target: hircEditorBackend
-        function onRevealRequested(kind, target, cleared) {
+        function onRevealRequested(kind, target, key, cleared) {
             if (cleared) {
                 panel.filter = "all"
                 panel.requestSearchReset()
             }
-            var index = hircEditorBackend.musicRows.indexOf(kind, target)
+            var index = hircEditorBackend.musicRows.indexOf(kind, target, key)
             if (index < 0)
                 return
             list.positionViewAtIndex(index, ListView.Contain)
@@ -43,22 +43,6 @@ Rectangle {
 
         RowLayout {
             Layout.fillWidth: true
-            Text {
-                Layout.fillWidth: true
-                text: qsTranslate("Application", "Music")
-                color: Theme.textPrimary
-                font.family: Theme.fontFamilyTitle
-                font.pixelSize: 16
-            }
-            UiSmallButton {
-                text: qsTranslate("Application", "Refresh")
-                enabled: !hircEditorBackend.scanning
-                onClicked: hircEditorBackend.refresh()
-            }
-        }
-
-        Flow {
-            Layout.fillWidth: true
             spacing: 6
 
             Repeater {
@@ -67,16 +51,24 @@ Rectangle {
                     { key: "edited", text: qsTranslate("Application", "Edited") }
                 ]
 
+                // The filters are as tall as Refresh at the other end of the row.
                 UiToggleButton {
                     text: modelData.text
                     fontSize: 12
-                    boxHeight: 23
+                    boxHeight: refreshButton.implicitHeight
                     checked: panel.filter === modelData.key
                     onClicked: {
                         panel.filter = modelData.key
                         hircEditorBackend.setFilter(modelData.key)
                     }
                 }
+            }
+            Item { Layout.fillWidth: true }
+            UiSmallButton {
+                id: refreshButton
+                text: qsTranslate("Application", "Refresh")
+                enabled: !hircEditorBackend.scanning
+                onClicked: hircEditorBackend.refresh()
             }
         }
 
@@ -105,15 +97,33 @@ Rectangle {
 
             delegate: Rectangle {
                 id: row
-                width: ListView.view.width - 6
-                height: model.kind === "empty" ? 30 : 46
+                width: ListView.view.width
+                height: model.kind === "empty" ? Math.max(30, emptyText.implicitHeight + 14) : 46
                 radius: 10
-                readonly property bool isPlaylist: model.kind === "playlist"
+                readonly property bool isBank: model.kind === "bank"
+                readonly property bool selectable: model.kind === "playlist" || model.kind === "switch" || model.kind === "segment"
+                readonly property int indent: Math.min(model.depth || 0, 10) * 12
                 color: model.on ? Theme.raisedColorLight
-                     : model.kind === "bank" ? (rowMouse.containsMouse ? "#2a2a2a" : Theme.surfaceColor)
+                     : row.isBank ? (rowMouse.containsMouse ? "#2a2a2a" : Theme.surfaceColor)
                      : rowMouse.containsMouse && model.kind !== "empty" ? "#1f2124" : "transparent"
                 border.width: list.flashIndex === index ? 2 : 0
                 border.color: Theme.primaryAccent
+
+                function toggle() {
+                    if (model.kind === "bank")
+                        hircEditorBackend.toggleBank(model.key)
+                    else if (model.kind === "switch")
+                        hircEditorBackend.toggleSwitch(model.key, model.rowId)
+                }
+
+                function pick() {
+                    if (model.kind === "playlist")
+                        hircEditorBackend.selectPlaylist(model.key, model.rowId)
+                    else if (model.kind === "switch")
+                        hircEditorBackend.selectSwitch(model.key, model.rowId)
+                    else if (model.kind === "segment")
+                        hircEditorBackend.selectSegment(model.key, model.rowId)
+                }
 
                 Rectangle {
                     visible: model.on
@@ -123,42 +133,46 @@ Rectangle {
                     color: Theme.primaryAccent
                 }
 
+                // A message goes on as many lines as it needs, since a sentence cut short says nothing.
                 Text {
+                    id: emptyText
                     visible: model.kind === "empty"
                     anchors.verticalCenter: parent.verticalCenter
-                    x: 34
+                    x: 34 + row.indent
+                    width: parent.width - x - 8
                     text: model.label
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
+                    wrapMode: Text.WordWrap
                 }
 
                 RowLayout {
                     visible: model.kind !== "empty"
                     anchors.fill: parent
-                    anchors.leftMargin: 8 + (model.kind === "switch" ? 10 : row.isPlaylist ? (model.top ? 10 : 22) : 0)
+                    anchors.leftMargin: 8 + row.indent
                     anchors.rightMargin: 8
-                    spacing: 8
+                    spacing: 6
 
                     Item {
-                        Layout.preferredWidth: 16
+                        Layout.preferredWidth: 12
                         Layout.preferredHeight: 16
                         Text {
                             anchors.centerIn: parent
-                            visible: model.kind === "bank"
+                            visible: model.expandable === true
                             text: model.open ? "▼" : "▶"
                             color: Theme.primaryAccent
                             font.family: Theme.fontFamilySymbols
                             font.pixelSize: 9
                         }
-                        UiSvgIcon {
-                            anchors.centerIn: parent
-                            visible: model.kind !== "bank"
-                            width: 13
-                            height: 13
-                            name: model.kind === "switch" ? "switch" : "note"
-                            color: model.on ? Theme.primaryAccent : Theme.textMuted
-                        }
+                    }
+
+                    UiSvgIcon {
+                        visible: !row.isBank
+                        Layout.preferredWidth: 13
+                        Layout.preferredHeight: 13
+                        name: model.icon ? model.icon : model.kind === "switch" ? "switch" : "note"
+                        color: model.on ? Theme.primaryAccent : Theme.textMuted
                     }
 
                     Column {
@@ -178,7 +192,7 @@ Rectangle {
                             }
                             Rectangle {
                                 id: editDot
-                                visible: model.edited && model.kind !== "bank"
+                                visible: model.edited && !row.isBank
                                 width: 7
                                 height: 7
                                 radius: 3.5
@@ -188,6 +202,7 @@ Rectangle {
                         }
                         Text {
                             width: parent.width
+                            visible: (model.sub || "") !== ""
                             text: model.sub
                             color: Theme.textMuted
                             font.family: Theme.fontFamily
@@ -197,7 +212,7 @@ Rectangle {
                     }
 
                     UiSvgIcon {
-                        visible: model.kind === "bank"
+                        visible: row.isBank
                         Layout.preferredWidth: 13
                         Layout.preferredHeight: 13
                         name: "bank"
@@ -210,13 +225,19 @@ Rectangle {
                     anchors.fill: parent
                     hoverEnabled: true
                     dimParentWhileLocked: false
-                    enabled: model.kind === "bank" || row.isPlaylist
+                    enabled: model.expandable === true || row.selectable
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                    onClicked: {
-                        if (model.kind === "bank")
-                            hircEditorBackend.toggleBank(model.key)
-                        else if (row.isPlaylist)
-                            hircEditorBackend.selectPlaylist(model.key, model.rowId)
+                    // The arrow opens a node; the rest of a row that can be picked picks it.
+                    onClicked: function(mouse) {
+                        var onArrow = mouse.x < 8 + row.indent + 18
+                        if (row.selectable && !(onArrow && model.expandable))
+                            row.pick()
+                        else if (model.expandable)
+                            row.toggle()
+                    }
+                    onDoubleClicked: {
+                        if (row.selectable && model.expandable)
+                            row.toggle()
                     }
                 }
             }

@@ -1,5 +1,6 @@
 import difflib
 import json
+import os
 import queue
 import shutil
 import tempfile
@@ -12,22 +13,37 @@ from PyQt6.QtCore import QAbstractListModel, QModelIndex, QObject, Qt, pyqtPrope
 
 import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
+from src.games.game_registry import get_game
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, refuse_if_writing
 from src.gui.bridges.hirc_audio_media import MEDIA
-from src.gui.bridges.hirc_editor_model import added_source, copy_model, fmt_short, fmt_time, parse_time, parse_wem_id
-from src.gui.bridges.hirc_editor_session import EditorSession
-from src.gui.bridges.hirc_music_library import read_bank_bytes, scan_music_library
+from src.gui.bridges.hirc_editor_model import added_source, copy_model, fmt_short, fmt_time, parse_number, parse_time, parse_wem_id, typed_time
+from src.gui.bridges.hirc_editor_session import WAITING_BANKS_KEY, EditorSession
+from src.gui.bridges.hirc_legacy_drafts import mod_draft_state, upgrade_first_editor_draft
+from src.gui.bridges.hirc_music_cards import VOLUME_PROP, property_cards
+from src.gui.bridges.hirc_music_library import scan_music_library
+from src.gui.bridges.hirc_music_objects import MusicObjects
 from src.gui.bridges.hirc_playback import AudioOutputWorker, PlaybackEngine
+from src.gui.bridges.hirc_state_triggers import STATE_EDITS_KEY, STATE_TARGETS, StateTriggers
+from src.gui.bridges.hirc_switch_model import ANY_KEY, GROUP_TYPE_STATE
 from src.gui.native_dialogs import NativeDialogs
 from src.mods.applied_changes import HIRC_EDITOR, has_changes, load_applied_changes, page_changes, prune_hirc_editor_wems, store_hirc_editor_wems
 from src.mods.game_rebuild import apply_page_changes
+from src.mods.legacy_mods import mark_first_editor_adds
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
 from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.paths import get_temp_dir
-from src.wwise.legacy_music_patches import legacy_object_patches
-from src.wwise.music_bank import patch_source_ids, tree_leaves
+from src.wwise.hirc_node_props import props_holder
+from src.wwise.music_bank import (
+    HIRC_TYPE_MUSIC_RANSEQ,
+    HIRC_TYPE_MUSIC_SEGMENT,
+    HIRC_TYPE_MUSIC_SWITCH,
+    HIRC_TYPE_MUSIC_TRACK,
+    TRACK_TYPE_SWITCH,
+    default_switch_subtrack,
+    tree_leaves,
+)
 
 logger = get_logger(__name__)
 
@@ -38,8 +54,36 @@ def plain(value):
     return value.toVariant() if hasattr(value, "toVariant") else value
 
 
+OBJECT_EDITS_KEY = "objects"
+DRAFT_TARGETS = {"trkvol", "auto", "autoadd", "sw", "swpaths", "swargs"}
+
+
 def active_game_id() -> str:
     return app_config._active_game.id
+
+
+def apply_result_text(banks: int, adds: int, failed_pcks: list, missing_banks: int, skipped_triggers: int) -> str:
+    # The toast of an Apply in whole sentences, each with its own singular and plural.
+    if failed_pcks:
+        sentences = [localized("Applied in part.") if banks or adds else localized("Apply failed.")]
+    elif banks or adds:
+        sentences = [localized("Applied to the game.")]
+    else:
+        sentences = [localized("Nothing was applied.") if missing_banks or skipped_triggers else localized("The game already had every change of the draft.")]
+    if banks:
+        sentences.append(localized("1 bank rewritten.") if banks == 1 else localized("%1 banks rewritten.", banks))
+    if adds:
+        sentences.append(localized("1 WEM added.") if adds == 1 else localized("%1 WEMs added.", adds))
+    if failed_pcks:
+        sentences.append(localized("1 pck could not be written: %1. The log has the reason.", failed_pcks[0]) if len(failed_pcks) == 1
+                         else localized("%1 pcks could not be written: %2. The log has the reason.", len(failed_pcks), ", ".join(failed_pcks)))
+    if missing_banks:
+        sentences.append(localized("1 bank of the draft is not in the game right now.") if missing_banks == 1
+                         else localized("%1 banks of the draft are not in the game right now.", missing_banks))
+    if skipped_triggers:
+        sentences.append(localized("1 trigger was left out, since no bank has its event.") if skipped_triggers == 1
+                         else localized("%1 triggers were left out, since no bank has their events.", skipped_triggers))
+    return " ".join(sentences)
 
 
 class LibraryScanWorker(BaseWorker):
@@ -58,8 +102,14 @@ class LibraryScanWorker(BaseWorker):
             logger.exception("[HIRC Editor] Library scan failed")
             self.failed.emit(str(e))
             return
-        if not self.is_cancelled():
-            self.finished_ok.emit(dict(library, game_id=self.game_id))
+        if self.is_cancelled():
+            return
+        # A draft of the first editor is converted here, once, since converting reads the banks.
+        try:
+            upgrade_first_editor_draft(self.game_id, {summary["key"]: summary for summary in library["summaries"]})
+        except Exception:
+            logger.exception("[HIRC Editor] The first editor's draft could not be converted")
+        self.finished_ok.emit(dict(library, game_id=self.game_id))
 
 
 class WemConvertWorker(BaseWorker):
@@ -93,8 +143,8 @@ class WemConvertWorker(BaseWorker):
 
 class MusicRowsModel(QAbstractListModel):
     # The music list as a model that changes row by row, so expanding a bank or typing a search keeps the scroll.
-    ROLE_NAMES = ["kind", "key", "rowId", "label", "sub", "open", "on", "edited", "top"]
-    FIELDS = ["kind", "key", "id", "label", "sub", "open", "on", "edited", "top"]
+    ROLE_NAMES = ["kind", "key", "rowId", "label", "sub", "open", "on", "edited", "top", "depth", "expandable", "icon"]
+    FIELDS = ["kind", "key", "id", "label", "sub", "open", "on", "edited", "top", "depth", "expandable", "icon"]
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -112,7 +162,7 @@ class MusicRowsModel(QAbstractListModel):
         field_index = role - Qt.ItemDataRole.UserRole
         if not 0 <= field_index < len(self.FIELDS):
             return None
-        return self.rows[index.row()][self.FIELDS[field_index]]
+        return self.rows[index.row()].get(self.FIELDS[field_index])
 
     def set_rows(self, new_rows: list):
         old_keys = [(row["kind"], row["key"], row["id"]) for row in self.rows]
@@ -137,10 +187,11 @@ class MusicRowsModel(QAbstractListModel):
                 self.endInsertRows()
             offset += (new_end - new_start) - (old_end - old_start)
 
-    @pyqtSlot(str, "QVariant", result=int)
-    def indexOf(self, kind, row_id):
+    @pyqtSlot(str, "QVariant", str, result=int)
+    def indexOf(self, kind, row_id, key):
+        # The same playlist or segment can be in several banks, so a key narrows the search to one of them.
         for index, row in enumerate(self.rows):
-            if row["kind"] == kind and (row_id is None or str(row["id"]) == str(row_id) or row["key"] == row_id):
+            if row["kind"] == kind and (not key or row["key"] == key) and (row_id is None or str(row["id"]) == str(row_id) or row["key"] == row_id):
                 return index
         return -1
 
@@ -156,18 +207,28 @@ class HircEditorBridge(QObject):
     scanChanged = pyqtSignal()
     waveRevisionChanged = pyqtSignal()
     toastRequested = pyqtSignal(str)
-    revealRequested = pyqtSignal(str, str, bool)
+    revealRequested = pyqtSignal(str, str, str, bool)
     mediaReady = pyqtSignal(int)
     playbackChanged = pyqtSignal()
     optionsChanged = pyqtSignal()
     pcmWanted = pyqtSignal(int)
+    pageChanged = pyqtSignal()
+    subtracksChanged = pyqtSignal()
     changesInGameChanged = pyqtSignal()
 
     def __init__(self):
         super().__init__()
         self._workers = WorkerRegistry("hirc_editor")
         self._rows_model = MusicRowsModel(self)
+        self._objects = MusicObjects()
         self._session = EditorSession(active_game_id())
+        self._session.history_parts[OBJECT_EDITS_KEY] = self._objects
+        self._states = StateTriggers()
+        self._session.history_parts[STATE_EDITS_KEY] = self._states
+        self._states_view = {}
+        self._page_view = {}
+        self._switch_view = {}
+        self._properties_view = {}
         self._change_count = 0
         self._changes_in_game = False
         self._playlist_view = {}
@@ -186,7 +247,11 @@ class HircEditorBridge(QObject):
         self.pcmWanted.connect(lambda wem_id: self.request_decode([wem_id], want_pcm=True))
         self._play_state = {"playing": False}
         self._paused = False
+        self._play_start = None
+        self._reported_unplayable = set()
         self._played_frame = 0.0
+        # The subtrack the player plays for each track with several, by track id: an index, or GAME_PICK.
+        self._subtrack_choices = {}
         self._scan_again = False
 
     # Properties.
@@ -194,6 +259,22 @@ class HircEditorBridge(QObject):
     @pyqtProperty(QObject, constant=True)
     def musicRows(self):
         return self._rows_model
+
+    @pyqtProperty("QVariant", notify=pageChanged)
+    def page(self):
+        return self._page_view
+
+    @pyqtProperty("QVariant", notify=pageChanged)
+    def switchView(self):
+        return self._switch_view
+
+    @pyqtProperty("QVariant", notify=pageChanged)
+    def propertiesView(self):
+        return self._properties_view
+
+    @pyqtProperty("QVariant", notify=pageChanged)
+    def statesView(self):
+        return self._states_view
 
     @pyqtProperty("QVariant", notify=playlistChanged)
     def playlist(self):
@@ -255,6 +336,10 @@ class HircEditorBridge(QObject):
         self.stopPlayback()
         self._workers.cancel("scan")
         self._session = EditorSession(active_game_id())
+        self._objects = MusicObjects()
+        self._session.history_parts[OBJECT_EDITS_KEY] = self._objects
+        self._states = StateTriggers()
+        self._session.history_parts[STATE_EDITS_KEY] = self._states
         self._scanning = False
         self._scan_status = ""
         self.scanChanged.emit()
@@ -290,18 +375,32 @@ class HircEditorBridge(QObject):
     def _on_scan_finished(self, library):
         if not library or library["game_id"] != self._session.game_id:
             return
-        selection = (self._session.bank_key, self._session.playlist_id)
+        selection = (self._session.page, self._session.bank_key, self._session.playlist_id, self._session.switch_id, self._session.segment_id)
         self._session.set_library(library)
+        self._objects.set_library(library)
+        self._states.set_library(library)
         MEDIA.configure(self._session.game_id, library["media_index"], get_game_hirc_draft_wem_dir(self._session.game_id))
         self._scanning = False
         self._scan_status = ""
         self.scanChanged.emit()
         if not self._session.banks:
             self.load_saved_draft()
+        else:
+            # A refresh reads the open banks again from the game's files, with the draft's edits on top as a start puts them.
+            state = self._session.draft_state()
+            self._session.banks = {}
+            self._session.waiting_banks.entries = []
+            self._session.restore_draft(state)
         playlist_count = sum(len(summary["playlists"]) for summary in library["summaries"])
-        if selection[0] in self._session.summary_by_key:
-            self._session.select_playlist(*selection)
-        if self._session.playlist() is None:
+        page, key, playlist_id, switch_id, segment_id = selection
+        if key in self._session.summary_by_key:
+            if page == "switch":
+                self._session.select_switch(key, switch_id)
+            elif page == "segment":
+                self._session.select_segment_page(key, segment_id)
+            else:
+                self._session.select_playlist(key, playlist_id)
+        if not self._session.page_view():
             self._session.select_first_playlist()
         self._session.status = localized("Loaded %1 playlists in %2 banks.", playlist_count, len(library["summaries"]))
         self.publish_all()
@@ -321,49 +420,31 @@ class HircEditorBridge(QObject):
         except (OSError, ValueError) as e:
             logger.warning(f"[HIRC Editor] Draft not loaded: {e}")
             return
-        if state and "banks" not in state:
-            added = {int(media_add["wem_id"]): added_source(media_add.get("source_name") or f"{media_add['wem_id']}.wem", 0.0, media_add.get("pck_name", ""))
-                     for media_add in state.get("media_adds") or []}
-            state = self.legacy_draft_state(state.get("track_patches") or [], state.get("playlist_patches") or [], added)
-        self._session.restore_draft(state)
+        self.restore_editor_draft(state)
         self.prune_draft_wems()
         self.refresh_changes_in_game()
 
-    def legacy_draft_state(self, track_patches: list, playlist_patches: list, added_sources: dict) -> dict:
-        # The first editor's patches become object patches against the game's banks, the way the Mod Manager would apply them.
-        patches_by_bnk_id = defaultdict(lambda: ([], []))
-        for patch in track_patches:
-            patches_by_bnk_id[int(patch["bnk_id"])][0].append(patch)
-        for patch in playlist_patches:
-            patches_by_bnk_id[int(patch["bnk_id"])][1].append(patch)
-        groups = []
-        for bnk_id, (bank_track_patches, bank_playlist_patches) in patches_by_bnk_id.items():
-            key = self._session.find_bank_key((bank_track_patches + bank_playlist_patches)[0].get("pck_name") or "", bnk_id)
-            if key is None:
-                logger.warning(f"[HIRC Editor] bnk {bnk_id} of an old HIRC edit is not in the game, its edits are dropped")
-                continue
-            summary = self._session.summary_by_key[key]
-            content = read_bank_bytes(summary["pck_path"], summary["offset"], summary["size"])
-            groups.append({"pck_name": summary["pck"], "bnk_id": bnk_id, "objects": legacy_object_patches(content, bank_track_patches, bank_playlist_patches)})
-        return self.imported_draft_state(groups, added_sources)
+    def editor_draft_state(self) -> dict:
+        # The whole draft: the banks' edits with the added WEMs, the Properties edits, and the states and triggers.
+        return dict(self._session.draft_state(), objects=self._objects.draft_state(), states=self._states.draft_state())
 
-    def imported_draft_state(self, object_patch_groups: list, added_sources: dict) -> dict:
-        # Each added WEM joins the bank whose patches play it, and one no patch plays joins the first bank, or the game's first one.
-        banks = [{"pck": group.get("pck_name") or "", "bnk": int(group["bnk_id"]), "patches": group.get("objects") or [], "added": []}
-                 for group in object_patch_groups]
-        if not banks and added_sources and self._session.summaries:
-            banks.append({"pck": self._session.summaries[0]["pck"], "bnk": self._session.summaries[0]["bnk"], "patches": [], "added": []})
-        for wem_id, source in added_sources.items():
-            home = next((bank for bank in banks if wem_id in patch_source_ids(bank["patches"])), banks[0] if banks else None)
-            if home is not None:
-                home["added"].append(dict(source, id=wem_id))
-        return {"banks": banks}
+    def restore_editor_draft(self, state: dict):
+        # A draft from the file or from a mod; one saved before Properties and states came in has neither.
+        self._session.restore_draft(state)
+        self._objects.restore_draft(state.get("objects") or [])
+        self._states.restore_draft(state.get("states") or {})
+        # A track edited in Properties marks its segment in the music list, which needs the track's bank loaded to find the segment.
+        for edit in self._objects.edits.values():
+            pck_name, _, bnk_id = edit["key"].rpartition(":")
+            key = self._session.find_bank_key(pck_name, int(bnk_id)) if edit["type"] == HIRC_TYPE_MUSIC_TRACK and bnk_id.isdigit() else None
+            if key is not None:
+                self._session.ensure_bank(key)
 
     def save_draft(self):
         draft_file = get_game_hirc_draft_file(self._session.game_id)
         try:
             draft_file.parent.mkdir(parents=True, exist_ok=True)
-            draft_file.write_text(json.dumps(self._session.draft_state(), indent=1), encoding="utf-8")
+            draft_file.write_text(json.dumps(self.editor_draft_state(), indent=1), encoding="utf-8")
         except OSError as e:
             logger.warning(f"[HIRC Editor] Draft not saved: {e}")
 
@@ -391,21 +472,44 @@ class HircEditorBridge(QObject):
 
     def publish_draft(self):
         # The count of the Show Changes button is worked out once per change to the draft, not at every read.
-        self._change_count = len(self._session.change_rows())
+        self._change_count = len(self.change_rows())
         self.draftChanged.emit()
 
     def publish_rows(self):
         self._rows_model.set_rows(self._session.music_rows())
 
     def publish_views(self):
-        self._playlist_view = self._session.playlist_view() if self._session.playlist() is not None else {}
+        self.stop_playback_of_closed_segment()
+        self._playlist_view =self._session.playlist_view() if self._session.page == "playlist" and self._session.playlist() is not None else {}
         self._segment_view = self._session.segment_view()
         self._props_view = self._session.props_view()
+        self._page_view = self._session.page_view()
+        self._switch_view = self._session.switch_view()
+        self._states_view = self._states.view(self.switch_state_groups()) if self._switch_view else {}
+        self.publish_properties()
         self.playlistChanged.emit()
         self.segmentChanged.emit()
         self.propsChanged.emit()
+        self.pageChanged.emit()
         self.statusChanged.emit()
         self.request_media()
+
+    def publish_properties(self):
+        # The Properties tab of the open page: the objects it can show, and the cards of the one picked.
+        session = self._session
+        bank, obj_id = session.bank(), session.props_object_id()
+        if bank is None or obj_id is None or self._objects.bank(bank.key) is None:
+            self._properties_view = {}
+            return
+        try:
+            cards = property_cards(self._objects, bank, obj_id, session.object_label)
+        except Exception:
+            logger.exception(f"[HIRC Editor] Properties of {obj_id} not built")
+            cards = []
+        chips = session.props_chips()
+        selected = next((chip["key"] for chip in chips if chip["id"] == obj_id), "")
+        self._properties_view = dict(self._objects.copies_view(obj_id, bank.key), chips=chips, selected=selected, id=obj_id, key=bank.key,
+                                     label=session.object_label(obj_id), cards=cards)
 
     def after_edit(self, changed: bool):
         if changed:
@@ -423,13 +527,26 @@ class HircEditorBridge(QObject):
         self.request_decode(list(dict.fromkeys(wem_ids)), want_pcm=False)
 
     def request_decode(self, wem_ids: list, want_pcm: bool):
+        unplayable = []
         for wem_id in wem_ids:
             with self._decode_lock:
-                if (wem_id, want_pcm) in self._decode_wanted or not MEDIA.needs_work(wem_id, want_pcm):
+                if (wem_id, want_pcm) in self._decode_wanted:
+                    continue
+                if not MEDIA.needs_work(wem_id, want_pcm):
+                    if want_pcm and MEDIA.get_pcm(wem_id) is None:
+                        unplayable.append(wem_id)
                     continue
                 self._decode_wanted.add((wem_id, want_pcm))
             self._decode_queue.put((wem_id, want_pcm))
+        for wem_id in unplayable:
+            self.player_cannot_play(wem_id)
         self.ensure_decoder()
+
+    def player_cannot_play(self, wem_id: int):
+        # The player stops waiting for a WEM that will not decode, and a failed decode it waited for is told once.
+        if self._engine.media_failed(wem_id) and wem_id in MEDIA.failed and wem_id not in self._reported_unplayable:
+            self._reported_unplayable.add(wem_id)
+            self.toastRequested.emit(localized("WEM %1 could not be decoded, so it plays as silence; the log has the reason.", wem_id))
 
     def ensure_decoder(self):
         # A request that lands while the decoder is finishing finds it gone, so the decoder looks at the queue again once it ends.
@@ -452,7 +569,10 @@ class HircEditorBridge(QObject):
             self.mediaReady.emit(wem_id)
 
     def _on_media_ready(self, wem_id):
-        self._engine.media_arrived(wem_id)
+        if wem_id in MEDIA.failed:
+            self.player_cannot_play(wem_id)
+        else:
+            self._engine.media_arrived(wem_id)
         self._wave_revision += 1
         self.waveRevisionChanged.emit()
 
@@ -462,6 +582,158 @@ class HircEditorBridge(QObject):
     def setQuery(self, text):
         self._session.query = text
         self.publish_rows()
+
+    # Switch and segment pages, and the Properties tab.
+
+    @pyqtSlot(str, "QVariant")
+    def selectSwitch(self, key, switch_id):
+        self.stopPlayback()
+        self._session.select_switch(key, int(plain(switch_id)))
+        self.publish_all()
+
+    @pyqtSlot(str, "QVariant")
+    def selectSegment(self, key, segment_id):
+        self.stopPlayback()
+        self._session.select_segment_page(key, int(plain(segment_id)))
+        self.publish_all()
+
+    @pyqtSlot("QVariant")
+    def openChild(self, child_id):
+        # A child of the open switch opens on its own page.
+        session, child_id = self._session, int(plain(child_id))
+        bank = session.bank()
+        if bank is None or not child_id:
+            return
+        if child_id in bank.cur["playlists"]:
+            self.selectPlaylist(bank.key, child_id)
+        elif child_id in bank.cur["switches"]:
+            self.selectSwitch(bank.key, child_id)
+        elif child_id in bank.cur["segments"]:
+            self.selectSegment(bank.key, child_id)
+        else:
+            self.toastRequested.emit(localized("Object %1 is not in this bank.", child_id))
+
+    @pyqtSlot(str)
+    def setPropsTarget(self, key):
+        self._session.props_target = key
+        self.publish_views()
+
+    def switch_state_groups(self) -> list:
+        switch = self._session.switch()
+        return [argument["group_id"] for argument in (switch or {}).get("arguments", []) if argument["group_type"] == GROUP_TYPE_STATE]
+
+    def draft_switch_group_states(self) -> dict:
+        # The groups the loaded switches read, each with the values their paths name: a state group of the draft can't lose those.
+        states_by_group = defaultdict(set)
+        for bank in self._session.banks.values():
+            for switch in bank.cur["switches"].values():
+                for position, argument in enumerate(switch.get("arguments", [])):
+                    states_by_group[argument["group_id"]].update(path["keys"][position] for path in switch.get("paths", []) if path["keys"][position] != ANY_KEY)
+        return dict(states_by_group)
+
+    def follow_renamed_states(self, renamed_by_group: dict) -> list:
+        # A state renamed in its group takes the switches' paths that name it along; the snapshots of the banks it changed join the rename's undo step.
+        snapshots = []
+        for bank in self._session.banks.values():
+            before = bank.snapshot()
+            changed = False
+            for switch in bank.cur["switches"].values():
+                for position, argument in enumerate(switch.get("arguments", [])):
+                    renamed = renamed_by_group.get(argument["group_id"]) or {}
+                    for path in switch.get("paths", []):
+                        if path["keys"][position] in renamed:
+                            path["keys"][position] = renamed[path["keys"][position]]
+                            changed = True
+            if changed:
+                snapshots.append((bank.key, before))
+        if snapshots:
+            self._session.after_model_change()
+        return snapshots
+
+    def edit_target(self, target: str, value, row: int = -1, column: str = "", action: str = "set"):
+        # Every field and table of the Properties tab and of the switch page lands here, with the target it names.
+        if self._refuse_if_writing():
+            self.publish_views()
+            return
+        kind = target.split("|")[0]
+        known_names = dict(self._states.names)
+        before_states, before_objects = self._states.snapshot(), self._objects.snapshot()
+        bank_snapshots = []
+        try:
+            if kind in DRAFT_TARGETS:
+                changed = self._session.edit_draft_target(target, value, row, column, action)
+            elif kind in STATE_TARGETS:
+                changed = self._states.edit_target(target, value, row, column, action, self.switch_state_groups(), self.draft_switch_group_states())
+                bank_snapshots = self.follow_renamed_states(self._states.take_renamed_states())
+            else:
+                changed = self._objects.edit_target(self._session.bank(), target, value, row, column, action)
+        except Exception as e:
+            # A failed edit leaves the states and triggers as they were, as the banks and the Properties edits do on their own.
+            self._states.restore(before_states)
+            for key, data in bank_snapshots:
+                self._session.banks[key].restore(data)
+            if not isinstance(e, (ValueError, KeyError, IndexError)):
+                raise
+            self.toastRequested.emit(str(e) if isinstance(e, ValueError) else localized("That value can't be set here."))
+            self.publish_views()
+            return
+        if kind in DRAFT_TARGETS:
+            # A name typed for the id a cell already had changes nothing, but the draft keeps it to show it.
+            if not changed and self._states.names != known_names:
+                self.save_draft()
+        elif changed and kind in STATE_TARGETS:
+            self._session.push_undo([(STATE_EDITS_KEY, before_states)] + bank_snapshots)
+            self._session.status = localized("States and triggers changed.")
+        elif changed:
+            self._session.push_undo([(OBJECT_EDITS_KEY, before_objects)])
+            self._session.status = localized("%1 changed.", self._session.object_label(int(target.split("|")[2])))
+        self.after_edit(changed)
+
+    def edit_typed(self, edit):
+        # An edit that refuses a typed value says why in a toast, and the page shows the value it had.
+        try:
+            changed = edit()
+        except ValueError as e:
+            self.toastRequested.emit(str(e))
+            self.publish_views()
+            return
+        self.after_edit(changed)
+
+    @pyqtSlot(str, "QVariant")
+    def setField(self, target, value):
+        self.edit_target(target, plain(value))
+
+    @pyqtSlot(str)
+    def clearField(self, target):
+        self.edit_target(target, "", action="clear")
+
+    @pyqtSlot(str)
+    def resetField(self, target):
+        self.edit_target(target, None, action="reset")
+
+    @pyqtSlot(str, int, str, "QVariant")
+    def setCell(self, target, row, column, value):
+        self.edit_target(target, plain(value), row, column)
+
+    @pyqtSlot(str)
+    def addRow(self, target):
+        self.edit_target(target, None, action="add")
+
+    @pyqtSlot(str, int)
+    def removeRow(self, target, row):
+        self.edit_target(target, None, row, action="remove")
+
+    @pyqtSlot(str, int, int)
+    def moveRow(self, target, row, delta):
+        self.edit_target(target, delta, row, action="move")
+
+    @pyqtSlot("QVariant")
+    def revertProperties(self, obj_id):
+        before = self._objects.snapshot()
+        if self._objects.revert([int(plain(obj_id))]):
+            self._session.push_undo([(OBJECT_EDITS_KEY, before)])
+            self._session.status = localized("Change reverted.")
+            self.after_edit(True)
 
     @pyqtSlot(str)
     def setFilter(self, key):
@@ -474,6 +746,11 @@ class HircEditorBridge(QObject):
         self.publish_rows()
 
     @pyqtSlot(str, "QVariant")
+    def toggleSwitch(self, key, switch_id):
+        self._session.toggle_switch(key, int(plain(switch_id)))
+        self.publish_rows()
+
+    @pyqtSlot(str, "QVariant")
     def selectPlaylist(self, key, playlist_id):
         self.stopPlayback()
         self._session.select_playlist(key, int(plain(playlist_id)))
@@ -483,16 +760,21 @@ class HircEditorBridge(QObject):
     def reveal(self, kind):
         # A crumb of the editor header shows its row in the music list, clearing the search or filter that hides it.
         session = self._session
+        page = session.page_view()
+        if not page:
+            return
         session.open_banks.add(session.bank_key)
-        target = {"bank": session.bank_key, "sw": str((session.playlist() or {}).get("sw")), "pl": str(session.playlist_id)}[kind]
-        row_kind = {"bank": "bank", "sw": "switch", "pl": "playlist"}[kind]
+        for switch_id in (page["switch_id"], session.switch_id if session.page == "switch" else 0):
+            if switch_id:
+                session.open_switch_chain(session.bank_key, switch_id)
+        row_kind, target = {"bank": ("bank", session.bank_key), "sw": ("switch", str(page["switch_id"])), "self": (session.page, str(page["id"]))}[kind]
         self.publish_rows()
-        cleared = self._rows_model.indexOf(row_kind, target) < 0
+        cleared = self._rows_model.indexOf(row_kind, target, session.bank_key) < 0
         if cleared:
             session.query = ""
             session.filter = "all"
             self.publish_rows()
-        self.revealRequested.emit(row_kind, target, cleared)
+        self.revealRequested.emit(row_kind, target, session.bank_key, cleared)
 
     # Navigation.
 
@@ -529,13 +811,13 @@ class HircEditorBridge(QObject):
     def setPlayType(self, item_id, rs_type):
         self.after_edit(self._session.set_play_type(int(plain(item_id)), rs_type))
 
-    @pyqtSlot("QVariant", float)
+    @pyqtSlot("QVariant", "QVariant")
     def setChance(self, item_id, value):
-        self.after_edit(self._session.set_chance(int(plain(item_id)), value))
+        self.edit_typed(lambda: self._session.set_chance(int(plain(item_id)), plain(value)))
 
-    @pyqtSlot("QVariant", float)
+    @pyqtSlot("QVariant", "QVariant")
     def setAvoid(self, item_id, value):
-        self.after_edit(self._session.set_avoid(int(plain(item_id)), value))
+        self.edit_typed(lambda: self._session.set_avoid(int(plain(item_id)), plain(value)))
 
     @pyqtSlot("QVariant", bool)
     def setShuffle(self, item_id, on):
@@ -563,17 +845,31 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot(str, "QVariant")
     def setItemField(self, key, value):
-        self.after_edit(self._session.set_item_field(key, plain(value)))
+        self.edit_typed(lambda: self._session.set_item_field(key, plain(value)))
 
     @pyqtSlot()
-    def revertPlaylist(self):
-        self.after_edit(self._session.revert_playlist())
-
-    # Rules.
+    def revertPage(self):
+        # The open playlist, switch or segment back to the game's values, with the Properties edits of the objects it stands for, in one undo step.
+        if self._refuse_if_writing():
+            return
+        session, bank = self._session, self._session.bank()
+        if bank is None:
+            return
+        before_bank, before_objects = bank.snapshot(), self._objects.snapshot()
+        # The page's objects before the Revert count too, like a segment the draft added to the playlist, with the state objects their cards edited.
+        object_ids = set(session.page_object_ids())
+        changed = session.revert_page_structure(bank)
+        object_ids |= set(session.page_object_ids())
+        changed = self._objects.revert(object_ids | self._objects.edits_owned_by(object_ids)) or changed
+        if changed:
+            session.push_undo([(bank.key, before_bank), (OBJECT_EDITS_KEY, before_objects)])
+            session.after_model_change()
+            session.status = localized("Reverted to the game's values.")
+        self.after_edit(changed)
 
     @pyqtSlot(int, str, "QVariant")
     def setRuleField(self, rule_id, key, value):
-        self.after_edit(self._session.set_rule_field(rule_id, key, plain(value)))
+        self.edit_typed(lambda: self._session.set_rule_field(rule_id, key, plain(value)))
 
     @pyqtSlot(int, str)
     def ruleAction(self, rule_id, action):
@@ -588,9 +884,7 @@ class HircEditorBridge(QObject):
     @pyqtSlot(str, "QVariant")
     def setSegmentField(self, key, value):
         value = plain(value)
-        if key in ("entry", "exit", "dur") and isinstance(value, str):
-            value = parse_time(value)
-        self.after_edit(self._session.set_segment_field(key, value))
+        self.edit_typed(lambda: self._session.set_segment_field(key, typed_time(value) if key in ("entry", "exit", "dur") else value))
 
     @pyqtSlot(str, int, float)
     def moveCue(self, which, cue_index, ms):
@@ -611,12 +905,11 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot(str)
     def renameCue(self, name):
-        self.after_edit(self._session.rename_cue(name))
+        self.edit_typed(lambda: self._session.rename_cue(name))
 
     @pyqtSlot(str)
     def setCueTime(self, text):
-        ms = parse_time(text)
-        self.after_edit(ms is not None and self._session.set_cue_time(ms))
+        self.edit_typed(lambda: self._session.set_cue_time(typed_time(text)))
 
     @pyqtSlot()
     def removeCue(self):
@@ -626,17 +919,21 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot("QVariant", "QVariant")
     def setTrackVolume(self, track_id, value):
-        value = plain(value)
-        try:
-            value = None if value is None or str(value).strip() == "" else float(value)
-        except ValueError:
+        if self._refuse_if_writing():
             self.publish_views()
             return
-        self.after_edit(self._session.set_track_volume(int(plain(track_id)), value))
+        value = plain(value)
+        self.edit_typed(lambda: self._session.set_track_volume(int(plain(track_id)), None if value is None or str(value).strip() == "" else parse_number(value)))
 
     @pyqtSlot("QVariant", int)
     def setTrackType(self, track_id, track_type):
-        self.after_edit(self._session.set_track_type(int(plain(track_id)), track_type))
+        # A track that stops being a Switch track has no switch values left, so their Properties edits go in the same undo step.
+        track_id = int(plain(track_id))
+        before_objects = self._objects.snapshot()
+        changed = self._session.set_track_type(track_id, track_type)
+        if changed and self._objects.drop_fields(track_id, "switch_params"):
+            self._session.undo_stack[-1].append((OBJECT_EDITS_KEY, before_objects))
+        self.after_edit(changed)
 
     @pyqtSlot(int)
     def selectSourceEntry(self, index):
@@ -694,14 +991,7 @@ class HircEditorBridge(QObject):
     @pyqtSlot(str, "QVariant")
     def setClipField(self, key, value):
         value = plain(value)
-        if key in ("play_at", "begin_trim", "end_trim"):
-            value = parse_time(value) if isinstance(value, str) else value
-        else:
-            try:
-                value = float(value)
-            except (TypeError, ValueError):
-                value = None
-        self.after_edit(self._session.set_clip_field(key, value))
+        self.edit_typed(lambda: self._session.set_clip_field(key, typed_time(value) if key in ("play_at", "begin_trim", "end_trim") else parse_number(value)))
 
     @pyqtSlot("QVariant", int, "QVariant", str)
     def commitClip(self, track_id, clip_index, fields, label):
@@ -771,9 +1061,15 @@ class HircEditorBridge(QObject):
         wem_path = get_game_hirc_draft_wem_dir(self._session.game_id) / f"{wem_id}.wem"
         worker = WemConvertWorker(Path(audio_path), wem_path, wem_id)
         worker.finished_ok.connect(lambda length_ms: self.after_edit(stage(length_ms)))
-        worker.failed.connect(lambda message: self.toastRequested.emit(f"{Path(audio_path).name} was not added: {message}"))
+        worker.failed.connect(lambda message: self.conversion_failed(audio_path, message))
         if self._workers.start_write("convert", worker, self._notify_write):
             self.set_status(localized("Converting %1 to WEM…", Path(audio_path).name))
+
+    def conversion_failed(self, audio_path: str, message: str):
+        # The status stops saying it converts, for an added WEM and a replacement alike.
+        text = localized("%1 could not be converted to WEM: %2", Path(audio_path).name, message)
+        self.set_status(text)
+        self.toastRequested.emit(text)
 
     # Draft.
 
@@ -785,13 +1081,169 @@ class HircEditorBridge(QObject):
     def redo(self):
         self.after_edit(self._session.redo())
 
+    def change_rows(self) -> list:
+        # An object edited both on its page and in Properties is one row, whose Revert takes back both.
+        draft_rows = self._session.change_rows()
+        rows_by_object = {int(row["rev"].rsplit("|", 1)[1]): row for row in draft_rows if row["rev"].split("|")[1] in ("sw", "pl", "seg", "trk")}
+        object_rows = []
+        for row in self._objects.change_rows():
+            draft_row = rows_by_object.get(int(row["rev"].split("|")[1]))
+            if draft_row is None:
+                object_rows.append(row)
+            else:
+                draft_row["lines"] = draft_row["lines"] + row["lines"]
+                draft_row["rev"] = f"{draft_row['rev']}\n{row['rev']}"
+        rows = draft_rows + object_rows + self._states.change_rows()
+        for row in rows:
+            row["can_show"] = self.can_show_change(row["rev"])
+        return rows
+
     @pyqtSlot(result="QVariant")
     def changeRows(self):
-        return self._session.change_rows()
+        return self.change_rows()
 
     @pyqtSlot(str)
     def revertChange(self, rev):
+        if "\n" in rev:
+            self.revert_merged_change(rev)
+            return
+        if rev.startswith("obj|"):
+            self.revertProperties(int(rev.split("|")[1]))
+            return
+        if rev.startswith(("stg|", "stt|")):
+            before = self._states.snapshot()
+            try:
+                changed = self._states.revert(rev, self.draft_switch_group_states())
+            except ValueError as e:
+                self.toastRequested.emit(str(e))
+                return
+            if changed:
+                self._session.push_undo([(STATE_EDITS_KEY, before)])
+                self._session.status = localized("Change reverted.")
+            self.after_edit(changed)
+            return
         self.after_edit(self._session.revert_change(rev))
+
+    def revert_merged_change(self, rev: str):
+        # The page edits and the Properties edits of one object go back together, in one undo step.
+        draft_rev, object_rev = rev.split("\n")
+        key, kind, raw_id = draft_rev.split("|")
+        bank = self._session.banks.get(key)
+        if bank is None:
+            return
+        before_bank, before_objects = bank.snapshot(), self._objects.snapshot()
+        bank.revert_change(kind, int(raw_id))
+        self._objects.revert([int(object_rev.split("|")[1])])
+        self._session.push_undo([(bank.key, before_bank), (OBJECT_EDITS_KEY, before_objects)])
+        self._session.after_model_change()
+        self._session.status = localized("Change reverted.")
+        self.after_edit(True)
+
+    # The arrow of a Show Changes row: the page and tab where the change is made.
+
+    @pyqtSlot(str, result=str)
+    def showChange(self, rev):
+        # A row of an object edited both on its page and in Properties opens on the page.
+        rev = rev.split("\n")[0]
+        if rev.startswith(("stg|", "stt|")):
+            return self.show_state_change(rev)
+        if rev.startswith("obj|"):
+            return self.show_object_change(int(rev.split("|")[1]))
+        key, kind, object_id = rev.rsplit("|", 2)
+        object_id = int(object_id)
+        if kind == "sw":
+            return self.show_switch_change(key, object_id)
+        if kind == "pl":
+            self.selectPlaylist(key, object_id)
+            return self.revealed("groups")
+        if kind == "seg":
+            self.show_segment(key, object_id)
+            return self.revealed("timeline")
+        track_id = object_id if kind == "trk" else self.track_playing_source(key, object_id)
+        return self.revealed("timeline") if track_id is not None and self.show_track(key, track_id) else ""
+
+    def can_show_change(self, rev: str) -> bool:
+        # States and effects edited in Properties have no page of their own, nor does an added WEM no clip plays yet.
+        rev = rev.split("\n")[0]
+        if rev.startswith(WAITING_BANKS_KEY + "|") or "|waiting|" in rev:
+            return False
+        if rev.startswith("obj|"):
+            edit = self._objects.edits.get(int(rev.split("|")[1]))
+            return edit is not None and edit["type"] in (HIRC_TYPE_MUSIC_SEGMENT, HIRC_TYPE_MUSIC_TRACK, HIRC_TYPE_MUSIC_SWITCH, HIRC_TYPE_MUSIC_RANSEQ)
+        if "|src|" in rev:
+            key, _, source_id = rev.rsplit("|", 2)
+            return self.track_playing_source(key, int(source_id)) is not None
+        return True
+
+    def revealed(self, tab: str) -> str:
+        # The music list scrolls to the page's row as well.
+        self.reveal("self")
+        return tab
+
+    def show_switch_change(self, key: str, switch_id: int) -> str:
+        # A switch whose rules alone changed opens on Transitions, any other change on Paths.
+        self.selectSwitch(key, switch_id)
+        bank = self._session.bank()
+        current, original = bank.cur["switches"][switch_id], bank.orig["switches"][switch_id]
+        rules_only = {name: value for name, value in current.items() if name != "rules"} == {name: value for name, value in original.items() if name != "rules"}
+        return self.revealed("trans" if rules_only else "paths")
+
+    def show_segment(self, key: str, segment_id: int):
+        # A segment opens in the open playlist when that one holds it, else in the first playlist of its bank that does, else on its own page.
+        session = self._session
+        playlist = session.playlist() if session.page == "playlist" and session.bank_key == key else None
+        if playlist is None or not any(leaf["seg"] == segment_id for leaf in tree_leaves(playlist["tree"])):
+            playlist = next((candidate for candidate in session.ensure_bank(key).cur["playlists"].values()
+                             if any(leaf["seg"] == segment_id for leaf in tree_leaves(candidate["tree"]))), None)
+            if playlist is None:
+                self.selectSegment(key, segment_id)
+                return
+            self.selectPlaylist(key, playlist["id"])
+        self.selectItem(next(leaf["id"] for leaf in tree_leaves(session.playlist()["tree"]) if leaf["seg"] == segment_id))
+
+    def show_track(self, key: str, track_id: int) -> bool:
+        segment = self._session.ensure_bank(key).segment_of_track(track_id)
+        if segment is None:
+            return False
+        self.show_segment(key, segment["id"])
+        self.selectClip(track_id, 0)
+        return True
+
+    def track_playing_source(self, key: str, source_id: int):
+        tracks = self._session.ensure_bank(key).cur["tracks"].values()
+        return next((track["id"] for track in tracks if any(clip["src"] == source_id for clip in track["clips"])), None)
+
+    def show_object_change(self, object_id: int) -> str:
+        # Properties edits open the Properties tab of their object, picked among the page's chips.
+        edit = self._objects.edits.get(object_id)
+        if edit is None:
+            return ""
+        key = edit["key"]
+        if edit["type"] == HIRC_TYPE_MUSIC_SWITCH:
+            self.selectSwitch(key, object_id)
+        elif edit["type"] == HIRC_TYPE_MUSIC_RANSEQ:
+            self.selectPlaylist(key, object_id)
+        elif edit["type"] == HIRC_TYPE_MUSIC_SEGMENT:
+            self.show_segment(key, object_id)
+            self.setPropsTarget("segment")
+        elif edit["type"] == HIRC_TYPE_MUSIC_TRACK and self.show_track(key, object_id):
+            self.setPropsTarget("track")
+        else:
+            return ""
+        return self.revealed("properties")
+
+    def show_state_change(self, rev: str) -> str:
+        # Groups and triggers belong to the whole draft and show on the States tab of any switch, best of one that reads the group.
+        index = int(rev.split("|")[1])
+        group_id = self._states.groups[index]["id"] if rev.startswith("stg|") else self._states.triggers[index]["group_id"]
+        reader = next(((bank.key, switch_id) for bank in self._session.banks.values() for switch_id, switch in bank.cur["switches"].items()
+                       if any(argument["group_id"] == group_id for argument in switch["arguments"])), None)
+        if reader is None and self._session.page != "switch":
+            bank = self._session.bank()
+            reader = (bank.key, next(iter(bank.cur["switches"]))) if bank is not None and bank.cur["switches"] else None
+        if reader is not None:
+            self.selectSwitch(*reader)
+        return self.revealed("states") if self._session.page == "switch" else ""
 
     @pyqtSlot()
     def resetAll(self):
@@ -822,12 +1274,49 @@ class HircEditorBridge(QObject):
         return refuse_if_writing(self._notify_write)
 
     def draft_payload(self):
-        # The added WEMs with their files and the object patches grouped by bnk, as the apply and the mod package take them.
+        # The added WEMs with their files and the music bank patches grouped by bnk, as the apply and the mod package take them.
+        # A patch goes to the bank it was made in and to every other bank that holds the same object, as the game has it in both.
         state = self._session.draft_state()
         wem_dir = get_game_hirc_draft_wem_dir(self._session.game_id)
         media_adds = [dict(source, path=str(wem_dir / f"{source['id']}.wem")) for bank in state["banks"] for source in bank["added"]]
-        object_patches = [{"pck_name": bank["pck"], "bnk_id": bank["bnk"], "objects": bank["patches"]} for bank in state["banks"] if bank["patches"]]
+        patches_by_key = defaultdict(list)
+        loaded_keys = {(bank.pck, bank.bnk) for bank in self._session.banks.values()}
+        for entry in state["banks"]:
+            if (entry["pck"], entry["bnk"]) not in loaded_keys:
+                patches_by_key[f"{entry['pck']}:{entry['bnk']}"].extend(patch for patch in entry["patches"] if patch.get("kind") != "switch")
+        for bank in self._session.banks.values():
+            for patch in bank.patches():
+                if patch.get("kind") != "switch":
+                    for key in self.copy_keys(bank, patch["id"]):
+                        patches_by_key[key].append(patch)
+        object_patches = [{"pck_name": key.rpartition(":")[0], "bnk_id": int(key.rpartition(":")[2]), "objects": patches}
+                          for key, patches in patches_by_key.items() if patches]
         return media_adds, object_patches
+
+    def copy_keys(self, bank, obj_id: int) -> list:
+        # The bank itself, the banks the scan found identical to it, and any other bank whose copy of the object is the same as this one's.
+        keys = [bank.key] + list(bank.copies)
+        keys += [key for key in self._objects.banks_of(obj_id, bank.key) if key not in keys and self._objects.same_object(bank.key, key, obj_id)]
+        return keys
+
+    def field_patches(self) -> list:
+        # The switch edits and the Properties edits, as patches of the objects' fields, in every bank that holds each object.
+        patches_by_key = defaultdict(list)
+        for bank in self._session.banks.values():
+            for patch in bank.switch_write_patches():
+                keys = [bank.key] + list(bank.copies)
+                for key in self._objects.banks_of(patch["id"], bank.key):
+                    if key in keys:
+                        continue
+                    if self._objects.same_fields(bank.key, key, patch["id"], patch["fields"]):
+                        keys.append(key)
+                    else:
+                        logger.warning(f"[HIRC Editor] The copy of switch {patch['id']} in {key} differs where the edit writes, so it keeps the game's values")
+                for key in keys:
+                    patches_by_key[key].append(patch)
+        for group in self._objects.write_patches():
+            patches_by_key[f"{group['pck_name']}:{group['bnk_id']}"].extend(group["objects"])
+        return [{"pck_name": key.rpartition(":")[0], "bnk_id": int(key.rpartition(":")[2]), "objects": patches} for key, patches in patches_by_key.items()]
 
     @staticmethod
     def added_wem_replacements(media_adds: list) -> dict:
@@ -844,7 +1333,8 @@ class HircEditorBridge(QObject):
         self._changes_in_game = has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR])
         self.changesInGameChanged.emit()
 
-    def put_changes_in_game(self, media_adds: list, object_patches: list, start_text: str, result_text, failure_text: str):
+    def put_changes_in_game(self, media_adds: list, object_patches: list, node_prop_patches: list, bank_edits: list, start_text: str, result_text,
+                            failure_text: str):
         # The editor's part of the game becomes this draft, or nothing, and the game audio is rebuilt with every page's changes.
         # result_text turns the rebuild's summary into the toast.
         if self._refuse_if_writing():
@@ -860,7 +1350,8 @@ class HircEditorBridge(QObject):
         def work():
             stored_paths_by_id = store_hirc_editor_wems(game_id, {media_add["id"]: media_add["path"] for media_add in media_adds})
             stored_adds = [dict(media_add, path=stored_paths_by_id[media_add["id"]]) for media_add in media_adds]
-            changes = page_changes(replacements=self.added_wem_replacements(stored_adds), hirc_object_patches=object_patches)
+            changes = page_changes(replacements=self.added_wem_replacements(stored_adds), hirc_object_patches=object_patches,
+                                   hirc_node_prop_patches=node_prop_patches, hirc_bank_edits=bank_edits)
             result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root)
             prune_hirc_editor_wems(game_id, stored_paths_by_id)
 
@@ -877,27 +1368,31 @@ class HircEditorBridge(QObject):
     def applyChanges(self):
         # An empty draft applied takes the editor's earlier changes out of the game.
         media_adds, object_patches = self.draft_payload()
-        if not media_adds and not object_patches:
+        node_prop_patches = self.field_patches()
+        bank_edits = self._states.bank_edits()
+        if not media_adds and not object_patches and not node_prop_patches and not bank_edits:
             if self._changes_in_game:
                 self.removeChangesFromGame()
             else:
                 self.toastRequested.emit(localized("Nothing staged to apply."))
             return
-        draft_banks = {(group["pck_name"], int(group["bnk_id"])) for group in object_patches}
+        skipped_triggers = self._states.skipped_triggers()
+        draft_banks = {(group["pck_name"], int(group["bnk_id"])) for group in [*object_patches, *node_prop_patches, *bank_edits]}
 
         def result_text(summary):
-            # The toast counts the draft's banks and WEMs the game took, as the rebuild also rewrites what the other pages put in the game.
-            rewritten = [bank for bank in draft_banks if bank[0] not in summary["failed_pcks"] and bank[1] not in summary["missing_bnk_ids"]]
+            # The toast counts the draft's banks and WEMs only, as the rebuild also rewrites what the other pages put in the game.
+            missing_bnk_ids = {bnk_id for _, bnk_id in draft_banks} & set(summary["missing_bnk_ids"])
+            rewritten = [bank for bank in draft_banks if bank[0] not in summary["failed_pcks"] and bank[1] not in missing_bnk_ids]
             added = [media_add for media_add in media_adds if media_add["pck"] not in summary["skipped_missing_original"]]
-            return localized("Applied to the game: %1 bank(s) rewritten, %2 WEM(s) added.", len(rewritten), len(added))
+            return apply_result_text(len(rewritten), len(added), summary["failed_pcks"], len(missing_bnk_ids), skipped_triggers)
 
-        self.put_changes_in_game(media_adds, object_patches, localized("Applying the draft to the game…"), result_text,
+        self.put_changes_in_game(media_adds, object_patches, node_prop_patches, bank_edits, localized("Applying the draft to the game…"), result_text,
                                  localized("Apply failed; nothing in the draft was lost. See the log for details."))
 
     @pyqtSlot()
     def removeChangesFromGame(self):
         # Take the editor's changes out of the game and keep the draft, for a game with only the other pages' changes.
-        self.put_changes_in_game([], [], localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
+        self.put_changes_in_game([], [], [], [], localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
                                  localized("Remove from Game failed; nothing in the draft was lost. See the log for details."))
 
     @pyqtSlot(result=str)
@@ -908,7 +1403,9 @@ class HircEditorBridge(QObject):
     @pyqtSlot(str, str, str, str, str)
     def exportMod(self, name, author, version, description, thumbnail_path):
         media_adds, object_patches = self.draft_payload()
-        if not media_adds and not object_patches:
+        node_prop_patches = self.field_patches()
+        bank_edits = self._states.bank_edits()
+        if not media_adds and not object_patches and not node_prop_patches and not bank_edits:
             self.toastRequested.emit(localized("Nothing staged to export."))
             return
         if self._refuse_if_writing():
@@ -931,11 +1428,13 @@ class HircEditorBridge(QObject):
         replacements = self.added_wem_replacements(media_adds)
         metadata = {"name": name or "Untitled", "author": author or "", "version": version, "description": description or ""}
         game_id = self._session.game_id
+        editor_draft = self.editor_draft_state()
         result = {}
 
         def work():
             ModPackageManager(game_id=game_id).create_mod_package(file_name, metadata, replacements, thumbnail_path.strip() or None,
-                                                                  hirc_object_patches=object_patches)
+                                                                  hirc_object_patches=object_patches, hirc_node_prop_patches=node_prop_patches,
+                                                                  hirc_bank_edits=bank_edits, hirc_editor_draft=editor_draft)
             result["name"] = Path(file_name).name
 
         def on_done():
@@ -966,10 +1465,18 @@ class HircEditorBridge(QObject):
             self.toastRequested.emit(localized("This is an audio-replacement mod, not a HIRC edit: import it from the Browser."))
             return
         wem_dir = get_game_hirc_draft_wem_dir(game_id)
+        # The mod's WEMs wait in a folder of their own until the import has worked, so a failed one leaves the draft's WEMs as they were.
+        staging_dir = Path(tempfile.mkdtemp(prefix="hirc_import_wems_", dir=str(get_temp_dir())))
+        # The worker reads the banks of the library as it is now, since a scan ending meanwhile replaces it on the GUI thread.
+        summary_by_key = dict(self._session.summary_by_key)
+        streaming_root, _ = get_game_audio_dirs(game_id)
+        game = get_game(game_id)
         result = {}
 
         def work():
-            # Inflating the package is the heavy part; the draft itself is rebuilt back on the GUI thread.
+            # Inflating the package and turning its edits into a draft are the heavy part, so both run here and the GUI thread only swaps the drafts.
+            # A mod of the first editor can carry its added WEMs without is_add, so they are marked before the adds are picked.
+            mark_first_editor_adds(metadata, streaming_root)
             added = {}
             with tempfile.TemporaryDirectory(prefix="hirc_import_", dir=str(get_temp_dir())) as extract_dir:
                 with zipfile.ZipFile(file_name) as package:
@@ -980,27 +1487,36 @@ class HircEditorBridge(QObject):
                         if not info.get("is_add") or not info.get("wem_file") or not packaged_wem.exists():
                             continue
                         wem_id = int(info["file_id"])
-                        wem_dir.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(packaged_wem, wem_dir / f"{wem_id}.wem")
+                        shutil.copy2(packaged_wem, staging_dir / f"{wem_id}.wem")
                         added[wem_id] = dict(added_source(f"{wem_id}.wem", 0.0, pck_name), name=info.get("sound_name") or str(wem_id))
             result["added"] = added
+            try:
+                result["state"] = mod_draft_state(metadata, summary_by_key, added, streaming_root, game)
+            except Exception:
+                logger.exception("[HIRC Editor] The mod's edits could not be read")
 
         def on_done():
-            if "added" not in result:
-                self.toastRequested.emit(localized("Import failed. See the log for details."))
-                return
-            self.stopPlayback()
-            self._session.discard_draft()
-            for wem_id in result["added"]:
-                MEDIA.forget(wem_id)
-            if metadata.get("hirc_object_patches"):
-                state = self.imported_draft_state(metadata["hirc_object_patches"], result["added"])
-            else:
-                state = self.legacy_draft_state(metadata.get("hirc_patches") or [], metadata.get("hirc_playlist_patches") or [], result["added"])
-            self._session.restore_draft(state)
-            self.save_draft()
-            self.set_status(localized("Imported '%1' for editing (%2 change(s)).", metadata.get("name", "mod"), len(self._session.change_rows())))
-            self.publish_all()
+            try:
+                # The imported draft is built before the current one goes, so a mod that can't be read leaves the draft as it was.
+                if "state" not in result:
+                    self.toastRequested.emit(localized("Import failed. See the log for details."))
+                    return
+                state = result["state"]
+                self.stopPlayback()
+                self._session.discard_draft()
+                wem_dir.mkdir(parents=True, exist_ok=True)
+                for wem_id in result["added"]:
+                    os.replace(staging_dir / f"{wem_id}.wem", wem_dir / f"{wem_id}.wem")
+                    MEDIA.forget(wem_id)
+                self.restore_editor_draft(state)
+                self.save_draft()
+                count = len(self.change_rows())
+                name = metadata.get("name", "mod")
+                self.set_status(localized("Imported '%1' for editing, with 1 change.", name) if count == 1
+                                else localized("Imported '%1' for editing, with %2 changes.", name, count))
+                self.publish_all()
+            finally:
+                shutil.rmtree(staging_dir, ignore_errors=True)
 
         self._workers.start_write("import", FunctionWorker(work), self._notify_write, on_done=on_done)
 
@@ -1025,6 +1541,24 @@ class HircEditorBridge(QObject):
     @pyqtProperty(float, notify=playbackChanged)
     def playPosition(self):
         return float(self._play_state.get("position", 0.0))
+
+    @pyqtProperty("QVariantMap", notify=playbackChanged)
+    def playSubtracks(self):
+        return {str(track_id): sub for track_id, sub in (self._play_state.get("subs") or {}).items()}
+
+    @pyqtProperty("QVariantMap", notify=subtracksChanged)
+    def subtrackChoices(self):
+        return {str(track_id): choice for track_id, choice in self._subtrack_choices.items()}
+
+    @pyqtSlot("QVariant", int)
+    def setSubtrackChoice(self, track_id, choice):
+        track_id = int(plain(track_id))
+        self._subtrack_choices[track_id] = choice
+        self._engine.set_sub_choices(self._subtrack_choices)
+        # A paused pass forgets its subtrack there too, so Play picks again as the new choice says.
+        (self._play_state.get("subs") or {}).pop(track_id, None)
+        self.subtracksChanged.emit()
+        self.playbackChanged.emit()
 
     @pyqtProperty(str, notify=playbackChanged)
     def playStatus(self):
@@ -1060,7 +1594,31 @@ class HircEditorBridge(QObject):
         segments = {segment_id: bank.cur["segments"][segment_id] for segment_id in segment_ids if segment_id in bank.cur["segments"]}
         track_ids = {track_id for segment in segments.values() for track_id in segment["tracks"]}
         tracks = {track_id: bank.cur["tracks"][track_id] for track_id in track_ids if track_id in bank.cur["tracks"]}
-        return copy_model({"segments": segments, "tracks": tracks}), copy_model(playlist) if playlist is not None else None
+        model = copy_model({"segments": segments, "tracks": tracks})
+        for segment_id, segment in model["segments"].items():
+            segment["preview_volume"] = self.object_volume(bank, segment_id)
+        # A Switch track left to the game plays the subtrack of its group's default state.
+        for track_id, track in model["tracks"].items():
+            if track["type"] == TRACK_TYPE_SWITCH and track_id in bank.layouts:
+                track["default_sub"] = self.switch_default_subtrack(bank, track_id)
+        if playlist is None:
+            return model, None
+        playlist_copy = copy_model(playlist)
+        playlist_copy["preview_volume"] = self.object_volume(bank, playlist["id"])
+        return model, playlist_copy
+
+    def object_volume(self, bank, obj_id: int) -> float:
+        # The Volume property of an object as the Properties tab has it, edits included.
+        holder = props_holder(self._objects.plain_fields(bank.key, obj_id))
+        return next((float(prop["value"]) for prop in holder["props"] if prop["id"] == VOLUME_PROP), 0.0) if holder else 0.0
+
+    def switch_default_subtrack(self, bank, track_id: int) -> int:
+        # The subtrack tied to the group's default value, after the track's own Properties edits.
+        switch_params = (self._objects.current_fields(bank, track_id) or {}).get("switch_params") if track_id in self._objects.edits else None
+        if not switch_params:
+            return default_switch_subtrack(bank.layouts[track_id])
+        values = switch_params["switch_associations"]
+        return values.index(switch_params["default_switch"]) if switch_params["default_switch"] in values else -1
 
     def refresh_engine_model(self):
         if self._engine.playing and self._session.bank() is not None:
@@ -1090,14 +1648,22 @@ class HircEditorBridge(QObject):
         if segment is None:
             return
         self.prepare_playback()
-        if self._paused:
+        selection = (selection_start, selection_end) if selection_start >= 0 and selection_end > selection_start else None
+        if self._paused and self._play_start == (mode, selection):
+            # Play goes on from the pause, or from the cursor when it was moved on the paused segment.
             self._paused = False
-            self._engine.resume_at(self._play_state, self._play_state["position"])
+            state = self._play_state
+            position = state["position"]
+            if state.get("segment_id") == segment["id"] and abs(cursor_ms - position) > 1:
+                position = cursor_ms if (state["entry"] if state.get("plain") else 0) <= cursor_ms < state["exit"] else state["entry"]
+            self._engine.resume_at(state, position)
         else:
-            selection = (selection_start, selection_end) if selection_start >= 0 and selection_end > selection_start else None
+            # A pause whose mode or selection changed since starts again with them.
+            self._paused = False
             if not self._engine.start(mode, segment["id"], cursor_ms, selection, loop_on):
                 self.toastRequested.emit(localized("This playlist has nothing to play."))
                 return
+            self._play_start = (mode, selection)
         self._play_state = dict(self._engine.snapshot(self._played_frame), playing=True)
         self.playbackChanged.emit()
 
@@ -1117,6 +1683,14 @@ class HircEditorBridge(QObject):
         if was_active:
             self._play_state = dict(self._play_state, playing=False)
             self.playbackChanged.emit()
+
+    def stop_playback_of_closed_segment(self):
+        # Segment mode plays the open segment, so opening another one stops it, playing or paused, and Play starts the new one.
+        # Playlist mode goes on, since there the page follows the music.
+        if self._engine.mode != "segment" or not (self._engine.playing or self._paused):
+            return
+        if self._play_state.get("segment_id") != self._session.segment_id:
+            self.stopPlayback()
 
     @pyqtSlot()
     def playSeam(self):

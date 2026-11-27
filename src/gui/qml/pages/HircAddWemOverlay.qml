@@ -14,7 +14,9 @@ UiDialogFrame {
     function openFor(wantedTarget) {
         target = wantedTarget
         filePath = ""
-        idField.input.text = hircEditorBackend.proposeWemId()
+        var proposed = hircEditorBackend.proposeWemId()
+        idField.value = proposed
+        idField.input.text = proposed
         checkId()
         pointCheck.checked = true
         var home = hircEditorBackend.homePck(wantedTarget)
@@ -33,25 +35,41 @@ UiDialogFrame {
         Layout.fillWidth: true
         spacing: 4
         Text { text: qsTranslate("Application", "Audio file"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+        // The file box and its Browse are built as the Export dialog's, Browse as tall as the box.
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
-            UiSmallButton {
-                text: qsTranslate("Application", "Browse…")
+            spacing: 8
+            Rectangle {
+                id: fileBox
+                Layout.fillWidth: true
+                Layout.preferredHeight: 34
+                radius: 10
+                color: Theme.surfaceDark
+                border.width: 1
+                border.color: Theme.lineColorLight
+                Text {
+                    anchors.fill: parent
+                    anchors.leftMargin: 9
+                    anchors.rightMargin: 9
+                    verticalAlignment: Text.AlignVCenter
+                    text: overlay.filePath !== "" ? overlay.filePath.split(/[\\/]/).pop() : qsTranslate("Application", "No file chosen · wav, mp3, ogg or wem")
+                    color: overlay.filePath !== "" ? Theme.textPrimary : Theme.textFaint
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                    elide: Text.ElideMiddle
+                }
+            }
+            UiButton {
+                Layout.preferredHeight: fileBox.height
                 allowDuringWrite: true
+                text: qsTranslate("Application", "Browse…")
+                buttonColor: Theme.cardBackground
+                textColor: Theme.textPrimary
                 onClicked: {
                     var path = hircEditorBackend.browseAudioFile()
                     if (path !== "")
                         overlay.filePath = path
                 }
-            }
-            Text {
-                Layout.fillWidth: true
-                text: overlay.filePath !== "" ? overlay.filePath.split(/[\\/]/).pop() : qsTranslate("Application", "No file chosen · wav, mp3, ogg or wem")
-                color: Theme.textMuted
-                font.family: Theme.fontFamily
-                font.pixelSize: 12
-                elide: Text.ElideMiddle
             }
         }
     }
@@ -68,6 +86,11 @@ UiDialogFrame {
             numeric: true
             color: Theme.surfaceDark
             radius: 10
+            // The field keeps the id once it is committed, since the box shows its value again after every edit.
+            onCommitted: function(typed) {
+                idField.value = typed
+                overlay.checkId()
+            }
             Connections {
                 target: idField.input
                 function onTextEdited() { overlay.checkId() }
@@ -105,8 +128,8 @@ UiDialogFrame {
         id: pointCheck
         fontSize: 12
         text: overlay.target.new_sub
-              ? qsTranslate("Application", "Use it for a new subtrack of track %1").arg(overlay.target.tid)
-              : qsTranslate("Application", "Point clip %1 of track %2 at it").arg((overlay.target.ci || 0) + 1).arg(overlay.target.tid)
+              ? qsTranslate("Application", "Use it for a new subtrack of track %1").arg(String(overlay.target.tid))
+              : qsTranslate("Application", "Point clip %1 of track %2 at it").arg((overlay.target.ci || 0) + 1).arg(String(overlay.target.tid))
     }
 
     RowLayout {

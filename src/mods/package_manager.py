@@ -14,6 +14,7 @@ from src.games.app_config import APP_VERSION as app_version
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
 from src.mods.applied_changes import MOD_MANAGER, has_changes, page_changes
 from src.mods.game_rebuild import apply_page_changes
+from src.mods.legacy_mods import convert_first_editor_mod
 from src.mods.mod_relinker import GameAudioIndex, relink_metadata
 from src.settings.config_manager import (
     get_settings_file,
@@ -51,6 +52,14 @@ _AUDIO_SETTING_KEYS = (
     'volume_db',
 )
 
+_HIRC_PATCH_METADATA_KEYS = (
+    'hirc_patches',
+    'hirc_playlist_patches',
+    'hirc_object_patches',
+    'hirc_node_prop_patches',
+    'hirc_bank_edits',
+)
+
 
 def _escapes_mod_dir(wem_file):
     # Zip extraction drops ".." from entry names, but apply joins wem_file to the mod dir as written.
@@ -74,15 +83,17 @@ def count_replacements(metadata):
         total += len(metadata.get('hirc_patches', []) or [])
         total += len(metadata.get('hirc_playlist_patches', []) or [])
         total += sum(len(group.get('objects') or []) for group in metadata.get('hirc_object_patches', []) or [])
+        total += sum(len(group.get('objects') or []) for group in metadata.get('hirc_node_prop_patches', []) or [])
+        total += sum(len(edit.get('register_state_groups') or []) + len(edit.get('event_actions') or [])
+                     for edit in metadata.get('hirc_bank_edits', []) or [])
     return total
 
 
 def is_hirc_mod(metadata):
-    # A HIRC-editor mod carries track, playlist or object patches or new-WEM adds; a plain replacement mod has none.
     # Used to route imports: HIRC mods edit in the HIRC Editor, plain mods edit in the Browser.
     if not isinstance(metadata, dict):
         return False
-    if metadata.get('hirc_patches') or metadata.get('hirc_playlist_patches') or metadata.get('hirc_object_patches'):
+    if any(metadata.get(key) for key in _HIRC_PATCH_METADATA_KEYS):
         return True
     for pck_entries in (metadata.get('replacements') or {}).values():
         if not isinstance(pck_entries, dict):
@@ -228,9 +239,7 @@ class ModPackageManager:
                     if field not in metadata:
                         raise InvalidModPackageError(localized("Missing required field in metadata: %1", field))
 
-                # An add-mod may carry only HIRC patches (no WEM replacements).
-                if ('replacements' not in metadata and not metadata.get('hirc_patches') and not metadata.get('hirc_playlist_patches')
-                        and not metadata.get('hirc_object_patches')):
+                if 'replacements' not in metadata and not any(metadata.get(key) for key in _HIRC_PATCH_METADATA_KEYS):
                     raise InvalidModPackageError(
                         localized("Mod has neither 'replacements' nor 'hirc_patches'")
                     )
@@ -367,25 +376,27 @@ class ModPackageManager:
         }
 
     def migrate_mod(self, mod_uuid, metadata, game_audio_dir, game=None, index=None):
-        # Relink one installed mod to the current game version and rewrite its on-disk
-        # metadata.json, so import and apply leave the same fixed JSON. Caller saves mod_config.
         if not game_audio_dir or not Path(game_audio_dir).exists():
             return 0
+        game = game or get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
         try:
-            game = game or get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
             relinked = relink_metadata(metadata, game_audio_dir, game, index=index).get('relinked', 0)
         except Exception as e:
             logger.error(f"[Mod Manager] Relink failed for {mod_uuid}: {e}")
-            return 0
+            relinked = 0
+        converted = convert_first_editor_mod(metadata, game_audio_dir, game)
 
-        if relinked:
+        if relinked or converted:
             try:
                 with open(self.mods_dir / mod_uuid / 'metadata.json', 'w') as f:
                     json.dump(metadata, f, indent=2)
-                logger.info(f"[Mod Manager] Migrated {relinked} target(s) in '{metadata.get('name', mod_uuid)}' to the current game version")
+                if relinked:
+                    logger.info(f"[Mod Manager] Migrated {relinked} target(s) in '{metadata.get('name', mod_uuid)}' to the current game version")
+                if converted:
+                    logger.info(f"[Mod Manager] Brought {converted} patch(es) and added WEM(s) of the first music editor in '{metadata.get('name', mod_uuid)}' to today's format")
             except Exception as e:
                 logger.error(f"[Mod Manager] Failed to rewrite metadata.json for {mod_uuid}: {e}")
-        return relinked
+        return relinked + converted
 
     def migrate_installed_mods(self, game_audio_dir: Path, game=None):
         # Migrate every installed mod (shared index), saving mod_config once if anything changed.
@@ -648,117 +659,16 @@ class ModPackageManager:
             'mod_conflicts': mod_conflicts,
         }
 
-    def _collect_hirc_patches(self):
-        # Merge hirc_patches across enabled mods in load order.
-        # Later mods win per (pck, bnk, track); remaps union by slot+index, loop/volume last wins.
-        merged = {}
+    def _collect_in_load_order(self, metadata_key):
+        # The apply runs them in that order, so a later mod wins an object's field, and a bank edit two mods make is added once.
+        collected = []
         for mod_uuid in self.mod_config.get('load_order', []):
             mod_info = self.mod_config.get('installed_mods', {}).get(mod_uuid)
-            if not mod_info or not mod_info.get('enabled', False):
-                continue
-            patches = mod_info.get('metadata', {}).get('hirc_patches', []) or []
-            for p in patches:
-                pck = p.get('pck_name')
-                try:
-                    bnk = int(p.get('bnk_id'))
-                    tid = int(p.get('track_obj_id'))
-                except (TypeError, ValueError):
-                    continue
-                if not pck:
-                    continue
-                key = (pck, bnk, tid)
-                entry = merged.get(key)
-                if entry is None:
-                    entry = {
-                        'pck_name': pck, 'bnk_id': bnk, 'track_obj_id': tid,
-                        'source_remaps': [], 'loop_ms': None, 'volume_db': None,
-                    }
-                    merged[key] = entry
-
-                remap_by_slot = {
-                    (r.get('slot'), int(r.get('index', 0))): r
-                    for r in entry['source_remaps']
-                }
-                for r in (p.get('source_remaps') or []):
-                    try:
-                        slot_key = (str(r.get('slot', 'src')), int(r.get('index', 0)))
-                    except (TypeError, ValueError):
-                        continue
-                    remap_by_slot[slot_key] = r
-                entry['source_remaps'] = list(remap_by_slot.values())
-
-                if p.get('loop_ms') is not None:
-                    entry['loop_ms'] = p.get('loop_ms')
-                if p.get('volume_db') is not None:
-                    entry['volume_db'] = p.get('volume_db')
-
-        result = list(merged.values())
-        if result:
-            logger.info(f"[Mod Manager] Collected {len(result)} HIRC track patch group(s)")
-        return result
-
-    def _collect_hirc_playlist_patches(self):
-        # Merge hirc_playlist_patches across enabled mods in load order.
-        # Later mods win per (bnk, playlist, item) and field.
-        merged = {}
-        for mod_uuid in self.mod_config.get('load_order', []):
-            mod_info = self.mod_config.get('installed_mods', {}).get(mod_uuid)
-            if not mod_info or not mod_info.get('enabled', False):
-                continue
-            patches = mod_info.get('metadata', {}).get('hirc_playlist_patches', []) or []
-            for p in patches:
-                try:
-                    bnk = int(p.get('bnk_id'))
-                    playlist_id = int(p.get('playlist_obj_id'))
-                except (TypeError, ValueError):
-                    continue
-                entry = merged.get((bnk, playlist_id))
-                if entry is None:
-                    entry = {'pck_name': p.get('pck_name'), 'bnk_id': bnk, 'playlist_obj_id': playlist_id, 'item_edits': {}}
-                    merged[(bnk, playlist_id)] = entry
-                entry['pck_name'] = p.get('pck_name') or entry['pck_name']
-                for edit in (p.get('item_edits') or []):
-                    try:
-                        item_id = int(edit.get('item_id'))
-                    except (TypeError, ValueError):
-                        continue
-                    merged_edit = entry['item_edits'].setdefault(item_id, {'item_id': item_id})
-                    for field_name in ('rs_type', 'loop_count'):
-                        if edit.get(field_name) is not None:
-                            merged_edit[field_name] = edit[field_name]
-
-        result = [dict(entry, item_edits=list(entry['item_edits'].values())) for entry in merged.values()]
-        if result:
-            logger.info(f"[Mod Manager] Collected {len(result)} HIRC playlist patch group(s)")
-        return result
-
-    def _collect_hirc_object_patches(self):
-        # Merge hirc_object_patches across enabled mods in load order.
-        # Later mods win per (bnk, object) and field.
-        groups = {}
-        for mod_uuid in self.mod_config.get('load_order', []):
-            mod_info = self.mod_config.get('installed_mods', {}).get(mod_uuid)
-            if not mod_info or not mod_info.get('enabled', False):
-                continue
-            for group in mod_info.get('metadata', {}).get('hirc_object_patches', []) or []:
-                try:
-                    bnk_id = int(group.get('bnk_id'))
-                except (TypeError, ValueError):
-                    continue
-                merged_group = groups.setdefault(bnk_id, {'pck_name': group.get('pck_name'), 'bnk_id': bnk_id, 'objects': {}})
-                merged_group['pck_name'] = group.get('pck_name') or merged_group['pck_name']
-                for patch in group.get('objects') or []:
-                    merged_patch = merged_group['objects'].setdefault((patch.get('kind'), patch.get('id')),
-                                                                      {'kind': patch.get('kind'), 'id': patch.get('id'), 'fields': {}})
-                    merged_patch['fields'].update(copy.deepcopy(patch.get('fields') or {}))
-
-        result = [dict(group, objects=list(group['objects'].values())) for group in groups.values()]
-        if result:
-            logger.info(f"[Mod Manager] Collected {sum(len(group['objects']) for group in result)} HIRC object patch(es)")
-        return result
+            if mod_info and mod_info.get('enabled', False):
+                collected.extend(copy.deepcopy(mod_info.get('metadata', {}).get(metadata_key) or []))
+        return collected
 
     def apply_mods(self, game_audio_dir, persistent_audio_dir, progress_callback=None, conflict_preferences=None):
-        # Put the enabled mods in the game in place of the ones applied before, keeping what the Browser and the HIRC editor put in.
         game_audio_dir = Path(game_audio_dir)
         game = get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
         # Installed mods move to the current game version first, so an update that moved sounds to other pcks does not break them.
@@ -767,16 +677,16 @@ class ModPackageManager:
             progress_callback(localized("Resolving mod conflicts..."), 0, 1)
         mod_changes = page_changes(
             replacements=self.resolve_conflicts(preferences=conflict_preferences),
-            hirc_track_patches=self._collect_hirc_patches(),
-            hirc_playlist_patches=self._collect_hirc_playlist_patches(),
-            hirc_object_patches=self._collect_hirc_object_patches(),
+            hirc_object_patches=self._collect_in_load_order('hirc_object_patches'),
+            hirc_node_prop_patches=self._collect_in_load_order('hirc_node_prop_patches'),
+            hirc_bank_edits=self._collect_in_load_order('hirc_bank_edits'),
         )
         if not has_changes(mod_changes) and progress_callback:
             progress_callback(localized("No mods enabled - cleaning up..."), 0, 1)
         return apply_page_changes(game.id, MOD_MANAGER, mod_changes, game_audio_dir, persistent_audio_dir, progress_callback)
 
     def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None, hirc_playlist_patches=None,
-                           hirc_object_patches=None):
+                           hirc_object_patches=None, hirc_node_prop_patches=None, hirc_bank_edits=None, hirc_editor_draft=None):
 
         output_path = Path(output_path)
 
@@ -849,7 +759,6 @@ class ModPackageManager:
                 'app_version': app_version
             }
 
-            # Add-based mods carry offset-free HIRC patches alongside the media adds.
             # These keys are additive, so older builds ignore them.
             if hirc_patches:
                 metadata_content['hirc_patches'] = hirc_patches
@@ -857,6 +766,13 @@ class ModPackageManager:
                 metadata_content['hirc_playlist_patches'] = hirc_playlist_patches
             if hirc_object_patches:
                 metadata_content['hirc_object_patches'] = hirc_object_patches
+            if hirc_node_prop_patches:
+                metadata_content['hirc_node_prop_patches'] = hirc_node_prop_patches
+            if hirc_bank_edits:
+                metadata_content['hirc_bank_edits'] = hirc_bank_edits
+            # The music editor's own draft, which its Import for Editing reads back as it was; the apply never uses it.
+            if hirc_editor_draft:
+                metadata_content['hirc_editor_draft'] = hirc_editor_draft
 
             if thumbnail_filename:
                 metadata_content['thumbnail'] = thumbnail_filename

@@ -11,6 +11,7 @@ from src.gui.bridges.hirc_editor_model import curve_values, fmt_short, fmt_time
 from src.system.localization import localized
 
 CLIP_BAR_HEIGHT = 18
+UNHEARD_SUBTRACK_OPACITY = 0.35
 TRIMMED_LINE = QColor("#7a7d85")
 QUIET_WAVE = QColor("#4a4d55")
 LABEL_COLOR = QColor("#8d8e93")
@@ -45,6 +46,7 @@ class WaveformLane(QQuickPaintedItem):
         self._viewStartMs = 0.0
         self._pixelsPerSecond = 6.0
         self._subCount = 1
+        self._audibleSub = -1
         self._accent = QColor("#34c27a")
         self._muted = False
         self._revision = 0
@@ -64,6 +66,7 @@ class WaveformLane(QQuickPaintedItem):
     viewStartMs = repainting_property("viewStartMs", float, changed)
     pixelsPerSecond = repainting_property("pixelsPerSecond", float, changed)
     subCount = repainting_property("subCount", int, changed)
+    audibleSub = repainting_property("audibleSub", int, changed)
     accent = repainting_property("accent", QColor, changed)
     muted = repainting_property("muted", bool, changed)
     revision = repainting_property("revision", int, changed)
@@ -75,14 +78,16 @@ class WaveformLane(QQuickPaintedItem):
         width, height = self.width(), self.height()
         if width <= 0 or height <= 0:
             return
-        if self._muted:
-            painter.setOpacity(0.4)
+        base_opacity = 0.4 if self._muted else 1.0
         row_height = (height - 12) / max(1, self._subCount)
         for clip in self._clips:
             top = 6 + clip["sub"] * row_height
             box = QRectF(self.x_of(clip["play_at"]), top, max(4.0, clip["src_dur"] / 1000 * self._pixelsPerSecond), max(1.0, row_height - 4))
             if box.right() < 0 or box.left() > width:
                 continue
+            # A subtrack the player doesn't play stays dim, so the lit row is the one heard.
+            heard = self._audibleSub == -1 or clip["sub"] == self._audibleSub
+            painter.setOpacity(base_opacity * (1.0 if heard else UNHEARD_SUBTRACK_OPACITY))
             self.paint_clip(painter, clip, box, width)
 
     def paint_clip(self, painter, clip: dict, box: QRectF, width: float):
@@ -128,7 +133,8 @@ class WaveformLane(QQuickPaintedItem):
                 if ms_per_pixel <= PEAK_STEP_MS or len(levels) == 0:
                     amplitude = levels[first] if len(levels) else np.zeros(columns)
                 else:
-                    cumulative_max = np.maximum.reduceat(levels, first) if len(first) else np.zeros(0)
+                    # The last column takes the peaks up to its own end, not to the end of the WEM as reduceat would.
+                    cumulative_max = np.maximum.reduceat(levels[:last[-1]], first) if len(first) else np.zeros(0)
                     amplitude = np.where(last > first, cumulative_max, 0.0)
                 amplitude = np.where((column_ms < 0) | (column_ms > clip["src_dur"]), 0.0, amplitude)
             half = np.maximum(1.0, amplitude * (channel_height / 2 - 3))

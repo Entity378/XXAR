@@ -26,6 +26,7 @@ UiDialogFrame {
             Layout.fillWidth: true
             spacing: 8
             Rectangle {
+                id: thumbnailBox
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
                 radius: 10
@@ -44,7 +45,9 @@ UiDialogFrame {
                     elide: Text.ElideMiddle
                 }
             }
+            // Browse is as tall as the path box beside it and the form's other boxes.
             UiButton {
+                Layout.preferredHeight: thumbnailBox.height
                 allowDuringWrite: true
                 text: qsTranslate("Application", "Browse…")
                 buttonColor: Theme.cardBackground

@@ -5,7 +5,7 @@ import QtQuick.Window 2.15
 import "../app"
 import "../components"
 
-// The HIRC Editor: the music list beside the playlist editor, with the Browser-style bottom row.
+// The HIRC Editor: the music list beside the open playlist, switch or segment, with the Browser-style bottom row.
 // The page reads and edits everything through hircEditorBackend, and the toasts and menus live here.
 Item {
     id: page
@@ -17,7 +17,36 @@ Item {
     readonly property bool narrow: viewportWidth <= 1240
     readonly property var playlist: hircEditorBackend.playlist
     readonly property var segment: hircEditorBackend.segment
-    readonly property var props: hircEditorBackend.props
+    readonly property var openPage: hircEditorBackend.page
+    readonly property string pageKind: openPage && openPage.kind ? openPage.kind : ""
+    readonly property var tabsByKind: ({ "playlist": ["groups", "timeline", "properties"], "switch": ["paths", "trans", "states", "properties"],
+                                         "segment": ["timeline", "properties"] })
+
+    // A page of another kind opens on its first tab, unless the tab shown is one it has too.
+    onPageKindChanged: {
+        var tabs = tabsByKind[pageKind] || []
+        if (tabs.indexOf(view) < 0 && tabs.length > 0)
+            view = tabs[0]
+    }
+
+    function tabText(key) {
+        if (key === "groups")
+            return qsTranslate("Application", "Sequence groups")
+        // A playlist can hold several segments, so its tab names the open one, by its id when it has no audio to be named after.
+        // A segment's own page already names it in its title.
+        if (key === "timeline") {
+            if (page.pageKind !== "playlist" || !page.segment || !page.segment.label)
+                return qsTranslate("Application", "Segment timeline")
+            return qsTranslate("Application", "Segment timeline") + " · " + (page.segment.label_is_id ? String(page.segment.id) : page.segment.label)
+        }
+        if (key === "paths")
+            return qsTranslate("Application", "Paths")
+        if (key === "trans")
+            return qsTranslate("Application", "Transitions")
+        if (key === "states")
+            return qsTranslate("Application", "States & triggers")
+        return qsTranslate("Application", "Properties")
+    }
 
     function showTimelineAt(segmentId, ms) {
         hircEditorBackend.openSegment(segmentId)
@@ -104,7 +133,7 @@ Item {
                             Text {
                                 anchors.fill: parent
                                 verticalAlignment: Text.AlignVCenter
-                                text: qsTranslate("Application", "Search music by name, playlist, segment or WEM id")
+                                text: qsTranslate("Application", "Search music by name, switch, playlist, segment or WEM id")
                                 visible: searchInput.text === ""
                                 color: "#d9d9d9"
                                 font.family: Theme.fontFamily
@@ -132,7 +161,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         spacing: 8
-                        visible: page.playlist && page.playlist.id !== undefined
+                        visible: page.pageKind !== ""
 
                         HircEditorHeader {
                             Layout.fillWidth: true
@@ -140,10 +169,11 @@ Item {
                             narrow: page.narrow
                             onReveal: function(kind) { hircEditorBackend.reveal(kind) }
                             onSiblingsMenu: function(anchor) {
-                                var entries = [{ head: qsTranslate("Application", "Switch %1 · %2 of its %3 children").arg(page.playlist.switch.id).arg(page.playlist.switch.kids).arg(page.playlist.switch.total) }]
+                                // The menu opens beside the switch's step and its count, so it needs no head of its own.
+                                var entries = []
                                 for (var i = 0; i < page.playlist.siblings.length; i++) {
                                     var sibling = page.playlist.siblings[i]
-                                    entries.push({ label: sibling.name + " · " + sibling.id + (sibling.open ? qsTranslate("Application", " (open)") : ""), action: String(sibling.id), disabled: sibling.open })
+                                    entries.push({ label: sibling.label + (sibling.open ? qsTranslate("Application", " (open)") : ""), action: String(sibling.id), disabled: sibling.open })
                                 }
                                 page.openMenu(anchor, entries, function(action) { hircEditorBackend.selectPlaylist(page.playlist.key, Number(action)) })
                             }
@@ -156,17 +186,14 @@ Item {
                             tabPadding: 16
                             tabHeight: 26
                             current: page.view
-                            items: [
-                                { key: "groups", text: qsTranslate("Application", "Sequence groups") },
-                                { key: "timeline", text: qsTranslate("Application", "Segment timeline") + (page.segment && page.segment.label ? "  · " + page.segment.label : "") }
-                            ]
+                            items: (page.tabsByKind[page.pageKind] || []).map(function(key) { return { key: key, text: page.tabText(key) } })
                             onPicked: function(key) { page.view = key }
                         }
 
                         StackLayout {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            currentIndex: page.view === "groups" ? 0 : 1
+                            currentIndex: page.view === "groups" ? 0 : page.view === "timeline" ? 1 : page.view === "properties" ? 3 : 2
 
                             HircGroupsView {
                                 id: groupsView
@@ -180,6 +207,10 @@ Item {
                                 narrow: page.narrow
                                 active: page.view === "timeline"
                             }
+                            HircSwitchView {
+                                pane: page.view === "trans" || page.view === "states" ? page.view : "paths"
+                            }
+                            HircPropertiesView {}
                         }
                     }
 
@@ -189,7 +220,8 @@ Item {
                         visible: !editor.visible
                         Text {
                             anchors.centerIn: parent
-                            text: hircEditorBackend.scanning ? hircEditorBackend.scanStatus : qsTranslate("Application", "Pick a playlist in the music list.")
+                            // While the scan runs the music list tells how far it got, so the middle stays quiet.
+                            text: hircEditorBackend.scanning ? "" : qsTranslate("Application", "Pick a switch, a playlist or a segment in the music list.")
                             color: Theme.textMuted
                             font.family: Theme.fontFamily
                             font.pixelSize: 14
@@ -204,7 +236,7 @@ Item {
 
                     UiButton {
                         text: qsTranslate("Application", "Import %1 for Editing").replace("%1", modFileExt)
-                        onClicked: hircEditorBackend.importModForEditing()
+                        onClicked: hircEditorBackend.changesCount > 0 ? importOverlay.open() : hircEditorBackend.importModForEditing()
                     }
                     UiButton {
                         allowDuringWrite: true
@@ -234,6 +266,7 @@ Item {
                         }
                     }
                     Text {
+                        id: statusLine
                         Layout.fillWidth: true
                         Layout.leftMargin: 12
                         horizontalAlignment: Text.AlignRight
@@ -242,6 +275,8 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                         elide: Text.ElideRight
+                        // A narrow window cuts the status short; the whole of it shows on hover.
+                        UiTipArea { text: statusLine.truncated ? statusLine.text : "" }
                     }
                 }
             }
@@ -254,9 +289,13 @@ Item {
         onChosen: function(action) { if (handler) handler(action) }
     }
 
-    HircChangesOverlay { id: changesOverlay }
+    HircChangesOverlay {
+        id: changesOverlay
+        onShowRequested: function(tab) { page.view = tab }
+    }
     HircExportOverlay { id: exportOverlay }
     HircResetOverlay { id: resetOverlay }
+    HircImportOverlay { id: importOverlay }
     HircAddWemOverlay { id: addWemOverlay }
     HircSourcePicker {
         id: sourcePicker

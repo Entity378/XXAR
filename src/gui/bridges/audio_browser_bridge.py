@@ -50,7 +50,7 @@ from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegist
 from src.gui.bridges.update_manager_bridge import _urlopen
 from src.gui.native_dialogs import NativeDialogs
 from src.mods import patch_backup
-from src.mods.applied_changes import BROWSER, has_changes, load_applied_changes, migrate_legacy_mod_tracker, page_changes
+from src.mods.applied_changes import BROWSER, has_changes, load_applied_changes, page_changes
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.mod_relinker import relink_tracker
 from src.mods.mod_tracker import PersistentModManager
@@ -455,7 +455,6 @@ class AudioBrowserBridge(QObject):
         self.constellation_index = ConstellationIndex(
             sqlite_path=get_game_constellation_index_file(normalized)
         )
-        migrate_legacy_mod_tracker(normalized)
         self.mod_manager = PersistentModManager(game_id=normalized)
         self._active_db_game_id = normalized
         self._emit_changes_count()

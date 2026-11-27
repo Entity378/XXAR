@@ -124,24 +124,22 @@ def scan_bank_for_patch_targets(content, source_ids):
         if not section_tracks:
             continue
 
-        # Link segments to tracks: check if the MusicNodeParams region (before fDuration) contains any matching track obj_id bytes.
-
-        track_id_bytes_map = {
-            struct.pack("<I", tid): tid for tid in track_obj_to_sources
-        }
+        # A track belongs to a segment whose MusicNodeParams region (before fDuration) holds its obj_id bytes, at any offset.
+        # Each 4-byte window of the region is looked up among the tracks' ids, so a bank of thousands of tracks and segments takes one pass.
+        track_ids_by_bytes = {struct.pack("<I", tid): tid for tid in track_obj_to_all_clips}
+        track_positions = {tid: position for position, tid in enumerate(track_obj_to_all_clips)}
 
         for seg_data_start, seg_size, seg_info in section_segment_candidates:
-            # Restrict search to MusicNodeParams (before fDuration).
             node_params_end = seg_info.fDuration_offset - seg_data_start
-            seg_node_data = content[seg_data_start : seg_data_start + node_params_end]
+            seg_node_data = bytes(content[seg_data_start : seg_data_start + node_params_end])
+            windows = {seg_node_data[index:index + 4] for index in range(len(seg_node_data) - 3)}
+            linked_track_ids = sorted((track_ids_by_bytes[window] for window in windows if window in track_ids_by_bytes), key=track_positions.__getitem__)
             associated = set()
-            for tid_bytes, tid in track_id_bytes_map.items():
-                if tid_bytes in seg_node_data:
-                    associated.update(track_obj_to_sources.get(tid, set()))
+            for tid in linked_track_ids:
+                associated.update(track_obj_to_sources.get(tid, set()))
             if associated:
                 seg_info.associated_source_ids = associated
                 # Untouched clips are members too, so a chain re-timing sees the whole timeline (e.g. a loop after a replaced intro).
-                linked_track_ids = [tid for tid in track_obj_to_all_clips if struct.pack("<I", tid) in seg_node_data]
                 seg_info.member_clips = [clip for tid in linked_track_ids for clip in track_obj_to_all_clips[tid]]
                 seg_info.has_alternative_subtracks = any(track_obj_to_subtracks.get(tid, 1) > 1 for tid in linked_track_ids)
                 all_segments.append(seg_info)
