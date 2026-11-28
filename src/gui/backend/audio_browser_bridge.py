@@ -966,14 +966,15 @@ class AudioBrowserBridge(QObject):
                         continue
                     wem_id = str(wem_info["id"])
                     data_key = f"wem:{pck_path}:{wem_id}"
-                    try:
-                        adpcm = indexer.extract_single_file(wem_id, "wem", wem_info["lang_id"])[20:22] == b'\x11\x83'
-                    except:
-                        adpcm = False
+
+                    with open(pck_path,'rb') as f:
+                        f.seek(wem_info['offset']+20)
+                        adpcm = f.read(2) == b'\x11\x83'
+
                     self._item_data[data_key] = {
                         "type": "wem",
                         "file_id": wem_info["id"],
-                        "adpcm": False,
+                        "adpcm": adpcm,
                         "lang_id": wem_info["lang_id"],
                         "pck_path": pck_path,
                         "metadata": wem_info,
@@ -1069,10 +1070,10 @@ class AudioBrowserBridge(QObject):
                         is_merged = True
 
                 data_key = f"wem_embedded:{bnk_data['pck_path']}:{bnk_data['file_id']}:{wem_id}"
-                try:
-                    adpcm = bnk_indexer.extract_wem(wem_id)[20:22] == b'\x11\x83'
-                except:
-                    adpcm = False
+
+                format_offset = bnk_indexer.data_offset+wem_info['offset']+20
+                adpcm = bnk_bytes[format_offset:format_offset+2] == b'\x11\x83'
+
                 item_meta = {
                     "type": "wem_embedded",
                     "wem_id": wem_id,
@@ -1173,10 +1174,10 @@ class AudioBrowserBridge(QObject):
                             existing_wem_ids.add(p_wem_id)
 
                             data_key = f"wem_embedded:{bnk_data['pck_path']}:{bnk_data['file_id']}:{p_wem_id}"
-                            try:
-                                adpcm = patch_bnk_indexer.extract_wem(p_wem_id)[20:22] == b'\x11\x83'
-                            except:
-                                adpcm = False
+
+                            format_offset = patch_bnk_indexer.data_offset+p_wem_info['offset']+20
+                            adpcm = patch_bnk_bytes[format_offset:format_offset+2] == b'\x11\x83'
+
                             p_item_meta = {
                                 "type": "wem_embedded",
                                 "wem_id": p_wem_id,
