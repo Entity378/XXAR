@@ -27,7 +27,7 @@ from PyQt6.QtCore import (
 import src.games.app_config as app_config
 from src.audio import constellation
 from src.audio.constellation_index import ConstellationIndex
-from src.audio.converter import AudioConverter
+from src.audio.converter import AudioConverter, wem_format_tag_and_channels
 from src.audio.fingerprint_database import FingerprintDatabase
 from src.audio.matcher import AudioMatcher
 from src.audio.player import AudioPlayer
@@ -70,6 +70,7 @@ from src.system.paths import get_base_path, get_temp_dir
 from src.system.temp_cache_manager import TempCacheManager
 from src.wwise.bnk_indexer import BNKIndexer, count_didx_wems
 from src.wwise.pck_indexer import PCKIndexer
+from src.wwise.wem_ptadpcm import PTADPCM_FORMAT_TAG
 
 logger = get_logger(__name__)
 
@@ -103,7 +104,7 @@ class ReplaceAudioWorker(BaseWorker):
     progress = pyqtSignal(str)
     finished = pyqtSignal(bool, str)
 
-    def __init__(self, custom_file_path, meta, normalize, mod_manager, audio_root=None, normalize_lufs=-9):
+    def __init__(self, custom_file_path, meta, normalize, mod_manager, audio_root=None, normalize_lufs=-9, replaced_format_tag=None, replaced_channels=None):
         super().__init__()
         self.custom_file_path = custom_file_path
         self.meta = meta
@@ -111,6 +112,8 @@ class ReplaceAudioWorker(BaseWorker):
         self.normalize_lufs = normalize_lufs
         self.mod_manager = mod_manager
         self.audio_root = audio_root
+        self.replaced_format_tag = replaced_format_tag
+        self.replaced_channels = replaced_channels
 
     def work(self):
         try:
@@ -133,9 +136,15 @@ class ReplaceAudioWorker(BaseWorker):
                     QCoreApplication.translate("Application", "Converting %1 to WEM...").replace("%1", custom_file.suffix)
                 )
                 converter = AudioConverter()
-                wem_file = converter.any_to_wem(
-                    str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs
-                )
+                # The bank names the codec of each sound, so a PTADPCM sound needs a PTADPCM WEM to be decoded at all.
+                if self.replaced_format_tag == PTADPCM_FORMAT_TAG:
+                    wem_file = converter.any_to_ptadpcm_wem(
+                        str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs, replaced_channels=self.replaced_channels
+                    )
+                else:
+                    wem_file = converter.any_to_wem(
+                        str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs, replaced_channels=self.replaced_channels
+                    )
 
             self.progress.emit(
                 QCoreApplication.translate("Application", "Staging replacement...")
@@ -1757,6 +1766,29 @@ class AudioBrowserBridge(QObject):
     def clearSearch(self):
         self.statusUpdate.emit(QCoreApplication.translate("Application", "Ready"))
 
+    def _original_wem_bytes(self, meta):
+        # The game's own WEM a Browser item stands for: a streamed one from its pck, a bank's from the streamed copy when there is one.
+        if meta["type"] == "wem":
+            indexer = PCKIndexer(self._pristine_read_path(meta["pck_path"]))
+            indexer.build_index()
+            return indexer.extract_single_file(meta["file_id"], "wem", meta["lang_id"])
+        if "streaming_wem" in meta and "streaming_pck_path" in meta:
+            streamed_wem = meta["streaming_wem"]
+            indexer = PCKIndexer(meta["streaming_pck_path"])
+            indexer.build_index()
+            return indexer.extract_single_file(streamed_wem["id"], "wem", streamed_wem["lang_id"])
+        bnk_indexer = BNKIndexer(meta["bnk_bytes"])
+        bnk_indexer.parse_didx()
+        return bnk_indexer.extract_wem(meta["wem_id"])
+
+    def _replaced_format(self, meta):
+        # The format tag and the channels of the WEM a replacement takes the place of, or two Nones, which keep the app's own Vorbis stereo.
+        try:
+            return wem_format_tag_and_channels(self._original_wem_bytes(meta)) or (None, None)
+        except Exception as e:
+            logger.warning(f"[Audio Browser] The format of the WEM being replaced could not be read, so the replacement keeps the app's own: {e}")
+            return None, None
+
     @pyqtSlot(str, str, str, bool, str)
     def replaceWithCustomAudio(self, item_id, item_type, pck_path, normalize=True, parent_bnk=""):
 
@@ -1782,7 +1814,8 @@ class AudioBrowserBridge(QObject):
         self.loadingStarted.emit(QCoreApplication.translate("Application", "Converting audio..."))
         self.statusUpdate.emit(QCoreApplication.translate("Application", "Processing your custom audio..."))
 
-        worker = ReplaceAudioWorker(filename, meta, normalize, self.mod_manager, self._audio_root, self.normalize_target_lufs)
+        replaced_format_tag, replaced_channels = self._replaced_format(meta)
+        worker = ReplaceAudioWorker(filename, meta, normalize, self.mod_manager, self._audio_root, self.normalize_target_lufs, replaced_format_tag, replaced_channels)
         worker.progress.connect(self._on_replace_progress)
         worker.finished.connect(self._on_replace_finished)
         # The worker stages the replacement into the tracker, so it holds the game lock like a write.
@@ -1826,21 +1859,7 @@ class AudioBrowserBridge(QObject):
         try:
             self.statusUpdate.emit(QCoreApplication.translate("Application", "Exporting audio..."))
 
-            if meta["type"] == "wem":
-                indexer = PCKIndexer(self._pristine_read_path(meta["pck_path"]))
-                indexer.build_index()
-                wem_bytes = indexer.extract_single_file(meta["file_id"], "wem", meta["lang_id"])
-            else:
-
-                if "streaming_wem" in meta and "streaming_pck_path" in meta:
-                    sw = meta["streaming_wem"]
-                    indexer = PCKIndexer(meta["streaming_pck_path"])
-                    indexer.build_index()
-                    wem_bytes = indexer.extract_single_file(sw["id"], "wem", sw["lang_id"])
-                else:
-                    bnk_indexer = BNKIndexer(meta["bnk_bytes"])
-                    bnk_indexer.parse_didx()
-                    wem_bytes = bnk_indexer.extract_wem(meta["wem_id"])
+            wem_bytes = self._original_wem_bytes(meta)
 
             temp_wem = Path(tempfile.mktemp(suffix=".wem", dir=str(get_temp_dir())))
             temp_wem.write_bytes(wem_bytes)
@@ -1895,8 +1914,12 @@ class AudioBrowserBridge(QObject):
 
             self.statusUpdate.emit(QCoreApplication.translate("Application", "Converting silent audio to WEM..."))
             converter = AudioConverter()
+            replaced_format_tag, _ = self._replaced_format(meta)
             try:
-                wem_file = converter.wav_to_wem(str(silent_wav))
+                if replaced_format_tag == PTADPCM_FORMAT_TAG:
+                    wem_file = converter.wav_to_ptadpcm_wem(str(silent_wav))
+                else:
+                    wem_file = converter.wav_to_wem(str(silent_wav))
             finally:
                 silent_wav.unlink(missing_ok=True)
 
@@ -2367,23 +2390,8 @@ class AudioBrowserBridge(QObject):
 
         try:
 
-            if meta["type"] == "wem":
-                indexer = PCKIndexer(self._pristine_read_path(meta["pck_path"]))
-                indexer.build_index()
-                wem_bytes = indexer.extract_single_file(meta["file_id"], "wem", meta["lang_id"])
-                file_id = meta["file_id"]
-            else:
-
-                if "streaming_wem" in meta and "streaming_pck_path" in meta:
-                    sw = meta["streaming_wem"]
-                    indexer = PCKIndexer(meta["streaming_pck_path"])
-                    indexer.build_index()
-                    wem_bytes = indexer.extract_single_file(sw["id"], "wem", sw["lang_id"])
-                else:
-                    bnk_indexer = BNKIndexer(meta["bnk_bytes"])
-                    bnk_indexer.parse_didx()
-                    wem_bytes = bnk_indexer.extract_wem(meta["wem_id"])
-                file_id = meta.get("wem_id", meta.get("file_id"))
+            wem_bytes = self._original_wem_bytes(meta)
+            file_id = meta["file_id"] if meta["type"] == "wem" else meta.get("wem_id", meta.get("file_id"))
 
             existing_info = self.sound_db.get_sound_info(wem_bytes)
             sound_hash = self.sound_db.calculate_hash(wem_bytes)

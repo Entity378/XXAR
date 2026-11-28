@@ -1,13 +1,15 @@
+import io
 import json
 import math
 import os
 import shutil
-import struct
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
+import numpy as np
 from ffmpeg_normalize import FFmpegNormalize
 
 from src.settings.config_manager import get_tools_dir
@@ -15,6 +17,8 @@ from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.subprocess_utils import IS_WINDOWS
 from src.system.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
+from src.wwise.wem_format import riff_format
+from src.wwise.wem_ptadpcm import pcm_to_ptadpcm_wem
 from src.wwise.wem_vorbis import ogg_vorbis_to_wem
 
 logger = get_logger(__name__)
@@ -22,30 +26,24 @@ logger = get_logger(__name__)
 # Loudness normalization never pushes the true peak above this.
 TRUE_PEAK_CEILING_DBTP = -1.5
 
-# Wwise's "Vorbis Quality High", the setting every WEM was converted with when Wwise did it.
 WEM_VORBIS_QUALITY = 10
 # Wwise stores nothing above 48 kHz, and its Vorbis codebooks only cover mono and stereo.
 WEM_MAX_SAMPLE_RATE = 48000
 WEM_MAX_CHANNELS = 2
 
 
-def _wav_channels_and_rate(wav_file):
+def _wem_channels_and_rate(wav_file, replaced_channels):
+    # A replacement keeps the channels of the WEM it replaces, the ones the sound's 3D positioning was made for.
+    # Otherwise the WAV keeps its own format within what Wwise stores, and a header that cannot be read gets 48 kHz stereo.
     with open(wav_file, "rb") as handle:
-        header = handle.read(12)
-        if header[:4] != b"RIFF" or header[8:12] != b"WAVE":
-            return None
-        while True:
-            chunk_header = handle.read(8)
-            if len(chunk_header) < 8:
-                return None
-            chunk_id = chunk_header[:4]
-            chunk_size = struct.unpack("<I", chunk_header[4:])[0]
-            if chunk_id == b"fmt ":
-                fmt = handle.read(8)
-                if len(fmt) < 8:
-                    return None
-                return struct.unpack_from("<HI", fmt, 2)
-            handle.seek(chunk_size + (chunk_size & 1), 1)
+        wav_format = riff_format(handle)
+    channels, sample_rate = wav_format[1:] if wav_format else (WEM_MAX_CHANNELS, WEM_MAX_SAMPLE_RATE)
+    return min(replaced_channels or channels, WEM_MAX_CHANNELS), min(sample_rate, WEM_MAX_SAMPLE_RATE)
+
+
+def wem_format_tag_and_channels(wem_bytes):
+    wem_format = riff_format(io.BytesIO(wem_bytes))
+    return wem_format[:2] if wem_format else None
 
 
 class AudioConverter:
@@ -246,49 +244,67 @@ class AudioConverter:
             if tmp_generated and not wrote_output:
                 output_file.unlink(missing_ok=True)
 
-    def wav_to_wem(self, wav_file, output_file=None):
-        # libvorbis encodes at the quality Wwise used and wem_vorbis rewrites the stream as Wwise would have written it.
-        self._require_ffmpeg()
-        wav_file = Path(wav_file)
-        output_file = Path(output_file) if output_file else wav_file.with_suffix('.wem')
-
-        command = [self.ffmpeg_path, '-hide_banner', '-loglevel', 'error', '-i', str(wav_file)]
-        wav_format = _wav_channels_and_rate(wav_file)
-        # A header that cannot be read gets the app's own format, 48 kHz stereo.
-        if wav_format is None or wav_format[1] > WEM_MAX_SAMPLE_RATE:
-            command += ['-ar', str(WEM_MAX_SAMPLE_RATE)]
-        if wav_format is None or wav_format[0] > WEM_MAX_CHANNELS:
-            command += ['-ac', str(WEM_MAX_CHANNELS)]
-        command += ['-c:a', 'libvorbis', '-q:a', str(WEM_VORBIS_QUALITY), '-f', 'ogg', '-']
+    def _encoder_output(self, wav_file, output_options):
+        command = [self.ffmpeg_path, '-hide_banner', '-loglevel', 'error', '-i', str(wav_file), *output_options, '-']
         result = subprocess.run(command, capture_output=True, **_subprocess_kwargs)
         if result.returncode != 0:
             lines = [line for line in result.stderr.decode('utf-8', errors='replace').splitlines() if line.strip()]
             raise RuntimeError(localized("Failed to convert %1 to .wem: %2", wav_file.name, lines[-1] if lines else result.returncode))
+        return result.stdout
 
-        try:
-            wem_bytes = ogg_vorbis_to_wem(result.stdout)
-        except (ValueError, OSError) as e:
-            raise RuntimeError(localized("Failed to convert %1 to .wem: %2", wav_file.name, e))
+    def _write_wem(self, wem_bytes, wav_file, output_file):
         output_file.parent.mkdir(parents=True, exist_ok=True)
         output_file.write_bytes(wem_bytes)
         logger.info(f"Converted: {wav_file.name} -> {output_file.name}")
         return output_file
 
-    def any_to_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9):
-        input_file = Path(input_file)
-        output_file = Path(output_file) if output_file else input_file.with_suffix('.wem')
+    def wav_to_wem(self, wav_file, output_file=None, replaced_channels=None):
+        # libvorbis encodes at the quality Wwise used and wem_vorbis rewrites the stream as Wwise would have written it.
+        self._require_ffmpeg()
+        wav_file = Path(wav_file)
+        output_file = Path(output_file) if output_file else wav_file.with_suffix('.wem')
+        channels, sample_rate = _wem_channels_and_rate(wav_file, replaced_channels)
+        ogg_data = self._encoder_output(wav_file, ['-ar', str(sample_rate), '-ac', str(channels), '-c:a', 'libvorbis', '-q:a', str(WEM_VORBIS_QUALITY), '-f', 'ogg'])
+        try:
+            wem_bytes = ogg_vorbis_to_wem(ogg_data)
+        except (ValueError, OSError) as e:
+            raise RuntimeError(localized("Failed to convert %1 to .wem: %2", wav_file.name, e))
+        return self._write_wem(wem_bytes, wav_file, output_file)
 
-        # Fast path: a plain .wav with no normalization goes straight to the encoder.
+    def wav_to_ptadpcm_wem(self, wav_file, output_file=None, replaced_channels=None):
+        self._require_ffmpeg()
+        wav_file = Path(wav_file)
+        output_file = Path(output_file) if output_file else wav_file.with_suffix('.wem')
+        channels, sample_rate = _wem_channels_and_rate(wav_file, replaced_channels)
+        pcm_data = self._encoder_output(wav_file, ['-ar', str(sample_rate), '-ac', str(channels), '-c:a', 'pcm_s16le', '-f', 's16le'])
+        samples = np.frombuffer(pcm_data, dtype='<i2').reshape(-1, channels)
+        return self._write_wem(pcm_to_ptadpcm_wem(samples, sample_rate), wav_file, output_file)
+
+    @contextmanager
+    def _encoder_wav(self, input_file, normalize, normalize_lufs, replaced_channels):
         if input_file.suffix.lower() == '.wav' and not normalize:
-            return self.wav_to_wem(input_file, output_file)
-
+            yield input_file
+            return
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
             tmp_wav = Path(tmp.name)
         try:
-            self.any_to_wav(input_file, tmp_wav, normalize=normalize, normalize_lufs=normalize_lufs)
-            return self.wav_to_wem(tmp_wav, output_file)
+            channels = min(replaced_channels, WEM_MAX_CHANNELS) if replaced_channels else WEM_MAX_CHANNELS
+            self.any_to_wav(input_file, tmp_wav, sample_rate=WEM_MAX_SAMPLE_RATE, channels=channels, normalize=normalize, normalize_lufs=normalize_lufs)
+            yield tmp_wav
         finally:
             tmp_wav.unlink(missing_ok=True)
+
+    def any_to_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9, replaced_channels=None):
+        input_file = Path(input_file)
+        output_file = Path(output_file) if output_file else input_file.with_suffix('.wem')
+        with self._encoder_wav(input_file, normalize, normalize_lufs, replaced_channels) as wav_file:
+            return self.wav_to_wem(wav_file, output_file, replaced_channels)
+
+    def any_to_ptadpcm_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9, replaced_channels=None):
+        input_file = Path(input_file)
+        output_file = Path(output_file) if output_file else input_file.with_suffix('.wem')
+        with self._encoder_wav(input_file, normalize, normalize_lufs, replaced_channels) as wav_file:
+            return self.wav_to_ptadpcm_wem(wav_file, output_file, replaced_channels)
 
     def batch_convert_wem_to_wav(self, input_dir, output_dir=None):
 

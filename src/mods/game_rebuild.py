@@ -1,4 +1,3 @@
-# The one write path of the three Apply buttons: a page stores what it puts in the game, then Persistent is rebuilt from every page.
 # Each rebuild starts from StreamingAssets, so whatever a page takes back leaves the game while the other pages' changes stay.
 
 import copy
@@ -32,7 +31,6 @@ class ModApplicationError(Exception):
 
 
 def apply_page_changes(game_id, page, changes, streaming_root, persistent_root, progress_callback=None) -> dict:
-    # Store what one page puts in the game, then rebuild the game audio from what every page has put in it.
     # An unset Persistent folder would be Path("."), and the cleanup would then sweep the working directory.
     if not persistent_root or Path(persistent_root) == Path("."):
         raise ModApplicationError(localized("Persistent audio directory not set. Please configure it in settings first."))
@@ -56,8 +54,6 @@ def _entry_wem_id(tracker_key, info):
 
 
 def _reallocate_add_collisions(replacements, streaming_root, object_patches) -> dict:
-    # Move every is_add entry whose id already exists in the originals to a free id, so an add never overwrites original audio.
-    # The object patches that play it follow; everything is changed in place and the old->new map returned.
     original_ids = get_original_id_index(streaming_root)
     if not original_ids:
         return {}
@@ -93,59 +89,51 @@ def _reallocate_add_collisions(replacements, streaming_root, object_patches) -> 
 
 
 def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_content: dict):
-    # Rebuild one pck from its StreamingAssets original with the replacements every page put in it.
-    # The new pck replaces the old one only once it is complete.
     output_pck.parent.mkdir(parents=True, exist_ok=True)
     with replaced_when_written(output_pck) as partial_pck:
-        _pack_replacements(original_pck, partial_pck, entries, pck_patch_content)
+        packer = PCKPacker(str(original_pck), str(partial_pck))
+        try:
+            packer.load_original_pck()
+            direct_wems = {}
+            bnk_wems = defaultdict(dict)
+            bnk_lang_ids = {}
+            for tracker_key, info in entries.items():
+                wem_path = info["wem_path"]
+                if not Path(wem_path).exists():
+                    logger.warning(f"Warning: WEM file not found: {wem_path}, skipping...")
+                    continue
+                wem_id = int(info.get("file_id") or (tracker_key.split("|")[-1] if "|" in tracker_key else tracker_key))
+                lang_id = info.get("lang_id", 0)
+                if info.get("bnk_id"):
+                    bnk_wems[info["bnk_id"]][wem_id] = wem_path
+                    bnk_lang_ids[info["bnk_id"]] = lang_id
+                else:
+                    direct_wems[wem_id] = (wem_path, lang_id)
 
+            for wem_id, (wem_path, lang_id) in direct_wems.items():
+                packer.replace_file(wem_id, wem_path, lang_id=lang_id)
 
-def _pack_replacements(original_pck: Path, output_pck: Path, entries: dict, pck_patch_content: dict):
-    packer = PCKPacker(str(original_pck), str(output_pck))
-    try:
-        packer.load_original_pck()
-        direct_wems = {}
-        bnk_wems = defaultdict(dict)
-        bnk_lang_ids = {}
-        for tracker_key, info in entries.items():
-            wem_path = info["wem_path"]
-            if not Path(wem_path).exists():
-                logger.warning(f"Warning: WEM file not found: {wem_path}, skipping...")
-                continue
-            wem_id = int(info.get("file_id") or (tracker_key.split("|")[-1] if "|" in tracker_key else tracker_key))
-            lang_id = info.get("lang_id", 0)
-            if info.get("bnk_id"):
-                bnk_wems[info["bnk_id"]][wem_id] = wem_path
-                bnk_lang_ids[info["bnk_id"]] = lang_id
-            else:
-                direct_wems[wem_id] = (wem_path, lang_id)
+            install_whole_patch_bnks(packer, bnk_wems.keys(), pck_patch_content, bnk_lang_ids)
+            # An overridden bnk no page touches still gets merged, so its pristine Patch.pck WEMs survive when the override is nulled.
+            for patch_bnk_id in list(pck_patch_content):
+                if patch_bnk_id not in bnk_wems and any(patch_bnk_id in bnk_ids for bnk_ids in packer.soundbank_titles.values()):
+                    bnk_wems[patch_bnk_id] = {}
 
-        for wem_id, (wem_path, lang_id) in direct_wems.items():
-            packer.replace_file(wem_id, wem_path, lang_id=lang_id)
+            for bnk_id, wem_paths_by_id in bnk_wems.items():
+                lang_id = next((search_lang_id for search_lang_id, bnk_ids in packer.soundbank_titles.items() if bnk_id in bnk_ids), None)
+                if lang_id is None:
+                    logger.warning(f"Warning: BNK {bnk_id} not found in {original_pck.name}, skipping merge")
+                    continue
+                patch_wems = pck_patch_content[bnk_id].get("wems") if bnk_id in pck_patch_content else None
+                packer.merge_bnk_wems(bnk_id, wem_paths_by_id, patch_bnk_wems=patch_wems, lang_id=lang_id)
 
-        install_whole_patch_bnks(packer, bnk_wems.keys(), pck_patch_content, bnk_lang_ids)
-        # An overridden bnk no page touches still gets merged, so its pristine Patch.pck WEMs survive when the override is nulled.
-        for patch_bnk_id in list(pck_patch_content):
-            if patch_bnk_id not in bnk_wems and any(patch_bnk_id in bnk_ids for bnk_ids in packer.soundbank_titles.values()):
-                bnk_wems[patch_bnk_id] = {}
-
-        for bnk_id, wem_paths_by_id in bnk_wems.items():
-            lang_id = next((search_lang_id for search_lang_id, bnk_ids in packer.soundbank_titles.items() if bnk_id in bnk_ids), None)
-            if lang_id is None:
-                logger.warning(f"Warning: BNK {bnk_id} not found in {original_pck.name}, skipping merge")
-                continue
-            patch_wems = pck_patch_content[bnk_id].get("wems") if bnk_id in pck_patch_content else None
-            packer.merge_bnk_wems(bnk_id, wem_paths_by_id, patch_bnk_wems=patch_wems, lang_id=lang_id)
-
-        packer.pack(use_patching=False)
-    finally:
-        # Release file handles on Windows or they block the mod swap-in.
-        packer.close()
+            packer.pack(use_patching=False)
+        finally:
+            # Release file handles on Windows or they block the mod swap-in.
+            packer.close()
 
 
 def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progress_callback=None, previous_page_keys=()) -> dict:
-    # Wipe XXAR's overlays, then rewrite Persistent with every page's replacements, the loop and volume steps and the HIRC patches, in page order.
-    # The pcks the applying page had in the game are wiped too: up to 1.1.6 XXAR did not record the pcks it rebuilt for replacements.
     game = get_game(game_id)
     streaming_root, persistent_root = Path(streaming_root), Path(persistent_root)
     report = progress_callback or (lambda message, current, total: None)
@@ -158,6 +146,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
 
     try:
         report(localized("Cleaning up old PCK files..."), 0, 1)
+        # The pcks the applying page had in the game are wiped too: up to 1.1.6 XXAR did not record the pcks it rebuilt for replacements.
         modded_keys = {pck_name for page in PAGES for pck_name in applied[page]["replacements"]} | set(previous_page_keys)
         cleanup_stats = cleanup_persistent_overlay(game.id, streaming_root, persistent_root, modded_keys,
                                                    progress_cb=lambda message: report(message, 0, 1))
@@ -197,11 +186,9 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     except Exception as e:
         logger.error(f"[Game rebuild] Add-collision reallocation failed: {e}")
 
-    # The streamed pcks are indexed once for the resolver and the mirror step.
     streamed_index = streamed_wem_pcks(streaming_root, game)
     patch_bnk_content = {}
     try:
-        # Entries aimed at a protected override move to their StreamingAssets target, with the pristine bnk content the rebuild merges.
         patch_info = resolve_and_extract(replacements, streaming_root, persistent_root, game, streamed_index=streamed_index)
         patch_bnk_content = patch_info.get("patch_bnk_content", {})
         if patch_info.get("remapped"):
@@ -213,7 +200,6 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     except Exception as e:
         logger.error(f"[Game rebuild] Warning: patch target resolution failed: {e}")
     try:
-        # A WEM that lives both in a bnk and in a streamed pck is replaced in both.
         mirrored = add_streamed_duplicates(replacements, streaming_root, game, streamed_index=streamed_index)
         if mirrored:
             logger.info(f"[Game rebuild] Mirrored {mirrored} BNK patch(es) into their streamed duplicate pck")
@@ -263,8 +249,16 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
 
         # The HIRC patches run last, so they stack on the rebuilt overlays and on the loop and volume step.
         try:
+            # The WEM file the rebuild writes for each id, so a track the HIRC patches point at it names its codec.
+            replaced_wem_paths = {}
+            for entries in replacements.values():
+                for tracker_key, info in entries.items():
+                    wem_id = _entry_wem_id(tracker_key, info)
+                    if wem_id is not None and info.get("wem_path"):
+                        replaced_wem_paths.setdefault(wem_id, info["wem_path"])
             hirc_summary = apply_hirc_patches(streaming_root, persistent_root, status_cb=report_step, object_patches=object_patches,
-                                              node_prop_patches=hirc_patches["hirc_node_prop_patches"], bank_edits=hirc_patches["hirc_bank_edits"])
+                                              node_prop_patches=hirc_patches["hirc_node_prop_patches"], bank_edits=hirc_patches["hirc_bank_edits"],
+                                              replaced_wem_paths=replaced_wem_paths)
             written_paths += hirc_summary["written_paths"]
         except Exception as e:
             raise ModApplicationError(localized("Failed to apply HIRC track patches: %1", e)) from e
@@ -277,6 +271,5 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
                total_pcks, total_pcks)
     elif total_pcks:
         report(localized("Applied %1 PCK(s) successfully", total_pcks), total_pcks, total_pcks)
-    # The HIRC pcks that failed and the bnks no pck holds come back too, for the HIRC editor to name them.
     return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original,
             "failed_pcks": hirc_summary["failed_pcks"], "missing_bnk_ids": hirc_summary["missing_bnk_ids"]}

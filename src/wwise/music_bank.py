@@ -6,6 +6,7 @@ import struct
 
 from src.system.logger import get_logger
 from src.wwise.hirc_objects import bank_version, read_hirc_object
+from src.wwise.wem_format import VORBIS_PLUGIN_ID
 
 logger = get_logger(__name__)
 
@@ -31,7 +32,6 @@ MAX_LOOP_COUNT = 0x7FFF
 VOLUME_PROP_ID = 0x00
 METER_FLAG_OVERRIDE = 0xFF
 STREAM_TYPE_STREAMING = 2
-VORBIS_PLUGIN_ID = 0x00040001
 METER_KEYS = ("grid_period", "grid_offset", "tempo", "sig_n", "sig_d")
 PATCH_FIELDS = {
     "segment": ("entry", "exit", "dur", "cues", "meter_override") + METER_KEYS,
@@ -528,9 +528,9 @@ def _write_segment(segment: dict, layout: dict) -> bytes:
             + struct.pack("<dI", segment["dur"], len(markers)) + b"".join(markers))
 
 
-def _source_entries(src_list: list, original_entries: list, bank_entries_by_id: dict) -> list:
+def _source_entries(src_list: list, original_entries: list, bank_entries_by_id: dict, plugin_id_of_wem) -> list:
     # A WEM some track of the bank already loads keeps that entry, and a new one takes the shape of the entry it replaces.
-    # A new WEM lives in a media pck, never in this bank, so it is always streamed.
+    # A new WEM lives in a media pck, never in this bank, so it is always streamed, and it names the codec plugin_id_of_wem reads in its file.
     entries_by_id = {**bank_entries_by_id, **{entry["source_id"]: entry for entry in original_entries}}
     entries = []
     for index, source_id in enumerate(src_list):
@@ -539,7 +539,9 @@ def _source_entries(src_list: list, original_entries: list, bank_entries_by_id: 
             continue
         template = original_entries[min(index, len(original_entries) - 1)] if original_entries else {
             "plugin_id": VORBIS_PLUGIN_ID, "media_size": 0, "source_bits": 0}
-        entries.append(dict(template, source_id=source_id, stream_type=STREAM_TYPE_STREAMING))
+        entry = dict(template, source_id=source_id, stream_type=STREAM_TYPE_STREAMING)
+        plugin_id = plugin_id_of_wem(source_id) if plugin_id_of_wem else None
+        entries.append(entry if plugin_id is None else dict(entry, plugin_id=plugin_id))
     return entries
 
 
@@ -571,10 +573,10 @@ def _clip_automations(clips: list) -> list:
     return automations
 
 
-def _write_track(track: dict, layout: dict, bank_entries_by_id: dict) -> bytes:
+def _write_track(track: dict, layout: dict, bank_entries_by_id: dict, plugin_id_of_wem) -> bytes:
     if track["type"] == TRACK_TYPE_SWITCH and not layout["switch_params"]:
         raise ValueError("a track can't become a Switch track")
-    entries = _source_entries(track["src_list"], layout["source_entries"], bank_entries_by_id)
+    entries = _source_entries(track["src_list"], layout["source_entries"], bank_entries_by_id, plugin_id_of_wem)
     parts = [layout["head"], struct.pack("<I", len(entries))]
     parts += [struct.pack(_SOURCE_ENTRY_FORMAT, entry["plugin_id"], entry["stream_type"], entry["source_id"], entry["media_size"],
                           entry["source_bits"]) for entry in entries]
@@ -635,12 +637,13 @@ def _write_playlist(playlist: dict, layout: dict) -> bytes:
             + _write_rules(playlist["rules"], layout["true_flag"]) + struct.pack("<I", len(items)) + b"".join(items))
 
 
-def write_music_object(model: dict, layouts: dict, obj_type: int, obj_id: int) -> bytes:
+def write_music_object(model: dict, layouts: dict, obj_type: int, obj_id: int, plugin_id_of_wem=None) -> bytes:
+    # Without plugin_id_of_wem a track's new source keeps the codec of the entry it replaces.
     if obj_type == HIRC_TYPE_MUSIC_SEGMENT:
         return _write_segment(model["segments"][obj_id], layouts[obj_id])
     if obj_type == HIRC_TYPE_MUSIC_TRACK:
         bank_entries_by_id = {entry["source_id"]: entry for layout in layouts.values() for entry in layout.get("source_entries", ())}
-        return _write_track(model["tracks"][obj_id], layouts[obj_id], bank_entries_by_id)
+        return _write_track(model["tracks"][obj_id], layouts[obj_id], bank_entries_by_id, plugin_id_of_wem)
     if obj_type == HIRC_TYPE_MUSIC_RANSEQ:
         return _write_playlist(model["playlists"][obj_id], layouts[obj_id])
     raise ValueError(f"music object type {obj_type:#x} is not writable")
@@ -660,7 +663,7 @@ def rebuild_hirc(content: bytes, replaced: dict, inserted_before: dict, appended
     return content[:span[0] - 8] + b"HIRC" + struct.pack("<I", len(hirc)) + hirc + content[span[1]:]
 
 
-def write_music_bank(content: bytes, model: dict, layouts: dict, object_ids: set) -> bytes:
+def write_music_bank(content: bytes, model: dict, layouts: dict, object_ids: set, plugin_id_of_wem=None) -> bytes:
     # Rebuild the HIRC chunk with the listed objects written from the model and every other object byte for byte.
     payload = chunk_span(content, b"HIRC")
     if payload is None:
@@ -669,7 +672,7 @@ def write_music_bank(content: bytes, model: dict, layouts: dict, object_ids: set
     parts = [content[start:start + 4]]
     for obj_type, obj_id, data_start, data_end in iter_hirc_objects(content):
         if obj_id in object_ids and obj_type in _KIND_BY_TYPE:
-            body = write_music_object(model, layouts, obj_type, obj_id)
+            body = write_music_object(model, layouts, obj_type, obj_id, plugin_id_of_wem)
             parts.append(struct.pack("<BI", obj_type, len(body)) + body)
         else:
             parts.append(content[data_start - 5:data_end])
@@ -731,7 +734,7 @@ def rename_patch_sources(patches: list, new_id_by_old_id: dict):
             clip["src"] = new_id_by_old_id.get(clip["src"], clip["src"])
 
 
-def apply_object_patches(content: bytes, patches: list):
+def apply_object_patches(content: bytes, patches: list, plugin_id_of_wem=None):
     # Set each patch's fields on its object and rewrite those objects.
     # The result is parsed again, so a patch that would leave an object unreadable fails before anything is written.
     if not patches:
@@ -740,7 +743,7 @@ def apply_object_patches(content: bytes, patches: list):
     patched_ids = apply_patches_to_model(model, patches)
     if not patched_ids:
         return content, 0
-    new_content = write_music_bank(content, model, layouts, patched_ids)
+    new_content = write_music_bank(content, model, layouts, patched_ids, plugin_id_of_wem)
     check_model, _ = parse_music_bank(new_content)
     broken = sorted(item["id"] for item in check_model["unreadable"] if item["id"] in patched_ids)
     if broken:

@@ -1,6 +1,7 @@
 # Apply offset-free HIRC patches (by bnk and object id) carried by add-based mods and by the HIRC editor, with its property edits and bank edits.
 # Size-preserving edits are written over a copy of the pck; a bnk that changes size triggers a pck repack.
 
+import io
 import shutil
 from collections import defaultdict
 from pathlib import Path
@@ -15,8 +16,12 @@ from src.wwise.hirc_node_props import apply_node_prop_patches
 from src.wwise.music_bank import apply_object_patches
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
+from src.wwise.wem_format import CODEC_PLUGIN_IDS, riff_format
 
 logger = get_logger(__name__)
+
+# A WEM's fmt chunk sits in its first bytes, so these are all its codec needs.
+_WEM_HEAD_SIZE = 512
 
 
 def _rebuild_overlay(source_pck, overlay_pck, stage):
@@ -67,7 +72,63 @@ def bank_pcks(streaming_root, named_pcks, game):
             yield pck_path
 
 
-def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_patches=None, node_prop_patches=None, bank_edits=None):
+def _loose_wem_starts(streaming_root, game) -> dict:
+    # Where each loose WEM of StreamingAssets starts, in the pcks the game can stream it from.
+    starts = {}
+    for pck_path in sorted(streaming_root.rglob("*.pck")):
+        if game.is_protected_pck(pck_path.name):
+            continue
+        try:
+            index = PCKIndexer(str(pck_path)).build_index()
+        except Exception as e:
+            logger.warning(f"[HIRC mod] Could not index {pck_path.name}: {e}")
+            continue
+        for entry in index.get("sounds", []) + index.get("externals", []):
+            starts.setdefault(entry["id"], (pck_path, entry["offset"]))
+    return starts
+
+
+class _WemCodecs:
+    # The codec plugin of a WEM a patched track starts to play, read in the file the rebuild wrote for it or else in the game's loose copy.
+    # The game's pcks are indexed only for a WEM the rebuild did not write.
+
+    def __init__(self, streaming_root, game, replaced_wem_paths):
+        self.streaming_root = streaming_root
+        self.game = game
+        self.replaced_wem_paths = replaced_wem_paths
+        self.loose_wem_starts = None
+        self.plugin_ids = {}
+
+    def plugin_id(self, wem_id):
+        if wem_id not in self.plugin_ids:
+            wem_format = self._wem_format(wem_id)
+            self.plugin_ids[wem_id] = CODEC_PLUGIN_IDS.get(wem_format[0]) if wem_format else None
+            if self.plugin_ids[wem_id] is None:
+                logger.warning(f"[HIRC mod] WEM {wem_id} has no codec XXAR knows, so its new source keeps the codec of the entry it replaces")
+        return self.plugin_ids[wem_id]
+
+    def _wem_format(self, wem_id):
+        replaced_path = self.replaced_wem_paths.get(wem_id)
+        if replaced_path:
+            try:
+                with open(replaced_path, "rb") as wem_file:
+                    return riff_format(io.BytesIO(wem_file.read(_WEM_HEAD_SIZE)))
+            except OSError as e:
+                logger.warning(f"[HIRC mod] Could not read WEM {wem_id} at {replaced_path}: {e}")
+                return None
+        if self.loose_wem_starts is None:
+            self.loose_wem_starts = _loose_wem_starts(self.streaming_root, self.game)
+        start = self.loose_wem_starts.get(wem_id)
+        if start is None:
+            return None
+        pck_path, offset = start
+        with open(pck_path, "rb") as pck_file:
+            pck_file.seek(offset)
+            return riff_format(io.BytesIO(pck_file.read(_WEM_HEAD_SIZE)))
+
+
+def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_patches=None, node_prop_patches=None, bank_edits=None,
+                       replaced_wem_paths=None):
     # Object patches rewrite whole objects and run first, so property patches and bank edits stack on them.
     # Each bnk is found by id; the summary counts patched files and bnks, lists the overlays written, the pcks that failed and the bnks not found.
     apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": []}
@@ -80,6 +141,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
         logger.warning("[HIRC mod] Missing streaming/persistent root; skipping HIRC patches")
         return apply_summary
     game = get_game(detect_game_id_from_path(streaming_root, default=DEFAULT_GAME_ID))
+    wem_codecs = _WemCodecs(streaming_root, game, replaced_wem_paths or {})
 
     # An object group goes to the pck it names, as the editor patches each copy of a bank on its own.
     # A group whose pck is gone, as in a mod made before a game update, goes by bnk id to the first pck that holds the bnk.
@@ -148,7 +210,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
                     source_bytes = source_file.read(bank_info["size"])
                     objects = [patch for group_bnk_id, group_pck, group_objects in object_groups if group_bnk_id == bnk_id
                                and (group_pck == pck_name and named_here if group_pck in present_object_pcks else found_by_id) for patch in group_objects]
-                    new_bytes, object_count = apply_object_patches(source_bytes, objects)
+                    new_bytes, object_count = apply_object_patches(source_bytes, objects, wem_codecs.plugin_id)
                     new_bytes, node_count = apply_node_prop_patches(new_bytes, node_patches_here.get(bnk_id, []))
                     new_bytes, edit_count = apply_bank_edits(new_bytes, bank_edits_here.get(bnk_id, []))
                     object_count += node_count + edit_count

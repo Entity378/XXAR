@@ -357,10 +357,11 @@ def ogg_vorbis_to_wem(ogg_data):
         raise ValueError(f"no Wwise decoder size is known for the Vorbis setup {setup_hash:#010x}")
     mode_bits = _ilog(len(blockflags) - 1)
 
+    audio_packets = [packet for packet, _ in packets[3:]]
     stripped_packets = []
     packet_blockflags = []
     window_flags = []
-    for packet, _ in packets[3:]:
+    for packet in audio_packets:
         stripped, blockflag, flags = _strip_audio_packet(packet, mode_bits, blockflags)
         stripped_packets.append(stripped)
         packet_blockflags.append(blockflag)
@@ -373,6 +374,8 @@ def ogg_vorbis_to_wem(ogg_data):
             raise ValueError(f"packet {index} has a previous-window flag Wwise cannot rebuild")
         if index + 1 < len(packet_blockflags) and flags[1] != packet_blockflags[index + 1]:
             raise ValueError(f"packet {index} has a next-window flag Wwise cannot rebuild")
+    # With both block sizes equal Wwise leaves the packets whole, type bit included, as in the game's low-rate WEMs.
+    wem_packets = audio_packets if blocksize_exps[0] == blocksize_exps[1] else stripped_packets
 
     total_frames = packets[-1][1]
     if total_frames is None:
@@ -383,13 +386,13 @@ def ogg_vorbis_to_wem(ogg_data):
         raise ValueError(f"the final granule {total_frames} does not fit the {sum(samples)} decoded samples")
 
     first_packet_offset = 2 + len(wwise_setup)
-    seek_entries, stream_end = _build_seek_table([len(packet) for packet in stripped_packets], samples, first_packet_offset)
+    seek_entries, stream_end = _build_seek_table([len(packet) for packet in wem_packets], samples, first_packet_offset)
     if any(frames > 0xFFFF or byte_count > 0xFFFF for frames, byte_count in seek_entries):
         raise ValueError("a seek table step does not fit 16 bits")
     seek_table_size = 4 * len(seek_entries)
     data_parts = [struct.pack("<HH", frames, byte_count) for frames, byte_count in seek_entries]
     data_parts.append(struct.pack("<H", len(wwise_setup)) + wwise_setup)
-    for packet in stripped_packets:
+    for packet in wem_packets:
         data_parts.append(struct.pack("<H", len(packet)) + packet)
     data_chunk = b"".join(data_parts)
 
@@ -399,7 +402,7 @@ def ogg_vorbis_to_wem(ogg_data):
     fmt_chunk = struct.pack(_FMT_FORMAT, WWISE_VORBIS_FORMAT_TAG, channels, sample_rate, avg_bytes_per_second, 0, 0,
                             _FMT_EXTRA_SIZE, 0, CHANNEL_CONFIGS[channels])
     fmt_chunk += struct.pack(_VORB_FORMAT, total_frames, first_packet_offset, stream_end, 0, last_granule_extra,
-                             seek_table_size, seek_table_size + first_packet_offset, max(len(packet) for packet in stripped_packets),
+                             seek_table_size, seek_table_size + first_packet_offset, max(len(packet) for packet in wem_packets),
                              last_granule_extra, decode_alloc_size, decode_x64_alloc_size, setup_hash, *blocksize_exps)
     body = b"WAVE" + b"fmt " + struct.pack("<I", len(fmt_chunk)) + fmt_chunk + b"data" + struct.pack("<I", len(data_chunk)) + data_chunk
     return b"RIFF" + struct.pack("<I", len(body)) + body
