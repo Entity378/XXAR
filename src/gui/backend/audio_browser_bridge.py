@@ -966,10 +966,14 @@ class AudioBrowserBridge(QObject):
                         continue
                     wem_id = str(wem_info["id"])
                     data_key = f"wem:{pck_path}:{wem_id}"
+                    try:
+                        adpcm = indexer.extract_single_file(wem_id, "wem", wem_info["lang_id"])[20:22] == b'\x11\x83'
+                    except:
+                        adpcm = False
                     self._item_data[data_key] = {
                         "type": "wem",
                         "file_id": wem_info["id"],
-                        "adpcm": indexer.extract_single_file(wem_id, "wem", wem_info["lang_id"])[20:22] == b'\x11\x83',
+                        "adpcm": False,
                         "lang_id": wem_info["lang_id"],
                         "pck_path": pck_path,
                         "metadata": wem_info,
@@ -1065,10 +1069,14 @@ class AudioBrowserBridge(QObject):
                         is_merged = True
 
                 data_key = f"wem_embedded:{bnk_data['pck_path']}:{bnk_data['file_id']}:{wem_id}"
+                try:
+                    adpcm = bnk_indexer.extract_wem(wem_id)[20:22] == b'\x11\x83'
+                except:
+                    adpcm = False
                 item_meta = {
                     "type": "wem_embedded",
                     "wem_id": wem_id,
-                    "adpcm": bnk_indexer.extract_wem(wem_id)[20:22] == b'\x11\x83',
+                    "adpcm": adpcm,
                     "bnk_id": bnk_data["file_id"],
                     "bnk_bytes": bnk_bytes,
                     "pck_path": bnk_data["pck_path"],
@@ -1165,10 +1173,14 @@ class AudioBrowserBridge(QObject):
                             existing_wem_ids.add(p_wem_id)
 
                             data_key = f"wem_embedded:{bnk_data['pck_path']}:{bnk_data['file_id']}:{p_wem_id}"
+                            try:
+                                adpcm = patch_bnk_indexer.extract_wem(p_wem_id)[20:22] == b'\x11\x83'
+                            except:
+                                adpcm = False
                             p_item_meta = {
                                 "type": "wem_embedded",
                                 "wem_id": p_wem_id,
-                                "adpcm": patch_bnk_indexer.extract_wem(p_wem_id)[20:22] == b'\x11\x83',
+                                "adpcm": adpcm,
                                 "bnk_id": bnk_data["file_id"],
                                 "bnk_bytes": patch_bnk_bytes,
                                 "pck_path": bnk_data["pck_path"],
