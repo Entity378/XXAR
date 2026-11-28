@@ -54,8 +54,6 @@ class ModManagerConnector:
         root.dialogConfirmed.connect(self.on_dialog_confirmed)
         root.dialogCancelled.connect(self.on_dialog_cancelled)
         root.conflictsResolved.connect(self.on_conflicts_resolved)
-        root.languageWarningDontShowAgain.connect(self.on_language_warning_dont_show_again)
-        root.moveLanguageToStreaming.connect(self.on_move_language_to_streaming)
 
         mod_page.setProperty("modManager", self.mod_manager_bridge)
 

@@ -90,6 +90,14 @@ class ImportWorker(BaseWorker):
                         continue
                     scan_path = Path(patch_backup.pristine_path(live_path, persistent_root, self.game))
                     sources.append((scan_path, override_name, -1))
+                # A pck only Persistent holds, like a voice language the game downloaded itself, is read there until an Apply moves it.
+                for pck_path in persistent_root.rglob('*.pck'):
+                    logical_name = pck_path.relative_to(persistent_root).as_posix()
+                    if self.game.is_protected_pck(pck_path.name) or (game_audio_dir / logical_name).exists():
+                        continue
+                    if name_filter is not None and pck_path.name not in name_filter:
+                        continue
+                    sources.append((pck_path, logical_name, -1))
 
         return sources
 
@@ -372,8 +380,8 @@ class ImportWorker(BaseWorker):
 
                     if file_id in file_id_to_pck:
                         pck_name, bnk_id, lang_id, priority = file_id_to_pck[file_id]
-                        priority_str = self._priority_suffix(priority)
                         location_str = localized(" in BNK %1", bnk_id) if bnk_id is not None else ""
+                        priority_str = self._priority_suffix(priority)
                         self.progress.emit(localized("File %1 -> %2%3%4 (lang %5)", file_id, pck_name, priority_str, location_str, lang_id))
                     else:
                         all_game_pcks = [i.relative_to(game_audio_dir) for i in game_audio_dir.rglob('*.pck')]

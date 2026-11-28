@@ -6,6 +6,7 @@ import shutil
 from pathlib import Path
 import xxhash
 
+from src.mods.game_audio_lists import persistent_list, top_folder, xxh64_tag
 from src.settings.config_manager import get_game_state_dir
 from src.system.atomic_files import copy_file_atomically, discard_partial, partial_path, replace_with_partial
 from src.system.logger import get_logger
@@ -13,10 +14,6 @@ from src.system.logger import get_logger
 logger = get_logger(__name__)
 
 BACKUP_SUFFIX = ".xxar_backup"
-_MANIFEST_NAME = "audio_version_persist"
-
-# {manifest_path: (mtime, {remoteName: entry})} so a manifest is parsed once per change.
-_manifest_cache = {}
 
 
 def _backup_root(game_id):
@@ -62,42 +59,9 @@ def _save_ledger(game_id, ledger):
         logger.error(f"[Patch Backup] Failed to write ledger: {e}")
 
 
-def _persistent_top(persistent_root: Path, game):
-    # The Persistent folder itself, however deep below it the caller's audio root sits.
-    for folder in (persistent_root, *persistent_root.parents):
-        if folder.name == game.persistent_audio_subpath[0]:
-            return folder
-    return None
-
-
-def _manifest_entry_map(persistent_root: Path, game):
-    # {remoteName: manifest entry} from audio_version_persist at the Persistent root, cached by mtime.
-    top = _persistent_top(persistent_root, game)
-    if top is None:
-        return {}
-    manifest = top / _MANIFEST_NAME
-    if not manifest.exists():
-        return {}
-    try:
-        mtime = manifest.stat().st_mtime
-    except OSError:
-        return {}
-    cached = _manifest_cache.get(str(manifest))
-    if cached and cached[0] == mtime:
-        return cached[1]
-    try:
-        data = json.loads(manifest.read_text(encoding="utf-8"))
-        result = {f["remoteName"]: f for f in data.get("files", [])}
-    except Exception as e:
-        logger.error(f"[Patch Backup] Failed to parse {manifest.name}: {e}")
-        result = {}
-    _manifest_cache[str(manifest)] = (mtime, result)
-    return result
-
-
 def _remote_name(live_pck, persistent_root, game):
     # The manifest keys overrides by their path under the Persistent root, e.g. "Audio/Windows/Full/En/Patch.pck".
-    top = _persistent_top(persistent_root, game)
+    top = top_folder(persistent_root, game.persistent_audio_subpath[0])
     if top is None:
         return None
     try:
@@ -110,7 +74,7 @@ def _manifest_entry(live_pck, persistent_root, game):
     name = _remote_name(live_pck, persistent_root, game)
     if name is None:
         return {}
-    return _manifest_entry_map(persistent_root, game).get(name) or {}
+    return persistent_list(persistent_root, game).get(name) or {}
 
 
 def _current_tag(live_pck, persistent_root, game):
@@ -136,7 +100,6 @@ def _size_matches(path: Path, expected_size):
 
 def _capture_backup(live_pck, bpath, tag):
     # Copy while hashing so the live file is read once; a decimal-tag mismatch discards the capture.
-    # The copy goes to a partial file, which replaces bpath only once it is complete and verified.
     partial_backup = partial_path(bpath)
     try:
         h = xxhash.xxh64()
@@ -165,8 +128,6 @@ def _drop_backup(bpath, rel_key, game_id, ledger):
 
 
 def store_backup_copy(source, live_pck, persistent_root, game) -> bool:
-    # A pristine copy of the live file kept elsewhere becomes its backup, tagged with the override's current version.
-    # A slot that already holds a backup keeps it, and then the copy is not taken.
     bpath = backup_path(live_pck, persistent_root, game.id)
     if bpath is None or bpath.exists():
         return False
@@ -266,20 +227,11 @@ def restore_backups(persistent_root: Path, game):
     return restored
 
 
-def _xxh64_tag(path):
-    # The decimal xxh64 that audio_version_persist stores as an override's content tag.
-    h = xxhash.xxh64()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return str(h.intdigest())
-
-
 def _listed_override_tags(persistent_root: Path, game):
     # {path under persistent_root: current tag} of every protected override the game's manifest lists.
-    top = _persistent_top(persistent_root, game)
+    top = top_folder(persistent_root, game.persistent_audio_subpath[0])
     listed = {}
-    for name, entry in _manifest_entry_map(persistent_root, game).items():
+    for name, entry in persistent_list(persistent_root, game).items():
         tag = str(entry.get("md5", ""))
         if not game.is_protected_pck(name) or not tag.isdigit():
             continue
@@ -292,7 +244,7 @@ def _listed_override_tags(persistent_root: Path, game):
 
 def _adopt_pristine_copy(copy_path, listed, persistent_root, game, ledger):
     # Moves a copy into the empty backup slot of the override whose current tag its content hashes to.
-    tag = _xxh64_tag(copy_path)
+    tag = xxh64_tag(copy_path)
     for rel_key, current_tag in listed.items():
         slot = backup_path(persistent_root / rel_key, persistent_root, game.id)
         if current_tag != tag or slot.exists():
@@ -327,7 +279,7 @@ def repair_backups(persistent_root: Path, game):
         try:
             # Captures taken while the manifest was unreadable carry no tag, so their content is hashed once.
             if ledger.get(rel_key) is None:
-                ledger[rel_key] = _xxh64_tag(bfile)
+                ledger[rel_key] = xxh64_tag(bfile)
             if ledger[rel_key] != listed[rel_key]:
                 bfile.chmod(0o644)
                 bfile.unlink()

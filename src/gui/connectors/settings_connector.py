@@ -1,5 +1,4 @@
 import json
-import shutil
 from pathlib import Path
 
 from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt, QTimer
@@ -806,160 +805,6 @@ class SettingsConnector:
             logger.error(f"[{APP_NAME}] Error checking first launch: {e}")
             return False
 
-    def _can_move_language_folder(self, folder_name, persistent_path, streaming_path):
-        # Moveable only if streaming doesn't already host this language folder.
-        streaming_folder = streaming_path / folder_name
-
-        streaming_exists = streaming_folder.exists()
-        streaming_has_pcks = streaming_exists and any(streaming_folder.glob("*.pck"))
-        logger.info(f"[{APP_NAME}] Move check for '{folder_name}': streaming exists={streaming_exists}, has PCKs={streaming_has_pcks}")
-
-        if streaming_has_pcks:
-            logger.info(f"[{APP_NAME}]   -> NOT moveable: streaming already has '{folder_name}' with PCK files")
-            return False
-
-        logger.info(f"[{APP_NAME}]   -> MOVEABLE")
-        return True
-
-    def check_multiple_languages(self):
-        try:
-            settings = self.load_settings()
-            selected_game = normalize_game_id(
-                settings.get("selected_game", DEFAULT_GAME_ID)
-            )
-            game_def = get_game(selected_game)
-            if not game_def.check_persistent_language_folders:
-                logger.info(f"[{APP_NAME}] Skipping language check for game: {selected_game}")
-                return
-
-            if settings.get("hide_language_warning", False):
-                logger.warning(f"[{APP_NAME}] Language warning disabled by user")
-                return
-
-            streaming_key, persistent_key = get_audio_settings_keys(selected_game)
-            persistent_dir = settings.get(persistent_key, "") or settings.get(
-                "persistent_audio_dir", ""
-            )
-            if not persistent_dir:
-                logger.info(f"[{APP_NAME}] No persistent directory configured yet")
-                return
-
-            # Language folders sit in the main audio folder, which is Full/ for ZZZ.
-            persistent_path = Path(persistent_dir).joinpath(*game_def.main_audio_subpath)
-            if not persistent_path.exists():
-                logger.info(f"[{APP_NAME}] Persistent directory does not exist yet")
-                return
-
-            streaming_dir = settings.get(streaming_key, "") or settings.get("game_audio_dir", "")
-            streaming_path = Path(streaming_dir).joinpath(*game_def.main_audio_subpath) if streaming_dir else None
-
-            language_folders = []
-            moveable_folders = []
-            for item in persistent_path.iterdir():
-                if item.is_dir():
-                    pck_files = list(item.glob("*.pck"))
-                    if pck_files:
-                        language_folders.append(item.name)
-                        logger.info(f"[{APP_NAME}] Found language folder: {item.name} with {len(pck_files)} PCK files")
-
-                        if streaming_path and self._can_move_language_folder(item.name, persistent_path, streaming_path):
-                            moveable_folders.append(item.name)
-                            logger.info(f"[{APP_NAME}] Language folder {item.name} is moveable to streaming")
-
-            if moveable_folders:
-                logger.info(f"[{APP_NAME}] Found moveable language folders: {moveable_folders}")
-                languages_text = ", ".join(language_folders)
-                moveable_text = ", ".join(moveable_folders)
-                QMetaObject.invokeMethod(
-                    self.root,
-                    "showMultipleLanguagesWarning",
-                    Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", languages_text),
-                    Q_ARG("QVariant", moveable_text),
-                )
-            else:
-                logger.info(f"[{APP_NAME}] Language check OK: {len(language_folders)} language folder(s), none moveable")
-                QMetaObject.invokeMethod(
-                    self.root,
-                    "hideLanguageWarningDialog",
-                    Qt.ConnectionType.QueuedConnection,
-                )
-
-        except Exception as e:
-            logger.error(f"[{APP_NAME}] Error checking multiple languages: {e}")
-
-    def on_move_language_to_streaming(self, folder_name):
-        # Moving game pcks must wait for a running game write to finish.
-        if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
-            return
-        try:
-            settings = self.load_settings()
-            selected_game = normalize_game_id(
-                settings.get("selected_game", DEFAULT_GAME_ID)
-            )
-            streaming_key, persistent_key = get_audio_settings_keys(selected_game)
-            persistent_dir = settings.get(persistent_key, "") or settings.get("persistent_audio_dir", "")
-            streaming_dir = settings.get(streaming_key, "") or settings.get("game_audio_dir", "")
-
-            if not persistent_dir or not streaming_dir:
-                QMetaObject.invokeMethod(
-                    self.root, "showErrorToast", Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Game directories not configured")),
-                )
-                return
-
-            main_audio_subpath = get_game(selected_game).main_audio_subpath
-            source = Path(persistent_dir).joinpath(*main_audio_subpath, folder_name)
-            destination = Path(streaming_dir).joinpath(*main_audio_subpath, folder_name)
-
-            if not source.exists():
-                QMetaObject.invokeMethod(
-                    self.root, "showErrorToast", Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Folder '%1' not found in Persistent").replace("%1", folder_name)),
-                )
-                return
-
-            if destination.exists() and any(destination.glob("*.pck")):
-                QMetaObject.invokeMethod(
-                    self.root, "showErrorToast", Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Folder '%1' already exists in StreamingAssets").replace("%1", folder_name)),
-                )
-                return
-
-            logger.info(f"[{APP_NAME}] Moving language folder: {source} -> {destination}")
-            destination.mkdir(parents=True, exist_ok=True)
-
-            skipped = []
-            for item in source.iterdir():
-                if item.is_file() and item.name in get_game(selected_game).protected_pcks:
-                    skipped.append(item.name)
-                    logger.info(f"[{APP_NAME}] Leaving protected file in Persistent: {item.name}")
-                    continue
-                shutil.move(str(item), str(destination / item.name))
-
-            if not any(source.iterdir()):
-                source.rmdir()
-                logger.info(f"[{APP_NAME}] Removed empty source folder: {source}")
-            elif skipped:
-                logger.info(f"[{APP_NAME}] Source folder kept (contains protected files: {', '.join(skipped)})")
-
-            logger.info(f"[{APP_NAME}] Successfully moved {folder_name} to StreamingAssets")
-
-            QMetaObject.invokeMethod(
-                self.root, "showSuccessToast", Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Moved '%1' to StreamingAssets successfully!").replace("%1", folder_name)),
-            )
-
-            self.check_multiple_languages()
-
-        except Exception as e:
-            logger.error(f"[{APP_NAME}] Error moving language folder: {e}")
-            QMetaObject.invokeMethod(
-                self.root, "showErrorToast", Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Failed to move '%1': %2").replace("%1", folder_name).replace("%2", str(e))),
-            )
-
     def on_welcome_game_selected(self, game_id):
         game_id = normalize_game_id(game_id)
         logger.info(f"[{APP_NAME}] User selected game: {game_id}")
@@ -1057,8 +902,6 @@ class SettingsConnector:
                 Qt.ConnectionType.QueuedConnection,
                 Q_ARG("QVariant", QCoreApplication.translate("Application", "Welcome setup complete! Settings have been saved.")),
             )
-
-            self.check_multiple_languages()
 
         except Exception as e:
             logger.error(f"[{APP_NAME}] Error saving welcome mode: {e}")
@@ -1205,16 +1048,3 @@ class SettingsConnector:
             logger.info(f"[{APP_NAME}] Welcome dialog properties set successfully")
         else:
             logger.warning(f"[{APP_NAME}] WARNING: welcome_dialog is None!")
-
-    def on_language_warning_dont_show_again(self, dont_show):
-        try:
-            settings = self.load_settings()
-            settings["hide_language_warning"] = dont_show
-
-            self.settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
-
-            logger.warning(f"[{APP_NAME}] Language warning preference saved: hide={dont_show}")
-        except Exception as e:
-            logger.error(f"[{APP_NAME}] Error saving language warning preference: {e}")

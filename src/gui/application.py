@@ -485,10 +485,7 @@ class Application(
         logger.info(f"[{APP_NAME}] Application ready!")
         logger.info("-" * 50)
 
-        is_first_launch = self.check_first_launch()
-
-        if not is_first_launch:
-            self.check_multiple_languages()
+        self.check_first_launch()
 
         self._check_update_success_flag()
 

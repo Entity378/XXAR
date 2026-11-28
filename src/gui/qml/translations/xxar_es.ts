@@ -437,7 +437,7 @@ Reemplaza algunos archivos de audio para verlos aquí.</translation>
             <translation>Notas adicionales...</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="104" />
+            <location filename="../app/MainWindow.qml" line="102" />
             <location filename="../dialogs/AudioMatchDialog.qml" line="303" />
             <location filename="../dialogs/ConflictResolutionDialog.qml" line="395" />
             <location filename="../dialogs/CustomDialog.qml" line="16" />
@@ -451,13 +451,13 @@ Reemplaza algunos archivos de audio para verlos aquí.</translation>
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/HircImportOverlay.qml" line="29" />
             <location filename="../pages/HircResetOverlay.qml" line="27" />
-            <location filename="../pages/SettingsPage.qml" line="69" />
+            <location filename="../pages/SettingsPage.qml" line="68" />
             <source>Cancel</source>
             <translation>Cancelar</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="3505" />
-            <location filename="../pages/SettingsPage.qml" line="1985" />
+            <location filename="../pages/SettingsPage.qml" line="1955" />
             <source>Save</source>
             <translation>Guardar</translation>
         </message>
@@ -491,7 +491,7 @@ Reemplaza algunos archivos de audio para verlos aquí.</translation>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="680" />
             <location filename="../pages/AudioBrowserPage.qml" line="3684" />
-            <location filename="../pages/SettingsPage.qml" line="2047" />
+            <location filename="../pages/SettingsPage.qml" line="2017" />
             <source>Version:</source>
             <translation>Versión:</translation>
         </message>
@@ -523,8 +523,8 @@ Reemplaza algunos archivos de audio para verlos aquí.</translation>
             <location filename="../dialogs/WelcomeDialog.qml" line="562" />
             <location filename="../pages/AudioBrowserPage.qml" line="3787" />
             <location filename="../pages/AudioConversionPage.qml" line="402" />
-            <location filename="../pages/SettingsPage.qml" line="731" />
-            <location filename="../pages/SettingsPage.qml" line="1083" />
+            <location filename="../pages/SettingsPage.qml" line="730" />
+            <location filename="../pages/SettingsPage.qml" line="1082" />
             <source>Browse</source>
             <translation>Examinar</translation>
         </message>
@@ -582,7 +582,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="4180" />
-            <location filename="../pages/SettingsPage.qml" line="72" />
+            <location filename="../pages/SettingsPage.qml" line="71" />
             <source>Don't show this again</source>
             <translation>No volver a mostrar</translation>
         </message>
@@ -785,7 +785,7 @@ Replace completely replaces your local database.</source>
             <translation>Mensaje</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="114" />
+            <location filename="../app/MainWindow.qml" line="112" />
             <location filename="../dialogs/CustomDialog.qml" line="15" />
             <location filename="../dialogs/SuccessDialog.qml" line="127" />
             <source>OK</source>
@@ -833,8 +833,8 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="366" />
-            <location filename="../pages/SettingsPage.qml" line="407" />
-            <location filename="../pages/SettingsPage.qml" line="572" />
+            <location filename="../pages/SettingsPage.qml" line="406" />
+            <location filename="../pages/SettingsPage.qml" line="571" />
             <source>Warning</source>
             <translation>Advertencia</translation>
         </message>
@@ -961,61 +961,61 @@ Replace completely replaces your local database.</source>
             <translation>Iniciando...</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="103" />
+            <location filename="../app/MainWindow.qml" line="101" />
             <source>Confirm</source>
             <translation>Confirmar</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="189" />
-            <location filename="../app/MainWindow.qml" line="1580" />
+            <location filename="../app/MainWindow.qml" line="167" />
+            <location filename="../app/MainWindow.qml" line="1236" />
             <source>Processing...</source>
             <translation>Procesando...</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="363" />
+            <location filename="../app/MainWindow.qml" line="341" />
             <location filename="../dialogs/TutorialOverlay.qml" line="41" />
             <source>GameBanana</source>
             <translation>GameBanana</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="364" />
+            <location filename="../app/MainWindow.qml" line="342" />
             <location filename="../dialogs/TutorialOverlay.qml" line="24" />
             <location filename="../dialogs/WelcomeDialog.qml" line="373" />
             <source>Mod Manager</source>
             <translation>Gestor de mods</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="365" />
+            <location filename="../app/MainWindow.qml" line="343" />
             <source>Browser</source>
             <translation>Navegador</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="366" />
+            <location filename="../app/MainWindow.qml" line="344" />
             <source>Converter</source>
             <translation>Convertidor</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="368" />
+            <location filename="../app/MainWindow.qml" line="346" />
             <source>Settings</source>
             <translation>Configuración</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="381" />
+            <location filename="../app/MainWindow.qml" line="359" />
             <source>Browse and download mods from GameBanana</source>
             <translation>Explorar y descargar mods de GameBanana</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="382" />
+            <location filename="../app/MainWindow.qml" line="360" />
             <source>Install and manage %1 mods</source>
             <translation>Instalar y gestionar mods %1</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="1797" />
+            <location filename="../app/MainWindow.qml" line="1453" />
             <source>Drop %1 mod(s) here to install</source>
             <translation>Suelta aquí los mods %1 para instalarlos</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="383" />
+            <location filename="../app/MainWindow.qml" line="361" />
             <source>Browse and manage audio files</source>
             <translation>Explorar y gestionar archivos de audio</translation>
         </message>
@@ -1025,90 +1025,45 @@ Replace completely replaces your local database.</source>
             <translation>%1 se cerrará en cuanto termine de escribir los archivos del juego</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="277" />
+            <location filename="../app/MainWindow.qml" line="255" />
             <source>Swap to Genshin Impact</source>
             <translation>Cambiar a Genshin Impact</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="313" />
+            <location filename="../app/MainWindow.qml" line="291" />
             <source>Swap to Honkai Star Rail</source>
             <translation>Cambiar a Honkai Star Rail</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="349" />
+            <location filename="../app/MainWindow.qml" line="327" />
             <source>Swap to Zenless Zone Zero</source>
             <translation>Cambiar a Zenless Zone Zero</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="367" />
-            <location filename="../pages/SettingsPage.qml" line="1309" />
+            <location filename="../app/MainWindow.qml" line="345" />
+            <location filename="../pages/SettingsPage.qml" line="1308" />
             <source>HIRC Editor</source>
             <translation>Editor HIRC</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="384" />
+            <location filename="../app/MainWindow.qml" line="362" />
             <source>Convert audio files</source>
             <translation>Convertir archivos de audio</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="385" />
+            <location filename="../app/MainWindow.qml" line="363" />
             <source>Inspect and edit Wwise music HIRC sections directly</source>
             <translation>Inspeccionar y editar la música HIRC de Wwise</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="386" />
+            <location filename="../app/MainWindow.qml" line="364" />
             <source>Configure application settings</source>
             <translation>Cambiar la configuración de la aplicación</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="1043" />
+            <location filename="../app/MainWindow.qml" line="1021" />
             <source>Select active game</source>
             <translation>Seleccionar el juego activo</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1238" />
-            <source>Oops! We found some files in the wrong place!</source>
-            <translation>¡Ups! ¡Encontramos unos archivos en el lugar incorrecto!</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1249" />
-            <source>Some language audio folders are in the Persistent folder instead of StreamingAssets.</source>
-            <translation>Algunas carpetas de audio de idiomas están en la carpeta Persistent en vez de StreamingAssets.</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1275" />
-            <source>Folders that need to be moved:</source>
-            <translation>Carpetas que hay que mover:</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1320" />
-            <source>Move to Streaming</source>
-            <translation>Mover a Streaming</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1350" />
-            <source>Moving...</source>
-            <translation>Moviendo...</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1363" />
-            <source>%1 needs these folders in StreamingAssets to work properly. Click "Move to Streaming" to fix this automatically.</source>
-            <translation>%1 necesita estas carpetas en StreamingAssets para funcionar correctamente. Haz clic en "Mover a Streaming" para arreglarlo automáticamente.</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1374" />
-            <source>If you experience any audio oddities after moving, please repair your game files.</source>
-            <translation>Si notas algo raro en el audio después de moverlas, por favor, repara los archivos del juego.</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1422" />
-            <source>Don't show this warning again</source>
-            <translation>No volver a mostrar esta advertencia</translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="1453" />
-            <source>Got it</source>
-            <translation>Entendido</translation>
         </message>
         <message>
             <location filename="../dialogs/ModConflictDialog.qml" line="92" />
@@ -1492,76 +1447,76 @@ Haz clic en 'Instalar mod %1' para comenzar.</translation>
             <translation>Aplicar mods</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="134" />
+            <location filename="../pages/SettingsPage.qml" line="133" />
             <source>General</source>
             <translation>General</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="134" />
+            <location filename="../pages/SettingsPage.qml" line="133" />
             <source>Mod Creation</source>
             <translation>Creación de mods</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="134" />
+            <location filename="../pages/SettingsPage.qml" line="133" />
             <source>App</source>
             <translation>Aplicación</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="250" />
+            <location filename="../pages/SettingsPage.qml" line="249" />
             <source>Language</source>
             <translation>Idioma</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="415" />
+            <location filename="../pages/SettingsPage.qml" line="414" />
             <source>This translation is incomplete. Some text may appear in English.</source>
             <translation>Esta traducción está incompleta. Algunos textos pueden aparecer en inglés.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="430" />
+            <location filename="../pages/SettingsPage.qml" line="429" />
             <source>Want to help?</source>
             <translation>¿Quieres ayudar?</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="494" />
             <location filename="../dialogs/WelcomeDialog.qml" line="495" />
-            <location filename="../pages/SettingsPage.qml" line="610" />
+            <location filename="../pages/SettingsPage.qml" line="609" />
             <source>Game Directory</source>
             <translation>Directorio del juego</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="632" />
-            <location filename="../pages/SettingsPage.qml" line="802" />
+            <location filename="../pages/SettingsPage.qml" line="801" />
             <source>Searching...</source>
             <translation>Buscando...</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="632" />
-            <location filename="../pages/SettingsPage.qml" line="802" />
+            <location filename="../pages/SettingsPage.qml" line="801" />
             <source>Auto-Detect</source>
             <translation>Autodetectar</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="825" />
+            <location filename="../pages/SettingsPage.qml" line="824" />
             <source>Game directory set</source>
             <translation>Directorio del juego configurado</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="825" />
+            <location filename="../pages/SettingsPage.qml" line="824" />
             <source>No game directory configured</source>
             <translation>No se ha configurado ningún directorio del juego</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1012" />
+            <location filename="../pages/SettingsPage.qml" line="1011" />
             <source>Mods Directory</source>
             <translation>Directorio de mods</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1020" />
+            <location filename="../pages/SettingsPage.qml" line="1019" />
             <source>Choose where mod files are stored. Leave empty to use the default location.</source>
             <translation>Escoge dónde se guardan los archivos de mods. Déjalo vacío para usar la ubicación predeterminada.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1059" />
+            <location filename="../pages/SettingsPage.qml" line="1058" />
             <source>Default mods directory...</source>
             <translation>Directorio predeterminado de mods...</translation>
         </message>
@@ -1577,85 +1532,85 @@ Haz clic en 'Instalar mod %1' para comenzar.</translation>
         </message>
         <message>
             <location filename="../pages/HircResetOverlay.qml" line="33" />
-            <location filename="../pages/SettingsPage.qml" line="1113" />
+            <location filename="../pages/SettingsPage.qml" line="1112" />
             <source>Reset</source>
             <translation>Restablecer</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1130" />
+            <location filename="../pages/SettingsPage.qml" line="1129" />
             <source>Custom mods directory set</source>
             <translation>Directorio de mods personalizado configurado</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1130" />
+            <location filename="../pages/SettingsPage.qml" line="1129" />
             <source>Using default: </source>
             <translation>Usando el predeterminado: </translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1162" />
+            <location filename="../pages/SettingsPage.qml" line="1161" />
             <source>Mod Creation Mode</source>
             <translation>Modo de creación de mods</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1170" />
+            <location filename="../pages/SettingsPage.qml" line="1169" />
             <source>Enable tools for creating new mods.</source>
             <translation>Activa las herramientas para crear mods nuevos.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1230" />
+            <location filename="../pages/SettingsPage.qml" line="1229" />
             <source>Tutorial</source>
             <translation>Tutorial</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1259" />
+            <location filename="../pages/SettingsPage.qml" line="1258" />
             <source>Redo Tutorial</source>
             <translation>Repetir el tutorial</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="718" />
-            <location filename="../pages/SettingsPage.qml" line="1396" />
+            <location filename="../pages/SettingsPage.qml" line="1395" />
             <source>Status:</source>
             <translation>Estado:</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1403" />
+            <location filename="../pages/SettingsPage.qml" line="1402" />
             <source>INSTALLED</source>
             <translation>INSTALADO</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="725" />
-            <location filename="../pages/SettingsPage.qml" line="1403" />
+            <location filename="../pages/SettingsPage.qml" line="1402" />
             <source>NOT INSTALLED</source>
             <translation>NO INSTALADO</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="744" />
-            <location filename="../pages/SettingsPage.qml" line="1425" />
+            <location filename="../pages/SettingsPage.qml" line="1424" />
             <source>Check</source>
             <translation>Comprobar</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1540" />
+            <location filename="../pages/SettingsPage.qml" line="1539" />
             <source>Check for new versions of %1.</source>
             <translation>Buscar nuevas versiones de %1.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2020" />
+            <location filename="../pages/SettingsPage.qml" line="1990" />
             <source>About %1</source>
             <translation>Acerca de %1</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2035" />
+            <location filename="../pages/SettingsPage.qml" line="2005" />
             <source>A tool for managing, making and applying audio mods to %1.</source>
             <translation>Una herramienta para gestionar, crear y aplicar mods de audio a %1.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2065" />
+            <location filename="../pages/SettingsPage.qml" line="2035" />
             <source>Authors:</source>
             <translation>Autores:</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2165" />
+            <location filename="../pages/SettingsPage.qml" line="2135" />
             <source>For making HAMM and for making the Wwise project file.</source>
             <translation>Por crear HAMM y el archivo de proyecto de Wwise.</translation>
         </message>
@@ -1663,17 +1618,17 @@ Haz clic en 'Instalar mod %1' para comenzar.</translation>
             <location filename="../dialogs/GameBananaModDialog.qml" line="710" />
             <location filename="../dialogs/GameBananaModDialog.qml" line="735" />
             <location filename="../dialogs/WelcomeDialog.qml" line="808" />
-            <location filename="../pages/SettingsPage.qml" line="1492" />
+            <location filename="../pages/SettingsPage.qml" line="1491" />
             <source>Installing...</source>
             <translation>Instalando...</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="66" />
+            <location filename="../pages/SettingsPage.qml" line="65" />
             <source>Enable Thumbnails?</source>
             <translation>¿Activar miniaturas?</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="67" />
+            <location filename="../pages/SettingsPage.qml" line="66" />
             <source>Enabling thumbnails will make API calls to GameBanana per thumbnail. GameBanana limits you to 250 requests every hour.
 
 Exceeding this rate limit will temporarily block you from viewing mods for 1 hour. Are you sure you want to enable this feature?</source>
@@ -1682,22 +1637,22 @@ Exceeding this rate limit will temporarily block you from viewing mods for 1 hou
 Superar este límite te bloqueará temporalmente el acceso a los mods durante 1 hora. ¿Seguro que quieres activar esta función?</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="68" />
+            <location filename="../pages/SettingsPage.qml" line="67" />
             <source>Enable</source>
             <translation>Activar</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="258" />
+            <location filename="../pages/SettingsPage.qml" line="257" />
             <source>Select the display language for %1.</source>
             <translation>Selecciona el idioma de visualización para %1.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="443" />
+            <location filename="../pages/SettingsPage.qml" line="442" />
             <source>Help Translate %1!</source>
             <translation>¡Ayuda a traducir %1!</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="444" />
+            <location filename="../pages/SettingsPage.qml" line="443" />
             <source>I need your help to translate %1 to more languages!
 
 If you're interested in translating, reach out to:
@@ -1718,228 +1673,223 @@ O abre un issue en el repositorio de GitHub.
 Solo hablo inglés e italiano.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="471" />
+            <location filename="../pages/SettingsPage.qml" line="470" />
             <source>UI Scale</source>
             <translation>Escala de la interfaz</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="540" />
+            <location filename="../pages/SettingsPage.qml" line="539" />
             <source>Requires restart to apply.</source>
             <translation>Se aplica al reiniciar.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="580" />
+            <location filename="../pages/SettingsPage.qml" line="579" />
             <source>Extreme scale values may cause UI elements to overlap or get cut off.</source>
             <translation>Los valores de escala extremos pueden hacer que los elementos de la interfaz se superpongan o se corten.</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="502" />
-            <location filename="../pages/SettingsPage.qml" line="668" />
+            <location filename="../pages/SettingsPage.qml" line="667" />
             <source>Select the %1 folder from your game installation.</source>
             <translation>Selecciona la carpeta %1 de tu instalación del juego.</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="541" />
-            <location filename="../pages/SettingsPage.qml" line="707" />
+            <location filename="../pages/SettingsPage.qml" line="706" />
             <source>Path to %1 folder...</source>
             <translation>Ruta a la carpeta %1...</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="857" />
+            <location filename="../pages/SettingsPage.qml" line="856" />
             <source>GameBanana Thumbnails</source>
             <translation>Miniaturas de GameBanana</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="865" />
+            <location filename="../pages/SettingsPage.qml" line="864" />
             <source>Load mod thumbnails from GameBanana. Enabling this uses API calls and may lead to temporary rate limits if overused.</source>
             <translation>Carga las miniaturas de los mods desde GameBanana. Activarlo usa llamadas a la API y, si se usa en exceso, puede provocar bloqueos temporales por límite de solicitudes.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1238" />
+            <location filename="../pages/SettingsPage.qml" line="1237" />
             <source>Walk through the main features of %1 with a guided tutorial.</source>
             <translation>Recorre las funciones principales de %1 con un tutorial guiado.</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="698" />
-            <location filename="../pages/SettingsPage.qml" line="1376" />
+            <location filename="../pages/SettingsPage.qml" line="1375" />
             <source>Windows Audio Tools</source>
             <translation>Herramientas de audio de Windows</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="705" />
-            <location filename="../pages/SettingsPage.qml" line="1384" />
+            <location filename="../pages/SettingsPage.qml" line="1383" />
             <source>FFmpeg and vgmstream are required to convert audio files.</source>
             <translation>FFmpeg y vgmstream son necesarios para convertir archivos de audio.</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="808" />
-            <location filename="../pages/SettingsPage.qml" line="1492" />
+            <location filename="../pages/SettingsPage.qml" line="1491" />
             <source>Install Audio Tools</source>
             <translation>Instalar herramientas de audio</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1532" />
+            <location filename="../pages/SettingsPage.qml" line="1531" />
             <source>Updates</source>
             <translation>Actualizaciones</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2206" />
+            <location filename="../pages/SettingsPage.qml" line="2176" />
             <source>For making the first %1 logo design.</source>
             <translation>Por crear el primer diseño del logo de %1.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1552" />
+            <location filename="../pages/SettingsPage.qml" line="1551" />
             <source>Current Version:</source>
             <translation>Versión actual:</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="941" />
+            <location filename="../pages/SettingsPage.qml" line="940" />
             <source>Horizontal Game Swap</source>
             <translation>Selector de juegos horizontal</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="949" />
+            <location filename="../pages/SettingsPage.qml" line="948" />
             <source>Switch games using a horizontal list at the top of %1, similar to XXMI Launcher.</source>
             <translation>Cambia de juego con una lista horizontal en la parte superior de %1, similar a XXMI Launcher.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1316" />
+            <location filename="../pages/SettingsPage.qml" line="1315" />
             <source>Show the HIRC Editor tab in the navigation bar. Lets you inspect and edit Wwise music HIRC sections directly.</source>
             <translation>Muestra la pestaña Editor HIRC en la barra de navegación. Te permite inspeccionar y editar directamente las secciones HIRC de la música de Wwise.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1581" />
+            <location filename="../pages/SettingsPage.qml" line="1580" />
             <source>Check for Updates</source>
             <translation>Buscar actualizaciones</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1646" />
+            <location filename="../pages/SettingsPage.qml" line="1645" />
             <source>Checking...</source>
             <translation>Comprobando...</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1668" />
+            <location filename="../pages/SettingsPage.qml" line="1667" />
             <source>Test Dialog</source>
             <translation>Diálogo de prueba</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1697" />
-            <source>Test Lang Dialog</source>
-            <translation>Diálogo de prueba de idioma</translation>
-        </message>
-        <message>
-            <location filename="../pages/SettingsPage.qml" line="1722" />
+            <location filename="../pages/SettingsPage.qml" line="1692" />
             <source>Check Automatically at Startup</source>
             <translation>Comprobar automáticamente al iniciar</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1729" />
+            <location filename="../pages/SettingsPage.qml" line="1699" />
             <source>Contact GitHub on launch to look for a new version. Turn this off to keep %1 fully offline.</source>
             <translation>Consulta GitHub al iniciar para buscar una nueva versión. Desactívalo para que %1 funcione totalmente sin conexión.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1782" />
+            <location filename="../pages/SettingsPage.qml" line="1752" />
             <source>Version %1 is available!</source>
             <translation>¡La versión %1 está disponible!</translation>
         </message>
         <message>
             <location filename="../dialogs/UpdateDialog.qml" line="181" />
-            <location filename="../pages/SettingsPage.qml" line="1838" />
+            <location filename="../pages/SettingsPage.qml" line="1808" />
             <source>Downloading... %1%</source>
             <translation>Descargando... %1%</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1838" />
+            <location filename="../pages/SettingsPage.qml" line="1808" />
             <source>Download &amp; Install</source>
             <translation>Descargar e instalar</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1838" />
+            <location filename="../pages/SettingsPage.qml" line="1808" />
             <source>Open Download Page</source>
             <translation>Abrir página de descarga</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1876" />
+            <location filename="../pages/SettingsPage.qml" line="1846" />
             <source>Update downloaded! Restart to apply.</source>
             <translation>¡Actualización descargada! Reinicia para aplicarla.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1895" />
+            <location filename="../pages/SettingsPage.qml" line="1865" />
             <source>Restart Now</source>
             <translation>Reiniciar ahora</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1919" />
+            <location filename="../pages/SettingsPage.qml" line="1889" />
             <source>GitHub Token (Dev Mode)</source>
             <translation>Token de GitHub (modo desarrollador)</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1926" />
+            <location filename="../pages/SettingsPage.qml" line="1896" />
             <source>Required for private repos. Leave empty for public repos.</source>
             <translation>Requerido para repositorios privados. Déjalo vacío para repositorios públicos.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2097" />
+            <location filename="../pages/SettingsPage.qml" line="2067" />
             <source>Credits</source>
             <translation>Créditos</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2105" />
+            <location filename="../pages/SettingsPage.qml" line="2075" />
             <source>Some of the awsesome people who made this posible</source>
             <translation>Algunas personas increíbles que hicieron esto posible.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2123" />
+            <location filename="../pages/SettingsPage.qml" line="2093" />
             <source>For making the original audio modding scripts</source>
             <translation>Por crear los scripts originales de modificación de audio</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2144" />
+            <location filename="../pages/SettingsPage.qml" line="2114" />
             <source>For making PCK extraction and packing scripts which have been used as refrence.</source>
             <translation>Por crear los scripts de extracción y empaquetado de PCK que se usaron como referencia.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2186" />
+            <location filename="../pages/SettingsPage.qml" line="2156" />
             <source>For making a free concept ZZZ design which this programs design is based on.</source>
             <translation>Por crear un diseño conceptual gratuito de ZZZ en el que se basa el diseño de este programa.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2227" />
+            <location filename="../pages/SettingsPage.qml" line="2197" />
             <source>Maker of Zenless Tools, for making the Chat generator which assets of it where used.</source>
             <translation>Creador de Zenless Tools, por crear el generador de chats cuyos recursos se usaron.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2237" />
+            <location filename="../pages/SettingsPage.qml" line="2207" />
             <source>Testers</source>
             <translation>Testers</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2256" />
+            <location filename="../pages/SettingsPage.qml" line="2226" />
             <source>For helping me out the most during development.</source>
             <translation>Por ser quien más me ayudó durante el desarrollo.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2277" />
+            <location filename="../pages/SettingsPage.qml" line="2247" />
             <source>For helping me to do some testing and providing feedback.</source>
             <translation>Por ayudarme a hacer algunas pruebas y aportar comentarios.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2298" />
+            <location filename="../pages/SettingsPage.qml" line="2268" />
             <source>For helping me test the linux build.</source>
             <translation>Por ayudarme a probar la versión de Linux.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2308" />
+            <location filename="../pages/SettingsPage.qml" line="2278" />
             <source>Translators</source>
             <translation>Traductores</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2327" />
+            <location filename="../pages/SettingsPage.qml" line="2297" />
             <source>Spanish translation.</source>
             <translation>Traducción al español.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2423" />
+            <location filename="../pages/SettingsPage.qml" line="2393" />
             <source>Save Settings</source>
             <translation>Guardar configuración</translation>
         </message>
@@ -2342,7 +2292,7 @@ propios paquetes de mod %1</translation>
         <message>
             <location filename="../components/UiDisclosure.qml" line="37" />
             <location filename="../pages/HircPropsBox.qml" line="479" />
-            <location filename="../pages/SettingsPage.qml" line="1293" />
+            <location filename="../pages/SettingsPage.qml" line="1292" />
             <source>Advanced</source>
             <translation>Avanzado</translation>
         </message>
@@ -2495,7 +2445,7 @@ propios paquetes de mod %1</translation>
         </message>
         <message>
             <location filename="../pages/HircEditorPage.qml" line="43" />
-            <location filename="../pages/HircSwitchView.qml" line="64" />
+            <location filename="../pages/HircSwitchView.qml" line="69" />
             <source>Paths</source>
             <translation>Rutas</translation>
         </message>
@@ -2556,7 +2506,7 @@ propios paquetes de mod %1</translation>
         </message>
         <message>
             <location filename="../pages/HircExportOverlay.qml" line="41" />
-            <location filename="../pages/HircRuleCard.qml" line="272" />
+            <location filename="../pages/HircRuleCard.qml" line="274" />
             <source>None</source>
             <translation>Ninguno</translation>
         </message>
@@ -2597,78 +2547,78 @@ propios paquetes de mod %1</translation>
         </message>
         <message>
             <location filename="../pages/HircPropsBox.qml" line="47" />
-            <location filename="../pages/HircRuleCard.qml" line="267" />
+            <location filename="../pages/HircRuleCard.qml" line="269" />
             <location filename="../pages/HircTimelineView.qml" line="278" />
             <source>Segment</source>
             <translation>Segmento</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="51" />
+            <location filename="../pages/HircSwitchView.qml" line="56" />
             <source>This switch's decision tree has an unusual shape, so its paths stay as the game has them.</source>
             <translation>El árbol de decisión de este switch tiene una forma inusual, así que sus rutas se quedan como las tiene el juego.</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="59" />
+            <location filename="../pages/HircSwitchView.qml" line="64" />
             <source>How it picks</source>
             <translation>Cómo elige</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="59" />
+            <location filename="../pages/HircSwitchView.qml" line="64" />
             <source>The game sets the value of each group; the switch plays what the path of those values leads to, and the best match when no path has them all. With best match the group higher in the list decides first.</source>
             <translation>El juego fija el valor de cada grupo; el switch reproduce aquello a lo que lleva la ruta de esos valores y, si ninguna ruta los tiene todos, la mejor coincidencia. Con 'Mejor coincidencia' decide primero el grupo que está más arriba en la lista.</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="65" />
+            <location filename="../pages/HircSwitchView.qml" line="70" />
             <source>A value is a name, which becomes its id, or the id itself; %1 stands for any value of its group.</source>
             <translation>Un valor es un nombre, que se convierte en su ID, o el propio ID; '%1' equivale a cualquier valor de su grupo.</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="65" />
+            <location filename="../pages/HircSwitchView.qml" line="70" />
             <source>Anything</source>
             <translation>Cualquiera</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="70" />
+            <location filename="../pages/HircSwitchView.qml" line="75" />
             <source>Children</source>
             <translation>Hijos</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="70" />
+            <location filename="../pages/HircSwitchView.qml" line="75" />
             <source>What the switch can play; open one to edit it.</source>
             <translation>Lo que el switch puede reproducir; abre uno para editarlo.</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="82" />
+            <location filename="../pages/HircSwitchView.qml" line="87" />
             <source>Transition rules</source>
             <translation>Reglas de transición</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="83" />
+            <location filename="../pages/HircSwitchView.qml" line="88" />
             <source>When the values of the groups lead the switch to another child, a rule sets how the playing one leaves and how the next one enters.</source>
             <translation>Cuando los valores de los grupos llevan el switch a otro hijo, una regla define cómo sale el que suena y cómo entra el siguiente.</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="97" />
+            <location filename="../pages/HircSwitchView.qml" line="166" />
             <source>+ Add a rule</source>
             <translation>+ Agregar una regla</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="109" />
+            <location filename="../pages/HircSwitchView.qml" line="178" />
             <source>State groups of your own</source>
             <translation>Tus propios grupos de estados</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="110" />
+            <location filename="../pages/HircSwitchView.qml" line="179" />
             <source>Groups the game doesn't have. Add one to the switch's groups in Paths, set it with a trigger, and Apply adds it to every Init bank. A renamed group keeps its id, and a renamed state takes the one of its new name, with the paths and triggers that use it.</source>
             <translation>Grupos que el juego no tiene. Agrega uno a los grupos del switch en 'Rutas', cambia su estado con un disparador, y 'Aplicar' lo agrega a todos los bancos Init. Un grupo renombrado conserva su ID, y un estado renombrado toma el ID de su nuevo nombre, junto con las rutas y los disparadores que lo usan.</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="115" />
+            <location filename="../pages/HircSwitchView.qml" line="184" />
             <source>Triggers</source>
             <translation>Disparadores</translation>
         </message>
         <message>
-            <location filename="../pages/HircSwitchView.qml" line="116" />
+            <location filename="../pages/HircSwitchView.qml" line="185" />
             <source>When the game posts the event, the state changes too. Write the event as the game names it; one that no bank has is made next to an event that is there. A trigger adds its Set State after what the event already does, in every bank that has the event.</source>
             <translation>Cuando el juego lanza el evento, también cambia el estado. Escribe el evento tal como lo llama el juego; uno que ningún banco tiene se crea junto a un evento que sí está. Un disparador agrega su acción 'Establecer estado' después de lo que el evento ya hace, en cada banco que tiene el evento.</translation>
         </message>
@@ -2972,7 +2922,7 @@ propios paquetes de mod %1</translation>
         </message>
         <message>
             <location filename="../pages/HircPropsBox.qml" line="395" />
-            <location filename="../pages/HircRuleCard.qml" line="259" />
+            <location filename="../pages/HircRuleCard.qml" line="261" />
             <source>Fade-in curve</source>
             <translation>Curva de fundido de entrada</translation>
         </message>
@@ -2999,7 +2949,7 @@ propios paquetes de mod %1</translation>
         </message>
         <message>
             <location filename="../pages/HircPropsBox.qml" line="413" />
-            <location filename="../pages/HircRuleCard.qml" line="235" />
+            <location filename="../pages/HircRuleCard.qml" line="237" />
             <source>Fade-out curve</source>
             <translation>Curva de fundido de salida</translation>
         </message>
@@ -3019,22 +2969,23 @@ propios paquetes de mod %1</translation>
             <translation>Campos</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="14" />
+            <location filename="../pages/HircRuleCard.qml" line="19" />
             <source>Applies when %1 repeats</source>
             <translation>Se aplica cuando %1 se repite</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="27" />
+            <location filename="../pages/HircRuleCard.qml" line="17" />
+            <location filename="../pages/HircSwitchView.qml" line="18" />
             <source>Any segment</source>
             <translation>Cualquier segmento</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="36" />
+            <location filename="../pages/HircRuleCard.qml" line="34" />
             <source>Object %1</source>
             <translation>Objeto %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="23" />
+            <location filename="../pages/HircRuleCard.qml" line="28" />
             <location filename="../pages/HircRuleCard.qml" line="82" />
             <source>Rule %1</source>
             <translation>Regla %1</translation>
@@ -3140,82 +3091,82 @@ propios paquetes de mod %1</translation>
             <translation>Reproducir pre-entrada</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="222" />
+            <location filename="../pages/HircRuleCard.qml" line="224" />
             <source>Leaving</source>
             <translation>Saliente</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="225" />
+            <location filename="../pages/HircRuleCard.qml" line="227" />
             <source>Cue filter</source>
             <translation>Filtro de cue</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="226" />
+            <location filename="../pages/HircRuleCard.qml" line="228" />
             <source>any cue</source>
             <translation>cualquier cue</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="230" />
+            <location filename="../pages/HircRuleCard.qml" line="232" />
             <source>Fade-out offset (ms)</source>
             <translation>Desfase del fundido de salida (ms)</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="240" />
+            <location filename="../pages/HircRuleCard.qml" line="242" />
             <source>Entering</source>
             <translation>Entrante</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="243" />
+            <location filename="../pages/HircRuleCard.qml" line="245" />
             <source>Jump to</source>
             <translation>Saltar a</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="247" />
+            <location filename="../pages/HircRuleCard.qml" line="249" />
             <source>Start of playlist</source>
             <translation>Inicio de la lista de reproducción</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="254" />
+            <location filename="../pages/HircRuleCard.qml" line="256" />
             <source>Fade-in offset (ms)</source>
             <translation>Desfase del fundido de entrada (ms)</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="264" />
+            <location filename="../pages/HircRuleCard.qml" line="266" />
             <source>Transition segment</source>
             <translation>Segmento de transición</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="268" />
+            <location filename="../pages/HircRuleCard.qml" line="270" />
             <source>Optional segment played between the source and the destination. It has its own fades, pre-entry and post-exit, separate from the source and destination ones.</source>
             <translation>Segmento opcional que suena entre el origen y el destino. Tiene sus propios fundidos, pre-entrada y post-salida, distintos de los del origen y el destino.</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="280" />
+            <location filename="../pages/HircRuleCard.qml" line="282" />
             <source>Transition fade-in (ms)</source>
             <translation>Fundido de entrada de transición (ms)</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="286" />
+            <location filename="../pages/HircRuleCard.qml" line="288" />
             <source>Transition fade-out (ms)</source>
             <translation>Fundido de salida de transición (ms)</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="292" />
+            <location filename="../pages/HircRuleCard.qml" line="294" />
             <source>Transition pickup</source>
             <translation>Anacrusa de transición</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="293" />
+            <location filename="../pages/HircRuleCard.qml" line="295" />
             <source>Play its pre-entry</source>
             <translation>Reproducir su pre-entrada</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="298" />
+            <location filename="../pages/HircRuleCard.qml" line="300" />
             <source>Transition tail</source>
             <translation>Cola de transición</translation>
         </message>
         <message>
-            <location filename="../pages/HircRuleCard.qml" line="299" />
+            <location filename="../pages/HircRuleCard.qml" line="301" />
             <source>Play its post-exit</source>
             <translation>Reproducir su post-salida</translation>
         </message>
@@ -3584,17 +3535,17 @@ propios paquetes de mod %1</translation>
             <translation>Volver al valor del juego</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="237" />
+            <location filename="../pages/HircFieldTable.qml" line="350" />
             <source>Open it</source>
             <translation>Abrirlo</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="259" />
+            <location filename="../pages/HircFieldTable.qml" line="372" />
             <source>Remove this row</source>
             <translation>Quitar esta fila</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="268" />
+            <location filename="../pages/HircFieldTable.qml" line="382" />
             <source>None.</source>
             <translation>Sin elementos.</translation>
         </message>
@@ -3818,27 +3769,27 @@ Instala vgmstream-cli y ffmpeg:
             <translation>Audio</translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="78" />
+            <location filename="../../../games/game_registry.py" line="77" />
             <source>SFX/Music</source>
             <translation>SFX/Música</translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="72" />
+            <location filename="../../../games/game_registry.py" line="71" />
             <source>English</source>
             <translation>Inglés</translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="73" />
+            <location filename="../../../games/game_registry.py" line="72" />
             <source>Japanese</source>
             <translation>Japonés</translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="75" />
+            <location filename="../../../games/game_registry.py" line="74" />
             <source>Korean</source>
             <translation>Coreano</translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="76" />
+            <location filename="../../../games/game_registry.py" line="75" />
             <source>Chinese</source>
             <translation>Chino</translation>
         </message>
@@ -3957,27 +3908,27 @@ Wait for the current operation to finish, then try again.</source>
 Espera a que termine la operación actual y vuelve a intentarlo.</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="657" />
+            <location filename="../../application.py" line="665" />
             <source>Select WEM File</source>
             <translation>Seleccionar archivo WEM</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="674" />
+            <location filename="../../application.py" line="682" />
             <source>Select Input Directory</source>
             <translation>Seleccionar directorio de entrada</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="682" />
+            <location filename="../../application.py" line="690" />
             <source>Select Output Directory</source>
             <translation>Seleccionar directorio de salida</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="612" />
+            <location filename="../../application.py" line="620" />
             <source>Work in Progress</source>
             <translation>En desarrollo</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="613" />
+            <location filename="../../application.py" line="621" />
             <source>This feature is not yet implemented.
 
 This will be added in a future update. (i hope)</source>
@@ -3986,122 +3937,122 @@ This will be added in a future update. (i hope)</source>
 Se agregará en una próxima actualización (o eso espero).</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="660" />
+            <location filename="../../application.py" line="668" />
             <source>Select Audio File</source>
             <translation>Seleccionar archivo de audio</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="663" />
+            <location filename="../../application.py" line="671" />
             <source>Select WAV File</source>
             <translation>Seleccionar archivo WAV</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="237" />
+            <location filename="../../application.py" line="246" />
             <source>Something went wrong; the details are in the log.</source>
             <translation>Algo salió mal; los detalles están en el registro.</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="656" />
+            <location filename="../../application.py" line="664" />
             <source>WEM Files (%1);;All Files (*)</source>
             <translation>Archivos WEM (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="659" />
+            <location filename="../../application.py" line="667" />
             <source>Audio Files (%1);;All Files (*)</source>
             <translation>Archivos de audio (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="662" />
+            <location filename="../../application.py" line="670" />
             <source>WAV Files (%1);;All Files (*)</source>
             <translation>Archivos WAV (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1329" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1328" />
             <source>Stopped</source>
             <translation>Detenido</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1350" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1349" />
             <source>playing</source>
             <translation>en curso</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1351" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1350" />
             <source>paused</source>
             <translation>en pausa</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1352" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1351" />
             <source>stopped</source>
             <translation>detenida</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1373" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1372" />
             <source>Playback Error</source>
             <translation>Error de reproducción</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1759" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1758" />
             <source>Ready</source>
             <translation>Listo</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1772" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1771" />
             <source>Select Custom Audio</source>
             <translation>Seleccionar audio personalizado</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1783" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1782" />
             <source>Converting audio...</source>
             <translation>Convirtiendo audio...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1784" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1783" />
             <source>Processing your custom audio...</source>
             <translation>Procesando tu audio personalizado...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1819" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1818" />
             <source>Export as WAV</source>
             <translation>Exportar como WAV</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2109" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2108" />
             <source>Select Thumbnail Image</source>
             <translation>Seleccionar imagen de miniatura</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2129" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2128" />
             <source>Save Mod Package</source>
             <translation>Guardar paquete de mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2457" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2456" />
             <source>Select Audio Recording</source>
             <translation>Seleccionar grabación de audio</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2467" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2466" />
             <source>Preparing audio fingerprint...</source>
             <translation>Preparando huella de audio...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2478" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2477" />
             <source>Match cancelled</source>
             <translation>Búsqueda de coincidencias cancelada</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2858" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2857" />
             <source>No matches found</source>
             <translation>No se encontraron coincidencias</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2878" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2877" />
             <source>Match Error</source>
             <translation>Error en la búsqueda de coincidencias</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3501" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3500" />
             <source>Downloading official tag database...</source>
             <translation>Descargando la base de datos oficial de etiquetas...</translation>
         </message>
@@ -4111,107 +4062,107 @@ Se agregará en una próxima actualización (o eso espero).</translation>
             <translation>Preparando reemplazo...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="776" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="775" />
             <source>No PCK files found</source>
             <translation>No se encontraron archivos PCK</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1256" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1255" />
             <source>Loading audio...</source>
             <translation>Cargando audio...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1550" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1549" />
             <source>Invalid loop duration format. Use mm:ss.SSS.</source>
             <translation>Formato de duración del bucle no válido. Usa mm:ss.SSS.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1643" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1642" />
             <source>Index still building... Please wait</source>
             <translation>El índice aún se está creando... Por favor, espera</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1768" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1767" />
             <source>Error</source>
             <translation>Error</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1768" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1767" />
             <source>Could not find item data</source>
             <translation>No se encontraron los datos del elemento</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1803" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1802" />
             <source>Error: Failed to stage replacement</source>
             <translation>Error: no se pudo preparar el reemplazo</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1828" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1827" />
             <source>Exporting audio...</source>
             <translation>Exportando audio...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1872" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1871" />
             <source>Creating silent audio replacement...</source>
             <translation>Creando un reemplazo de audio silencioso...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1897" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1896" />
             <source>Converting silent audio to WEM...</source>
             <translation>Convirtiendo el audio silencioso a WEM...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2100" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2099" />
             <source>No audio replacements found. Replace some audio files first.</source>
             <translation>No se encontraron reemplazos de audio. Primero reemplaza algunos archivos de audio.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2121" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2120" />
             <source>No audio replacements found.</source>
             <translation>No hay reemplazos de audio.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2249" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2248" />
             <source>Playing replacement audio</source>
             <translation>Reproduciendo audio de reemplazo</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2287" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2286" />
             <source>Cannot navigate: no game directory selected</source>
             <translation>No se puede navegar: no se ha seleccionado ningún directorio del juego</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2417" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2416" />
             <source>No tagging context available</source>
             <translation>No hay contexto de etiquetado disponible</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2445" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2444" />
             <source>No Directory</source>
             <translation>No hay directorio</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2445" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2444" />
             <source>Please select a game directory first.</source>
             <translation>Por favor, selecciona primero un directorio del juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2449" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2448" />
             <source>Not Ready</source>
             <translation>No está listo</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2449" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2448" />
             <source>The file index is still building. Please wait.</source>
             <translation>El índice de archivos aún se está creando. Espera, por favor.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2453" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2452" />
             <source>A match is already in progress</source>
             <translation>Ya hay una búsqueda de coincidencias en curso</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3532" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3531" />
             <source>No downloaded database available</source>
             <translation>No hay ninguna base de datos descargada disponible</translation>
         </message>
@@ -4221,97 +4172,97 @@ Se agregará en una próxima actualización (o eso espero).</translation>
             <translation>El archivo descargado no es un JSON válido</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="834" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="833" />
             <source>Found %1 PCK files - building index...</source>
             <translation>Se encontraron %1 archivos PCK - construyendo índice...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="873" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="872" />
             <source>Indexing %1...</source>
             <translation>Indexando %1...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1336" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1335" />
             <source>Preview Error</source>
             <translation>Error de vista previa</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1354" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1353" />
             <source>Playback: %1</source>
             <translation>Reproducción: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1856" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1855" />
             <source>Export failed</source>
             <translation>Exportación fallida</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1857" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1856" />
             <source>Export Error</source>
             <translation>Error de exportación</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1914" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1913" />
             <source>Error: Failed to mute audio</source>
             <translation>Error: no se pudo silenciar el audio</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1950" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1949" />
             <source>WEM (in BNK)</source>
             <translation>WEM (en BNK)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2006" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2005" />
             <source>Showing %1 replacement(s)</source>
             <translation>Mostrando %1 reemplazo(s)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2049" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2048" />
             <source>No changes to apply.</source>
             <translation>No hay cambios para aplicar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2088" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2087" />
             <source>Changes removed from the game.</source>
             <translation>Los cambios se quitaron del juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2157" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2156" />
             <source>Creating mod package...</source>
             <translation>Creando un paquete de mod...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2350" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2349" />
             <source>All changes reset</source>
             <translation>Todos los cambios se restablecieron</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2534" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2533" />
             <source>%1 and %2 not found. Install audio tools from Settings first.</source>
             <translation>No se encontraron %1 ni %2. Primero instala las herramientas de audio desde Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2536" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2535" />
             <source>%1 not found. Install audio tools from Settings first.</source>
             <translation>No se encontró %1. Primero instala las herramientas de audio desde Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2552" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2551" />
             <source>Analyzing recording...</source>
             <translation>Analizando la grabación...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2893" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2892" />
             <source>Select %1 Mod to Import for Editing</source>
             <translation>Seleccionar mod %1 para importar y editar</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3351" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3350" />
             <source>Index ready - %1 unique file IDs</source>
             <translation>Índice listo: %1 ID de archivo únicos</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3527" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3526" />
             <source>Tag database download failed: %1</source>
             <translation>Error al descargar la base de datos de etiquetas: %1</translation>
         </message>
@@ -4321,168 +4272,168 @@ Se agregará en una próxima actualización (o eso espero).</translation>
             <translation>No se encontró la base de datos oficial de etiquetas en GitHub</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="574" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="573" />
             <source>Could not find a supported *_Data folder. Supported folders: %1</source>
             <translation>No se encontró ninguna carpeta *_Data compatible. Carpetas compatibles: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1268" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1267" />
             <source>Playing: %1.wem</source>
             <translation>Reproduciendo: %1.wem</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1270" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1269" />
             <source>Playing %1.wem</source>
             <translation>Reproduciendo %1.wem</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1289" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1288" />
             <source>Extracting BNK from PCK...</source>
             <translation>Extrayendo BNK del PCK...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1311" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1310" />
             <source>Playing %1.wem from BNK</source>
             <translation>Reproduciendo %1.wem del BNK</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1385" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1384" />
             <source>Merge mode enabled</source>
             <translation>Modo de fusión activado</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1385" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1384" />
             <source>Merge mode disabled</source>
             <translation>Modo de fusión desactivado</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1397" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1396" />
             <source>Hide useless PCK enabled</source>
             <translation>Ocultar PCK no usados: activado</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1397" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1396" />
             <source>Hide useless PCK disabled</source>
             <translation>Ocultar PCK no usados: desactivado</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1409" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1408" />
             <source>Hide empty BNK enabled</source>
             <translation>Ocultar BNK vacíos: activado</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1409" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1408" />
             <source>Hide empty BNK disabled</source>
             <translation>Ocultar BNK vacíos: desactivado</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1702" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1701" />
             <source>No files found matching '%1'</source>
             <translation>No se encontraron archivos que coincidan con '%1'</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1710" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1709" />
             <source>Cannot navigate to file %1</source>
             <translation>No se pudo navegar al archivo %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1806" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1805" />
             <source>Failed to stage replacement:
 %1</source>
             <translation>Error al preparar reemplazo:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1820" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1819" />
             <source>WAV Files (%1)</source>
             <translation>Archivos WAV (%1)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1853" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1852" />
             <source>Exported to %1</source>
             <translation>Exportado a %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2019" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2018" />
             <source>Warning: %1 not found, skipping</source>
             <translation>Advertencia: no se encontró %1, se omite</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2072" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2071" />
             <source>Failed to apply changes</source>
             <translation>Error al aplicar cambios</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2090" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2089" />
             <source>Failed to remove changes from the game</source>
             <translation>No se pudieron quitar los cambios del juego</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2091" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2090" />
             <source>Failed to remove changes from the game:
 %1</source>
             <translation>No se pudieron quitar los cambios del juego:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2110" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2109" />
             <source>Images (%1);;All Files (*)</source>
             <translation>Imágenes (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2219" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2218" />
             <source>All changes have been removed</source>
             <translation>Se borraron todos los cambios</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2237" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2236" />
             <source>Replacement audio file not found: %1</source>
             <translation>No se encontró el archivo de audio de reemplazo: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2247" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2246" />
             <source>Playing: %1</source>
             <translation>Reproduciendo: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2327" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2326" />
             <source>Could not find PCK file: %1</source>
             <translation>No se encontró el archivo PCK: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2428" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2427" />
             <source>Tagged sound: %1</source>
             <translation>Sonido etiquetado: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2560" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2559" />
             <source>Failed to process the selected audio file.</source>
             <translation>No se pudo procesar el archivo de audio seleccionado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2583" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2582" />
             <source>No audio directory loaded.</source>
             <translation>No hay directorio de audio cargado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2718" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2717" />
             <source>No audio files found in the current directory.</source>
             <translation>No se encontraron archivos de audio en el directorio actual.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2925" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2924" />
             <source>Wrong mod type</source>
             <translation>Tipo de mod incorrecto</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2926" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2925" />
             <source>This mod contains HIRC edits.
 Import it from the HIRC Editor instead.</source>
             <translation>Este mod contiene ediciones HIRC.
 Impórtalo desde el Editor HIRC.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3519" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3518" />
             <source>Official tag database downloaded (%1 entries)</source>
             <translation>Base de datos oficial de etiquetas descargada (%1 entradas)</translation>
         </message>
@@ -4502,108 +4453,108 @@ Impórtalo desde el Editor HIRC.</translation>
             <translation>Error al descargar: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1754" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1753" />
             <source>Navigated to file %1 in %2</source>
             <translation>Archivo %1 localizado en %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1915" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1914" />
             <source>Failed to mute audio:
 %1</source>
             <translation>Error al silenciar audio:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2068" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2067" />
             <source>Applying %1 change(s)...</source>
             <translation>Aplicando %1 cambio(s)...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2070" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2069" />
             <source>Successfully applied %1 change(s)!</source>
             <translation>¡Se aplicaron %1 cambio(s) correctamente!</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2170" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2169" />
             <source>Mod package created: %1</source>
             <translation>Paquete de mod creado: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2209" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2208" />
             <source>Removed replacement and deleted imported mod file</source>
             <translation>Se borró el reemplazo y se eliminó el archivo de mod importado</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2224" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2223" />
             <source>Could not find replacement for file %1</source>
             <translation>No se pudo encontrar el reemplazo para el archivo %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2227" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2226" />
             <source>Failed to remove change: %1</source>
             <translation>Error al borrar el cambio: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2411" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2410" />
             <source>Failed to load sound info:
 %1</source>
             <translation>Error al cargar la información del sonido:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2439" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2438" />
             <source>Failed to save tag:
 %1</source>
             <translation>Error al guardar etiqueta:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2620" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2619" />
             <source>Scanning %1 PCK files for sounds...</source>
             <translation>Escaneando %1 archivos PCK en busca de sonidos...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2753" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2752" />
             <source>Matching against %1 sounds...</source>
             <translation>Comparando con %1 sonidos...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2855" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2854" />
             <source>Found %1 match(es) -- best score: %2%</source>
             <translation>Se encontraron %1 coincidencia(s) -- mejor puntuación: %2%</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2916" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2915" />
             <source>Importing %1 mod for editing...</source>
             <translation>Importando mod %1 para editar...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3038" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3037" />
             <source>Mod Imported for Editing</source>
             <translation>Mod importado para editar</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3341" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3340" />
             <source>Indexing... %1/%2 PCK files</source>
             <translation>Indexando... %1/%2 archivos PCK</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3522" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3521" />
             <source>Failed to read downloaded database: %1</source>
             <translation>Error al leer la base de datos de etiquetas descargada: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3539" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3538" />
             <source>Merged tag database -- %1 entries imported</source>
             <translation>Base de datos de etiquetas fusionada -- %1 entradas importadas</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3541" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3540" />
             <source>Replaced tag database -- %1 entries imported</source>
             <translation>Base de datos de etiquetas reemplazada -- %1 entradas importadas</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3556" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3555" />
             <source>Failed to apply tag database: %1</source>
             <translation>Error al aplicar la base de datos de etiquetas: %1</translation>
         </message>
@@ -4613,91 +4564,91 @@ Impórtalo desde el Editor HIRC.</translation>
             <translation>Reemplazo preparado: %1 (ID: %2) - Haz clic en 'Aplicar cambios' para activar</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="998" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="997" />
             <source>Loaded %1 files from %2</source>
             <translation>Se cargaron %1 archivos de %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1308" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1307" />
             <source>Playing: %1.wem (from BNK %2)</source>
             <translation>Reproduciendo: %1.wem (del BNK %2)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1500" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1499" />
             <source>Loop point mode updated for %1 (%2).</source>
             <translation>Modo del punto de bucle actualizado para %1 (%2).</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1568" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1567" />
             <source>Loop point manual duration updated for %1 (%2).</source>
             <translation>Duración manual del punto de bucle actualizada para %1 (%2).</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1699" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1698" />
             <source>Found %1 match(es) for '%2'</source>
             <translation>Se encontraron %1 coincidencia(s) para '%2'</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1910" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1909" />
             <source>Audio muted: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation>Audio silenciado: %1 (ID: %2) - Haz clic en 'Aplicar cambios' para activar</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2073" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2072" />
             <source>Failed to apply changes:
 %1</source>
             <translation>Error al aplicar cambios:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2130" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2129" />
             <source>%1 Mod Packages (*%2);;All Files (*)</source>
             <translation>Paquetes de mod %1 (*%2);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2172" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2171" />
             <source>Failed to create mod package:
 %1</source>
             <translation>Error al crear paquete de mod:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2213" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2212" />
             <source>Removed replacement for file %1</source>
             <translation>Se borró el reemplazo del archivo %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2352" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2351" />
             <source>Failed to reset: %1</source>
             <translation>Error al restablecer: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2723" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2722" />
             <source>Indexed %1 new sounds (%2 skipped)</source>
             <translation>Se indexaron %1 sonidos nuevos (%2 omitidos)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2827" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2826" />
             <source>Matching failed: %1</source>
             <translation>Error en la búsqueda de coincidencias: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3059" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3058" />
             <source>Failed to import %1</source>
             <translation>Error al importar %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1004" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1003" />
             <source>Error loading %1: %2</source>
             <translation>Error al cargar %1: %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1218" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1217" />
             <source>Error loading BNK %1: %2</source>
             <translation>Error al cargar BNK %1: %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1662" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1661" />
             <source>File %1</source>
             <translation>Archivo %1</translation>
         </message>
@@ -4707,17 +4658,17 @@ Impórtalo desde el Editor HIRC.</translation>
             <translation>Error HTTP: %1 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1626" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1625" />
             <source>Volume updated to %3 dB for %1 (%2).</source>
             <translation>Volumen actualizado a %3 dB para %1 (%2).</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2211" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2210" />
             <source>Removed replacement (but couldn't delete file: %1)</source>
             <translation>Reemplazo borrado (pero no se pudo eliminar el archivo: %1)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3062" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3061" />
             <source>Failed to import %1 mod for editing:
 
 %2</source>
@@ -4726,12 +4677,12 @@ Impórtalo desde el Editor HIRC.</translation>
 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3033" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3032" />
             <source>Imported '%1' - %2 replacement(s) loaded. You can now view, edit, or add more replacements.</source>
             <translation>Importado '%1' - %2 reemplazo(s) cargado(s). Puedes ver, editar o agregar más reemplazos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3039" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3038" />
             <source>Successfully imported:
 
 Name: %1
@@ -4955,297 +4906,297 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
 Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="352" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="359" />
             <source>Scanning the game's music banks…</source>
             <translation>Escaneando los bancos de música del juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="398" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="405" />
             <source>Loaded %1 playlists in %2 banks.</source>
             <translation>Se cargaron %1 listas de reproducción en %2 bancos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1097" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1070" />
             <source>%1 could not be converted to WEM: %2</source>
             <translation>No se pudo convertir %1 a WEM: %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1166" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1139" />
             <source>Change reverted.</source>
             <translation>Cambio revertido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="405" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="412" />
             <source>The music scan failed: %1</source>
             <translation>Error al escanear la música: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="894" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="867" />
             <source>Reverted to the game's values.</source>
             <translation>Se revirtió a los valores del juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="996" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="969" />
             <source>Replace audio</source>
             <translation>Reemplazar audio</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1416" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1389" />
             <source>Applying the draft to the game…</source>
             <translation>Aplicando el borrador al juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1417" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1390" />
             <source>Apply failed; nothing in the draft was lost. See the log for details.</source>
             <translation>Error al aplicar; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1422" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1395" />
             <source>Removing the changes from the game…</source>
             <translation>Quitando los cambios del juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1423" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1396" />
             <source>Remove from Game failed; nothing in the draft was lost. See the log for details.</source>
             <translation>Error al quitar los cambios del juego; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1478" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1451" />
             <source>Import Mod for Editing</source>
             <translation>Importar mod para editar</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1595" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1567" />
             <source>&lt;b&gt;Paused.&lt;/b&gt; Press Play to go on.</source>
             <translation>&lt;b&gt;En pausa.&lt;/b&gt; Pulsa 'Reproducir' para continuar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1597" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1569" />
             <source>&lt;b&gt;Stopped.&lt;/b&gt;</source>
             <translation>&lt;b&gt;Detenido.&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1599" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1571" />
             <source> · pre-entry</source>
             <translation> · pre-entrada</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1606" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1578" />
             <source> · next pass already sounding (pre-entry)</source>
             <translation> · la siguiente pasada ya suena (pre-entrada)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1608" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1580" />
             <source> · previous pass still sounding (post-exit)</source>
             <translation> · la pasada anterior aún suena (post-salida)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1610" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1582" />
             <source> · loading audio…</source>
             <translation> · cargando audio…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="67" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="68" />
             <source>Applied in part.</source>
             <translation>Aplicado en parte.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="67" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="68" />
             <source>Apply failed.</source>
             <translation>Error al aplicar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="69" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="70" />
             <source>Applied to the game.</source>
             <translation>Aplicado al juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="73" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="74" />
             <source>1 bank rewritten.</source>
             <translation>1 banco reescrito.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="73" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="74" />
             <source>%1 banks rewritten.</source>
             <translation>%1 bancos reescritos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="75" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="76" />
             <source>1 WEM added.</source>
             <translation>1 WEM agregado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="75" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="76" />
             <source>%1 WEMs added.</source>
             <translation>%1 WEM agregados.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="77" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="78" />
             <source>1 pck could not be written: %1. The log has the reason.</source>
             <translation>No se pudo escribir 1 pck: %1. El motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="78" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="79" />
             <source>%1 pcks could not be written: %2. The log has the reason.</source>
             <translation>No se pudieron escribir %1 pcks: %2. El motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="80" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="81" />
             <source>1 bank of the draft is not in the game right now.</source>
             <translation>1 banco del borrador ahora no está en el juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="81" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="82" />
             <source>%1 banks of the draft are not in the game right now.</source>
             <translation>%1 bancos del borrador ahora no están en el juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="83" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="84" />
             <source>1 trigger was left out, since no bank has its event.</source>
             <translation>Se omitió 1 disparador, porque ningún banco tiene su evento.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="84" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="85" />
             <source>%1 triggers were left out, since no bank has their events.</source>
             <translation>Se omitieron %1 disparadores, porque ningún banco tiene sus eventos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="576" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="549" />
             <source>WEM %1 could not be decoded, so it plays as silence; the log has the reason.</source>
             <translation>No se pudo decodificar el WEM %1, así que suena como silencio; el motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="713" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="686" />
             <source>States and triggers changed.</source>
             <translation>Se cambiaron los estados y los disparadores.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="996" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="969" />
             <source>Audio files (%1);;All files (*)</source>
             <translation>Archivos de audio (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1093" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1066" />
             <source>Converting %1 to WEM…</source>
             <translation>Convirtiendo %1 a WEM…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1372" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1345" />
             <source>The game's audio folders are not set. Set the game folder in Settings.</source>
             <translation>Las carpetas de audio del juego no están configuradas. Elige la carpeta del juego en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1442" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1415" />
             <source>A staged WEM is missing on disk: %1</source>
             <translation>Falta en el disco un WEM preparado: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1492" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1465" />
             <source>This is an audio-replacement mod, not a HIRC edit: import it from the Browser.</source>
             <translation>Este es un mod de reemplazo de audio, no una edición HIRC: impórtalo desde el Navegador.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1599" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1571" />
             <source> · post-exit</source>
             <translation> · post-salida</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1600" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1572" />
             <source>&lt;b&gt;Playing the loop seam&lt;/b&gt;</source>
             <translation>&lt;b&gt;Reproduciendo la unión del bucle&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1600" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1572" />
             <source>&lt;b&gt;Playing&lt;/b&gt;</source>
             <translation>&lt;b&gt;Reproduciendo&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1601" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1573" />
             <source>transition segment %1</source>
             <translation>segmento de transición %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1601" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1573" />
             <source>segment %1</source>
             <translation>segmento %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1603" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1575" />
             <source>pass %1</source>
             <translation>pasada %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="71" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="72" />
             <source>Nothing was applied.</source>
             <translation>No se aplicó nada.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="71" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="72" />
             <source>The game already had every change of the draft.</source>
             <translation>El juego ya tenía todos los cambios del borrador.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="129" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="136" />
             <source>The converted WEM couldn't be decoded.</source>
             <translation>No se pudo decodificar el WEM convertido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="716" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="689" />
             <source>%1 changed.</source>
             <translation>Se modificó %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1007" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="980" />
             <source>Replaced with %1</source>
             <translation>Reemplazado por %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1081" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1054" />
             <source>Added %1 as WEM %2</source>
             <translation>%1 agregado como WEM %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1404" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1377" />
             <source>Nothing staged to apply.</source>
             <translation>No hay nada preparado para aplicar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1468" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1441" />
             <source>Export failed. See the log for details.</source>
             <translation>Error al exportar. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1489" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1462" />
             <source>Not a valid mod package: %1</source>
             <translation>No es un paquete de mod válido: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1692" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1664" />
             <source>This playlist has nothing to play.</source>
             <translation>Esta lista de reproducción no tiene nada que reproducir.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="641" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="614" />
             <source>Object %1 is not in this bank.</source>
             <translation>El objeto %1 no está en este banco.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="704" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="677" />
             <source>That value can't be set here.</source>
             <translation>Ese valor no se puede poner aquí.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1518" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1502" />
             <source>Import failed. See the log for details.</source>
             <translation>Error al importar. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1543" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1515" />
             <source>Imported '%1' for editing, with 1 change.</source>
             <translation>Se importó '%1' para editar, con 1 cambio.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1544" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1516" />
             <source>Imported '%1' for editing, with %2 changes.</source>
             <translation>Se importó '%1' para editar, con %2 cambios.</translation>
         </message>
@@ -6030,17 +5981,17 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>%1 de sus %2 hijos</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="629" />
+            <location filename="../../bridges/hirc_editor_session.py" line="637" />
             <source>Each pass picks one of the %1 subtracks. Replace every one of them, or the original still plays on some passes.</source>
             <translation>Cada pasada elige una de las %1 subpistas. Reemplázalas todas, o el original seguirá sonando en algunas pasadas.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1197" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1205" />
             <source>Subtrack %1 added to track %2 with WEM %3%4.</source>
             <translation>Subpista %1 agregada a la pista %2 con el WEM %3%4.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1358" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1366" />
             <source>Draft cleared.</source>
             <translation>Borrador vaciado.</translation>
         </message>
@@ -6055,672 +6006,672 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>%1 hijos</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="292" />
+            <location filename="../../bridges/hirc_editor_session.py" line="300" />
             <source>Undone.</source>
             <translation>Deshecho.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="295" />
+            <location filename="../../bridges/hirc_editor_session.py" line="303" />
             <source>Redone.</source>
             <translation>Rehecho.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="454" />
+            <location filename="../../bridges/hirc_editor_session.py" line="462" />
             <source>new</source>
             <translation>nuevo</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="467" />
+            <location filename="../../bridges/hirc_editor_session.py" line="475" />
             <source>was %1</source>
             <translation>antes: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="624" />
+            <location filename="../../bridges/hirc_editor_session.py" line="632" />
             <source>A track can hold alternative versions of itself, its subtracks: add one from the track menu (…). With Random step or Sequence step each pass plays one of them.</source>
             <translation>Una pista puede contener versiones alternativas de sí misma, sus subpistas: agrega una desde el menú de la pista (…). Con Aleatorio por pasos o Secuencia por pasos, cada pasada reproduce una de ellas.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="626" />
+            <location filename="../../bridges/hirc_editor_session.py" line="634" />
             <source>Normal is meant for one subtrack, so this page plays only the first. Random step or Sequence step alternate them.</source>
             <translation>Normal está pensado para una sola subpista, así que esta página solo reproduce la primera. Aleatorio por pasos o Secuencia por pasos las alternan.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="628" />
+            <location filename="../../bridges/hirc_editor_session.py" line="636" />
             <source>A game state picks one of the %1 subtracks. Replace every one of them, or the original still plays on some passes.</source>
             <translation>Un estado del juego elige una de las %1 subpistas. Reemplázalas todas, o el original seguirá sonando en algunas pasadas.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="665" />
+            <location filename="../../bridges/hirc_editor_session.py" line="673" />
             <source>Group set to %1.</source>
             <translation>Grupo cambiado a %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="672" />
+            <location filename="../../bridges/hirc_editor_session.py" line="680" />
             <source>Chance changed.</source>
             <translation>Se cambió la probabilidad.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="679" />
+            <location filename="../../bridges/hirc_editor_session.py" line="687" />
             <source>Avoid-repeat count changed.</source>
             <translation>Se cambió el número de repeticiones a evitar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="768" />
+            <location filename="../../bridges/hirc_editor_session.py" line="776" />
             <source>Added segment %1.</source>
             <translation>Se agregó el segmento %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="780" />
+            <location filename="../../bridges/hirc_editor_session.py" line="788" />
             <source>Added an empty group.</source>
             <translation>Se agregó un grupo vacío.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="820" />
+            <location filename="../../bridges/hirc_editor_session.py" line="828" />
             <source>Item %1: %2 set.</source>
             <translation>Elemento %1: se estableció '%2'.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="902" />
+            <location filename="../../bridges/hirc_editor_session.py" line="910" />
             <source>Rule %1: %2 changed.</source>
             <translation>Regla %1: se cambió '%2'.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="924" />
+            <location filename="../../bridges/hirc_editor_session.py" line="932" />
             <source>Rule added.</source>
             <translation>Regla agregada.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="977" />
+            <location filename="../../bridges/hirc_editor_session.py" line="985" />
             <source>%1 set.</source>
             <translation>Se estableció '%1'.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1015" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1023" />
             <source>Entry %1 and Exit %2 set from the selection.</source>
             <translation>Entrada %1 y Salida %2 fijadas a partir de la selección.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1035" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1043" />
             <source>Custom cue added at %1.</source>
             <translation>Cue personalizado agregado en %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1060" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1068" />
             <source>Cue %1 renamed to %2; a transition rule still filters on %1.</source>
             <translation>Cue %1 renombrado a %2; una regla de transición todavía filtra por %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1061" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1069" />
             <source>Cue %1 renamed to %2.</source>
             <translation>Cue %1 renombrado a %2.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1076" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1084" />
             <source>Cue %1 removed.</source>
             <translation>Se quitó el cue %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1089" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1097" />
             <source> (a Volume property is inserted on apply)</source>
             <translation> (se inserta una propiedad de volumen al aplicar)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1091" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1099" />
             <source>Track %1 volume %2%3.</source>
             <translation>Volumen de la pista %1: %2%3.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1097" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1105" />
             <source>Track %1 is now %2.</source>
             <translation>La pista %1 ahora es de tipo %2.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1113" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1121" />
             <source>Track %1: source %2 set to WEM %3.</source>
             <translation>Pista %1: fuente %2 cambiada al WEM %3.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1160" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1168" />
             <source>Clip %1 of track %2 now plays WEM %3.</source>
             <translation>El clip %1 de la pista %2 ahora reproduce el WEM %3.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1172" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1180" />
             <source>Clip %1 of track %2: source id %3.</source>
             <translation>Clip %1 de la pista %2: ID de fuente %3.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1236" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1244" />
             <source>Subtrack %1 removed from track %2.</source>
             <translation>Subpista %1 quitada de la pista %2.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1268" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1276" />
             <source>Segment %1 is back to the game's audio, timing and cues; Undo brings the edits back.</source>
             <translation>El segmento %1 volvió al audio, los tiempos y los cues del juego; 'Deshacer' recupera las ediciones.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1273" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1281" />
             <source>Volume reset.</source>
             <translation>Volumen restablecido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1388" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1398" />
             <source>Free id.</source>
             <translation>ID libre.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1399" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1409" />
             <source>Added WEM %1 to %2.</source>
             <translation>WEM %1 agregado a %2.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1437" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1447" />
             <source> The clips after it moved with the chain.</source>
             <translation> Los clips posteriores se movieron con la cadena.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1437" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1447" />
             <source> Exit moves only when the segment ended with this clip.</source>
             <translation> La Salida solo se mueve si el segmento terminaba con este clip.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1438" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1448" />
             <source>Staged %1 as WEM %2 on track %3 (%4).</source>
             <translation>%1 preparado como WEM %2 en la pista %3 (%4).</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1692" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1698" />
             <source>Keep playing on a change: %1.</source>
             <translation>Seguir sonando al cambiar: %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1706" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1712" />
             <source>Path removed.</source>
             <translation>Ruta quitada.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1739" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1745" />
             <source>Group added; every path takes any of its values.</source>
             <translation>Grupo agregado; todas las rutas aceptan cualquiera de sus valores.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1803" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1809" />
             <source>Curve of clip %1 changed.</source>
             <translation>Se cambió la curva del clip %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1817" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1823" />
             <source>Curve added to clip %1.</source>
             <translation>Curva agregada al clip %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="464" />
+            <location filename="../../bridges/hirc_editor_session.py" line="472" />
             <source>options</source>
             <translation>opciones</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="466" />
+            <location filename="../../bridges/hirc_editor_session.py" line="474" />
             <source>moved</source>
             <translation>movido</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="643" />
+            <location filename="../../bridges/hirc_editor_session.py" line="651" />
             <source>Loop count %1.</source>
             <translation>Número de repeticiones: %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="653" />
+            <location filename="../../bridges/hirc_editor_session.py" line="661" />
             <source>Plays once now.</source>
             <translation>Ahora se reproduce una vez.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="653" />
+            <location filename="../../bridges/hirc_editor_session.py" line="661" />
             <source>Loops forever now.</source>
             <translation>Ahora se repite en bucle sin fin.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="685" />
+            <location filename="../../bridges/hirc_editor_session.py" line="693" />
             <source>Shuffle on.</source>
             <translation>Orden aleatorio activado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="685" />
+            <location filename="../../bridges/hirc_editor_session.py" line="693" />
             <source>Shuffle off.</source>
             <translation>Orden aleatorio desactivado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="696" />
+            <location filename="../../bridges/hirc_editor_session.py" line="704" />
             <source>Move up</source>
             <translation>Subir</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="697" />
+            <location filename="../../bridges/hirc_editor_session.py" line="705" />
             <source>Move down</source>
             <translation>Bajar</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="698" />
+            <location filename="../../bridges/hirc_editor_session.py" line="706" />
             <source>Duplicate</source>
             <translation>Duplicar</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="699" />
+            <location filename="../../bridges/hirc_editor_session.py" line="707" />
             <source>Wrap in a new group</source>
             <translation>Envolver en un grupo nuevo</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="740" />
+            <location filename="../../bridges/hirc_editor_session.py" line="748" />
             <source>Moved up.</source>
             <translation>Movido hacia arriba.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="742" />
+            <location filename="../../bridges/hirc_editor_session.py" line="750" />
             <source>Moved down.</source>
             <translation>Movido hacia abajo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="744" />
+            <location filename="../../bridges/hirc_editor_session.py" line="752" />
             <source>Duplicated.</source>
             <translation>Duplicado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="746" />
+            <location filename="../../bridges/hirc_editor_session.py" line="754" />
             <source>Wrapped in a new group.</source>
             <translation>Envuelto en un grupo nuevo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="748" />
+            <location filename="../../bridges/hirc_editor_session.py" line="756" />
             <source>Ungrouped.</source>
             <translation>Desagrupado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="750" />
+            <location filename="../../bridges/hirc_editor_session.py" line="758" />
             <source>Removed.</source>
             <translation>Quitado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="803" />
+            <location filename="../../bridges/hirc_editor_session.py" line="811" />
             <source>Moved into group %1.</source>
             <translation>Movido al grupo %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="803" />
+            <location filename="../../bridges/hirc_editor_session.py" line="811" />
             <source>Moved.</source>
             <translation>Movido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="911" />
+            <location filename="../../bridges/hirc_editor_session.py" line="919" />
             <source>Rule removed.</source>
             <translation>Regla quitada.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="913" />
+            <location filename="../../bridges/hirc_editor_session.py" line="921" />
             <source>Rule moved up.</source>
             <translation>Regla movida hacia arriba.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="915" />
+            <location filename="../../bridges/hirc_editor_session.py" line="923" />
             <source>Rule moved down.</source>
             <translation>Regla movida hacia abajo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="962" />
+            <location filename="../../bridges/hirc_editor_session.py" line="970" />
             <source>Tempo of segment %1 changed.</source>
             <translation>Se cambió el tempo del segmento %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="997" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1005" />
             <source>Custom cue %1 moved to %2.</source>
             <translation>Cue personalizado %1 movido a %2.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1002" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1010" />
             <source>Entry moved to %1.</source>
             <translation>Entrada movida a %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1002" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1010" />
             <source>Exit moved to %1.</source>
             <translation>Salida movida a %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1054" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1062" />
             <source>Another cue of this segment is called %1.</source>
             <translation>Otro cue de este segmento se llama %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1198" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1206" />
             <source>; the track is now Random step</source>
             <translation>; la pista ahora es de tipo Aleatorio por pasos</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1253" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1261" />
             <source>Replace audio…</source>
             <translation>Reemplazar audio…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1255" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1263" />
             <source>Add subtrack…</source>
             <translation>Agregar subpista…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1256" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1264" />
             <source>Remove subtrack %1</source>
             <translation>Quitar subpista %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1257" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1265" />
             <source>Restore the segment</source>
             <translation>Restaurar el segmento</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1258" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1266" />
             <source>Reset volume</source>
             <translation>Restablecer volumen</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1267" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1275" />
             <source>Original audio restored.</source>
             <translation>Audio original restaurado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1380" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1390" />
             <source>A WEM id is a whole number from 0 to 4294967295.</source>
             <translation>Un ID de WEM es un número entero de 0 a 4294967295.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1387" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1397" />
             <source>WEM %1 is used by this draft, or by an add Undo can bring back. Pick another id.</source>
             <translation>El WEM %1 lo usa este borrador o una adición que 'Deshacer' puede recuperar. Elige otro ID.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1401" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1411" />
             <source>Added WEM %1 to %2 in a new subtrack of track %3.</source>
             <translation>WEM %1 agregado a %2 en una subpista nueva de la pista %3.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1403" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1413" />
             <source>Added WEM %1 to %2; clip %3 of track %4 plays it.</source>
             <translation>WEM %1 agregado a %2; lo reproduce el clip %3 de la pista %4.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1605" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1611" />
             <source>State group %1</source>
             <translation>Grupo de estados %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1606" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1612" />
             <source>Switch group %1</source>
             <translation>Grupo de switch %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1642" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1648" />
             <source>Switch group</source>
             <translation>Grupo de switch</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1642" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1648" />
             <source>State group</source>
             <translation>Grupo de estados</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1645" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1651" />
             <source>Plays</source>
             <translation>Lo que suena</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1660" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1666" />
             <source>Picks the path by</source>
             <translation>Elección de la ruta</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1662" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1668" />
             <source>Keep playing on a change</source>
             <translation>Seguir sonando al cambiar</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1675" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1681" />
             <source>Groups that pick the path</source>
             <translation>Grupos que eligen la ruta</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1688" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1694" />
             <source>The switch now picks by weight.</source>
             <translation>Ahora el switch elige por ponderación.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1688" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1694" />
             <source>The switch now picks the best match.</source>
             <translation>Ahora el switch elige la mejor coincidencia.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1699" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1705" />
             <source>This switch's decision tree has an unusual shape, so it stays as the game has it.</source>
             <translation>El árbol de decisión de este switch tiene una forma inusual, así que se queda como lo tiene el juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1715" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1721" />
             <source>Path added.</source>
             <translation>Ruta agregada.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1724" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1730" />
             <source>Path %1 changed.</source>
             <translation>Se cambió la ruta %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1726" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1732" />
             <source>Another path has the same values.</source>
             <translation>Otra ruta tiene los mismos valores.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1751" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1757" />
             <source>Group removed.</source>
             <translation>Grupo quitado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="368" />
+            <location filename="../../bridges/hirc_editor_session.py" line="376" />
             <source>%1 playlist</source>
             <translation>%1 lista</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="368" />
+            <location filename="../../bridges/hirc_editor_session.py" line="376" />
             <source>%1 playlists</source>
             <translation>%1 listas</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="369" />
+            <location filename="../../bridges/hirc_editor_session.py" line="377" />
             <source>%1 switch</source>
             <translation>%1 switch</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="369" />
+            <location filename="../../bridges/hirc_editor_session.py" line="377" />
             <source>%1 switches</source>
             <translation>%1 switches</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="610" />
+            <location filename="../../bridges/hirc_editor_session.py" line="618" />
             <source>Source list edited</source>
             <translation>Lista de fuentes editada</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="694" />
+            <location filename="../../bridges/hirc_editor_session.py" line="702" />
             <source>The root group can't be moved or removed</source>
             <translation>El grupo raíz no se puede mover ni quitar</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="701" />
+            <location filename="../../bridges/hirc_editor_session.py" line="709" />
             <source>Ungroup (keep its items)</source>
             <translation>Desagrupar (conservar sus elementos)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="944" />
+            <location filename="../../bridges/hirc_editor_session.py" line="952" />
             <source>Own tempo on.</source>
             <translation>Tempo propio activado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="944" />
+            <location filename="../../bridges/hirc_editor_session.py" line="952" />
             <source>Own tempo off.</source>
             <translation>Tempo propio desactivado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="962" />
+            <location filename="../../bridges/hirc_editor_session.py" line="970" />
             <source>Time signature changed.</source>
             <translation>Se cambió la indicación de compás.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1261" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1269" />
             <source>Subtracks follow the group</source>
             <translation>Las subpistas siguen al grupo</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1330" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1338" />
             <source>BANK</source>
             <translation>BANCO</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1384" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1394" />
             <source>WEM %1 is already in the game files (%2). Pick another id.</source>
             <translation>El WEM %1 ya está en los archivos del juego (%2). Elige otro ID.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1385" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1395" />
             <source>WEM %1 is already in the game files. Pick another id.</source>
             <translation>El WEM %1 ya está en los archivos del juego. Elige otro ID.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1496" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1502" />
             <source>Use this id</source>
             <translation>Usar este ID</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1496" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1502" />
             <source>not in this bank or draft</source>
             <translation>no está en este banco ni en el borrador</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1500" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1506" />
             <source>Added in this draft</source>
             <translation>Agregados en este borrador</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1503" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1509" />
             <source>In this bank</source>
             <translation>En este banco</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1640" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1646" />
             <source>nothing</source>
             <translation>nada</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1647" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1653" />
             <source>Probability</source>
             <translation>Probabilidad</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1757" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1763" />
             <source>Group %1 moved to place %2.</source>
             <translation>Grupo %1 movido al puesto %2.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="371" />
+            <location filename="../../bridges/hirc_editor_session.py" line="379" />
             <source>1 more copy</source>
             <translation>1 copia más</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="371" />
+            <location filename="../../bridges/hirc_editor_session.py" line="379" />
             <source>%1 more copies</source>
             <translation>%1 copias más</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="389" />
+            <location filename="../../bridges/hirc_editor_session.py" line="397" />
             <source>No music here matches this filter.</source>
             <translation>Aquí no hay música que coincida con este filtro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="394" />
+            <location filename="../../bridges/hirc_editor_session.py" line="402" />
             <source>No music matches this search.</source>
             <translation>Ninguna música coincide con esta búsqueda.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="394" />
+            <location filename="../../bridges/hirc_editor_session.py" line="402" />
             <source>No music is edited yet.</source>
             <translation>Todavía no hay música editada.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="514" />
+            <location filename="../../bridges/hirc_editor_session.py" line="522" />
             <source>set: %1</source>
             <translation>en uso: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="583" />
+            <location filename="../../bridges/hirc_editor_session.py" line="591" />
             <source>No clips</source>
             <translation>Sin clips</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="619" />
+            <location filename="../../bridges/hirc_editor_session.py" line="627" />
             <source>not found</source>
             <translation>no encontrado</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1331" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1339" />
             <source>The game has no such bank right now, so its edits wait in the draft until it comes back.</source>
             <translation>Ahora el juego no tiene ese banco, así que sus ediciones esperan en el borrador hasta que vuelva.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1670" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1676" />
             <source>Name</source>
             <translation>Nombre</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1672" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1678" />
             <source>Add a path</source>
             <translation>Agregar una ruta</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1676" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1682" />
             <source>Kind</source>
             <translation>Tipo</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1676" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1682" />
             <source>Group</source>
             <translation>Grupo</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1677" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1683" />
             <source>Add a group</source>
             <translation>Agregar un grupo</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1709" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1715" />
             <source>A switch without groups plays one object: add a group first.</source>
             <translation>Un switch sin grupos reproduce un solo objeto: agrega primero un grupo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1761" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1767" />
             <source>Group %1 changed.</source>
             <translation>Se cambió el grupo %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="480" />
+            <location filename="../../bridges/hirc_editor_session.py" line="488" />
             <source>%1 item</source>
             <translation>%1 ítem</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="480" />
+            <location filename="../../bridges/hirc_editor_session.py" line="488" />
             <source>%1 items</source>
             <translation>%1 ítems</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="485" />
+            <location filename="../../bridges/hirc_editor_session.py" line="493" />
             <source>seg %1</source>
             <translation>seg %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="556" />
+            <location filename="../../bridges/hirc_editor_session.py" line="564" />
             <source>item %1</source>
             <translation>elemento %1</translation>
         </message>
@@ -7890,27 +7841,27 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>Pantalla de título</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="430" />
+            <location filename="../../bridges/import_worker.py" line="438" />
             <source>Creating %1 package...</source>
             <translation>Creando paquete %1...</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="466" />
+            <location filename="../../bridges/import_worker.py" line="474" />
             <source>Created %1 package: %2</source>
             <translation>Paquete %1 creado: %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="469" />
+            <location filename="../../bridges/import_worker.py" line="477" />
             <source>Installing mod...</source>
             <translation>Instalando mod...</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="473" />
+            <location filename="../../bridges/import_worker.py" line="481" />
             <source>Installation skipped: A newer version is already installed</source>
             <translation>Instalación omitida: ya hay instalada una versión más reciente</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="483" />
+            <location filename="../../bridges/import_worker.py" line="491" />
             <source>Mod updated successfully!
 %1 v%2
 UUID: %3</source>
@@ -7919,7 +7870,7 @@ UUID: %3</source>
 UUID: %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="485" />
+            <location filename="../../bridges/import_worker.py" line="493" />
             <source>Mod imported and installed successfully!
 %1 v%2
 UUID: %3</source>
@@ -7928,107 +7879,107 @@ UUID: %3</source>
 UUID: %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="120" />
+            <location filename="../../bridges/import_worker.py" line="128" />
             <source>Extracting audio from PCK files...</source>
             <translation>Extrayendo audio de los archivos PCK...</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="170" />
+            <location filename="../../bridges/import_worker.py" line="178" />
             <source>Scanning matching game PCKs (%1) to locate %2 extracted WEM file(s)...</source>
             <translation>Escaneando los PCK correspondientes del juego (%1) para localizar %2 archivo(s) WEM extraído(s)...</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="237" />
+            <location filename="../../bridges/import_worker.py" line="245" />
             <source>Found %1 modified WEM file(s) (%2 identical, skipped)</source>
             <translation>Archivos WEM modificados encontrados: %1 (%2 idénticos, omitidos)</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="491" />
+            <location filename="../../bridges/import_worker.py" line="499" />
             <source>Failed to convert mod: %1</source>
             <translation>No se pudo convertir el mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="155" />
+            <location filename="../../bridges/import_worker.py" line="163" />
             <source>Found %1 audio files in %2</source>
             <translation>Se encontraron %1 archivos de audio en %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="166" />
+            <location filename="../../bridges/import_worker.py" line="174" />
             <source>Game audio directory not set. Please set it in Settings first.</source>
             <translation>No se ha definido el directorio de audio del juego. Defínelo primero en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="182" />
+            <location filename="../../bridges/import_worker.py" line="190" />
             <source>Warning: No matching game PCKs found for %1.</source>
             <translation>Advertencia: no se encontraron PCK del juego que coincidan con %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="240" />
+            <location filename="../../bridges/import_worker.py" line="248" />
             <source>Warning: %1 BNK(s) and %2 WEM(s) could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.</source>
             <translation>Advertencia: no se pudieron analizar %1 BNK(s) y %2 WEM(s) durante el escaneo y se omitieron — puede que algunos reemplazos del mod no tengan su destino en el juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="280" />
+            <location filename="../../bridges/import_worker.py" line="288" />
             <source>  %1: %2 file(s)</source>
             <translation>  %1: %2 archivo(s)</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="286" />
+            <location filename="../../bridges/import_worker.py" line="294" />
             <source>Processing WEM files...</source>
             <translation>Procesando archivos WEM...</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="302" />
+            <location filename="../../bridges/import_worker.py" line="310" />
             <source>Looking for %1 WEM file(s) in game PCKs...</source>
             <translation>Buscando %1 archivo(s) WEM en los PCK del juego...</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="367" />
+            <location filename="../../bridges/import_worker.py" line="375" />
             <source>Found %1 file IDs in %2 PCK files</source>
             <translation>Se encontraron %1 ID de archivo en %2 archivos PCK</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="424" />
+            <location filename="../../bridges/import_worker.py" line="432" />
             <source>Processed %1 WEM files into %2 PCK(s)</source>
             <translation>Se procesaron %1 archivos WEM en %2 PCK(s)</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="451" />
+            <location filename="../../bridges/import_worker.py" line="459" />
             <source>Warning: Could not process thumbnail: %1</source>
             <translation>Advertencia: no se pudo procesar la miniatura: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="192" />
+            <location filename="../../bridges/import_worker.py" line="200" />
             <source>Scanning %1 (%2/%3)...</source>
             <translation>Escaneando %1 (%2/%3)...</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="376" />
+            <location filename="../../bridges/import_worker.py" line="384" />
             <source> in BNK %1</source>
             <translation> en el BNK %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="377" />
+            <location filename="../../bridges/import_worker.py" line="385" />
             <source>File %1 -&gt; %2%3%4 (lang %5)</source>
             <translation>Archivo %1 -&gt; %2%3%4 (idioma %5)</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="398" />
+            <location filename="../../bridges/import_worker.py" line="406" />
             <source>Warning: File ID %1 not found in any game PCK</source>
             <translation>Advertencia: el ID de archivo %1 no está en ningún PCK del juego</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="153" />
+            <location filename="../../bridges/import_worker.py" line="161" />
             <source>Warning: Could not parse BNK %1: %2</source>
             <translation>Advertencia: no se pudo analizar el BNK %1: %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="234" />
+            <location filename="../../bridges/import_worker.py" line="242" />
             <source>Warning: Could not scan %1: %2</source>
             <translation>Advertencia: no se pudo escanear %1: %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_worker.py" line="359" />
+            <location filename="../../bridges/import_worker.py" line="367" />
             <source>  %1 (%2): %3 standalone + %4 BNK-embedded</source>
             <translation>  %1 (%2): %3 independientes + %4 incrustados en BNK</translation>
         </message>
@@ -8427,114 +8378,114 @@ Open containing folder?</source>
             <translation>Paquetes de mod %1 (*%2)</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="105" />
+            <location filename="../../connectors/mod_manager_connector.py" line="103" />
             <source>Remove Mod?</source>
             <translation>¿Borrar mod?</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="106" />
+            <location filename="../../connectors/mod_manager_connector.py" line="104" />
             <source>Are you sure you want to remove this mod? This cannot be undone.</source>
             <translation>¿Estás seguro de que quieres borrar este mod? Esta acción no se puede deshacer.</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="88" />
+            <location filename="../../connectors/mod_manager_connector.py" line="86" />
             <source>Import wizard component not found</source>
             <translation>No se encontró el componente del asistente de importación</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="96" />
+            <location filename="../../connectors/mod_manager_connector.py" line="94" />
             <source>Select one or more mods from the list first</source>
             <translation>Selecciona uno o más mods de la lista primero</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="70" />
+            <location filename="../../connectors/mod_manager_connector.py" line="68" />
             <source>Select %1 Mod Package(s)</source>
             <translation>Seleccionar paquete(s) de mod %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="108" />
+            <location filename="../../connectors/mod_manager_connector.py" line="106" />
             <source>Remove %1 Mods?</source>
             <translation>¿Borrar %1 mods?</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="109" />
+            <location filename="../../connectors/mod_manager_connector.py" line="107" />
             <source>Are you sure you want to remove %1 mods? This cannot be undone.</source>
             <translation>¿Estás seguro de que quieres borrar %1 mods? Esta acción no se puede deshacer.</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="181" />
+            <location filename="../../connectors/mod_manager_connector.py" line="179" />
             <source>Opened: %1</source>
             <translation>Carpeta abierta: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="185" />
+            <location filename="../../connectors/mod_manager_connector.py" line="183" />
             <source>Could not open folder: %1</source>
             <translation>No se pudo abrir la carpeta: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="71" />
+            <location filename="../../connectors/mod_manager_connector.py" line="69" />
             <source>%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)</source>
             <translation>Paquetes de mod %1 (*%2);;Archivos ZIP (*.zip);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="608" />
+            <location filename="../../connectors/settings_connector.py" line="607" />
             <source>Select Mods Directory</source>
             <translation>Seleccionar directorio de mods</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="662" />
+            <location filename="../../connectors/settings_connector.py" line="661" />
             <source>Not Found</source>
             <translation>No encontrado</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="1170" />
+            <location filename="../../connectors/settings_connector.py" line="1013" />
             <source>Found game directory!</source>
             <translation>¡Directorio del juego encontrado!</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="199" />
+            <location filename="../../connectors/settings_connector.py" line="198" />
             <source>Active game: %1</source>
             <translation>Juego activo: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="203" />
+            <location filename="../../connectors/settings_connector.py" line="202" />
             <source>No folder configured for this game yet. Set it in Settings.</source>
             <translation>Aún no hay una carpeta configurada para este juego. Defínela en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="527" />
+            <location filename="../../connectors/settings_connector.py" line="526" />
             <source>UI scale saved. Restart to apply.</source>
             <translation>Escala de interfaz guardada. Reinicia para aplicarla.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="580" />
+            <location filename="../../connectors/settings_connector.py" line="579" />
             <source>Select %1 Folder</source>
             <translation>Seleccionar carpeta %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="755" />
+            <location filename="../../connectors/settings_connector.py" line="754" />
             <source>Settings have been saved successfully!</source>
             <translation>¡La configuración se guardó correctamente!</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="1058" />
+            <location filename="../../connectors/settings_connector.py" line="903" />
             <source>Welcome setup complete! Settings have been saved.</source>
             <translation>¡Asistente de bienvenida completado! La configuración se ha guardado.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="149" />
+            <location filename="../../connectors/settings_connector.py" line="148" />
             <source>No game directory configured. Set it in Settings.</source>
             <translation>No hay ningún directorio del juego configurado. Defínelo en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="647" />
+            <location filename="../../connectors/settings_connector.py" line="646" />
             <source>Found game directory:
 %1</source>
             <translation>Directorio del juego encontrado:
 %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="665" />
+            <location filename="../../connectors/settings_connector.py" line="664" />
             <source>Could not auto-detect game directory.
 
 Please select the %1 folder manually using the Browse button.</source>
@@ -8543,22 +8494,12 @@ Please select the %1 folder manually using the Browse button.</source>
 Por favor, selecciona la carpeta %1 manualmente con el botón Examinar.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="908" />
-            <source>Game directories not configured</source>
-            <translation>No se han configurado los directorios del juego</translation>
-        </message>
-        <message>
-            <location filename="../../connectors/settings_connector.py" line="951" />
-            <source>Moved '%1' to StreamingAssets successfully!</source>
-            <translation>¡Se ha movido '%1' a StreamingAssets correctamente!</translation>
-        </message>
-        <message>
-            <location filename="../../connectors/settings_connector.py" line="222" />
+            <location filename="../../connectors/settings_connector.py" line="221" />
             <source>Failed to swap game: %1</source>
             <translation>Error al cambiar de juego: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="593" />
+            <location filename="../../connectors/settings_connector.py" line="592" />
             <source>Please select the %1 folder.
 
 This folder should contain 'StreamingAssets' and other game data folders.</source>
@@ -8567,7 +8508,7 @@ This folder should contain 'StreamingAssets' and other game data folders.</sourc
 Esta carpeta debe contener 'StreamingAssets' y otras carpetas de datos del juego.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="786" />
+            <location filename="../../connectors/settings_connector.py" line="785" />
             <source>Failed to save settings:
 
 %1</source>
@@ -8576,42 +8517,27 @@ Esta carpeta debe contener 'StreamingAssets' y otras carpetas de datos del juego
 %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="919" />
-            <source>Folder '%1' not found in Persistent</source>
-            <translation>Carpeta '%1' no encontrada en Persistent</translation>
-        </message>
-        <message>
-            <location filename="../../connectors/settings_connector.py" line="926" />
-            <source>Folder '%1' already exists in StreamingAssets</source>
-            <translation>La carpeta '%1' ya existe en StreamingAssets</translation>
-        </message>
-        <message>
-            <location filename="../../connectors/settings_connector.py" line="1069" />
+            <location filename="../../connectors/settings_connector.py" line="912" />
             <source>Error saving settings: %1</source>
             <translation>Error al guardar la configuración: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="730" />
+            <location filename="../../connectors/settings_connector.py" line="729" />
             <source>The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.</source>
             <translation>La carpeta seleccionada no corresponde al juego elegido (%1). Elige la carpeta '%2' o cambia a la pestaña de otro juego.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="960" />
-            <source>Failed to move '%1': %2</source>
-            <translation>Error al mover '%1': %2</translation>
-        </message>
-        <message>
-            <location filename="../../connectors/update_connector.py" line="174" />
+            <location filename="../../connectors/update_connector.py" line="173" />
             <source>GitHub token saved</source>
             <translation>Token de GitHub guardado</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="131" />
+            <location filename="../../connectors/update_connector.py" line="130" />
             <source>You're running the latest version!</source>
             <translation>¡Estás en la versión más reciente!</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="73" />
+            <location filename="../../connectors/update_connector.py" line="72" />
             <source>A new version of XXAR is available!
 
 Download the new .flatpak bundle from:</source>
@@ -8620,12 +8546,12 @@ Download the new .flatpak bundle from:</source>
 Descarga el nuevo paquete .flatpak desde:</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="247" />
+            <location filename="../../connectors/update_connector.py" line="236" />
             <source>Update Successful!</source>
             <translation>¡Actualización completada!</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="87" />
+            <location filename="../../connectors/update_connector.py" line="86" />
             <source>A new version of XXAR is available!
 
 The portable build does not auto-update. Download the latest XXAR-windows-x64.zip from:</source>
@@ -8634,17 +8560,17 @@ The portable build does not auto-update. Download the latest XXAR-windows-x64.zi
 La versión portable no se actualiza automáticamente. Descarga el último XXAR-windows-x64.zip desde:</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="165" />
+            <location filename="../../connectors/update_connector.py" line="164" />
             <source>Update error: %1</source>
             <translation>Error al actualizar: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="71" />
+            <location filename="../../connectors/update_connector.py" line="70" />
             <source>Update Available -- v%1</source>
             <translation>Actualización disponible -- v%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="103" />
+            <location filename="../../connectors/update_connector.py" line="102" />
             <source>A new version of XXAR is available!
 
 This version cannot install it automatically. Download the new installer from:</source>
@@ -8653,57 +8579,57 @@ This version cannot install it automatically. Download the new installer from:</
 Tu versión actual no puede instalarla automáticamente. Descarga el nuevo instalador desde:</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="248" />
+            <location filename="../../connectors/update_connector.py" line="237" />
             <source>XXAR has been updated to version %1.</source>
             <translation>XXAR se ha actualizado a la versión %1.</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="40" />
+            <location filename="../../../mods/game_rebuild.py" line="41" />
             <source>Game audio directory not found: %1</source>
             <translation>No se encontró el directorio de audio del juego: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="172" />
+            <location filename="../../../mods/game_rebuild.py" line="160" />
             <source>Cleaning up old PCK files...</source>
             <translation>Limpiando archivos PCK antiguos...</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="289" />
+            <location filename="../../../mods/game_rebuild.py" line="276" />
             <source>Applied %1 of %2 PCK(s); %3 skipped (original audio missing)</source>
             <translation>Se aplicaron %1 de %2 PCK(s); %3 omitido(s) (falta el audio original)</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="208" />
+            <location filename="../../../mods/game_rebuild.py" line="196" />
             <source>Reallocated %1 colliding WEM id(s) to free id(s)</source>
             <translation>Se reasignaron %1 ID(s) de WEM en conflicto a ID(s) libres</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="242" />
+            <location filename="../../../mods/game_rebuild.py" line="230" />
             <source>Processing %1...</source>
             <translation>Procesando %1...</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="292" />
+            <location filename="../../../mods/game_rebuild.py" line="279" />
             <source>Applied %1 PCK(s) successfully</source>
             <translation>Se aplicaron correctamente %1 PCK(s)</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="274" />
+            <location filename="../../../mods/game_rebuild.py" line="262" />
             <source>Failed to run loop point post-processing: %1</source>
             <translation>Error al ejecutar el posprocesado de puntos de bucle: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="283" />
+            <location filename="../../../mods/game_rebuild.py" line="270" />
             <source>Failed to apply HIRC track patches: %1</source>
             <translation>Error al aplicar los parches HIRC de pistas: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="256" />
+            <location filename="../../../mods/game_rebuild.py" line="244" />
             <source>Failed to process %1: %2</source>
             <translation>Error al procesar %1: %2</translation>
         </message>
         <message>
-            <location filename="../../../mods/hirc_mod_apply.py" line="208" />
+            <location filename="../../../mods/hirc_mod_apply.py" line="189" />
             <source>HIRC patches applied in %1 bank file(s).</source>
             <translation>Parches HIRC aplicados en %1 archivo(s) de banco.</translation>
         </message>
@@ -8723,72 +8649,72 @@ Tu versión actual no puede instalarla automáticamente. Descarga el nuevo insta
             <translation>%1 parcheado (%2 conflictos de BNK)</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="224" />
+            <location filename="../../../mods/package_manager.py" line="225" />
             <source>File not found: %1</source>
             <translation>Archivo no encontrado: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="227" />
+            <location filename="../../../mods/package_manager.py" line="228" />
             <source>Not a valid ZIP file: %1</source>
             <translation>No es un archivo ZIP válido: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="788" />
+            <location filename="../../../mods/package_manager.py" line="684" />
             <source>Resolving mod conflicts...</source>
             <translation>Resolviendo conflictos entre mods...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="798" />
+            <location filename="../../../mods/package_manager.py" line="692" />
             <source>No mods enabled - cleaning up...</source>
             <translation>No hay mods activados - limpiando...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="285" />
+            <location filename="../../../mods/package_manager.py" line="286" />
             <source>Corrupted ZIP file</source>
             <translation>Archivo ZIP dañado</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="287" />
+            <location filename="../../../mods/package_manager.py" line="288" />
             <source>Invalid JSON in metadata.json: %1</source>
             <translation>JSON no válido en metadata.json: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="359" />
+            <location filename="../../../mods/package_manager.py" line="360" />
             <source>Failed to extract mod package: %1</source>
             <translation>Error al extraer el paquete de mod: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="233" />
+            <location filename="../../../mods/package_manager.py" line="234" />
             <source>Missing metadata.json at root of archive</source>
             <translation>Falta metadata.json en la raíz del archivo comprimido</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="246" />
+            <location filename="../../../mods/package_manager.py" line="247" />
             <source>Mod has neither 'replacements' nor 'hirc_patches'</source>
             <translation>El mod no tiene ni 'replacements' ni 'hirc_patches'</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="241" />
+            <location filename="../../../mods/package_manager.py" line="242" />
             <source>Missing required field in metadata: %1</source>
             <translation>Falta un campo obligatorio en los metadatos: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="275" />
+            <location filename="../../../mods/package_manager.py" line="276" />
             <source>Referenced WEM file points outside the mod: %1</source>
             <translation>El archivo WEM referenciado apunta fuera del mod: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="279" />
+            <location filename="../../../mods/package_manager.py" line="280" />
             <source>Referenced WEM file not found in archive: %1</source>
             <translation>No se encontró en el paquete el archivo WEM referenciado: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/persistent_originals.py" line="393" />
+            <location filename="../../../mods/persistent_originals.py" line="306" />
             <source>Warning: no original for modded %1</source>
             <translation>Advertencia: no hay original para el archivo modificado %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/persistent_originals.py" line="410" />
+            <location filename="../../../mods/persistent_originals.py" line="438" />
             <source>Secured original: %1</source>
             <translation>Original asegurado: %1</translation>
         </message>

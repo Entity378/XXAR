@@ -1,16 +1,14 @@
-# Promotes pristine originals from Persistent into StreamingAssets and wipes Persistent
-# Pristine = md5 match vs the launcher pkg_version manifests or the game's .hash sidecars.
-
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 
 from src.games.game_registry import get_game
+from src.mods.game_audio_lists import current_originals, register_in_streaming_list, same_version, streaming_entries, xxh64_tag
 from src.mods.override_pck_patcher import restore_override_pck_backups
 from src.mods.patch_target_resolver import plain_wem_id
 from src.settings.config_manager import get_game_state_dir
-from src.system.atomic_files import copy_file_atomically
 from src.system.filesystem_errors import exists_or_raise
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -75,19 +73,6 @@ def _sidecars_for_pck(folder, pck_name):
     except OSError:
         pass
     return out
-
-
-def _promote_sidecars(pck, s_path):
-    # The .hash travels with its pck, replacing any stale one next to the streaming copy.
-    sidecars = _sidecars_for_pck(pck.parent, pck.name)
-    if not sidecars:
-        return
-    names = {h.name for h in sidecars}
-    for stale in _sidecars_for_pck(s_path.parent, s_path.name):
-        if stale.name not in names:
-            stale.unlink(missing_ok=True)
-    for h in sidecars:
-        shutil.copy2(h, s_path.parent / h.name)
 
 
 def _reunite_sidecars(s_folder, p_folder, pck_name):
@@ -189,8 +174,6 @@ def _candidate_contains(candidate, target_ids):
 
 
 def locate_source_pck(streaming_root: Path, pck_name: str, entries=None):
-    # The StreamingAssets pck a name stands for, or None; pck_name may be a bare name or a folder-qualified key.
-    # Of several pcks with the name, the shallowest one that holds the entries' ids is taken.
     direct = streaming_root / pck_name
     if exists_or_raise(direct):
         return direct
@@ -210,7 +193,6 @@ def locate_source_pck(streaming_root: Path, pck_name: str, entries=None):
 
 
 def locate_pck_paths(streaming_root: Path, persistent_root: Path, pck_name: str, entries=None):
-    # Every rebuild resolves here: source under StreamingAssets, output mirroring its subpath under Persistent; (None, None) when no source exists.
     source = locate_source_pck(streaming_root, pck_name, entries)
     if source is None:
         return None, None
@@ -219,8 +201,8 @@ def locate_pck_paths(streaming_root: Path, persistent_root: Path, pck_name: str,
     return source, persistent_root / source.relative_to(streaming_root)
 
 
-class _Md5Cache:
-    # size+mtime keyed md5 cache; losing it only costs rehashing.
+class _DigestCache:
+    # Losing the cache only costs rehashing.
 
     def __init__(self, backup_root: Path):
         self.backup_root = backup_root
@@ -235,23 +217,26 @@ class _Md5Cache:
             pass
 
     def md5(self, path, key, st=None):
+        return self._cached(path, key, st, "md5", _md5)
+
+    def xxh64(self, path, key, st=None):
+        return self._cached(path, key, st, "xxh64", xxh64_tag)
+
+    def _cached(self, path, key, st, digest_name, compute):
         st = st or path.stat()
         entry = self.files.get(key)
-        if entry and entry.get("size") == st.st_size and entry.get("mtime") == int(st.st_mtime):
-            return entry["md5"]
-        digest = _md5(path)
-        self.files[key] = {"size": st.st_size, "mtime": int(st.st_mtime), "md5": digest}
-        self.dirty = True
-        return digest
+        if not entry or entry.get("size") != st.st_size or entry.get("mtime") != int(st.st_mtime):
+            entry = self.files[key] = {"size": st.st_size, "mtime": int(st.st_mtime)}
+        if digest_name not in entry:
+            entry[digest_name] = compute(path)
+            self.dirty = True
+        return entry[digest_name]
 
-    def seed(self, path, key, digest):
-        # Records a known digest for a file just written, skipping the rehash.
-        try:
-            st = path.stat()
-        except OSError:
-            return
-        self.files[key] = {"size": st.st_size, "mtime": int(st.st_mtime), "md5": digest}
-        self.dirty = True
+    def move(self, old_key, new_key):
+        # A rename keeps the size and the mtime, so the digests follow the file without a rehash.
+        if old_key in self.files:
+            self.files[new_key] = self.files.pop(old_key)
+            self.dirty = True
 
     def save(self):
         if not self.dirty:
@@ -267,11 +252,61 @@ class _Md5Cache:
             logger.error(f"[Persistent Originals] Failed to save md5 cache: {e}")
 
 
-def _copy_original(src, dst):
-    # A truncated copy in StreamingAssets is beyond XXAR's repair, so the copy replaces dst only once complete.
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    copy_file_atomically(src, dst)
-    dst.chmod(0o644)
+def _matches_listed(path, listed, cache, cache_key):
+    # The size comes first, so a file of another size is never hashed.
+    if not path.is_file():
+        return False
+    st = path.stat()
+    return st.st_size == listed.get("fileSize") and cache.xxh64(path, cache_key, st) == str(listed.get("md5"))
+
+
+def _matches_md5(path, original_md5, expected_size, cache, cache_key):
+    # A sidecar gives no size, so then the md5 alone decides.
+    if not path.is_file():
+        return False
+    st = path.stat()
+    if expected_size >= 0 and st.st_size != expected_size:
+        return False
+    return cache.md5(path, cache_key, st) == original_md5
+
+
+def _promote(pck, s_path, rel, cache, stats, keep, progress_cb):
+    # StreamingAssets and Persistent share the data folder, so the pck and its .hash files move in one rename each, with no copy.
+    # A pck that cannot move stays where the game put it, and cleanup keeps it.
+    outcome = "updated" if s_path.is_file() else "promoted"
+    try:
+        s_path.parent.mkdir(parents=True, exist_ok=True)
+        if s_path.exists():
+            s_path.chmod(0o644)
+        os.replace(pck, s_path)
+    except OSError as e:
+        keep.add(rel)
+        logger.error(f"[Persistent Originals] Failed to move {rel} into StreamingAssets: {e}")
+        return
+    try:
+        sidecars = _sidecars_for_pck(pck.parent, pck.name)
+        if sidecars:
+            names = {h.name for h in sidecars}
+            for stale in _sidecars_for_pck(s_path.parent, s_path.name):
+                if stale.name not in names:
+                    stale.unlink(missing_ok=True)
+            for h in sidecars:
+                os.replace(h, s_path.parent / h.name)
+    except OSError as e:
+        logger.error(f"[Persistent Originals] Failed to move the .hash files of {rel}: {e}")
+    cache.move(f"persistent/{rel}", f"streaming/{rel}")
+    stats[outcome] += 1
+    logger.info(f"[Persistent Originals] Moved the original {rel} into StreamingAssets")
+    if progress_cb:
+        progress_cb(localized("Secured original: %1", rel))
+
+
+def _count_kept_mod(stats, s_path, rel, progress_cb):
+    stats["kept_mod"] += 1
+    if not s_path.is_file():
+        stats["orphan"] += 1
+        if progress_cb:
+            progress_cb(localized("Warning: no original for modded %1", rel))
 
 
 def _written_overlays_path(game_id):
@@ -310,8 +345,28 @@ def record_written_overlays(game_id, persistent_root: Path, written_paths):
         _save_written_overlays(game_id, overlay_rels)
 
 
-def has_streaming_original(streaming_root: Path, rel_path):
-    return (streaming_root / rel_path).is_file()
+def streaming_holds_original(streaming_root: Path, rel, originals, streaming_list):
+    # A file the game's own list describes counts only once audio_version names it, or the game would download it again.
+    if not (streaming_root / rel).is_file():
+        return False
+    listed = originals.get(rel)
+    return listed is None or (streaming_list is not None and same_version(streaming_list.get(rel), listed))
+
+
+def _register_streaming_originals(game, streaming_root, persistent_root, originals, streaming_list, cache):
+    # A file of another version keeps its entry, and the game goes on with its own copy in Persistent.
+    unnamed = {rel: listed for rel, listed in originals.items()
+               if not game.is_protected_pck(Path(rel).name) and not same_version(streaming_list.get(rel), listed)}
+    registered = {rel: listed for rel, listed in unnamed.items() if _matches_listed(streaming_root / rel, listed, cache, f"streaming/{rel}")}
+    if not registered:
+        return 0
+    try:
+        register_in_streaming_list(streaming_root, persistent_root, game, registered)
+    except (OSError, ValueError) as e:
+        logger.error(f"[Persistent Originals] Failed to name {len(registered)} original(s) in audio_version: {e}")
+        return 0
+    logger.info(f"[Persistent Originals] Named {len(registered)} StreamingAssets original(s) in audio_version")
+    return len(registered)
 
 
 def _ground_truth(manifest, sidecar_cache, pck, rel):
@@ -330,7 +385,7 @@ def _ground_truth(manifest, sidecar_cache, pck, rel):
 
 def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modded_keys, progress_cb=None, manifest=None):
     # Returns (stats, keep); rels in keep must never be deleted by cleanup.
-    stats = {"promoted": 0, "updated": 0, "kept_mod": 0, "orphan": 0, "conflict": 0}
+    stats = {"promoted": 0, "updated": 0, "kept_mod": 0, "orphan": 0, "conflict": 0, "registered": 0}
     keep = set()
     if not persistent_root.is_dir():
         return stats, keep
@@ -342,10 +397,12 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
     for key in (modded_keys or ()):
         key = str(key)
         (modded_rels if "/" in key else modded_basenames).add(key)
-    cache = _Md5Cache(get_game_state_dir(game_id))
+    cache = _DigestCache(get_game_state_dir(game_id))
     if manifest is None:
         manifest = load_manifest_md5s(streaming_root)
     sidecar_cache = {}
+    originals = current_originals(persistent_root, game)
+    streaming_list = streaming_entries(streaming_root, game)
 
     for pck in persistent_root.rglob("*.pck"):
         if game.is_protected_pck(pck.name):
@@ -356,48 +413,28 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
         except (ValueError, OSError):
             continue
         s_path = streaming_root / rel
-        original_md5, expected_size = _ground_truth(manifest, sidecar_cache, pck, rel)
 
+        listed = originals.get(rel)
+        if listed:
+            # Without audio_version the game would not look for it there, so it then stays where the game put it.
+            if not _matches_listed(pck, listed, cache, f"persistent/{rel}"):
+                _count_kept_mod(stats, s_path, rel, progress_cb)
+            elif streaming_list is None:
+                keep.add(rel)
+            elif not _matches_listed(s_path, listed, cache, f"streaming/{rel}"):
+                _promote(pck, s_path, rel, cache, stats, keep, progress_cb)
+            continue
+
+        original_md5, expected_size = _ground_truth(manifest, sidecar_cache, pck, rel)
         if original_md5:
-            if expected_size >= 0 and st.st_size != expected_size:
-                matches = False
-            else:
-                matches = cache.md5(pck, f"persistent/{rel}", st) == original_md5
-            if not matches:
-                stats["kept_mod"] += 1
-                if not s_path.is_file():
-                    stats["orphan"] += 1
-                    if progress_cb:
-                        progress_cb(localized("Warning: no original for modded %1", rel))
-                continue
-            try:
-                if not s_path.is_file():
-                    _copy_original(pck, s_path)
-                    cache.seed(s_path, f"streaming/{rel}", original_md5)
-                    stats["promoted"] += 1
-                    logger.info(f"[Persistent Originals] Promoted {rel} into StreamingAssets")
-                    if progress_cb:
-                        progress_cb(localized("Secured original: %1", rel))
-                else:
-                    s_st = s_path.stat()
-                    if (s_st.st_size != st.st_size
-                            or cache.md5(s_path, f"streaming/{rel}", s_st) != original_md5):
-                        _copy_original(pck, s_path)
-                        cache.seed(s_path, f"streaming/{rel}", original_md5)
-                        stats["updated"] += 1
-                        logger.info(f"[Persistent Originals] Updated original {rel} in StreamingAssets")
-                _promote_sidecars(pck, s_path)
-            except Exception as e:
-                keep.add(rel)  # securing failed: never delete the only good copy
-                logger.error(f"[Persistent Originals] Failed to promote {rel}: {e}")
+            if not _matches_md5(pck, original_md5, expected_size, cache, f"persistent/{rel}"):
+                _count_kept_mod(stats, s_path, rel, progress_cb)
+            elif not _matches_md5(s_path, original_md5, expected_size, cache, f"streaming/{rel}"):
+                _promote(pck, s_path, rel, cache, stats, keep, progress_cb)
             continue
 
         if rel in modded_rels or pck.name in modded_basenames:
-            stats["kept_mod"] += 1
-            if not s_path.is_file():
-                stats["orphan"] += 1
-                if progress_cb:
-                    progress_cb(localized("Warning: no original for modded %1", rel))
+            _count_kept_mod(stats, s_path, rel, progress_cb)
             continue
         if manifest:
             # A non-empty manifest lists every original under this root: an unlisted pck is not game data.
@@ -407,17 +444,8 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
             logger.warning(f"[Persistent Originals] {rel} has no manifest entry; not promoting")
             continue
         if not s_path.is_file():
-            try:
-                p_md5 = cache.md5(pck, f"persistent/{rel}", st)
-                _copy_original(pck, s_path)
-                cache.seed(s_path, f"streaming/{rel}", p_md5)
-                stats["promoted"] += 1
-                logger.info(f"[Persistent Originals] Promoted {rel} into StreamingAssets (no ground truth)")
-                if progress_cb:
-                    progress_cb(localized("Secured original: %1", rel))
-            except Exception as e:
-                keep.add(rel)
-                logger.error(f"[Persistent Originals] Failed to promote {rel}: {e}")
+            # Without ground truth a pck only fills a gap in StreamingAssets, never replaces a file there.
+            _promote(pck, s_path, rel, cache, stats, keep, progress_cb)
             continue
         try:
             s_st = s_path.stat()
@@ -432,6 +460,8 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
             logger.warning(f"[Persistent Originals] {rel} differs from StreamingAssets "
                 f"and has no ground truth; leaving both in place")
 
+    if streaming_list is not None:
+        stats["registered"] = _register_streaming_originals(game, streaming_root, persistent_root, originals, streaming_list, cache)
     cache.save()
     return stats, keep
 
@@ -471,7 +501,7 @@ def remove_misplaced_copies(game_id, streaming_root: Path, persistent_root: Path
 def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, modded_keys, progress_cb=None):
     # Sweep misplaced copies -> promote -> wipe overlay where the fallback exists -> restore protected backups.
     streaming_root = Path(streaming_root)
-    result = {"promoted": 0, "updated": 0, "kept_mod": 0, "orphan": 0, "conflict": 0,
+    result = {"promoted": 0, "updated": 0, "kept_mod": 0, "orphan": 0, "conflict": 0, "registered": 0,
               "deleted": 0, "kept": 0, "sidecars_moved": 0, "override_restored": 0, "misplaced_removed": 0}
     if not persistent_root.is_dir():
         return result
@@ -489,6 +519,8 @@ def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, m
     result.update(stats)
 
     game = get_game(game_id)
+    originals = current_originals(persistent_root, game)
+    streaming_list = streaming_entries(streaming_root, game)
     for pck in persistent_root.rglob("*.pck"):
         if game.is_protected_pck(pck.name):
             continue
@@ -496,7 +528,7 @@ def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, m
             rel = pck.relative_to(persistent_root).as_posix()
         except ValueError:
             continue
-        if rel in keep or not has_streaming_original(streaming_root, rel):
+        if rel in keep or not streaming_holds_original(streaming_root, rel, originals, streaming_list):
             result["kept"] += 1
             continue
         try:
