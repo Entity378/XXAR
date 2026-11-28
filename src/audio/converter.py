@@ -236,7 +236,7 @@ class AudioConverter:
             if tmp_generated and not wrote_output:
                 output_file.unlink(missing_ok=True)
 
-    def wav_to_wem(self, wav_file, output_file=None, wwise_dir=None):
+    def wav_to_wem(self, wav_file, output_file=None, wwise_dir=None, adpcm=None):
 
         wav_file = Path(wav_file)
 
@@ -261,7 +261,7 @@ class AudioConverter:
             output_dir = output_file.parent
 
         try:
-            result_wem = wwise.convert_to_wem(wav_file, output_dir)
+            result_wem = wwise.convert_to_wem(wav_file, output_dir, adpcm=adpcm)
             if output_file and result_wem != output_file:
                 shutil.move(str(result_wem), str(output_file))
                 return output_file
@@ -269,18 +269,18 @@ class AudioConverter:
         except Exception as e:
             raise RuntimeError(f"Failed to convert {wav_file.name} to .wem: {e}")
 
-    def any_to_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9):
+    def any_to_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9, adpcm=None):
         input_file = Path(input_file)
 
         # Fast path: a plain .wav with no normalization goes straight to Wwise.
         if input_file.suffix.lower() == '.wav' and not normalize:
-            return self.wav_to_wem(input_file, output_file)
+            return self.wav_to_wem(input_file, output_file, adpcm=adpcm)
 
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
             tmp_wav = Path(tmp.name)
         try:
             self.any_to_wav(input_file, tmp_wav, normalize=normalize, normalize_lufs=normalize_lufs)
-            wem = self.wav_to_wem(tmp_wav, output_file)
+            wem = self.wav_to_wem(tmp_wav, output_file, adpcm=adpcm)
             # Wwise names output after the (temp) input stem; restore the original stem when caller didn't pin a target.
             if output_file is None:
                 target = input_file.with_suffix('.wem')

@@ -145,7 +145,7 @@ class ReplaceAudioWorker(BaseWorker):
                 )
                 converter = AudioConverter()
                 wem_file = converter.any_to_wem(
-                    str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs
+                    str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs, adpcm=self.meta.get('adpcm',False)
                 )
 
             self.progress.emit(
@@ -969,6 +969,7 @@ class AudioBrowserBridge(QObject):
                     self._item_data[data_key] = {
                         "type": "wem",
                         "file_id": wem_info["id"],
+                        "adpcm": indexer.extract_single_file(wem_id, "wem", wem_info["lang_id"])[20:22] == b'\x11\x83',
                         "lang_id": wem_info["lang_id"],
                         "pck_path": pck_path,
                         "metadata": wem_info,
@@ -1067,6 +1068,7 @@ class AudioBrowserBridge(QObject):
                 item_meta = {
                     "type": "wem_embedded",
                     "wem_id": wem_id,
+                    "adpcm": bnk_indexer.extract_wem(wem_id)[20:22] == b'\x11\x83',
                     "bnk_id": bnk_data["file_id"],
                     "bnk_bytes": bnk_bytes,
                     "pck_path": bnk_data["pck_path"],
@@ -1166,6 +1168,7 @@ class AudioBrowserBridge(QObject):
                             p_item_meta = {
                                 "type": "wem_embedded",
                                 "wem_id": p_wem_id,
+                                "adpcm": patch_bnk_indexer.extract_wem(p_wem_id)[20:22] == b'\x11\x83',
                                 "bnk_id": bnk_data["file_id"],
                                 "bnk_bytes": patch_bnk_bytes,
                                 "pck_path": bnk_data["pck_path"],

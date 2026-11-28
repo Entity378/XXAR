@@ -133,7 +133,7 @@ class WwiseConsole:
         if windows_dir.exists() and windows_dir.is_dir():
             shutil.rmtree(windows_dir)
 
-    def _create_wsources_file(self, wav_files, wav_dir: Path, output_path):
+    def _create_wsources_file(self, wav_files, wav_dir: Path, output_path, adpcm=False):
 
         wav_dir_path = wav_dir.resolve()
 
@@ -153,7 +153,7 @@ class WwiseConsole:
             filename = wav_path.name
             ET.SubElement(root, "Source", {
                 "Path": filename,
-                "Conversion": "Vorbis Quality High"
+                "Conversion": "ADPCM As Input" if adpcm else "Vorbis Quality High"
             })
 
         tree = ET.ElementTree(root)
@@ -161,16 +161,16 @@ class WwiseConsole:
         tree.write(wsources_path, encoding="utf-8", xml_declaration=True)
         return wsources_path
 
-    def convert_to_wem(self, wav_file: Path, output_dir=None):
+    def convert_to_wem(self, wav_file: Path, output_dir=None, adpcm=False):
         wav_file = wav_file.resolve()
         if output_dir is None:
             output_dir = wav_file.parent
-        result = self.batch_convert_to_wem([wav_file], output_dir)
+        result = self.batch_convert_to_wem([wav_file], output_dir, adpcm)
         if not result:
             raise RuntimeError(f"WEM file not created from {wav_file.name}")
         return result[0]
 
-    def batch_convert_to_wem(self, wav_files, output_dir: Path):
+    def batch_convert_to_wem(self, wav_files, output_dir: Path, adpcm=False):
         output_dir = output_dir.resolve()
         output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -187,15 +187,15 @@ class WwiseConsole:
 
         converted = []
         for parent, group in by_parent.items():
-            self._run_wwise_batch(group, parent, output_dir)
+            self._run_wwise_batch(group, parent, output_dir, adpcm)
             # Wwise writes WEMs into output_dir/Windows/<name>.wem (platform subfolder)
             converted.extend(self._collect_wems(group, output_dir))
             self._cleanup_wwise_artifacts(output_dir)
 
         return converted
 
-    def _run_wwise_batch(self, wav_files, wav_dir, output_dir):
-        wsources_path = self._create_wsources_file(wav_files, wav_dir, output_dir)
+    def _run_wwise_batch(self, wav_files, wav_dir, output_dir, adpcm=False):
+        wsources_path = self._create_wsources_file(wav_files, wav_dir, output_dir, adpcm)
 
         if self.is_windows:
             cmd = [
