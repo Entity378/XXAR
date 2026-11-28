@@ -89,8 +89,10 @@ class ModManagerConnector:
             )
 
     def on_remove_mods_clicked(self, mod_uuids):
-        uuids = mod_uuids.toVariant()
-        if not uuids:
+        uuids = mod_uuids
+        if hasattr(uuids, "toVariant"):
+            uuids = uuids.toVariant()
+        if not mod_uuids:
             logger.info("[Mod Manager] No mods selected for removal")
             self.mod_manager_bridge.progressUpdate.emit(
                 QCoreApplication.translate("Application", "Select one or more mods from the list first")
