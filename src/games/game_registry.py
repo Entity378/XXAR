@@ -243,10 +243,11 @@ def normalize_game_data_dir(path) -> Path:
     if candidate.name in _DATA_DIR_TO_GAME:
         return candidate
 
+    # The game folder holds the data folder, and a HoYoPlay folder, like the one Steam's copy of the game ships, holds the game folder in games/.
     for game in _ALL_GAMES:
-        nested = candidate / game.data_dir_name
-        if nested.exists():
-            return nested
+        for nested in (candidate / game.data_dir_name, candidate / "games" / game.install_dir_name / game.data_dir_name):
+            if nested.exists():
+                return nested
 
     return candidate
 

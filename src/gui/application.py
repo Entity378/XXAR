@@ -44,6 +44,7 @@ from src.games.app_config import (
     switch_active_game,
 )
 from src.games.game_registry import DEFAULT_GAME_ID, get_supported_games, refresh_stored_audio_dirs
+from src.games.steam_libraries import steam_game_data_dirs
 from src.gui.bridges.audio_browser_bridge import AudioBrowserBridge
 from src.gui.bridges.audio_conversion_bridge import AudioConversionBridge
 from src.gui.bridges.base_worker import BaseWorker, WorkerRegistry, game_write_state, shutdown_all_workers
@@ -98,6 +99,7 @@ class AutoDetectWorker(BaseWorker):
         else:
             install_subdirs = app_config.GAME_INSTALL_SUBDIRS
             home_subdir = app_config.GAME_INSTALL_HOME_SUBDIR
+            install_dir = Path(home_subdir).name
             data_dir = app_config.GAME_DATA_FOLDER
 
         if IS_WINDOWS:
@@ -182,6 +184,12 @@ class AutoDetectWorker(BaseWorker):
             logger.info(
                 f"[{APP_NAME}] No game install found in {len(drive_c_candidates)} Wine prefixes"
             )
+
+        # Steam's copy of the game ships its own HoYoPlay, which installs the game inside the Steam library.
+        for game_data_dir in steam_game_data_dirs(install_dir, data_dir):
+            logger.info(f"[{APP_NAME}] Found the Steam install at: {game_data_dir}")
+            self.found.emit(str(game_data_dir))
+            return
 
         self.notFound.emit()
 
