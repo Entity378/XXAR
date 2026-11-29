@@ -17,28 +17,13 @@ logger = get_logger(__name__)
 
 FRAMES_PER_MS = OUTPUT_RATE / 1000
 UNFETCHED = object()
-# The subtrack choice that leaves each pass to pick one as the game does.
 GAME_PICK = -1
-# A walk that skips this many leaves in a row, all without a segment, has nothing left to play.
 MAX_SKIPPED_LEAVES = 1000
 MAX_WALK_STEPS = 10000
 VOLUME_AUTOMATION = 0
 
 
-def automation_values(points: list, seconds: np.ndarray) -> np.ndarray:
-    # A clip curve at each time, shaped between two points by the curve of the first one and flat outside them.
-    values = np.full(len(seconds), float(points[0][1]))
-    for (start, start_value, curve), (end, end_value, _) in zip(points, points[1:]):
-        inside = (seconds >= start) & (seconds < end)
-        if end > start and inside.any():
-            values[inside] = start_value + (end_value - start_value) * curve_values(curve, (seconds[inside] - start) / (end - start))
-    values[seconds >= points[-1][0]] = points[-1][1]
-    return values
-
-
 class SegmentPass:
-    # One pass of a segment: its position 0 plays at output frame t0, and it sounds from start_ms to end_ms.
-    # A plain pass plays a selection, which ends at its own end with no rule; entry is the walk's entry it plays, None for a transition.
     serials = itertools.count(1)
 
     def __init__(self, segment_id: int, item_id, t0: float, start_ms: float, entry_ms: float, exit_ms: float, subs: dict):
@@ -58,6 +43,8 @@ class SegmentPass:
         self.is_transition = False
         self.closed = False
         self.pass_number = 1
+        # The fade-out this pass's rule put on the pass before it, which goes too when this pass is dropped.
+        self.fade_out_ramp = None
 
     def frame_of(self, ms: float) -> float:
         return self.t0 + ms * FRAMES_PER_MS
@@ -67,7 +54,6 @@ class SegmentPass:
 
 
 class PlaybackEngine:
-    # Mixes the passes of segments the way the game chains them, with rule fades and transition segments in between.
     # Post-exit keeps the old pass sounding after its Exit, and pre-entry starts the next one early so that its Entry lands on the old Exit.
 
     def __init__(self, get_pcm, request_pcm):
@@ -87,6 +73,8 @@ class PlaybackEngine:
         self.entries = None
         self.frame = 0
         self.playing = False
+        # The walk played to its end by itself, as Stop and Pause end nothing.
+        self.ended = False
         self.track_gain = {}
         self.sub_choice = {}
         self.loop_on = True
@@ -95,32 +83,30 @@ class PlaybackEngine:
         self.missing_media = set()
         self.unplayable_media = set()
 
-    # Model.
-
     def set_model(self, model: dict, playlist: dict):
         with self.lock:
             edited_tree = self.playlist is not None and playlist is not None and playlist["tree"] != self.playlist["tree"]
             self.model = model
             self.playlist = playlist
-            if edited_tree and self.mode == "playlist" and self.current is not None:
-                self.follow_edited_playlist()
-
-    def follow_edited_playlist(self):
-        # The walk goes on over the edited tree after the item playing, so the edit is heard from the next entry on.
-        # A next pass that already sounds stays and the walk goes on after it, while one still silent is built again from the new walk.
-        sounding = self.next_pass is not None and self.frame >= self.next_pass.frame_of(self.next_pass.start_ms)
-        if not sounding:
-            if self.next_pass is not None:
-                self.passes.remove(self.next_pass)
-            self.next_pass = None
-            # A transition that plays keeps the destination it leads to, while the edit left that segment in.
-            kept_destination = self.current.is_transition and isinstance(self.next_entry, dict) and self.segment(self.next_entry["segment_id"]) is not None
-            if not kept_destination:
-                self.next_entry = UNFETCHED
-        leaf_ids = {leaf["id"] for leaf in tree_leaves(self.playlist["tree"])}
-        anchors = ([self.next_entry.get("item_id")] if isinstance(self.next_entry, dict) else []) + [self.current.item_id]
-        self.walker = PlaylistWalker(self.rng)
-        self.entries = self.playlist_entries_after(next((item_id for item_id in anchors if item_id in leaf_ids), None))
+            if not edited_tree or self.mode != "playlist" or self.current is None:
+                return
+            # The walk goes on over the edited tree after the item playing, so the edit is heard from the next entry on.
+            # A next pass that already sounds stays and the walk goes on after it, while one still silent is built again from the new walk.
+            sounding = self.next_pass is not None and self.frame >= self.next_pass.frame_of(self.next_pass.start_ms)
+            if not sounding:
+                if self.next_pass is not None:
+                    self.passes.remove(self.next_pass)
+                    if self.next_pass.fade_out_ramp in self.current.ramps:
+                        self.current.ramps.remove(self.next_pass.fade_out_ramp)
+                self.next_pass = None
+                # A transition that plays keeps the destination it leads to, while the edit left that segment in.
+                kept_destination = self.current.is_transition and isinstance(self.next_entry, dict) and self.segment(self.next_entry["segment_id"]) is not None
+                if not kept_destination:
+                    self.next_entry = UNFETCHED
+            leaf_ids = {leaf["id"] for leaf in tree_leaves(self.playlist["tree"])}
+            anchors = ([self.next_entry.get("item_id")] if isinstance(self.next_entry, dict) else []) + [self.current.item_id]
+            self.walker = PlaylistWalker(self.rng)
+            self.entries = self.playlist_entries_after(next((item_id for item_id in anchors if item_id in leaf_ids), None))
 
     def set_track_gains(self, gains: dict):
         with self.lock:
@@ -146,20 +132,19 @@ class PlaybackEngine:
     def content_end_of(self, segment_pass: SegmentPass) -> float:
         # A pass whose segment an edit took out of the playlist ends at its Exit.
         segment = self.segment(segment_pass.segment_id)
-        return self.content_end(segment, segment_pass.subs) if segment is not None else segment_pass.exit_ms
-
-    def content_end(self, segment: dict, subs: dict) -> float:
+        if segment is None:
+            return segment_pass.exit_ms
         end = segment["exit"]
         for track_id in segment["tracks"]:
             track = self.model["tracks"].get(track_id)
             for clip in (track["clips"] if track else []):
-                if clip["sub"] == subs.get(track_id, 0):
+                if clip["sub"] == segment_pass.subs.get(track_id, 0):
                     end = max(end, clip_span(clip)[1])
         return end
 
     def pick_subs(self, segment: dict, kept: dict = None) -> dict:
-        # Each track plays the subtrack the page fixed for it, the first one unless told otherwise.
         # Left to the game, a pass keeps the subtrack it already had, so seeking and pausing never change it.
+        # Random picks any subtrack, Sequence the next one, Switch the one of its group's default state, and Normal its first.
         subs = {}
         for track_id in segment["tracks"]:
             track = self.model["tracks"].get(track_id)
@@ -171,22 +156,17 @@ class PlaybackEngine:
             elif kept is not None and track_id in kept:
                 subs[track_id] = kept[track_id]
             else:
-                subs[track_id] = self.game_sub(track_id, track)
+                count = sub_count(track)
+                if track["type"] == 1:
+                    subs[track_id] = self.rng.randrange(count)
+                elif track["type"] == 2:
+                    self.sequence_step[track_id] = (self.sequence_step.get(track_id, -1) + 1) % count
+                    subs[track_id] = self.sequence_step[track_id]
+                elif track["type"] == 3:
+                    subs[track_id] = track.get("default_sub", 0)
+                else:
+                    subs[track_id] = 0
         return subs
-
-    def game_sub(self, track_id: int, track: dict) -> int:
-        # Random picks any subtrack, Sequence the next one, Switch the one of its group's default state, and Normal its first.
-        count = sub_count(track)
-        if track["type"] == 1:
-            return self.rng.randrange(count)
-        if track["type"] == 2:
-            self.sequence_step[track_id] = (self.sequence_step.get(track_id, -1) + 1) % count
-            return self.sequence_step[track_id]
-        if track["type"] == 3:
-            return track.get("default_sub", 0)
-        return 0
-
-    # Starting and stopping.
 
     def reset(self):
         # Every Play tries again the WEMs that could not play, since a conversion may have finished since.
@@ -195,6 +175,7 @@ class PlaybackEngine:
         self.current = None
         self.next_entry = UNFETCHED
         self.next_pass = None
+        self.ended = False
         self.missing_media = set()
         self.unplayable_media = set()
 
@@ -221,7 +202,8 @@ class PlaybackEngine:
             elif selection:
                 start, end = selection
                 self.entries = self.selection_entries(segment_id, start, end)
-                self.start_first(self.fetch(), start)
+                # A cursor inside the selection is where it starts, since Stop leaves the cursor where the music stopped.
+                self.start_first(self.fetch(), cursor_ms if start <= cursor_ms < end else start)
             else:
                 self.entries = self.segment_entries(segment_id)
                 start = segment["entry"] if cursor_ms >= segment["exit"] or cursor_ms < 0 else cursor_ms
@@ -247,8 +229,43 @@ class PlaybackEngine:
             self.playing = False
             self.reset()
 
+    def set_loop(self, on: bool):
+        # The pass playing takes the change at once, while a playlist follows its own loop counts.
+        with self.lock:
+            changed = on != self.loop_on
+            self.loop_on = on
+            if not changed or self.mode != "segment" or self.seam or self.current is None or not self.playing:
+                return
+            if on:
+                self.reopen_walk(self.current)
+            else:
+                self.end_walk_after(self.current)
+
+    def end_walk_after(self, current: SegmentPass):
+        # Without the loop the walk ends with the pass playing, unless the next pass already sounds.
+        following = self.next_pass
+        if current.is_transition or (following is not None and self.frame >= following.frame_of(following.start_ms)):
+            return
+        if following is not None:
+            self.passes.remove(following)
+            if following.fade_out_ramp in current.ramps:
+                current.ramps.remove(following.fade_out_ramp)
+            self.next_pass = None
+        self.next_entry = None
+
+    def reopen_walk(self, current: SegmentPass):
+        # With the loop on again a walk that ended goes on after the pass playing, while its Exit is still ahead.
+        if self.next_entry is not None or self.frame >= current.frame_of(current.exit_ms):
+            return
+        if current.plain:
+            self.entries = self.selection_entries(current.segment_id, current.entry_ms, current.exit_ms)
+        else:
+            self.entries = self.segment_entries(current.segment_id)
+        current.closed = False
+        current.end_ms = current.exit_ms
+        self.next_entry = UNFETCHED
+
     def pause(self, played_frame: float):
-        # Keeps where the pass that is heard has got to, and the walk, so that Play goes on from there.
         with self.lock:
             state = self.snapshot(played_frame)
             self.forget_next_pass(state)
@@ -275,7 +292,6 @@ class PlaybackEngine:
         self.next_pass = None
 
     def skip_to_next(self):
-        # The next entry starts at its Entry, which for a selection is where the selection starts.
         with self.lock:
             following = self.fetch() if self.next_entry is UNFETCHED else self.next_entry
             while following is not None and self.segment(following["segment_id"]) is None:
@@ -337,8 +353,6 @@ class PlaybackEngine:
         if len(self.history) > 8:
             self.history.pop(0)
 
-    # The walks: a playlist with Wwise semantics, the open segment on its own, or a selection without rules.
-
     def playlist_entries(self):
         # A leaf whose segment the bank lacks is skipped, and a walk that finds nothing else to play ends instead of looping forever.
         skipped = 0
@@ -352,7 +366,6 @@ class PlaybackEngine:
                 return
 
     def playlist_entries_after(self, item_id):
-        # Walks the tree up to the item and goes on from there, or from the start without one.
         if item_id is not None:
             walk = self.playlist_entries()
             for _ in range(MAX_WALK_STEPS):
@@ -383,14 +396,15 @@ class PlaybackEngine:
             return None
 
     def build_next(self, previous: SegmentPass, entry: dict) -> SegmentPass:
-        # The junction from the previous pass into the next one, following the rule or the transition segment first.
         segment = self.segment(entry["segment_id"])
         rule = PLAIN_RULE if entry.get("plain") else entry.get("transition_rule") or self.rule(previous.segment_id, entry["segment_id"])
         exit_frame = previous.frame_of(previous.exit_ms)
         previous.end_ms = self.content_end_of(previous) if rule["post_exit"] else previous.exit_ms
+        fade_out_ramp = None
         if rule["fade_out"] > 0:
             start = exit_frame + rule["fade_out_offset"] * FRAMES_PER_MS
-            previous.ramps.append((start, start + rule["fade_out"] * FRAMES_PER_MS, 1.0, 0.0, rule["curve_out"]))
+            fade_out_ramp = (start, start + rule["fade_out"] * FRAMES_PER_MS, 1.0, 0.0, rule["curve_out"])
+            previous.ramps.append(fade_out_ramp)
         transition = self.segment(rule["trans_seg"]) if not entry.get("transition_rule") else None
         if transition is not None:
             start_ms = 0.0 if rule["trans_pre_entry"] else transition["entry"]
@@ -404,6 +418,7 @@ class PlaybackEngine:
                 "post_exit": rule["trans_post_exit"], "fade_out": rule["trans_fade_out"], "fade_out_offset": rule["trans_fade_out_offset"],
                 "curve_out": rule["trans_curve_out"], "pre_entry": rule["pre_entry"], "fade_in": rule["fade_in"],
                 "fade_in_offset": rule["fade_in_offset"], "curve_in": rule["curve_in"], "trans_seg": 0})
+            bridge_pass.fade_out_ramp = fade_out_ramp
             return bridge_pass
         entry_ms = entry.get("entry", segment["entry"])
         exit_ms = entry.get("exit", segment["exit"])
@@ -417,6 +432,7 @@ class PlaybackEngine:
             following.ramps.append((start, start + rule["fade_in"] * FRAMES_PER_MS, 0.0, 1.0, rule["curve_in"]))
         if entry.get("stop_after") is not None:
             following.stop_at_ms = entry_ms + entry["stop_after"]
+        following.fade_out_ramp = fade_out_ramp
         return following
 
     def schedule(self):
@@ -440,6 +456,7 @@ class PlaybackEngine:
             return
         if current.stop_at_ms is not None and current.ms_at(self.frame) >= current.stop_at_ms:
             self.playing = False
+            self.ended = True
             return
         if self.frame >= current.frame_of(current.exit_ms):
             if self.next_pass is not None:
@@ -450,8 +467,7 @@ class PlaybackEngine:
                 self.set_current(following)
             elif self.next_entry is None and self.frame >= current.frame_of(current.end_ms):
                 self.playing = False
-
-    # Rendering.
+                self.ended = True
 
     def render(self, frames: int) -> np.ndarray:
         with self.lock:
@@ -528,12 +544,17 @@ class PlaybackEngine:
             gain *= 1 - curve_values(clip["curve_out"], 1 - (heard_end - positions_ms) / clip["fade_out"])
         volume_curve = next((entry["points"] for entry in clip.get("automations", []) if entry["type"] == VOLUME_AUTOMATION and entry["points"]), None)
         if volume_curve:
-            gain *= 10 ** (automation_values(volume_curve, (positions_ms - heard_start) / 1000) / 20)
+            seconds = (positions_ms - heard_start) / 1000
+            values = np.full(len(seconds), float(volume_curve[0][1]))
+            for (start, start_value, curve), (end, end_value, _) in zip(volume_curve, volume_curve[1:]):
+                inside = (seconds >= start) & (seconds < end)
+                if end > start and inside.any():
+                    values[inside] = start_value + (end_value - start_value) * curve_values(curve, (seconds[inside] - start) / (end - start))
+            values[seconds >= volume_curve[-1][0]] = volume_curve[-1][1]
+            gain *= 10 ** (values / 20)
         if envelope is not None:
             gain *= envelope[offset:offset + count]
         mix[offset:offset + count] += samples * gain[:, None].astype(np.float32)
-
-    # What the page shows.
 
     def snapshot(self, played_frame: float) -> dict:
         with self.lock:
@@ -547,11 +568,17 @@ class PlaybackEngine:
             if shown is None:
                 return {"playing": self.playing}
             position = shown.ms_at(played_frame)
+            audible = self.playing
+            if self.ended:
+                # The walk has ended: what the sink still holds plays on, and the position stops where the music does.
+                end_ms = shown.stop_at_ms if shown.stop_at_ms is not None else shown.end_ms
+                audible = position < end_ms
+                position = min(position, end_ms)
             pre_entry = self.next_pass is not None and self.next_pass.frame_of(self.next_pass.start_ms) <= played_frame < self.next_pass.frame_of(self.next_pass.entry_ms)
             post_exit = any(p is not shown and p is not self.next_pass and played_frame < p.frame_of(p.end_ms) and played_frame >= p.frame_of(p.exit_ms)
                             for p in self.passes)
             return {
-                "playing": self.playing, "segment_id": shown.segment_id, "item_id": shown.item_id, "position": position,
+                "playing": audible, "segment_id": shown.segment_id, "item_id": shown.item_id, "position": position,
                 "entry": shown.entry_ms, "exit": shown.exit_ms, "pass": shown.pass_number, "transition": shown.is_transition,
                 "pre_entry": pre_entry, "post_exit": post_exit, "seam": self.seam, "stop_at": shown.stop_at_ms,
                 "loading": bool(self.missing_media), "subs": dict(shown.subs), "serial": shown.serial, "plain": shown.plain,
@@ -562,7 +589,7 @@ class PlaybackEngine:
             self.missing_media.discard(wem_id)
 
     def media_failed(self, wem_id: int) -> bool:
-        # A WEM that can't be decoded plays as silence until the next Play, instead of being waited for; True when a clip waited for it.
+        # A WEM that can't be decoded plays as silence until the next Play, instead of being waited for.
         with self.lock:
             waited = wem_id in self.missing_media
             self.missing_media.discard(wem_id)
@@ -571,8 +598,6 @@ class PlaybackEngine:
 
 
 class MixerDevice(QIODevice):
-    # The pull side of the audio sink: every read renders the next block of the mix.
-
     def __init__(self, engine: PlaybackEngine):
         super().__init__()
         self.engine = engine

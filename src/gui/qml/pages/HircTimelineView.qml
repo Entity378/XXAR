@@ -50,6 +50,9 @@ ColumnLayout {
     readonly property real entryMs: liveEntry !== null ? liveEntry : (segment.entry || 0)
     readonly property real exitMs: liveExit !== null ? liveExit : (segment.exit || 0)
     readonly property bool hasSelection: selA !== null && selB !== null && selA !== selB
+    // Off, a selection is for editing only and Play plays the segment; on, Play plays the selection.
+    property bool playSelectionOnly: false
+    readonly property bool playsSelection: playSelectionOnly && hasSelection
     // A solo counts within the segment shown, as the player counts it within each segment it plays.
     readonly property bool anySolo: tracks.some(function(track) { return soloed[track.id] === true })
     // The flags of the cue lane in the order they are drawn: Entry, Exit, then the custom cues.
@@ -142,6 +145,33 @@ ColumnLayout {
             hircEditorBackend.seek(ms)
     }
 
+    // Start and end are those of what Play plays: the selection when it plays, else the segment from 0 to its Exit.
+    function skipToStart() {
+        var start = playsSelection ? Math.min(selA, selB) : 0
+        setCursor(start)
+        flick.contentX = playsSelection ? clamp(posX(start) - 20, 0, Math.max(0, laneWidth - flick.width)) : 0
+    }
+
+    // In segment mode the music stops at the end, since going on from there would only start over; a playlist goes on with its next entry.
+    function skipToEnd() {
+        if (effectiveMode === "playlist") {
+            if (hircEditorBackend.playing)
+                hircEditorBackend.skipToNext()
+            else
+                cursor = exitMs
+            return
+        }
+        hircEditorBackend.stopPlayback()
+        var end = playsSelection ? Math.max(selA, selB) : exitMs
+        cursor = end
+        flick.contentX = clamp(posX(end) - flick.width + 40, 0, Math.max(0, laneWidth - flick.width))
+    }
+
+    // A selection finished or dropped, or the selection button switched, while the segment plays sets what plays from then on.
+    function commitSelection() {
+        hircEditorBackend.setSelection(playsSelection ? Math.min(selA, selB) : -1, playsSelection ? Math.max(selA, selB) : -1)
+    }
+
     function pushTrackGains() {
         var gains = {}
         for (var mutedId in muted)
@@ -168,7 +198,7 @@ ColumnLayout {
             hircEditorBackend.pausePlayback()
             return
         }
-        hircEditorBackend.play(effectiveMode, cursor, hasSelection ? Math.min(selA, selB) : -1, hasSelection ? Math.max(selA, selB) : -1, loopOn)
+        hircEditorBackend.play(effectiveMode, cursor, playsSelection ? Math.min(selA, selB) : -1, playsSelection ? Math.max(selA, selB) : -1, loopOn)
     }
 
     onMutedChanged: pushTrackGains()
@@ -261,11 +291,12 @@ ColumnLayout {
                 spacing: timeline.narrow ? 3 : 6
 
                 ToolGroup {
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "start"; tip: qsTranslate("Application", "Skip to start"); onClicked: { flick.contentX = 0; timeline.setCursor(0) } }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "start"; tip: qsTranslate("Application", "Skip to start"); onClicked: timeline.skipToStart() }
                     UiIconButton { big: true; compact: timeline.narrow; icon: hircEditorBackend.playing ? "pause" : "play"; primary: true; tip: qsTranslate("Application", "Play / Pause"); onClicked: timeline.togglePlay() }
                     UiIconButton { big: true; compact: timeline.narrow; icon: "stop"; tip: qsTranslate("Application", "Stop"); onClicked: hircEditorBackend.stopPlayback() }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "end"; tip: qsTranslate("Application", "Skip to end"); onClicked: hircEditorBackend.playing ? hircEditorBackend.skipToNext() : timeline.cursor = timeline.exitMs }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "end"; tip: qsTranslate("Application", "Skip to end"); onClicked: timeline.skipToEnd() }
                     UiIconButton { big: true; compact: timeline.narrow; icon: "loop"; checked: timeline.loopOn; tip: qsTranslate("Application", "Loop: after the Exit cue go back to the Entry cue, as the game does"); onClicked: { timeline.loopOn = !timeline.loopOn; hircEditorBackend.setLoop(timeline.loopOn) } }
+                    UiIconButton { big: true; compact: timeline.narrow; icon: "selplay"; checked: timeline.playSelectionOnly; tip: qsTranslate("Application", "Play the selection only: from its start to its end, and from its start again with Loop on"); onClicked: { timeline.playSelectionOnly = !timeline.playSelectionOnly; timeline.commitSelection() } }
                     UiIconButton { big: true; compact: timeline.narrow; icon: "seam"; tip: qsTranslate("Application", "Play the loop seam: 4 s before Exit, then on from Entry"); onClicked: hircEditorBackend.playSeam() }
                 }
                 ToolRule {}
@@ -716,6 +747,7 @@ ColumnLayout {
         if (typed === "") {
             selA = null
             selB = null
+            commitSelection()
             return
         }
         var parsed = hircEditorBackend.parseTime(typed)
@@ -731,6 +763,7 @@ ColumnLayout {
         }
         selA = Math.min(start, end)
         selB = Math.max(start, end)
+        commitSelection()
     }
 
     // A head too short for its buttons or its subtrack picker leaves the same choices to the track menu.

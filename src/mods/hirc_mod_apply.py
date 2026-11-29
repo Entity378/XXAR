@@ -1,6 +1,3 @@
-# Apply offset-free HIRC patches (by bnk and object id) carried by add-based mods and by the HIRC editor, with its property edits and bank edits.
-# Size-preserving edits are written over a copy of the pck; a bnk that changes size triggers a pck repack.
-
 import io
 import shutil
 from collections import defaultdict
@@ -14,9 +11,10 @@ from src.system.logger import get_logger
 from src.wwise.hirc_bank_edits import apply_bank_edits
 from src.wwise.hirc_node_props import apply_node_prop_patches
 from src.wwise.music_bank import apply_object_patches
+from src.wwise.music_pieces import PIECE_KIND, with_music_pieces
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
-from src.wwise.wem_format import CODEC_PLUGIN_IDS, riff_format
+from src.wwise.wem_format import CODEC_PLUGIN_IDS, riff_format, streamed_media_size
 
 logger = get_logger(__name__)
 
@@ -24,44 +22,11 @@ logger = get_logger(__name__)
 _WEM_HEAD_SIZE = 512
 
 
-def _rebuild_overlay(source_pck, overlay_pck, stage):
-    # stage(packer) feeds a rebuild of source_pck, which replaces the overlay once complete, so a failed rebuild leaves it as it was.
-    overlay_pck.parent.mkdir(parents=True, exist_ok=True)
-    with replaced_when_written(overlay_pck) as partial_pck:
-        packer = PCKPacker(str(source_pck), str(partial_pck))
-        try:
-            packer.load_original_pck()
-            stage(packer)
-            packer.pack(use_patching=False)
-        finally:
-            packer.close()
-
-
-def _patch_overlay(source_pck, overlay_pck, modified, bank_info_by_id):
-    # Bnks that keep their size are written over a copy of source_pck, which replaces the overlay once complete.
-    overlay_pck.parent.mkdir(parents=True, exist_ok=True)
-    with replaced_when_written(overlay_pck) as partial_pck:
-        shutil.copy2(source_pck, partial_pck)
-        # Some pcks such as Minimum.pck come read-only, and copy2 keeps that.
-        partial_pck.chmod(0o644)
-        with open(partial_pck, "r+b") as overlay_file:
-            for bnk_id, (_, new_bytes) in modified.items():
-                overlay_file.seek(bank_info_by_id[bnk_id]["offset"])
-                overlay_file.write(new_bytes)
-
-
-def _overlay_path(source_pck, streaming_root, persistent_root) -> Path:
-    # The Persistent overlay of a pck mirrors its StreamingAssets location.
-    return persistent_root / source_pck.relative_to(streaming_root)
-
-
 def _patchable_pck(pck_path, streaming_root, game) -> bool:
-    # A pck of the game's StreamingAssets, which is never a protected override.
     return pck_path is not None and pck_path.is_file() and pck_path.is_relative_to(streaming_root) and not game.is_protected_pck(pck_path.name)
 
 
 def bank_pcks(streaming_root, named_pcks, game):
-    # A bnk is found by id wherever the game keeps it: in the pck its patch names, then in the soundbank pcks, then in any other pck.
     # GI keeps many music banks outside the soundbank glob (Minimum, BeyondUGC, MusicGame), and the protected overrides are never written.
     candidates = [locate_source_pck(streaming_root, pck_name) for pck_name in dict.fromkeys(named_pcks) if pck_name]
     candidates += sorted(streaming_root.rglob(game.soundbank_pck_glob)) + sorted(streaming_root.rglob("*.pck"))
@@ -72,26 +37,7 @@ def bank_pcks(streaming_root, named_pcks, game):
             yield pck_path
 
 
-def _loose_wem_starts(streaming_root, game) -> dict:
-    # Where each loose WEM of StreamingAssets starts, in the pcks the game can stream it from.
-    starts = {}
-    for pck_path in sorted(streaming_root.rglob("*.pck")):
-        if game.is_protected_pck(pck_path.name):
-            continue
-        try:
-            index = PCKIndexer(str(pck_path)).build_index()
-        except Exception as e:
-            logger.warning(f"[HIRC mod] Could not index {pck_path.name}: {e}")
-            continue
-        for entry in index.get("sounds", []) + index.get("externals", []):
-            starts.setdefault(entry["id"], (pck_path, entry["offset"]))
-    return starts
-
-
-class _WemCodecs:
-    # The codec plugin of a WEM a patched track starts to play, read in the file the rebuild wrote for it or else in the game's loose copy.
-    # The game's pcks are indexed only for a WEM the rebuild did not write.
-
+class _WemHeads:
     def __init__(self, streaming_root, game, replaced_wem_paths):
         self.streaming_root = streaming_root
         self.game = game
@@ -101,36 +47,51 @@ class _WemCodecs:
 
     def plugin_id(self, wem_id):
         if wem_id not in self.plugin_ids:
-            wem_format = self._wem_format(wem_id)
+            head = self._head(wem_id)
+            wem_format = riff_format(io.BytesIO(head)) if head else None
             self.plugin_ids[wem_id] = CODEC_PLUGIN_IDS.get(wem_format[0]) if wem_format else None
             if self.plugin_ids[wem_id] is None:
                 logger.warning(f"[HIRC mod] WEM {wem_id} has no codec XXAR knows, so its new source keeps the codec of the entry it replaces")
         return self.plugin_ids[wem_id]
 
-    def _wem_format(self, wem_id):
+    def media_size(self, wem_id):
+        head = self._head(wem_id)
+        return streamed_media_size(io.BytesIO(head)) if head else None
+
+    def _head(self, wem_id):
         replaced_path = self.replaced_wem_paths.get(wem_id)
         if replaced_path:
             try:
                 with open(replaced_path, "rb") as wem_file:
-                    return riff_format(io.BytesIO(wem_file.read(_WEM_HEAD_SIZE)))
+                    return wem_file.read(_WEM_HEAD_SIZE)
             except OSError as e:
                 logger.warning(f"[HIRC mod] Could not read WEM {wem_id} at {replaced_path}: {e}")
                 return None
         if self.loose_wem_starts is None:
-            self.loose_wem_starts = _loose_wem_starts(self.streaming_root, self.game)
+            loose_wem_starts = {}
+            for pck_path in sorted(self.streaming_root.rglob("*.pck")):
+                if self.game.is_protected_pck(pck_path.name):
+                    continue
+                try:
+                    index = PCKIndexer(str(pck_path)).build_index()
+                except Exception as e:
+                    logger.warning(f"[HIRC mod] Could not index {pck_path.name}: {e}")
+                    continue
+                for entry in index.get("sounds", []) + index.get("externals", []):
+                    loose_wem_starts.setdefault(entry["id"], (pck_path, entry["offset"]))
+            self.loose_wem_starts = loose_wem_starts
         start = self.loose_wem_starts.get(wem_id)
         if start is None:
             return None
         pck_path, offset = start
         with open(pck_path, "rb") as pck_file:
             pck_file.seek(offset)
-            return riff_format(io.BytesIO(pck_file.read(_WEM_HEAD_SIZE)))
+            return pck_file.read(_WEM_HEAD_SIZE)
 
 
 def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_patches=None, node_prop_patches=None, bank_edits=None,
                        replaced_wem_paths=None):
     # Object patches rewrite whole objects and run first, so property patches and bank edits stack on them.
-    # Each bnk is found by id; the summary counts patched files and bnks, lists the overlays written, the pcks that failed and the bnks not found.
     apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": []}
     missing_bnk_ids = set()
     if not object_patches and not node_prop_patches and not bank_edits:
@@ -141,7 +102,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
         logger.warning("[HIRC mod] Missing streaming/persistent root; skipping HIRC patches")
         return apply_summary
     game = get_game(detect_game_id_from_path(streaming_root, default=DEFAULT_GAME_ID))
-    wem_codecs = _WemCodecs(streaming_root, game, replaced_wem_paths or {})
+    wem_heads = _WemHeads(streaming_root, game, replaced_wem_paths or {})
 
     # An object group goes to the pck it names, as the editor patches each copy of a bank on its own.
     # A group whose pck is gone, as in a mod made before a game update, goes by bnk id to the first pck that holds the bnk.
@@ -163,7 +124,6 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
     unresolved_named_pcks = set(node_patches_by_pck) | set(bank_edits_by_pck) | present_object_pcks
     named_pcks = [patch.get("pck_name") for patch in [*(node_prop_patches or []), *(bank_edits or []), *(object_patches or [])]]
 
-    # The scan stops once every requested bnk and every named pck has been found.
     for bank_pck in bank_pcks(streaming_root, named_pcks, game):
         if not unresolved_bnk_ids and not unresolved_named_pcks:
             break
@@ -187,7 +147,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
         unresolved_bnk_ids -= matched_bnk_ids
 
         # The patches are worked out on the pck the overlay starts from, so a pck they leave as it is is never copied or written.
-        overlay_pck = _overlay_path(bank_pck, streaming_root, persistent_root)
+        overlay_pck = persistent_root / bank_pck.relative_to(streaming_root)
         source_pck = overlay_pck if overlay_pck.exists() else bank_pck
         try:
             # The source is indexed again, since a rebuilt overlay can have other bnk offsets than StreamingAssets.
@@ -195,8 +155,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
                 bank["id"]: bank for bank in PCKIndexer(str(source_pck)).build_index().get("banks", [])
             }
             # Patch each bnk in memory, since an object rewrite or an inserted property can change its size.
-            # Then write size-preserving edits in place, or repack the whole pck if any bnk changed size.
-            modified = {}  # bnk_id -> (lang_id, new_bytes)
+            modified = {}
             resized = False
             with open(source_pck, "rb") as source_file:
                 for bnk_id in matched_bnk_ids | named_bnk_ids:
@@ -210,11 +169,15 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
                     source_bytes = source_file.read(bank_info["size"])
                     objects = [patch for group_bnk_id, group_pck, group_objects in object_groups if group_bnk_id == bnk_id
                                and (group_pck == pck_name and named_here if group_pck in present_object_pcks else found_by_id) for patch in group_objects]
-                    new_bytes, object_count = apply_object_patches(source_bytes, objects, wem_codecs.plugin_id)
+                    # New pieces of music go in first, so the patches that set their fields find them.
+                    pieces = [patch for patch in objects if patch.get("kind") == PIECE_KIND]
+                    piece_bytes, created_count = with_music_pieces(source_bytes, pieces, wem_heads.plugin_id, wem_heads.media_size)
+                    new_bytes, object_count = apply_object_patches(piece_bytes, [patch for patch in objects if patch.get("kind") != PIECE_KIND],
+                                                                   wem_heads.plugin_id)
+                    object_count += created_count
                     new_bytes, node_count = apply_node_prop_patches(new_bytes, node_patches_here.get(bnk_id, []))
                     new_bytes, edit_count = apply_bank_edits(new_bytes, bank_edits_here.get(bnk_id, []))
                     object_count += node_count + edit_count
-                    # A bnk the patches write back byte for byte leaves its pck alone.
                     if object_count <= 0 or new_bytes == source_bytes:
                         continue
                     modified[bnk_id] = (bank_info["lang_id"], bytes(new_bytes))
@@ -225,14 +188,25 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
             if not modified:
                 continue
 
-            if resized:
-                def stage(packer):
-                    for bnk_id, (lang_id, new_bytes) in modified.items():
-                        packer.replace_bnk_raw(bnk_id, new_bytes, lang_id)
-
-                _rebuild_overlay(source_pck, overlay_pck, stage)
-            else:
-                _patch_overlay(source_pck, overlay_pck, modified, bank_info_by_id)
+            overlay_pck.parent.mkdir(parents=True, exist_ok=True)
+            with replaced_when_written(overlay_pck) as partial_pck:
+                if resized:
+                    packer = PCKPacker(str(source_pck), str(partial_pck))
+                    try:
+                        packer.load_original_pck()
+                        for bnk_id, (lang_id, new_bytes) in modified.items():
+                            packer.replace_bnk_raw(bnk_id, new_bytes, lang_id)
+                        packer.pack(use_patching=False)
+                    finally:
+                        packer.close()
+                else:
+                    shutil.copy2(source_pck, partial_pck)
+                    # Some pcks such as Minimum.pck come read-only, and copy2 keeps that.
+                    partial_pck.chmod(0o644)
+                    with open(partial_pck, "r+b") as overlay_file:
+                        for bnk_id, (_, new_bytes) in modified.items():
+                            overlay_file.seek(bank_info_by_id[bnk_id]["offset"])
+                            overlay_file.write(new_bytes)
             apply_summary["written_paths"].append(overlay_pck)
             apply_summary["patched_bnks"] += len(modified)
             apply_summary["patched_files"] += 1

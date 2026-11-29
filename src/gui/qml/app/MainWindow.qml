@@ -22,6 +22,8 @@ ApplicationWindow {
     property int currentTab: 1
     property bool modCreationEnabled: false
     property bool hircEditorTabEnabled: false
+    // The HIRC Editor is a tool for making mods, so its tab shows only in mod creation mode.
+    readonly property bool hircEditorTabShown: modCreationEnabled && hircEditorTabEnabled
     property bool horizontalGameSwapEnabled: false
     property bool gameSwitchInProgress: false
     readonly property bool gameSwapBlocked: audioBrowserPage.changesDialogOpen || gameSwitchInProgress
@@ -58,7 +60,7 @@ ApplicationWindow {
     }
 
     onModCreationEnabledChanged: {
-        if (!modCreationEnabled && (currentTab === 2 || currentTab === 3)) {
+        if (!modCreationEnabled && (currentTab === 2 || currentTab === 3 || currentTab === 5)) {
             currentTab = 1
         }
     }
@@ -440,7 +442,7 @@ ApplicationWindow {
                     anchors.rightMargin: 15
                     anchors.verticalCenter: parent.verticalCenter
                     height: 70
-                    width: (modCreationEnabled ? 400 : 250) + (horizontalGameSwapEnabled ? 0 : 75) + (hircEditorTabEnabled ? 75 : 0)
+                    width: (modCreationEnabled ? 400 : 250) + (horizontalGameSwapEnabled ? 0 : 75) + (hircEditorTabShown ? 75 : 0)
                     color: "#3c3d3f"
                     radius: 20
 
@@ -471,7 +473,7 @@ ApplicationWindow {
                             // visible tabs in on-screen order; slot = currentTab's position
                             var order = [0, 1]                          // gamebanana, mod-manager
                             if (modCreationEnabled) order.push(2)       // browser
-                            if (hircEditorTabEnabled) order.push(5)     // hirc editor
+                            if (hircEditorTabShown) order.push(5)       // hirc editor
                             if (modCreationEnabled) order.push(3)       // conversion
                             order.push(4)                               // settings
                             var slot = Math.max(0, order.indexOf(currentTab))
@@ -669,7 +671,7 @@ ApplicationWindow {
                             id: hircEditorBtn
                             height: 60
                             width: 60
-                            visible: hircEditorTabEnabled
+                            visible: hircEditorTabShown
 
                             property bool hovered: false
 

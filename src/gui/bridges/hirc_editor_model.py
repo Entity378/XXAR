@@ -20,13 +20,17 @@ from src.wwise.music_bank import (
     RS_TYPE_CONTINUOUS_RANDOM,
     RS_TYPE_CONTINUOUS_SEQUENCE,
     RS_TYPE_STEP_SEQUENCE,
+    PATCH_FIELDS,
     TRACK_TYPE_SWITCH,
     apply_patches_to_model,
     clip_span,
     fnv1_hash,
+    model_object,
     object_patches,
+    parse_music_bank,
     tree_leaves,
 )
+from src.wwise.music_pieces import PIECE_KIND, piece_object_ids, with_music_pieces
 
 SEG_COLORS = ["#7aa2ff", "#ff8fa3", "#ffd166", "#5ed6c4", "#c792ea", "#f78c6c", "#9bd772", "#f2a9e0"]
 RS_SHORT = ["SEQ", "STEP", "RAND", "PICK"]
@@ -80,7 +84,6 @@ def rare_rule_field_labels() -> dict:
 
 
 def rule_field_labels() -> dict:
-    # The labels the rule card shows for its fields, so a change names a field the way the page does.
     return {"from_ids": localized("from"), "to_ids": localized("to"), "exit_at": localized("Exit source at"), "cue_filter": localized("Cue filter"),
             "fade_out": localized("Fade-out (ms)"), "curve_out": localized("Fade-out curve"), "fade_out_offset": localized("Fade-out offset (ms)"),
             "post_exit": localized("Play post-exit"), "sync_to": localized("Sync to"), "fade_in": localized("Fade-in (ms)"),
@@ -113,8 +116,6 @@ def number_text(value) -> str:
 
 
 def parse_number(value):
-    # QML sends a number as it is and a typed value as text, where a comma also counts as the decimal point.
-    # Text that is no number, NaN and infinity are refused with a message the page shows, since no field can hold them.
     if isinstance(value, int) and not isinstance(value, bool):
         return value
     text = str(value).strip().replace(",", ".")
@@ -153,8 +154,6 @@ FIELD_KIND_RANGES = {
 
 
 class RangeCheckCodec(HircCodec):
-    # Writes an object the way the apply does, and stops at the first value its field is too small to hold.
-
     def write_value(self, kind: str, value):
         low, high = FIELD_KIND_RANGES[kind]
         checked = isinstance(value, int) or isinstance(value, float) and math.isfinite(value)
@@ -202,7 +201,6 @@ def parse_time(text) -> float:
 
 
 def typed_time(value) -> float:
-    # A time typed as m:ss.mmm or in milliseconds; text that is neither is refused with a message the page shows.
     if isinstance(value, (int, float)) and not isinstance(value, bool):
         return parse_number(value)
     ms = parse_time(value)
@@ -233,7 +231,6 @@ def curve_name(curve: int) -> str:
 
 
 def curve_values(curve: int, fraction):
-    # The shape of a Wwise interpolation from 0 to 1, for a whole block of fractions at once: the player's fades and the drawn ones.
     t = np.clip(fraction, 0.0, 1.0)
     if curve == 0:
         return 1 - (1 - t) ** 3
@@ -266,16 +263,11 @@ def bar_ms(segment: dict) -> float:
     return beat_ms(segment) * max(1, segment["sig_n"])
 
 
-def grid_ms(segment: dict) -> float:
-    return segment["grid_period"] or bar_ms(segment)
-
-
 def sub_count(track: dict) -> int:
     return max(track["sub_count"], max((clip["sub"] + 1 for clip in track["clips"]), default=1), 1)
 
 
 def iter_tree(node: dict, parent=None, depth=0):
-    # Every item of a playlist tree depth-first, with the group that holds it and its depth.
     yield node, parent, depth
     if node["kind"] == "g":
         for kid in node["kids"]:
@@ -299,14 +291,10 @@ def loops_forever(node: dict) -> bool:
     return all(loops_forever(kid) for kid in node["kids"])
 
 
-def rule_matches(ids: list, segment_id) -> bool:
-    return ANY_OBJECT_ID in ids or segment_id in ids
-
-
 def rule_for(playlist: dict, from_segment, to_segment) -> dict:
     # Lower rules win when several match, as in Wwise.
     for rule in reversed(playlist["rules"]):
-        if rule_matches(rule["from_ids"], from_segment) and rule_matches(rule["to_ids"], to_segment):
+        if (ANY_OBJECT_ID in rule["from_ids"] or from_segment in rule["from_ids"]) and (ANY_OBJECT_ID in rule["to_ids"] or to_segment in rule["to_ids"]):
             return rule
     return playlist["rules"][0] if playlist["rules"] else dict(RULE_DEFAULTS, id=1)
 
@@ -341,7 +329,6 @@ def weighted_pick(candidates: list, rng: random.Random) -> dict:
 
 class PlaylistWalker:
     # Walks a playlist with Wwise semantics: a leaf plays loop times (0 is forever) and a group plays its children by its type.
-    # One walker keeps the step and history state of one run of the music.
 
     def __init__(self, rng: random.Random = None):
         self.rng = rng or random.Random()
@@ -358,16 +345,6 @@ class PlaylistWalker:
             history.pop(0)
         return kid
 
-    def random_order(self, group: dict) -> list:
-        if not group["shuffle"]:
-            return [self.pick(group) for _ in group["kids"]]
-        remaining, order = list(group["kids"]), []
-        while remaining:
-            kid = weighted_pick(remaining, self.rng)
-            order.append(kid)
-            remaining.remove(kid)
-        return order
-
     def play_group_once(self, group: dict):
         kids = group["kids"]
         if not kids:
@@ -380,7 +357,15 @@ class PlaylistWalker:
             self.step_by_group[group["id"]] = index
             yield from self.play_node(kids[index])
         elif group["rs"] == RS_TYPE_CONTINUOUS_RANDOM:
-            for kid in self.random_order(group):
+            if group["shuffle"]:
+                remaining, order = list(kids), []
+                while remaining:
+                    kid = weighted_pick(remaining, self.rng)
+                    order.append(kid)
+                    remaining.remove(kid)
+            else:
+                order = [self.pick(group) for _ in kids]
+            for kid in order:
                 yield from self.play_node(kid)
         else:
             yield from self.play_node(self.pick(group))
@@ -407,12 +392,10 @@ def copy_model(model: dict) -> dict:
 
 
 def added_source(file_name: str, length_ms: float, pck_name: str) -> dict:
-    # A WEM the draft added, which lives in the draft's WEM folder under its id, so the record keeps only what the page shows.
     return {"name": Path(file_name).stem, "ms": float(length_ms), "pck": pck_name, "added": True, "file": file_name}
 
 
 def music_sources(model: dict) -> dict:
-    # Every WEM the bank's tracks play or load, with the longest length one of its clips gives it.
     sources = {}
     for track in model["tracks"].values():
         for clip in track["clips"]:
@@ -423,9 +406,18 @@ def music_sources(model: dict) -> dict:
     return sources
 
 
-class BankDraft:
-    # The original and the edited model of one bnk, with the WEMs it plays in sources and the ones the draft added.
+def created_piece_objects(bank_bytes: bytes, piece: dict):
+    content, created = with_music_pieces(bank_bytes, [piece])
+    if not created:
+        return None
+    model, layouts = parse_music_bank(content)
+    playlist_id, segment_id, track_id = piece_object_ids(piece)
+    objects = {"playlists": {playlist_id: model["playlists"][playlist_id]}, "segments": {segment_id: model["segments"][segment_id]},
+               "tracks": {track_id: model["tracks"][track_id]}}
+    return objects, {obj_id: layouts[obj_id] for obj_id in (playlist_id, segment_id, track_id)}
 
+
+class BankDraft:
     def __init__(self, key: str, pck_name: str, bnk_id: int, model: dict):
         self.key = key
         self.pck = pck_name
@@ -451,13 +443,34 @@ class BankDraft:
         return self.cur["switches"].get(switch_id)
 
     def patches(self) -> list:
-        # The music bank patches, then the switch edits in the editor's shape, then the patches whose object the bank lacks now.
+        # The game has no copy of a piece's objects to tell edits against, so each goes with all its fields after the piece that makes it.
+        piece_patches = []
+        for playlist_id, piece in self.pieces().items():
+            piece_patches.append({"kind": PIECE_KIND, "id": playlist_id, "fields": copy.deepcopy(piece)})
+            for kind, obj_id in (("playlist", playlist_id), ("segment", piece["segment"]), ("track", piece["track"])):
+                music_object = model_object(self.cur, kind, obj_id)
+                if music_object is not None:
+                    piece_patches.append({"kind": kind, "id": obj_id, "fields": {field: copy.deepcopy(music_object[field]) for field in PATCH_FIELDS[kind]}})
         switch_patches = [switch_draft_patch(switch_id, self.orig["switches"][switch_id], switch)
                           for switch_id, switch in self.cur["switches"].items() if "rules" in switch]
-        return object_patches(self.orig, self.cur) + [patch for patch in switch_patches if patch] + list(self.cur.get("waiting_patches", []))
+        return (object_patches(self.orig, self.cur) + piece_patches + [patch for patch in switch_patches if patch]
+                + list(self.cur.get("waiting_patches", [])))
+
+    def pieces(self) -> dict:
+        return self.cur.get("pieces", {})
+
+    def add_piece(self, piece: dict, objects: dict, layouts: dict):
+        # A new piece of music lives in the edited model only, so Undo, Reset and Revert take it out like any other edit.
+        playlist_id, fields = int(piece["id"]), copy.deepcopy(piece["fields"])
+        for model_key, items in objects.items():
+            self.cur[model_key].update(copy.deepcopy(items))
+        self.layouts.update(layouts)
+        self.cur.setdefault("pieces", {})[playlist_id] = fields
+        switch = self.cur["switches"].get(fields["switch"])
+        if switch is not None and "children" in switch:
+            switch["children"] = sorted(set(switch["children"]) | {playlist_id})
 
     def switch_write_patches(self) -> list:
-        # The switch edits as patches of the switches' fields, the way the apply writes them.
         bank_true_flag = next((switch["true_flag"] for switch in self.orig["switches"].values() if switch.get("true_flag")), 1)
         patches = [switch_patch(switch_id, self.orig["switches"][switch_id], switch, bank_true_flag)
                    for switch_id, switch in self.cur["switches"].items() if "rules" in switch]
@@ -467,8 +480,6 @@ class BankDraft:
         return {source_id: source for source_id, source in self.cur["sources"].items() if source.get("added")}
 
     def restore_edits(self, patches: list, added_sources: dict):
-        # A saved draft or an imported mod comes back as edits over the bank the game ships now.
-        # An imported WEM has no length of its own yet, so it takes the one its clips give it.
         waiting = []
         for patch in patches:
             switch = self.cur["switches"].get(patch.get("id")) if patch.get("kind") == "switch" else None
@@ -477,24 +488,30 @@ class BankDraft:
             elif patch.get("kind") == "switch":
                 waiting.append(copy.deepcopy(patch))
         # A patch whose object a game update took out of the bank waits in the model, so the draft keeps it and it comes back with the object.
-        music_patches = [patch for patch in patches if patch.get("kind") != "switch"]
+        # The pieces of music were made before, so a piece missing now is one the bank can't take yet.
+        music_patches = [patch for patch in patches if patch.get("kind") not in ("switch", PIECE_KIND)]
         applied_ids = apply_patches_to_model(self.cur, music_patches)
+        waiting += [copy.deepcopy(patch) for patch in patches if patch.get("kind") == PIECE_KIND and int(patch["id"]) not in self.pieces()]
         waiting += [copy.deepcopy(patch) for patch in music_patches if patch.get("id") not in applied_ids]
         if waiting:
             self.cur["waiting_patches"] = waiting
+        # An imported WEM has no length of its own yet, so it takes the one its clips give it.
         lengths = music_sources(self.cur)
         for source_id, source in added_sources.items():
             self.cur["sources"][source_id] = dict(source, ms=source["ms"] or lengths.get(source_id, {}).get("ms", 0.0))
 
     def playlist_entries(self) -> list:
-        return [{"id": playlist["id"], "name": self.playlist_name(playlist), "sw": playlist["sw"], "search": self.playlist_search_text(playlist)}
-                for playlist in self.cur["playlists"].values()]
+        entries = []
+        for playlist in self.cur["playlists"].values():
+            parts = [str(playlist["id"]), self.playlist_name(playlist), str(playlist["sw"] or "")]
+            parts.extend(self.segment_search_text(leaf["seg"]) for leaf in tree_leaves(playlist["tree"]))
+            entries.append({"id": playlist["id"], "name": self.playlist_name(playlist), "sw": playlist["sw"], "search": " ".join(parts).lower()})
+        return entries
 
     def src_name(self, source_id: int) -> str:
         return self.known_source_name(source_id) or f"WEM {source_id}"
 
     def known_source_name(self, source_id: int) -> str:
-        # The WEM's name, empty when the game's names don't cover it, for the places that show its id next to it anyway.
         return (self.cur["sources"].get(source_id) or {}).get("name") or ""
 
     def first_clip(self, segment: dict):
@@ -510,7 +527,6 @@ class BankDraft:
         return self.src_name(clip["src"]) if clip else localized("Segment %1", segment_id)
 
     def segment_title(self, segment_id: int) -> str:
-        # A segment by the name of its audio with its id beside it, unless the name is only that id.
         label = self.seg_label(segment_id)
         return label if re.search(rf"\b{segment_id}\b", label) else localized("%1 · segment %2", label, segment_id)
 
@@ -518,15 +534,8 @@ class BankDraft:
         return localized("Group %1", node["id"]) if node["kind"] == "g" else self.segment_title(node["seg"])
 
     def seg_label_is_id(self, segment_id: int) -> bool:
-        # A segment without audio, like the silence before a playlist's music, has nothing to be named after but its own id.
         segment = self.segment(segment_id)
         return segment is None or self.first_clip(segment) is None
-
-    def seg_source_name(self, segment_id: int) -> str:
-        # The name of the WEM that opens the segment, empty when its label falls back to an id.
-        segment = self.segment(segment_id)
-        clip = self.first_clip(segment) if segment else None
-        return self.known_source_name(clip["src"]) if clip else ""
 
     def seg_color(self, segment_id: int) -> str:
         return SEG_COLORS[self.segment_color_index.get(segment_id, 0) % len(SEG_COLORS)]
@@ -549,19 +558,13 @@ class BankDraft:
         refs = self.clip_refs(segment)
         return min(ref["a"] for ref in refs) if refs else 0.0
 
-    def source_start(self, segment: dict) -> float:
-        return min([0.0] + [ref["clip"]["play_at"] for ref in self.clip_refs(segment)])
-
-    def source_end(self, segment: dict) -> float:
-        return max([0.0] + [ref["clip"]["play_at"] + ref["clip"]["src_dur"] for ref in self.clip_refs(segment)])
-
     def view_start(self, segment: dict) -> float:
         # The view covers each whole source, trimmed parts included, so it starts before 0 when a fPlayAt is negative.
-        start = self.source_start(segment)
+        start = min([0.0] + [ref["clip"]["play_at"] for ref in self.clip_refs(segment)])
         return math.floor((start - 300) / 1000) * 1000.0 if start < 0 else 0.0
 
     def view_end(self, segment: dict) -> float:
-        return max(segment["exit"], self.content_end(segment), self.source_end(segment)) + 2000
+        return max(segment["exit"], self.content_end(segment), max([0.0] + [ref["clip"]["play_at"] + ref["clip"]["src_dur"] for ref in self.clip_refs(segment)])) + 2000
 
     def playlist_segments(self, playlist: dict) -> list:
         seen = []
@@ -573,7 +576,9 @@ class BankDraft:
     def playlist_name(self, playlist: dict) -> str:
         names = []
         for leaf in tree_leaves(playlist["tree"]):
-            label = self.seg_source_name(leaf["seg"])
+            segment = self.segment(leaf["seg"])
+            clip = self.first_clip(segment) if segment else None
+            label = self.known_source_name(clip["src"]) if clip else ""
             if label and label not in names:
                 names.append(label)
         if not names:
@@ -597,17 +602,6 @@ class BankDraft:
             return {"segment": segment, "length": length, "start": start_rule, "loop": loop_rule}
         return None
 
-    def playlist_search_text(self, playlist: dict) -> str:
-        parts = [str(playlist["id"]), self.playlist_name(playlist), str(playlist["sw"] or "")]
-        for leaf in tree_leaves(playlist["tree"]):
-            parts.extend([str(leaf["seg"]), self.seg_label(leaf["seg"])])
-            segment = self.segment(leaf["seg"])
-            for track_id in (segment["tracks"] if segment else []):
-                parts.append(str(track_id))
-                for clip in self.cur["tracks"].get(track_id, {"clips": []})["clips"]:
-                    parts.extend([str(clip["src"]), self.src_name(clip["src"])])
-        return " ".join(parts).lower()
-
     def segment_search_text(self, segment_id: int) -> str:
         segment = self.segment(segment_id)
         parts = [str(segment_id), self.seg_label(segment_id)]
@@ -621,15 +615,18 @@ class BankDraft:
         switch, original = self.cur["switches"].get(switch_id), self.orig["switches"].get(switch_id)
         return switch is not None and "rules" in switch and any(switch[name] != original[name] for name in SWITCH_FIELDS)
 
+    # A new piece's objects have no game copy to differ from, and the Changes list tells the piece on its own row.
     def playlist_edited(self, playlist_id: int) -> bool:
         playlist, original = self.playlist(playlist_id), self.orig_playlist(playlist_id)
-        return playlist["tree"] != original["tree"] or playlist["rules"] != original["rules"]
+        return original is not None and (playlist["tree"] != original["tree"] or playlist["rules"] != original["rules"])
 
     def segment_edited(self, segment_id: int) -> bool:
-        return self.cur["segments"].get(segment_id) != self.orig["segments"].get(segment_id)
+        original = self.orig["segments"].get(segment_id)
+        return original is not None and self.cur["segments"].get(segment_id) != original
 
     def track_edited(self, track_id: int) -> bool:
-        return self.cur["tracks"].get(track_id) != self.orig["tracks"].get(track_id)
+        original = self.orig["tracks"].get(track_id)
+        return original is not None and self.cur["tracks"].get(track_id) != original
 
     def playlist_touched(self, playlist: dict) -> bool:
         if self.playlist_edited(playlist["id"]):
@@ -692,7 +689,12 @@ class BankDraft:
             segment["entry"] = old_entry + growth
         return {"growth": growth, "chain": bool(chain)}
 
-    def observed_transitions(self, playlist: dict) -> list:
+    def timing_checks(self, playlist: dict) -> list:
+        checks = []
+
+        def add(severity, segment_id, at, title, detail):
+            checks.append({"sev": severity, "seg_id": segment_id, "at": at, "title": title, "detail": detail})
+
         pairs = {}
         for run in range(4):
             walker = PlaylistWalker(random.Random(run))
@@ -704,15 +706,6 @@ class BankDraft:
                 count += 1
                 if count > 40:
                     break
-        return list(pairs.keys())
-
-    def timing_checks(self, playlist: dict) -> list:
-        checks = []
-
-        def add(severity, segment_id, at, title, detail):
-            checks.append({"sev": severity, "seg_id": segment_id, "at": at, "title": title, "detail": detail})
-
-        pairs = self.observed_transitions(playlist)
         segment_ids = self.playlist_segments(playlist)
         for segment_id in segment_ids:
             segment = self.segment(segment_id)
@@ -818,12 +811,7 @@ class BankDraft:
                 if 0 <= stuck < len(node["kids"]) - 1:
                     add("warn", 0, 0, localized("Items after a forever loop never play"),
                         localized("In group %1, item %2 loops forever, so the %3 after it are unreachable.", node["id"], node["kids"][stuck]["id"], len(node["kids"]) - 1 - stuck))
-        self.source_checks(playlist, add)
-        return sorted(checks, key=lambda check: 0 if check["sev"] == "warn" else 1)
-
-    def source_checks(self, playlist: dict, add):
-        # What the game finds for each clip of the playlist's segments.
-        for segment_id in self.playlist_segments(playlist):
+        for segment_id in segment_ids:
             segment = self.segment(segment_id)
             for track_id in (segment["tracks"] if segment else []):
                 track = self.cur["tracks"].get(track_id)
@@ -860,77 +848,7 @@ class BankDraft:
                     remedy = (localized("On the values of its group that pick it, the track plays nothing. Move a clip there.") if track["type"] == TRACK_TYPE_SWITCH
                               else localized("On the passes that pick it, the track plays nothing. Move a clip there or remove the subtrack from the track menu."))
                     add("warn", segment_id, 0, localized("Subtrack %1 of track %2 has no clips", sub + 1, track_id), remedy)
-
-    def playlist_diff(self, playlist: dict) -> list:
-        lines = []
-        current = {node["id"]: (node, parent) for node, parent, _ in iter_tree(playlist["tree"])}
-        original = {node["id"]: (node, parent) for node, parent, _ in iter_tree(self.orig_playlist(playlist["id"])["tree"])}
-        for item_id, (node, parent) in original.items():
-            if item_id not in current:
-                lines.append(localized("Removed %1", self.item_label(node)))
-        for item_id, (node, parent) in current.items():
-            if item_id not in original:
-                lines.append(localized("Added %1", self.item_label(node)))
-                continue
-            old, old_parent = original[item_id]
-            name = self.item_label(node)
-            if node["kind"] == "g" and old["rs"] != node["rs"]:
-                lines.append(f"{name}: {rs_names()[old['rs']]} → {rs_names()[node['rs']]}")
-            if old["loop"] != node["loop"]:
-                lines.append(f"{name}: {loop_text(old['loop'])} → {loop_text(node['loop'])}")
-            if old["weight"] != node["weight"]:
-                lines.append(localized("%1: chance %2% → %3%", name, chance_percent(old_parent, old), chance_percent(parent, node)) if old_parent and parent
-                             else localized("%1: weight %2 → %3", name, old["weight"], node["weight"]))
-            if node["kind"] == "g" and old["avoid"] != node["avoid"]:
-                lines.append(localized("%1: avoid repeat %2 → %3", name, old["avoid"], node["avoid"]))
-            if node["kind"] == "g" and old["shuffle"] != node["shuffle"]:
-                lines.append(localized("%1: shuffle %2 → %3", name, on_off(old["shuffle"]), on_off(node["shuffle"])))
-            for key in ("loop_min", "loop_max"):
-                if old[key] != node[key]:
-                    lines.append(f"{name}: {item_field_labels()[key]} {old[key]} → {node[key]}")
-            if old["use_weight"] != node["use_weight"]:
-                lines.append(localized("%1: use weight %2 → %3", name, on_off(old["use_weight"]), on_off(node["use_weight"])))
-            if (old_parent or {}).get("id") != (parent or {}).get("id"):
-                lines.append(localized("%1: moved to Group %2", name, parent["id"] if parent else "?"))
-            if node["kind"] == "g":
-                old_ids, new_ids = [k["id"] for k in old["kids"]], [k["id"] for k in node["kids"]]
-                if sorted(old_ids) == sorted(new_ids) and old_ids != new_ids:
-                    lines.append(localized("%1: items reordered", name))
-        original_playlist = self.orig_playlist(playlist["id"])
-        rules_before = {rule["id"]: rule for rule in original_playlist["rules"]}
-
-        def value_text(key, value):
-            if key == "exit_at":
-                names = exit_at_names()
-                return names[value] if 0 <= value < len(names) else str(value)
-            if key == "sync_to":
-                names = sync_to_names()
-                return names[value] if 0 <= value < len(names) else str(value)
-            if key.startswith("curve") or key.startswith("trans_curve"):
-                return curve_name(value)
-            if isinstance(value, bool):
-                return on_off(value)
-            if key in ("from_ids", "to_ids"):
-                return rule_end_text(value)
-            if key == "trans_seg" and not value:
-                return localized("none")
-            return str(value)
-
-        for rule in playlist["rules"]:
-            old = rules_before.get(rule["id"])
-            if old is None:
-                lines.append(localized("Added rule %1 (%2 → %3)", rule["id"], rule_end_text(rule["from_ids"]), rule_end_text(rule["to_ids"])))
-                continue
-            for key in rule:
-                if key not in ("id", "has_transition") and old.get(key) != rule[key]:
-                    lines.append(localized("Rule %1: %2 %3 → %4", rule["id"], rule_field_labels().get(key, key), value_text(key, old.get(key)), value_text(key, rule[key])))
-        for old in original_playlist["rules"]:
-            if not any(rule["id"] == old["id"] for rule in playlist["rules"]):
-                lines.append(localized("Removed rule %1 (%2 → %3)", old["id"], rule_end_text(old["from_ids"]), rule_end_text(old["to_ids"])))
-        kept = [rule["id"] for rule in original_playlist["rules"] if any(r["id"] == rule["id"] for r in playlist["rules"])]
-        if kept != [rule["id"] for rule in playlist["rules"] if rule["id"] in rules_before]:
-            lines.append(localized("Rule order changed"))
-        return lines
+        return sorted(checks, key=lambda check: 0 if check["sev"] == "warn" else 1)
 
     def source_used(self, source_id: int) -> bool:
         return any(clip["src"] == source_id for track in self.cur["tracks"].values() for clip in track["clips"])
@@ -943,21 +861,124 @@ class BankDraft:
             rows.append({"kind": kind_labels.get(patch.get("kind"), localized("OBJECT")), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · {short} {patch.get('id')}",
                          "lines": [localized("The game's update took this object out of the bank, so its edit waits in the draft until it comes back.")],
                          "rev": f"{self.key}|waiting|{index}"})
+        # The WEM of a piece of music shows on the piece's row, which takes it out with the piece.
+        piece_wems = {piece["wem"] for piece in self.pieces().values()}
         for source_id, source in self.cur["sources"].items():
-            if source.get("added"):
+            if source.get("added") and source_id not in piece_wems:
                 lines = [localized("%1 (%2)", source.get("name") or source.get("file", ""), fmt_short(source["ms"]))]
                 if not self.source_used(source_id):
                     lines.append(localized("Not used by any clip yet"))
                 rows.append({"kind": localized("ADD"), "cls": "add", "target": source.get("pck", ""), "sub": localized("new WEM %1", source_id), "lines": lines,
                              "rev": f"{self.key}|src|{source_id}"})
+        for playlist_id, piece in self.pieces().items():
+            source = self.cur["sources"].get(piece["wem"]) or {}
+            lines = [localized("%1 (%2), WEM %3 in %4", piece["name"], fmt_short(piece["ms"]), piece["wem"], source.get("pck", "")),
+                     localized("A child of switch %1", piece["switch"])]
+            rows.append({"kind": localized("NEW MUSIC"), "cls": "add", "target": self.pck, "sub": f"bnk {self.bnk} · pl {playlist_id}", "lines": lines,
+                         "rev": f"{self.key}|piece|{playlist_id}"})
         for switch_id in self.cur["switches"]:
-            if self.switch_edited(switch_id):
-                rows.append({"kind": localized("SWITCH"), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · sw {switch_id}",
-                             "lines": self.switch_diff(switch_id), "rev": f"{self.key}|sw|{switch_id}"})
+            if not self.switch_edited(switch_id):
+                continue
+            switch, original = self.cur["switches"][switch_id], self.orig["switches"][switch_id]
+            lines = []
+            if switch["mode"] != original["mode"]:
+                lines.append(localized("Mode %1 → %2", switch_mode_names()[original["mode"]], switch_mode_names()[switch["mode"]]))
+            if switch["continue_playback"] != original["continue_playback"]:
+                lines.append(localized("Keep playing on a change: %1 → %2", on_off(original["continue_playback"]), on_off(switch["continue_playback"])))
+            if len(switch["arguments"]) != len(original["arguments"]):
+                lines.append(localized("Groups %1 → %2", len(original["arguments"]), len(switch["arguments"])))
+            else:
+                for position, (old, new) in enumerate(zip(original["arguments"], switch["arguments"])):
+                    if old["group_id"] != new["group_id"]:
+                        lines.append(localized("Group %1: %2 → %3", position + 1, old["group_id"], new["group_id"]))
+                    elif old != new:
+                        lines.append(localized("Group %1: kind changed", position + 1))
+            # A path's values follow the groups, so they compare only while the groups are the same.
+            if len(switch["paths"]) != len(original["paths"]):
+                lines.append(localized("Paths %1 → %2", len(original["paths"]), len(switch["paths"])))
+            elif switch["arguments"] == original["arguments"] and switch["paths"] != original["paths"]:
+                original_targets = {tuple(path["keys"]): path for path in original["paths"]}
+                changed = [path for path in switch["paths"] if original_targets.get(tuple(path["keys"])) != path]
+                removed = len({tuple(path["keys"]) for path in original["paths"]} - {tuple(path["keys"]) for path in switch["paths"]})
+                lines.append(localized("Paths: %1 changed or added, %2 removed", len(changed), removed))
+            if switch["rules"] != original["rules"]:
+                lines.append(localized("Transition rules %1 → %2", len(original["rules"]), len(switch["rules"])) if len(switch["rules"]) != len(original["rules"])
+                             else localized("Transition rules changed"))
+            rows.append({"kind": localized("SWITCH"), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · sw {switch_id}", "lines": lines,
+                         "rev": f"{self.key}|sw|{switch_id}"})
         for playlist in self.cur["playlists"].values():
-            if self.playlist_edited(playlist["id"]):
-                rows.append({"kind": localized("PLAYLIST"), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · pl {playlist['id']}",
-                             "lines": self.playlist_diff(playlist), "rev": f"{self.key}|pl|{playlist['id']}"})
+            if not self.playlist_edited(playlist["id"]):
+                continue
+            lines = []
+            current = {node["id"]: (node, parent) for node, parent, _ in iter_tree(playlist["tree"])}
+            original = {node["id"]: (node, parent) for node, parent, _ in iter_tree(self.orig_playlist(playlist["id"])["tree"])}
+            for item_id, (node, parent) in original.items():
+                if item_id not in current:
+                    lines.append(localized("Removed %1", self.item_label(node)))
+            for item_id, (node, parent) in current.items():
+                if item_id not in original:
+                    lines.append(localized("Added %1", self.item_label(node)))
+                    continue
+                old, old_parent = original[item_id]
+                name = self.item_label(node)
+                if node["kind"] == "g" and old["rs"] != node["rs"]:
+                    lines.append(f"{name}: {rs_names()[old['rs']]} → {rs_names()[node['rs']]}")
+                if old["loop"] != node["loop"]:
+                    lines.append(f"{name}: {loop_text(old['loop'])} → {loop_text(node['loop'])}")
+                if old["weight"] != node["weight"]:
+                    lines.append(localized("%1: chance %2% → %3%", name, chance_percent(old_parent, old), chance_percent(parent, node)) if old_parent and parent
+                                 else localized("%1: weight %2 → %3", name, old["weight"], node["weight"]))
+                if node["kind"] == "g" and old["avoid"] != node["avoid"]:
+                    lines.append(localized("%1: avoid repeat %2 → %3", name, old["avoid"], node["avoid"]))
+                if node["kind"] == "g" and old["shuffle"] != node["shuffle"]:
+                    lines.append(localized("%1: shuffle %2 → %3", name, on_off(old["shuffle"]), on_off(node["shuffle"])))
+                for key in ("loop_min", "loop_max"):
+                    if old[key] != node[key]:
+                        lines.append(f"{name}: {item_field_labels()[key]} {old[key]} → {node[key]}")
+                if old["use_weight"] != node["use_weight"]:
+                    lines.append(localized("%1: use weight %2 → %3", name, on_off(old["use_weight"]), on_off(node["use_weight"])))
+                if (old_parent or {}).get("id") != (parent or {}).get("id"):
+                    lines.append(localized("%1: moved to Group %2", name, parent["id"] if parent else "?"))
+                if node["kind"] == "g":
+                    old_ids, new_ids = [k["id"] for k in old["kids"]], [k["id"] for k in node["kids"]]
+                    if sorted(old_ids) == sorted(new_ids) and old_ids != new_ids:
+                        lines.append(localized("%1: items reordered", name))
+            original_playlist = self.orig_playlist(playlist["id"])
+            rules_before = {rule["id"]: rule for rule in original_playlist["rules"]}
+
+            def value_text(key, value):
+                if key == "exit_at":
+                    names = exit_at_names()
+                    return names[value] if 0 <= value < len(names) else str(value)
+                if key == "sync_to":
+                    names = sync_to_names()
+                    return names[value] if 0 <= value < len(names) else str(value)
+                if key.startswith("curve") or key.startswith("trans_curve"):
+                    return curve_name(value)
+                if isinstance(value, bool):
+                    return on_off(value)
+                if key in ("from_ids", "to_ids"):
+                    return rule_end_text(value)
+                if key == "trans_seg" and not value:
+                    return localized("none")
+                return str(value)
+
+            for rule in playlist["rules"]:
+                old = rules_before.get(rule["id"])
+                if old is None:
+                    lines.append(localized("Added rule %1 (%2 → %3)", rule["id"], rule_end_text(rule["from_ids"]), rule_end_text(rule["to_ids"])))
+                    continue
+                for key in rule:
+                    if key not in ("id", "has_transition") and old.get(key) != rule[key]:
+                        lines.append(localized("Rule %1: %2 %3 → %4", rule["id"], rule_field_labels().get(key, key), value_text(key, old.get(key)), value_text(key, rule[key])))
+            for old in original_playlist["rules"]:
+                if not any(rule["id"] == old["id"] for rule in playlist["rules"]):
+                    lines.append(localized("Removed rule %1 (%2 → %3)", old["id"], rule_end_text(old["from_ids"]), rule_end_text(old["to_ids"])))
+            kept = [rule["id"] for rule in original_playlist["rules"] if any(r["id"] == rule["id"] for r in playlist["rules"])]
+            if kept != [rule["id"] for rule in playlist["rules"] if rule["id"] in rules_before]:
+                lines.append(localized("Rule order changed"))
+            rows.append({"kind": localized("PLAYLIST"), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · pl {playlist['id']}", "lines": lines,
+                         "rev": f"{self.key}|pl|{playlist['id']}"})
         for segment in self.cur["segments"].values():
             if not self.segment_edited(segment["id"]):
                 continue
@@ -972,7 +993,8 @@ class BankDraft:
             if old["dur"] != segment["dur"] and (segment["dur"] != segment["exit"] or old["exit"] == segment["exit"]):
                 lines.append(localized("Duration %1 → %2", fmt_time(old["dur"]), fmt_time(segment["dur"])))
             if (old["grid_period"], old["grid_offset"]) != (segment["grid_period"], segment["grid_offset"]):
-                lines.append(localized("Grid %1 / %2 ms → %3 / %4 ms", js_round(grid_ms(old)), js_round(old["grid_offset"]), js_round(grid_ms(segment)), js_round(segment["grid_offset"])))
+                lines.append(localized("Grid %1 / %2 ms → %3 / %4 ms", js_round(old["grid_period"] or bar_ms(old)), js_round(old["grid_offset"]),
+                                       js_round(segment["grid_period"] or bar_ms(segment)), js_round(segment["grid_offset"])))
             if old["meter_override"] != segment["meter_override"]:
                 lines.append(localized("Own tempo %1", on_off(segment["meter_override"])))
             if old["cues"] != segment["cues"]:
@@ -1028,34 +1050,6 @@ class BankDraft:
                          "rev": f"{self.key}|trk|{track['id']}"})
         return rows
 
-    def switch_diff(self, switch_id: int) -> list:
-        switch, original = self.cur["switches"][switch_id], self.orig["switches"][switch_id]
-        lines = []
-        if switch["mode"] != original["mode"]:
-            lines.append(localized("Mode %1 → %2", switch_mode_names()[original["mode"]], switch_mode_names()[switch["mode"]]))
-        if switch["continue_playback"] != original["continue_playback"]:
-            lines.append(localized("Keep playing on a change: %1 → %2", on_off(original["continue_playback"]), on_off(switch["continue_playback"])))
-        if len(switch["arguments"]) != len(original["arguments"]):
-            lines.append(localized("Groups %1 → %2", len(original["arguments"]), len(switch["arguments"])))
-        else:
-            for position, (old, new) in enumerate(zip(original["arguments"], switch["arguments"])):
-                if old["group_id"] != new["group_id"]:
-                    lines.append(localized("Group %1: %2 → %3", position + 1, old["group_id"], new["group_id"]))
-                elif old != new:
-                    lines.append(localized("Group %1: kind changed", position + 1))
-        # A path's values follow the groups, so they compare only while the groups are the same.
-        if len(switch["paths"]) != len(original["paths"]):
-            lines.append(localized("Paths %1 → %2", len(original["paths"]), len(switch["paths"])))
-        elif switch["arguments"] == original["arguments"] and switch["paths"] != original["paths"]:
-            original_targets = {tuple(path["keys"]): path for path in original["paths"]}
-            changed = [path for path in switch["paths"] if original_targets.get(tuple(path["keys"])) != path]
-            removed = len({tuple(path["keys"]) for path in original["paths"]} - {tuple(path["keys"]) for path in switch["paths"]})
-            lines.append(localized("Paths: %1 changed or added, %2 removed", len(changed), removed))
-        if switch["rules"] != original["rules"]:
-            lines.append(localized("Transition rules %1 → %2", len(original["rules"]), len(switch["rules"])) if len(switch["rules"]) != len(original["rules"])
-                         else localized("Transition rules changed"))
-        return lines
-
     def revert_change(self, kind: str, object_id: int):
         if kind == "waiting":
             del self.cur["waiting_patches"][object_id]
@@ -1071,6 +1065,25 @@ class BankDraft:
             self.cur["segments"][object_id] = copy.deepcopy(self.orig["segments"][object_id])
         elif kind == "trk":
             self.cur["tracks"][object_id] = copy.deepcopy(self.orig["tracks"][object_id])
+        elif kind == "piece":
+            # The piece goes with its objects and its place among the switch's children, and the paths that played it play nothing.
+            piece = self.pieces().get(object_id)
+            if piece is None:
+                return
+            del self.cur["pieces"][object_id]
+            if not self.cur["pieces"]:
+                del self.cur["pieces"]
+            self.cur["playlists"].pop(object_id, None)
+            self.cur["segments"].pop(piece["segment"], None)
+            self.cur["tracks"].pop(piece["track"], None)
+            switch = self.cur["switches"].get(piece["switch"])
+            if switch is not None and "children" in switch:
+                switch["children"] = [child for child in switch["children"] if child != object_id]
+                for path in switch.get("paths", []):
+                    if path["target"] == object_id:
+                        path["target"] = 0
+            if not self.source_used(piece["wem"]):
+                self.cur["sources"].pop(piece["wem"], None)
         elif kind == "src":
             self.cur["sources"].pop(object_id, None)
             for track in list(self.cur["tracks"].values()):
@@ -1079,11 +1092,14 @@ class BankDraft:
                 segment = self.segment_of_track(track["id"])
                 if segment is not None:
                     self.restore_segment(segment["id"])
-                else:
+                elif track["id"] in self.orig["tracks"]:
                     self.cur["tracks"][track["id"]] = copy.deepcopy(self.orig["tracks"][track["id"]])
 
     def restore_segment(self, segment_id: int):
         # A segment with every track of it back to the game's, since a replaced WEM moves its cues and the other clips of its chain.
+        # A segment of a new piece has no game copy, so it stays as it is.
+        if segment_id not in self.orig["segments"]:
+            return
         for track_id in self.orig["segments"][segment_id]["tracks"]:
             if track_id in self.orig["tracks"]:
                 self.cur["tracks"][track_id] = copy.deepcopy(self.orig["tracks"][track_id])

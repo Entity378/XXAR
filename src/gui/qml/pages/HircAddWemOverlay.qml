@@ -4,14 +4,26 @@ import "../app"
 import "../components"
 
 // Add WEM: an audio file, an id of your choice (a free one is proposed) and the music pck it goes into.
+// New music takes the same three for a new piece that a switch plays, with no clip to point at it.
 UiDialogFrame {
     id: overlay
 
     property var target: ({})
+    property string musicSwitch: ""
     property string filePath: ""
     property var idState: ({ block: true, note: "" })
 
     function openFor(wantedTarget) {
+        musicSwitch = ""
+        openWith(wantedTarget)
+    }
+
+    function openForMusic(switchIdText) {
+        musicSwitch = switchIdText
+        openWith({})
+    }
+
+    function openWith(wantedTarget) {
         target = wantedTarget
         filePath = ""
         var proposed = hircEditorBackend.proposeWemId()
@@ -28,8 +40,18 @@ UiDialogFrame {
         idState = hircEditorBackend.wemIdState(idField.input.text)
     }
 
-    title: qsTranslate("Application", "Add WEM")
+    title: musicSwitch !== "" ? qsTranslate("Application", "New music") : qsTranslate("Application", "Add WEM")
     cardWidth: 520
+
+    Text {
+        Layout.fillWidth: true
+        visible: overlay.musicSwitch !== ""
+        text: qsTranslate("Application", "The audio loops in a new playlist under switch %1 and plays through the switch's bus, effects and states. Then add a path that plays it.").arg(overlay.musicSwitch)
+        color: Theme.textMuted
+        font.family: Theme.fontFamily
+        font.pixelSize: 12
+        wrapMode: Text.WordWrap
+    }
 
     ColumnLayout {
         Layout.fillWidth: true
@@ -126,6 +148,7 @@ UiDialogFrame {
 
     UiCheckLabel {
         id: pointCheck
+        visible: overlay.musicSwitch === ""
         fontSize: 12
         text: overlay.target.new_sub
               ? qsTranslate("Application", "Use it for a new subtrack of track %1").arg(String(overlay.target.tid))
@@ -144,11 +167,14 @@ UiDialogFrame {
             onClicked: overlay.close()
         }
         UiButton {
-            text: qsTranslate("Application", "Add WEM")
+            text: overlay.musicSwitch !== "" ? qsTranslate("Application", "Add music") : qsTranslate("Application", "Add WEM")
             enabled: !overlay.idState.block && overlay.filePath !== ""
             onClicked: {
                 overlay.close()
-                hircEditorBackend.addWem(overlay.filePath, idField.input.text, pckSelect.value, pointCheck.checked ? overlay.target : null)
+                if (overlay.musicSwitch !== "")
+                    hircEditorBackend.addMusicPiece(overlay.filePath, idField.input.text, pckSelect.value, overlay.musicSwitch)
+                else
+                    hircEditorBackend.addWem(overlay.filePath, idField.input.text, pckSelect.value, pointCheck.checked ? overlay.target : null)
             }
         }
     }

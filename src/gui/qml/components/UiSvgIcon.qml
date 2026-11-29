@@ -16,6 +16,7 @@ Item {
         "end": { box: 16, paths: [{ d: "M11 3h2v10h-2zM3 3v10l7-5z", fill: true }] },
         "loop": { box: 16, paths: [{ d: "M4 6h7l-2-2m2 2l-2 2M12 10H5l2 2m-2-2l2-2", stroke: 1.5 }] },
         "seam": { box: 16, paths: [{ d: "M8 2v2M8 6v2M8 10v2M8 14v0", stroke: 1.4 }, { d: "M1.5 5v6l4.5-3zM10 5v6l4.5-3z", fill: true }] },
+        "selplay": { box: 16, paths: [{ d: "M4.5 2.5H2.5v11h2M11.5 2.5h2v11h-2", stroke: 1.5 }, { d: "M6 5v6l5-3z", fill: true }] },
         "zin": { box: 16, paths: [{ d: "M2.5 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0", stroke: 1.5 }, { d: "M10.5 10.5L14 14M5 7h4M7 5v4", stroke: 1.5 }] },
         "zout": { box: 16, paths: [{ d: "M2.5 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0", stroke: 1.5 }, { d: "M10.5 10.5L14 14M5 7h4", stroke: 1.5 }] },
         "zsel": { box: 16, paths: [{ d: "M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3", stroke: 1.5 }, { d: "M5.5 5.5h5v5h-5z", fill: true }] },

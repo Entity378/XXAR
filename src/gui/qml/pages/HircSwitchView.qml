@@ -75,6 +75,11 @@ Item {
             card: ({ title: qsTranslate("Application", "Children"), note: qsTranslate("Application", "What the switch can play; open one to edit it."),
                      fields: [], tables: view.switchView.children_table ? [view.switchView.children_table] : [], charts: [] })
         }
+        UiSmallButton {
+            visible: view.switchView.can_add_music === true
+            text: qsTranslate("Application", "+ New music…")
+            onClicked: addWemOverlay.openForMusic(view.switchId)
+        }
     }
 
     PaneScroll {

@@ -22,16 +22,12 @@ from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
 
-LIBRARY_CACHE_VERSION = 10
+LIBRARY_CACHE_VERSION = 11
 STATE_TYPE = 0x01
 ACTION_TYPE = 0x03
 EVENT_TYPE = 0x04
 # The objects a music object points to, which Wwise compiles into the same banks: its states' values, its attenuation and its effects.
 COPIED_TYPES = set(MUSIC_OBJECT_TYPES) | {STATE_TYPE, 0x0E, 0x10, 0x11}
-
-
-def natural_pck_key(name: str) -> list:
-    return [int(chunk) if chunk.isdigit() else chunk.lower() for chunk in re.split(r"(\d+)", name)]
 
 
 def list_game_pcks(game_id: str, streaming_root: Path) -> list:
@@ -40,7 +36,8 @@ def list_game_pcks(game_id: str, streaming_root: Path) -> list:
         return []
     game = get_game(game_id)
     pcks = [pck_path for pck_path in streaming_root.rglob("*.pck") if not game.is_protected_pck(pck_path.name)]
-    return sorted(pcks, key=lambda pck_path: natural_pck_key(pck_path.relative_to(streaming_root).as_posix()))
+    return sorted(pcks, key=lambda pck_path: [int(chunk) if chunk.isdigit() else chunk.lower()
+                                              for chunk in re.split(r"(\d+)", pck_path.relative_to(streaming_root).as_posix())])
 
 
 def load_sound_names(game_id: str) -> dict:
@@ -63,7 +60,6 @@ def load_sound_names(game_id: str) -> dict:
 
 
 def embedded_media(content: bytes) -> list:
-    # The WEMs a bnk carries in its DATA chunk, as (id, offset in the bnk, size).
     index = BNKIndexer(content)
     entries = index.parse_didx()
     return [(entry["wem_id"], index.data_offset + entry["offset"], entry["size"]) for entry in entries] if index.data_offset else []
@@ -83,18 +79,13 @@ def attach_source_info(draft: BankDraft, names: dict, media_index: dict):
             source["pck"] = location["pck"] if location else ""
 
 
-def container_children(layouts: dict) -> dict:
-    return {obj_id: layout["children"] for obj_id, layout in layouts.items() if "children" in layout}
-
-
 def bank_summary(draft: BankDraft, layouts: dict, pck_path: str, offset: int, size: int) -> dict:
-    # A switch lists the playlists and the segments it holds, and a segment no container holds stands at the top of the bank.
-    children_by_container = container_children(layouts)
-    held = {child_id for child_ids in children_by_container.values() for child_id in child_ids}
+    # The layouts keep the children of playlists only, and the model names the segments each switch holds.
+    held = {child_id for layout in layouts.values() if "children" in layout for child_id in layout["children"]}
+    held |= {segment_id for switch in draft.cur["switches"].values() for segment_id in switch["segments"]}
     switches = []
     for switch in draft.cur["switches"].values():
-        segment_ids = [child_id for child_id in children_by_container.get(switch["id"], []) if child_id in draft.cur["segments"]]
-        switches.append({"id": switch["id"], "total": switch["total"], "kids": switch["kids"], "path": switch["path"], "segments": segment_ids,
+        switches.append({"id": switch["id"], "total": switch["total"], "kids": switch["kids"], "path": switch["path"], "segments": switch["segments"],
                          "search": f"{switch['id']}"})
     segment_ids = [segment_id for switch in switches for segment_id in switch["segments"]]
     segment_ids += [segment_id for segment_id in draft.cur["segments"] if segment_id not in held]
@@ -167,14 +158,6 @@ def library_cache_file(game_id: str) -> Path:
     return get_cache_dir() / "hirc_editor" / f"{game_id}_library.json"
 
 
-def pck_fingerprint(pcks: list) -> list:
-    fingerprint = []
-    for pck_path in pcks:
-        stat = pck_path.stat()
-        fingerprint.append([str(pck_path), stat.st_size, stat.st_mtime_ns])
-    return fingerprint
-
-
 def load_cached_library(game_id: str, fingerprint: list, names_count: int):
     try:
         with open(library_cache_file(game_id), "r", encoding="utf-8") as cache_file:
@@ -205,19 +188,20 @@ def save_cached_library(game_id: str, library: dict):
 
 
 def scan_music_library(game_id: str, is_cancelled, report) -> dict:
-    # Every music bnk of the game with its switches, playlists and segments, plus where each music WEM lives for playback.
     # A pck that changed since the last scan invalidates the cache, so a game update is picked up.
     streaming_root, _ = get_game_audio_dirs(game_id)
     pcks = list_game_pcks(game_id, streaming_root)
     names = load_sound_names(game_id)
-    fingerprint = pck_fingerprint(pcks)
+    fingerprint = []
+    for pck_path in pcks:
+        stat = pck_path.stat()
+        fingerprint.append([str(pck_path), stat.st_size, stat.st_mtime_ns])
     cached = load_cached_library(game_id, fingerprint, len(names))
     if cached is not None:
         report(localized("Loaded %1 music banks from the cache.", len(cached["summaries"])))
         return dict(cached, names=names, override_banks=list_override_banks(game_id))
     summaries, music_source_ids, media_entries = [], set(), []
     object_banks, event_actions, bank_entries, init_bank = {}, [], {}, None
-    # Every bank's events, for the triggers of the States tab, and every copy of Init, which registers the state groups.
     event_banks, init_keys, init_state_groups = {}, [], []
     summary_by_signature = {}
     for pck_number, pck_path in enumerate(pcks, 1):

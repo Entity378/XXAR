@@ -1,4 +1,3 @@
-# Writes a Wwise Vorbis WEM from an Ogg Vorbis stream, the inverse of ww2ogg, so converting audio needs no Wwise.
 # At quality 10 libvorbis emits, for every mono and stereo rate up to 48 kHz, the setup Wwise writes byte for byte.
 
 import functools
@@ -29,16 +28,19 @@ _VORB_FORMAT = "<IIIHHIIHHIIIBB"
 _CODEBOOK_SYNC = 0x564342
 
 
+def first_audio_packet_offset(fmt_chunk: bytes):
+    vorb_start = struct.calcsize(_FMT_FORMAT)
+    if len(fmt_chunk) < vorb_start + struct.calcsize(_VORB_FORMAT):
+        return None
+    return struct.unpack_from(_VORB_FORMAT, fmt_chunk, vorb_start)[6]
+
+
 def fnv1_32(data):
     value = 2166136261
     for byte in data:
         value = (value * 16777619) & 0xFFFFFFFF
         value ^= byte
     return value
-
-
-def _ilog(value):
-    return value.bit_length()
 
 
 def _lookup1_values(entries, dimensions):
@@ -99,7 +101,7 @@ def _rebuild_packed_codebook(packed_book):
         _copy_bits(reader, writer, 5)
         current_entry = 0
         while current_entry < entries:
-            current_entry += _copy_bits(reader, writer, _ilog(entries - current_entry))
+            current_entry += _copy_bits(reader, writer, (entries - current_entry).bit_length())
     else:
         codeword_length_bits = reader.read(3)
         sparse = _copy_bits(reader, writer, 1)
@@ -144,7 +146,7 @@ def _read_standard_codebook(reader):
         reader.read(5)
         current_entry = 0
         while current_entry < entries:
-            current_entry += reader.read(_ilog(entries - current_entry))
+            current_entry += reader.read((entries - current_entry).bit_length())
     else:
         sparse = reader.read(1)
         for _ in range(entries):
@@ -217,7 +219,7 @@ def _copy_mapping(reader, writer, channels):
         submaps = _copy_bits(reader, writer, 4) + 1
     if _copy_bits(reader, writer, 1):
         coupling_steps = _copy_bits(reader, writer, 8) + 1
-        channel_bits = _ilog(channels - 1)
+        channel_bits = (channels - 1).bit_length()
         for _ in range(coupling_steps):
             _copy_bits(reader, writer, channel_bits)
             _copy_bits(reader, writer, channel_bits)
@@ -274,7 +276,6 @@ def _standard_setup_to_wwise(setup, channels):
 
 
 def _read_ogg_packets(data):
-    # Each packet with the granule of the page it ends on, or None when another packet ends after it on that page.
     packets = []
     pending = bytearray()
     position = 0
@@ -314,16 +315,6 @@ def _strip_audio_packet(packet, mode_bits, blockflags):
     return (mode | (rest << mode_bits)).to_bytes(len(packet), "little"), blockflags[mode], window_flags
 
 
-def _packet_samples(packet_blockflags, blocksizes):
-    samples = []
-    previous_size = None
-    for blockflag in packet_blockflags:
-        size = blocksizes[blockflag]
-        samples.append(0 if previous_size is None else (previous_size + size) // 4)
-        previous_size = size
-    return samples
-
-
 def _build_seek_table(packet_sizes, samples, first_packet_offset):
     # An entry at the first packet whose end lies 16384 samples past the last entry; offsets count from the setup.
     entries = []
@@ -355,7 +346,7 @@ def ogg_vorbis_to_wem(ogg_data):
     setup_hash = fnv1_32(wwise_setup)
     if setup_hash not in DECODE_ALLOC_SIZES:
         raise ValueError(f"no Wwise decoder size is known for the Vorbis setup {setup_hash:#010x}")
-    mode_bits = _ilog(len(blockflags) - 1)
+    mode_bits = (len(blockflags) - 1).bit_length()
 
     audio_packets = [packet for packet, _ in packets[3:]]
     stripped_packets = []
@@ -380,7 +371,13 @@ def ogg_vorbis_to_wem(ogg_data):
     total_frames = packets[-1][1]
     if total_frames is None:
         raise ValueError("the last Ogg packet carries no granule")
-    samples = _packet_samples(packet_blockflags, (1 << blocksize_exps[0], 1 << blocksize_exps[1]))
+    blocksizes = (1 << blocksize_exps[0], 1 << blocksize_exps[1])
+    samples = []
+    previous_size = None
+    for blockflag in packet_blockflags:
+        size = blocksizes[blockflag]
+        samples.append(0 if previous_size is None else (previous_size + size) // 4)
+        previous_size = size
     last_granule_extra = sum(samples) - total_frames
     if not 0 <= last_granule_extra < 1 << blocksize_exps[1]:
         raise ValueError(f"the final granule {total_frames} does not fit the {sum(samples)} decoded samples")

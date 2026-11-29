@@ -1,4 +1,3 @@
-# The music switches of a bank in the editor's shape: their transition rules like a playlist's, their decision tree as a list of paths, and back.
 # Wwise stores a decision tree flat, each node's children as one block sorted by key, and every block before the blocks of its children.
 
 import copy
@@ -7,6 +6,8 @@ from src.wwise.music_bank import CURVE_LINEAR
 
 SWITCH_TYPE = 0x0C
 SWITCH_FIELDS = ("rules", "paths", "arguments", "mode", "continue_playback")
+# An edit of the paths writes these two fields, so a bank takes it where its copy of the switch has the same two.
+SWITCH_PATH_FIELDS = ("arguments", "decision_tree")
 ANY_KEY = 0
 INNER_NODE_WEIGHT = 50
 INNER_NODE_PROBABILITY = 100
@@ -71,7 +72,6 @@ def rules_true_flag(rules: list) -> int:
 
 
 def tree_paths(nodes: list, depth: int):
-    # Every leaf of the tree as the keys that lead to it, one per argument; a tree whose blocks don't read that way is not editable.
     if not nodes:
         return [], depth == 0
     paths = []
@@ -138,7 +138,6 @@ def tree_nodes(paths: list, depth: int, root: dict) -> list:
 
 
 def switch_extras(fields: dict) -> dict:
-    # What the editor keeps of a switch, next to the children the music list shows.
     transition_node = fields["transition_node"]
     depth = len(fields["arguments"])
     paths, regular = tree_paths(fields["decision_tree"], depth)
@@ -155,7 +154,6 @@ def switch_extras(fields: dict) -> dict:
 
 
 def switch_patch(switch_id: int, original: dict, edited: dict, bank_true_flag: int):
-    # The changed parts of a switch as a patch of its fields, for hirc_node_props to write.
     fields = {}
     if edited["rules"] != original["rules"]:
         true_flag = edited.get("true_flag") or bank_true_flag or 1
@@ -167,12 +165,9 @@ def switch_patch(switch_id: int, original: dict, edited: dict, bank_true_flag: i
     if edited["arguments"] != original["arguments"] or edited["paths"] != original["paths"]:
         fields["arguments"] = copy.deepcopy(edited["arguments"])
         fields["decision_tree"] = tree_nodes(edited["paths"], len(edited["arguments"]), edited.get("tree_root") or {})
-    if not fields:
-        return None
-    return {"type": SWITCH_TYPE, "id": switch_id, "set": [], "remove": [], "fields": fields}
+    return {"type": SWITCH_TYPE, "id": switch_id, "set": [], "remove": [], "fields": fields} if fields else None
 
 
 def switch_draft_patch(switch_id: int, original: dict, edited: dict):
-    # The draft keeps a switch's edits in the editor's shape, like the music bank patches it sits next to.
     changed = {name: copy.deepcopy(edited[name]) for name in SWITCH_FIELDS if edited[name] != original[name]}
     return {"kind": "switch", "id": switch_id, "fields": changed} if changed else None

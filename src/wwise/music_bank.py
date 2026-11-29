@@ -1,4 +1,3 @@
-# Reads the music objects of a bnk into an editable model and writes edited objects back.
 # Patches carry only the fields that changed, by object id, so they apply to the bank of any game version.
 
 import copy
@@ -7,6 +6,7 @@ import struct
 from src.system.logger import get_logger
 from src.wwise.hirc_objects import bank_version, read_hirc_object
 from src.wwise.wem_format import VORBIS_PLUGIN_ID
+from src.wwise.wem_vorbis import fnv1_32
 
 logger = get_logger(__name__)
 
@@ -55,8 +55,6 @@ _MAX_CHILDREN = 65536
 
 
 class _Reader:
-    # Reads little-endian fields in order and refuses to run past the end of the object.
-
     def __init__(self, content: bytes, offset: int, end: int):
         self.content = content
         self.offset = offset
@@ -83,15 +81,10 @@ class _Reader:
 
 def fnv1_hash(name: str) -> int:
     # Wwise short ids: FNV-1 32 of the lowercase name.
-    value = 2166136261
-    for byte in name.lower().encode("utf-8"):
-        value = (value * 16777619) & 0xFFFFFFFF
-        value ^= byte
-    return value
+    return fnv1_32(name.lower().encode("utf-8"))
 
 
 def chunk_span(content: bytes, tag: bytes):
-    # A bnk is a run of tagged chunks, and the music objects live in its HIRC chunk.
     position = 0
     while position + 8 <= len(content):
         size = struct.unpack_from("<I", content, position + 4)[0]
@@ -102,7 +95,6 @@ def chunk_span(content: bytes, tag: bytes):
 
 
 def iter_hirc_objects(content: bytes):
-    # Yield (obj_type, obj_id, data_start, data_end) for every object, its data starting with the id.
     payload = chunk_span(content, b"HIRC")
     if payload is None or payload[0] + 4 > payload[1]:
         return
@@ -198,6 +190,11 @@ def _read_rules(reader: _Reader):
         true_flag = true_flag or next((flag for flag in flags if flag), 0)
         rules.append(rule)
     return rules, true_flag
+
+
+def bank_true_flag(layouts: dict) -> int:
+    # The byte the bank's rules write for true, as every music object of a bank writes it the same way.
+    return next((layout["true_flag"] for layout in layouts.values() if layout.get("true_flag")), 1)
 
 
 def _read_markers(reader: _Reader) -> list:
@@ -345,26 +342,22 @@ def _node_params_with_volume(node_params: bytes, volume_db) -> bytes:
     return node_params[:offset] + bytes([len(prop_ids)]) + bytes(prop_ids) + b"".join(values) + node_params[values_start + 4 * count:]
 
 
-def _fade_in_of(points: list):
-    # A fade-in rises from 0 to 1 over its first span, shaped by the curve of its first point.
-    return (points[1][0] - points[0][0]) * 1000, points[0][2]
-
-
-def _fade_out_of(points: list):
-    # A fade-out holds 1 and falls to 0 over its last span, shaped by the curve of the point where the fall starts.
-    # It ends at the clip length Wwise rounded on its own, which the clip's trims don't give back exactly, so the end is kept.
-    return (points[-1][0] - points[-2][0]) * 1000, points[-2][2], points[-1][0] * 1000
-
-
 def clip_span(clip: dict):
-    # Where a clip is heard in its segment: from its play time plus the begin trim to the end of its source plus the end trim.
     return clip["play_at"] + clip["begin_trim"], clip["play_at"] + clip["src_dur"] + clip["end_trim"]
 
 
 def _read_track_tail(content: bytes, data_start: int, body_start: int, data_end: int) -> int:
     # The track type byte sits before the 4-byte look-ahead time, unless a Switch track keeps its switch and transition parameters in between.
     # Bytes that fit both are read field by field, since a Switch transition often ends with a 0 that passes for a Normal track's type.
-    switch_offset = _switch_type_offset(content, body_start, data_end)
+    switch_offset = None
+    for type_offset in range(data_end - 4 - _TRACK_TRANS_PARAMS_SIZE - 14, body_start - 1, -1):
+        if content[type_offset] != TRACK_TYPE_SWITCH:
+            continue
+        group_type = content[type_offset + 1]
+        switch_count = struct.unpack_from("<I", content, type_offset + 10)[0]
+        if group_type <= 1 and switch_count <= 1024 and type_offset + 14 + 4 * switch_count + _TRACK_TRANS_PARAMS_SIZE + 4 == data_end:
+            switch_offset = type_offset
+            break
     normal_offset = data_end - 5 if data_end - 5 >= body_start and content[data_end - 5] in (0, 1, 2) else None
     if switch_offset is not None and normal_offset is not None:
         fields = read_hirc_object(HIRC_TYPE_MUSIC_TRACK, bank_version(content), content, data_start, data_end)
@@ -378,20 +371,7 @@ def _read_track_tail(content: bytes, data_start: int, body_start: int, data_end:
     raise ValueError("track type not found")
 
 
-def _switch_type_offset(content: bytes, body_start: int, data_end: int):
-    # The last byte that would hold a Switch type, with its switch and transition parameters ending right before the look-ahead time.
-    for type_offset in range(data_end - 4 - _TRACK_TRANS_PARAMS_SIZE - 14, body_start - 1, -1):
-        if content[type_offset] != TRACK_TYPE_SWITCH:
-            continue
-        group_type = content[type_offset + 1]
-        switch_count = struct.unpack_from("<I", content, type_offset + 10)[0]
-        if group_type <= 1 and switch_count <= 1024 and type_offset + 14 + 4 * switch_count + _TRACK_TRANS_PARAMS_SIZE + 4 == data_end:
-            return type_offset
-    return None
-
-
 def default_switch_subtrack(layout: dict) -> int:
-    # The subtrack a Switch track plays for its group's default value, or -1 when no subtrack is tied to that value.
     default_value, count = struct.unpack_from("<II", layout["switch_params"], 5)
     values = struct.unpack_from(f"<{count}I", layout["switch_params"], 13)
     return values.index(default_value) if default_value in values else -1
@@ -416,9 +396,12 @@ def _read_track(content: bytes, data_start: int, data_end: int):
             raise ValueError("clip automation without its clip")
         clip = clips[clip_index]
         if automation_type == FADE_IN_AUTOMATION:
-            clip["fade_in"], clip["curve_in"] = _fade_in_of(points)
+            # A fade-in rises from 0 to 1 over its first span, shaped by the curve of its first point.
+            clip["fade_in"], clip["curve_in"] = (points[1][0] - points[0][0]) * 1000, points[0][2]
         elif automation_type == FADE_OUT_AUTOMATION:
-            clip["fade_out"], clip["curve_out"], clip["fade_out_end"] = _fade_out_of(points)
+            # A fade-out holds 1 and falls to 0 over its last span, shaped by the curve of the point where the fall starts.
+            # It ends at the clip length Wwise rounded on its own, which the clip's trims don't give back exactly, so the end is kept.
+            clip["fade_out"], clip["curve_out"], clip["fade_out_end"] = (points[-1][0] - points[-2][0]) * 1000, points[-2][2], points[-1][0] * 1000
         else:
             clip["automations"].append({"type": automation_type, "points": points})
     type_offset = _read_track_tail(content, data_start, reader.offset, data_end)
@@ -431,8 +414,6 @@ def _read_track(content: bytes, data_start: int, data_end: int):
 
 
 def parse_music_bank(content: bytes):
-    # Read every music object of a bnk into the model, with the bytes the model leaves out kept in a layout per object.
-    # Objects whose layout is not recognized are listed in unreadable, stay out of the model and keep their bytes.
     objects = list(iter_hirc_objects(content))
     all_ids = {obj_id for _, obj_id, _, _ in objects}
     track_ids = {obj_id for obj_type, obj_id, _, _ in objects if obj_type == HIRC_TYPE_MUSIC_TRACK}
@@ -481,6 +462,7 @@ def parse_music_bank(content: bytes):
         child_ids = container_children[switch_id]
         switch["total"] = len(child_ids)
         switch["kids"] = [child_id for child_id in child_ids if child_id in model["playlists"]]
+        switch["segments"] = [child_id for child_id in child_ids if child_id in model["segments"]]
         switch["path"] = []
         ancestor_id = parent_by_child.get(switch_id)
         while ancestor_id is not None and ancestor_id in model["switches"]:
@@ -490,10 +472,10 @@ def parse_music_bank(content: bytes):
         parent_id = parent_by_child.get(playlist_id)
         playlist["sw"] = parent_id if parent_id in model["switches"] else None
     # A playlist whose rules set no flag writes them like the rest of the bank.
-    bank_true_flag = next((layout["true_flag"] for layout in layouts.values() if layout.get("true_flag")), 1)
+    true_flag = bank_true_flag(layouts)
     for layout in layouts.values():
         if "true_flag" in layout and not layout["true_flag"]:
-            layout["true_flag"] = bank_true_flag
+            layout["true_flag"] = true_flag
     if model["unreadable"]:
         logger.info(f"[Music bank] {len(model['unreadable'])} music objects not readable")
     return model, layouts
@@ -501,15 +483,6 @@ def parse_music_bank(content: bytes):
 
 def _pack_id_list(ids: list, fmt: str) -> bytes:
     return struct.pack("<I", len(ids)) + struct.pack(f"<{len(ids)}{fmt}", *ids)
-
-
-def _write_meter(segment: dict, layout: dict) -> bytes:
-    # A segment that follows its parent writes back its own stored meter, which the game ignores.
-    values = segment if segment["meter_override"] else segment["own_meter"]
-    meter_flag = layout["meter_flag"]
-    if bool(meter_flag) != segment["meter_override"]:
-        meter_flag = METER_FLAG_OVERRIDE if segment["meter_override"] else 0
-    return struct.pack("<ddfBBB", values["grid_period"], values["grid_offset"], values["tempo"], values["sig_n"], values["sig_d"], meter_flag)
 
 
 def _write_marker(marker_id: int, position: float, name: str) -> bytes:
@@ -524,8 +497,14 @@ def _write_segment(segment: dict, layout: dict) -> bytes:
     markers = [_write_marker(ENTRY_CUE_ID, segment["entry"], "")]
     markers += [_write_marker(fnv1_hash(cue["name"]) if cue["name"] else cue.get("id", 0), cue["ms"], cue["name"]) for cue in cues]
     markers.append(_write_marker(EXIT_CUE_ID, segment["exit"], ""))
-    return (layout["head"] + _pack_id_list(segment["tracks"], "I") + _write_meter(segment, layout) + layout["stingers"]
-            + struct.pack("<dI", segment["dur"], len(markers)) + b"".join(markers))
+    # A segment that follows its parent writes back its own stored meter, which the game ignores.
+    values = segment if segment["meter_override"] else segment["own_meter"]
+    meter_flag = layout["meter_flag"]
+    if bool(meter_flag) != segment["meter_override"]:
+        meter_flag = METER_FLAG_OVERRIDE if segment["meter_override"] else 0
+    return (layout["head"] + _pack_id_list(segment["tracks"], "I")
+            + struct.pack("<ddfBBB", values["grid_period"], values["grid_offset"], values["tempo"], values["sig_n"], values["sig_d"], meter_flag)
+            + layout["stingers"] + struct.pack("<dI", segment["dur"], len(markers)) + b"".join(markers))
 
 
 def _source_entries(src_list: list, original_entries: list, bank_entries_by_id: dict, plugin_id_of_wem) -> list:
@@ -545,18 +524,6 @@ def _source_entries(src_list: list, original_entries: list, bank_entries_by_id: 
     return entries
 
 
-def _as_float32(value: float) -> float:
-    return struct.unpack("<f", struct.pack("<f", value))[0]
-
-
-def _fade_out_end_ms(clip: dict) -> float:
-    # The stored end holds while the clip keeps its length, and a clip whose trims changed fades out at its new end.
-    start, end = clip_span(clip)
-    length = end - start
-    stored_end = clip.get("fade_out_end")
-    return stored_end if stored_end is not None and abs(stored_end - length) <= 0.5 else length
-
-
 def _clip_automations(clips: list) -> list:
     # The games store the automations sorted by clip and type, and the fade points use seconds of audible time.
     automations = []
@@ -566,7 +533,13 @@ def _clip_automations(clips: list) -> list:
             entries.append((FADE_IN_AUTOMATION, [[0.0, 0.0, clip["curve_in"]], [clip["fade_in"] / 1000, 1.0, CURVE_CONSTANT]]))
         # Some clips carry a fade-out of zero length, which stays so the track writes back as it was.
         if clip["fade_out"] > 0 or clip.get("fade_out_end") is not None:
-            end = _as_float32(_fade_out_end_ms(clip) / 1000)
+            # The stored end holds while the clip keeps its length, and a clip whose trims changed fades out at its new end.
+            start, end = clip_span(clip)
+            length = end - start
+            stored_end = clip.get("fade_out_end")
+            if stored_end is not None and abs(stored_end - length) <= 0.5:
+                length = stored_end
+            end = struct.unpack("<f", struct.pack("<f", length / 1000))[0]
             entries.append((FADE_OUT_AUTOMATION, [[0.0, 1.0, CURVE_CONSTANT], [end - clip["fade_out"] / 1000, 1.0, clip["curve_out"]],
                                                   [end, 0.0, CURVE_CONSTANT]]))
         automations.extend((clip_index, automation_type, points) for automation_type, points in sorted(entries, key=lambda entry: entry[0]))
@@ -638,7 +611,6 @@ def _write_playlist(playlist: dict, layout: dict) -> bytes:
 
 
 def write_music_object(model: dict, layouts: dict, obj_type: int, obj_id: int, plugin_id_of_wem=None) -> bytes:
-    # Without plugin_id_of_wem a track's new source keeps the codec of the entry it replaces.
     if obj_type == HIRC_TYPE_MUSIC_SEGMENT:
         return _write_segment(model["segments"][obj_id], layouts[obj_id])
     if obj_type == HIRC_TYPE_MUSIC_TRACK:
@@ -664,7 +636,6 @@ def rebuild_hirc(content: bytes, replaced: dict, inserted_before: dict, appended
 
 
 def write_music_bank(content: bytes, model: dict, layouts: dict, object_ids: set, plugin_id_of_wem=None) -> bytes:
-    # Rebuild the HIRC chunk with the listed objects written from the model and every other object byte for byte.
     payload = chunk_span(content, b"HIRC")
     if payload is None:
         raise ValueError("the bnk has no HIRC chunk")
@@ -685,7 +656,6 @@ def model_object(model: dict, kind: str, obj_id: int):
 
 
 def object_patches(original_model: dict, edited_model: dict) -> list:
-    # Every object whose patchable fields differ from the original, with only those fields.
     patches = []
     for kind, fields in PATCH_FIELDS.items():
         for obj_id, edited in edited_model[_MODEL_KEY_BY_KIND[kind]].items():
@@ -699,7 +669,6 @@ def object_patches(original_model: dict, edited_model: dict) -> list:
 
 
 def apply_patches_to_model(model: dict, patches: list) -> set:
-    # Set each patch's fields on its object and return the ids it touched; an id the model lacks is skipped with a warning.
     patched_ids = set()
     for patch in patches:
         kind, obj_id = patch.get("kind"), patch.get("id")
@@ -715,27 +684,28 @@ def apply_patches_to_model(model: dict, patches: list) -> set:
 
 
 def patch_source_ids(patches: list) -> set:
-    # Every WEM id the track patches make their clips play or their tracks load.
     source_ids = set()
     for patch in patches:
         fields = patch.get("fields") or {}
         source_ids.update(fields.get("src_list") or [])
         source_ids.update(clip["src"] for clip in fields.get("clips") or [])
+        if "wem" in fields:
+            source_ids.add(fields["wem"])
     return source_ids
 
 
 def rename_patch_sources(patches: list, new_id_by_old_id: dict):
-    # Point the track patches at the WEM ids an added WEM was moved to, in place.
     for patch in patches:
         fields = patch.get("fields") or {}
         if "src_list" in fields:
             fields["src_list"] = [new_id_by_old_id.get(source_id, source_id) for source_id in fields["src_list"]]
         for clip in fields.get("clips") or []:
             clip["src"] = new_id_by_old_id.get(clip["src"], clip["src"])
+        if "wem" in fields:
+            fields["wem"] = new_id_by_old_id.get(fields["wem"], fields["wem"])
 
 
 def apply_object_patches(content: bytes, patches: list, plugin_id_of_wem=None):
-    # Set each patch's fields on its object and rewrite those objects.
     # The result is parsed again, so a patch that would leave an object unreadable fails before anything is written.
     if not patches:
         return content, 0

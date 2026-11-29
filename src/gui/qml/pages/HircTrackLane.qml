@@ -139,9 +139,12 @@ Item {
             if (Math.abs(mouse.x - lane.pressX) < 4) {
                 lane.timelineView.selA = null
                 lane.timelineView.selB = null
+                lane.timelineView.commitSelection()
                 lane.timelineView.setCursor(lane.pressMs)
                 if (lane.pressHit >= 0)
                     hircEditorBackend.selectClip(lane.track.id, lane.pressHit)
+            } else {
+                lane.timelineView.commitSelection()
             }
         }
     }

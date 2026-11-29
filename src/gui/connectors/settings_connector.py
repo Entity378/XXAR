@@ -163,7 +163,7 @@ class SettingsConnector:
                     )
                 else:
                     self.gamebanana_bridge.refresh()
-            hirc_editor_active = bool(self.root.property("hircEditorTabEnabled")) if self.root else False
+            hirc_editor_active = bool(self.root.property("hircEditorTabShown")) if self.root else False
             if hirc_editor_active and getattr(self, "hirc_editor_bridge", None) is not None and game_data_dir:
                 # The HIRC Editor scans the new game's music in the background and brings back its draft.
                 QMetaObject.invokeMethod(self.hirc_editor_bridge, "refresh", Qt.ConnectionType.QueuedConnection)
@@ -505,13 +505,16 @@ class SettingsConnector:
             logger.info(f"[{APP_NAME}] HIRC Editor toggled: {enabled}")
         except Exception as e:
             logger.error(f"[{APP_NAME}] Error saving HIRC Editor preference: {e}")
+        self.scan_hirc_editor_if_its_tab_shows()
 
-        # Scan as soon as the tab is turned on, and never while it is off.
-        if enabled and getattr(self, "hirc_editor_bridge", None) is not None:
-            try:
-                QMetaObject.invokeMethod(self.hirc_editor_bridge, "refresh", Qt.ConnectionType.QueuedConnection)
-            except Exception as e:
-                logger.warning(f"[{APP_NAME}] HIRC Editor refresh on enable failed: {e}")
+    def scan_hirc_editor_if_its_tab_shows(self):
+        # The HIRC Editor scans the game's music the first time its tab shows, and never while it is hidden.
+        if not self.root.property("hircEditorTabShown") or getattr(self, "hirc_editor_bridge", None) is None:
+            return
+        try:
+            QMetaObject.invokeMethod(self.hirc_editor_bridge, "ensureMusicScanned", Qt.ConnectionType.QueuedConnection)
+        except Exception as e:
+            logger.warning(f"[{APP_NAME}] HIRC Editor refresh failed: {e}")
 
     def on_ui_scale_changed(self, scale):
         try:
@@ -529,10 +532,14 @@ class SettingsConnector:
             logger.error(f"[{APP_NAME}] Error saving UI scale: {e}")
 
     def on_mod_creation_mode_changed(self, enabled):
+        # The HIRC Editor tab shows only in mod creation mode, so turning the mode on can show it.
+        hirc_editor_tab_was_shown = bool(self.root.property("hircEditorTabShown"))
         self.root.setProperty("modCreationEnabled", enabled)
 
         if self.settings_page:
             self.settings_page.setProperty("modCreationEnabled", enabled)
+        if not hirc_editor_tab_was_shown:
+            self.scan_hirc_editor_if_its_tab_shows()
 
     def on_audio_tools_status_changed(self, installed):
         logger.info(f"[{APP_NAME}] on_audio_tools_status_changed called: installed={installed}")

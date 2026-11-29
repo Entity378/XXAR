@@ -1,4 +1,3 @@
-# The edits of the Properties tab, which the timeline and the sequence groups don't make, by music object.
 # An edit belongs to an object id and reaches every bank that holds the object, since Wwise keeps the copy of the bank it loads first.
 
 import copy
@@ -13,6 +12,7 @@ from src.wwise.hirc_fields import HircLayoutError
 from src.wwise.hirc_node_props import apply_edit_to_fields, field_value, props_holder
 from src.wwise.hirc_objects import bank_version, read_hirc_object
 from src.wwise.music_bank import iter_hirc_objects, write_music_object
+from src.wwise.music_pieces import PIECE_KIND, with_music_pieces
 
 logger = get_logger(__name__)
 
@@ -32,20 +32,6 @@ def override_key(key: str) -> tuple:
     return pck_name.rpartition("/")[0], int(bank_id)
 
 
-def new_list_item(path: str, items: list):
-    # A new row copies the last one, so it starts with values the game already uses; a point goes one unit further along.
-    if items:
-        item = copy.deepcopy(items[-1])
-        if isinstance(item, dict) and "from" in item:
-            item["from"] = float(item["from"]) + 1.0
-        return item
-    if path.endswith("stingers"):
-        return {"trigger_id": 0, "segment_id": 0, "sync_play_at": 0, "cue_filter_hash": 0, "dont_repeat_time": 0, "segment_look_ahead_count": 0}
-    if path.endswith("points"):
-        return {"from": 0.0, "to": 0.0, "interpolation": 4}
-    return 0
-
-
 def typed_like(game_value, value):
     # A field keeps the type the game stores it with: the writer packs an int, a float or a flag byte by it.
     if isinstance(game_value, bool):
@@ -58,11 +44,10 @@ def typed_like(game_value, value):
 
 
 class ObjectBank:
-    # One bank's objects by id, each read field by field the first time the page needs it.
-
-    def __init__(self, key: str, content: bytes):
+    def __init__(self, key: str, content: bytes, pieces: dict = None):
         self.key = key
         self.content = content
+        self.pieces = pieces or {}
         self.version = bank_version(content)
         self.spans = {obj_id: (obj_type, data_start, data_end) for obj_type, obj_id, data_start, data_end in iter_hirc_objects(content)}
         self.parsed = {}
@@ -92,6 +77,7 @@ class MusicObjects:
         self.init_bank_entry = None
         self.banks = {}
         self.edits = {}
+        self.draft_pieces = None
 
     def set_library(self, library: dict):
         self.object_banks = library.get("object_banks", {})
@@ -104,11 +90,18 @@ class MusicObjects:
         self.banks = {}
 
     def bank(self, key: str):
-        if key not in self.banks:
-            entry = self.bank_entries.get(key)
-            if entry is None:
-                return None
-            self.banks[key] = ObjectBank(key, read_bank_bytes(entry["pck_path"], entry["offset"], entry["size"]))
+        # A bank holds the draft's new pieces of music as the Apply writes them, so their Properties show and take edits like the game's objects.
+        pieces = self.draft_pieces(key) if self.draft_pieces else {}
+        cached = self.banks.get(key)
+        if cached is not None and cached.pieces == pieces:
+            return cached
+        entry = self.bank_entries.get(key)
+        if entry is None:
+            return None
+        content = read_bank_bytes(entry["pck_path"], entry["offset"], entry["size"])
+        if pieces:
+            content, _ = with_music_pieces(content, [{"kind": PIECE_KIND, "id": playlist_id, "fields": fields} for playlist_id, fields in pieces.items()])
+        self.banks[key] = ObjectBank(key, content, copy.deepcopy(pieces))
         return self.banks[key]
 
     def init_bank(self):
@@ -123,9 +116,7 @@ class MusicObjects:
     def banks_of(self, obj_id: int, key: str) -> list:
         return self.object_banks.get(obj_id) or [key]
 
-    # The object as the page shows it and the apply writes it.
-
-    def structure_fields(self, draft, obj_id: int):
+    def current_fields(self, draft, obj_id: int):
         # The draft's own edits first: segments, tracks and playlists as its music bank writer writes them, a switch with its paths and rules.
         object_bank = self.bank(draft.key)
         obj_type = object_bank.type_of(obj_id) if object_bank else None
@@ -135,27 +126,23 @@ class MusicObjects:
         try:
             if obj_type in WRITTEN_BY_DRAFT and obj_id in draft.layouts:
                 body = write_music_object(draft.cur, draft.layouts, obj_type, obj_id)
-                return read_hirc_object(obj_type, object_bank.version, body)
-            fields = copy.deepcopy(game_fields)
-            if obj_type == SWITCH_TYPE and "rules" in (draft.cur["switches"].get(obj_id) or {}):
-                bank_true_flag = next((switch["true_flag"] for switch in draft.orig["switches"].values() if switch.get("true_flag")), 1)
-                patch = switch_patch(obj_id, draft.orig["switches"][obj_id], draft.cur["switches"][obj_id], bank_true_flag)
-                if patch:
-                    apply_edit_to_fields(fields, patch)
-            return fields
+                fields = read_hirc_object(obj_type, object_bank.version, body)
+            else:
+                fields = copy.deepcopy(game_fields)
+                if obj_type == SWITCH_TYPE and "rules" in (draft.cur["switches"].get(obj_id) or {}):
+                    bank_true_flag = next((switch["true_flag"] for switch in draft.orig["switches"].values() if switch.get("true_flag")), 1)
+                    patch = switch_patch(obj_id, draft.orig["switches"][obj_id], draft.cur["switches"][obj_id], bank_true_flag)
+                    if patch:
+                        apply_edit_to_fields(fields, patch)
         except (HircLayoutError, ValueError, KeyError) as e:
             logger.warning(f"[HIRC Editor] Object {obj_id} of {draft.key} shown as the game has it: {e}")
-            return copy.deepcopy(game_fields)
-
-    def current_fields(self, draft, obj_id: int):
-        fields = self.structure_fields(draft, obj_id)
+            fields = copy.deepcopy(game_fields)
         edit = self.edits.get(obj_id)
         if fields is not None and edit:
             apply_edit_to_fields(fields, edit)
         return fields
 
     def plain_fields(self, key: str, obj_id: int):
-        # An object the draft does not write, like a state or an effect, as the game has it with its edit.
         object_bank = self.bank(key)
         game_fields = object_bank.fields(obj_id) if object_bank else None
         if game_fields is None:
@@ -164,8 +151,6 @@ class MusicObjects:
         if obj_id in self.edits:
             apply_edit_to_fields(fields, self.edits[obj_id])
         return fields
-
-    # Edits.
 
     def edit_parts(self, obj_id: int):
         edit = self.edits.get(obj_id) or {}
@@ -230,7 +215,6 @@ class MusicObjects:
         return self.store_edit(key, obj_id, set_values, removed, field_values)
 
     def drop_fields(self, obj_id: int, prefix: str) -> bool:
-        # The field edits under a part of an object that is gone, like the switch values of a track no longer of the Switch type.
         edit = self.edits.get(obj_id)
         if not edit or not any(path.startswith(prefix) for path in edit["fields"]):
             return False
@@ -242,8 +226,6 @@ class MusicObjects:
         for obj_id in reverted:
             del self.edits[obj_id]
         return bool(reverted)
-
-    # The undo history of the page holds these edits next to the music banks: snapshot and restore are what it calls.
 
     def snapshot(self) -> dict:
         return copy.deepcopy(self.edits)
@@ -264,7 +246,6 @@ class MusicObjects:
         self.edits = {int(edit["id"]): dict({"set": [], "remove": [], "fields": {}}, **edit) for edit in edits or []}
 
     def write_patches(self) -> list:
-        # One patch list per bank that holds an edited object, in the pck the library found it in.
         objects_by_key = {}
         for obj_id, edit in self.edits.items():
             patch = {name: edit[name] for name in ("type", "id", "set", "remove", "fields")}
@@ -282,7 +263,6 @@ class MusicObjects:
                 "overridden_count": len(overridden), "override_pck": self.override_banks.get(override_key(key), "")}
 
     def started_by(self, obj_ids: list) -> list:
-        # The events whose actions act on the object or on a container above it, each once.
         rows, seen = [], set()
         for node_id in obj_ids:
             for key, event_id, action_type in self.events_by_target.get(node_id, []):
@@ -298,29 +278,25 @@ class MusicObjects:
     def edits_owned_by(self, owner_ids) -> set:
         return {obj_id for obj_id, edit in self.edits.items() if edit.get("owner") in owner_ids}
 
-    # The fields and tables of the Properties tab send back their target; this turns one into the edit it stands for.
-
     def edit_target(self, draft, target: str, value, row: int = -1, column: str = "", action: str = "set") -> bool:
         # Each object an edit changes is written once before the edit stays, and an edit that fails leaves the others as they were.
         before = self.snapshot()
         try:
             changed = self.apply_target(draft, target, value, row, column, action)
             for obj_id in set(before) | set(self.edits):
-                if before.get(obj_id) != self.edits.get(obj_id):
-                    self.check_writes(draft, obj_id)
+                edit = self.edits.get(obj_id)
+                if before.get(obj_id) == edit:
+                    continue
+                object_bank = self.bank(edit["key"]) if edit else None
+                if object_bank is None:
+                    continue
+                fields = self.current_fields(draft, obj_id) if draft is not None and draft.key == edit["key"] else self.plain_fields(edit["key"], obj_id)
+                if fields is not None:
+                    check_fields_fit(object_bank.type_of(obj_id), object_bank.version, fields)
         except Exception:
             self.restore(before)
             raise
         return changed
-
-    def check_writes(self, draft, obj_id: int):
-        edit = self.edits.get(obj_id)
-        object_bank = self.bank(edit["key"]) if edit else None
-        if object_bank is None:
-            return
-        fields = self.current_fields(draft, obj_id) if draft is not None and draft.key == edit["key"] else self.plain_fields(edit["key"], obj_id)
-        if fields is not None:
-            check_fields_fit(object_bank.type_of(obj_id), object_bank.version, fields)
 
     def apply_target(self, draft, target: str, value, row: int, column: str, action: str) -> bool:
         kind, key, obj_text, *rest = target.split("|")
@@ -375,7 +351,6 @@ class MusicObjects:
         return False
 
     def reset_field(self, draft, target: str) -> bool:
-        # One field back to the game's value, while the other edits of its object stay.
         kind, key, obj_text, *rest = target.split("|")
         obj_id = int(obj_text)
         set_values, removed, field_values = self.edit_parts(obj_id)
@@ -434,7 +409,18 @@ class MusicObjects:
                 return False
             del items[row]
         elif action == "add":
-            items.append(new_list_item(path, items))
+            # A new row copies the last one, so it starts with values the game already uses; a point goes one unit further along.
+            if items:
+                item = copy.deepcopy(items[-1])
+                if isinstance(item, dict) and "from" in item:
+                    item["from"] = float(item["from"]) + 1.0
+            elif path.endswith("stingers"):
+                item = {"trigger_id": 0, "segment_id": 0, "sync_play_at": 0, "cue_filter_hash": 0, "dont_repeat_time": 0, "segment_look_ahead_count": 0}
+            elif path.endswith("points"):
+                item = {"from": 0.0, "to": 0.0, "interpolation": 4}
+            else:
+                item = 0
+            items.append(item)
         else:
             if not 0 <= row < len(items):
                 return False
@@ -475,7 +461,13 @@ class MusicObjects:
         short_kinds = {0x0A: "seg", 0x0B: "trk", 0x0C: "sw", 0x0D: "pl"}
         rows = []
         for obj_id, edit in self.edits.items():
-            target, many = self.describe_edit(edit)
+            keys = self.banks_of(edit["id"], edit["key"])
+            many = len(keys) > 1
+            if many:
+                pck_count = len({key.rpartition(":")[0] for key in keys})
+                target = localized("%1 banks in 1 pck", len(keys)) if pck_count == 1 else localized("%1 banks in %2 pcks", len(keys), pck_count)
+            else:
+                target = edit["key"].rpartition(":")[0]
             object_bank = self.bank(edit["key"])
             game = self.game_props(edit["key"], obj_id) if object_bank else {}
             version = object_bank.version if object_bank else 135
@@ -501,12 +493,3 @@ class MusicObjects:
             sub = named if many else f"bnk {bank_id_of(edit['key'])} · {named}"
             rows.append({"kind": localized(kinds.get(edit["type"], translatable("OBJECT"))), "cls": "", "target": target, "sub": sub, "lines": lines, "rev": f"obj|{obj_id}"})
         return rows
-
-    def describe_edit(self, edit: dict) -> tuple:
-        # Where an edit goes, for Show Changes: its bank, or how many banks hold the object.
-        keys = self.banks_of(edit["id"], edit["key"])
-        if len(keys) > 1:
-            pck_count = len({key.rpartition(":")[0] for key in keys})
-            return localized("%1 banks in 1 pck", len(keys)) if pck_count == 1 else localized("%1 banks in %2 pcks", len(keys), pck_count), True
-        pck_name, _, bank_id = edit["key"].rpartition(":")
-        return pck_name, False
