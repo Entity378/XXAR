@@ -45,9 +45,11 @@ from src.games.app_config import (
 )
 from src.games.game_registry import DEFAULT_GAME_ID, get_supported_games, refresh_stored_audio_dirs
 from src.games.steam_libraries import steam_game_data_dirs
+from src.gui import themes
 from src.gui.bridges.audio_browser_bridge import AudioBrowserBridge
 from src.gui.bridges.audio_conversion_bridge import AudioConversionBridge
 from src.gui.bridges.base_worker import BaseWorker, WorkerRegistry, game_write_state, shutdown_all_workers
+from src.gui.bridges.console_bridge import ConsoleBridge
 from src.gui.bridges.gamebanana_bridge import GameBananaBridge
 from src.gui.bridges.hirc_editor_bridge import HircEditorBridge
 from src.gui.bridges.hirc_timeline_items import register_timeline_types
@@ -185,7 +187,6 @@ class AutoDetectWorker(BaseWorker):
                 f"[{APP_NAME}] No game install found in {len(drive_c_candidates)} Wine prefixes"
             )
 
-        # Steam's copy of the game ships its own HoYoPlay, which installs the game inside the Steam library.
         for game_data_dir in steam_game_data_dirs(install_dir, data_dir):
             logger.info(f"[{APP_NAME}] Found the Steam install at: {game_data_dir}")
             self.found.emit(str(game_data_dir))
@@ -233,10 +234,10 @@ class Application(
         self.update_dialog = None
         self._startup_update_check = False
         self.hirc_editor_bridge = None
+        self.console_bridge = None
 
     def report_uncaught_error(self, error_type, error, error_traceback):
         # PyQt ends the app on an exception that leaves a slot unless a hook takes it, so it is logged and told in a toast instead.
-        # Ctrl+C in the terminal a source run starts from still quits.
         if issubclass(error_type, KeyboardInterrupt):
             QApplication.instance().quit()
             return
@@ -339,7 +340,9 @@ class Application(
         # The HIRC Editor's session belongs to one game, so it is made once the startup game is active.
         self.hirc_editor_bridge = HircEditorBridge()
         self.gamebanana_bridge.set_active_game(startup_game, reload=False)
+        themes.set_custom_theme(startup_settings.get(themes.CUSTOM_THEME_SETTING, ""))
         self.ui_theme_bridge = UIThemeBridge(startup_game)
+        self.console_bridge = ConsoleBridge(self.ui_theme_bridge)
 
         context.setContextProperty("modManagerBackend", self.mod_manager_bridge)
         context.setContextProperty("audioBrowserBackend", self.audio_browser_bridge)
@@ -347,6 +350,7 @@ class Application(
         context.setContextProperty("gameBananaBackend", self.gamebanana_bridge)
         context.setContextProperty("uiTheme", self.ui_theme_bridge)
         context.setContextProperty("hircEditorBackend", self.hirc_editor_bridge)
+        context.setContextProperty("consoleBackend", self.console_bridge)
         context.setContextProperty("gameWriteState", game_write_state())
         self.clipboard_helper = ClipboardHelper()
         context.setContextProperty("clipboardHelper", self.clipboard_helper)
@@ -358,13 +362,8 @@ class Application(
         context.setContextProperty("gameDataFolder", app_config.GAME_DATA_FOLDER)
         context.setContextProperty("modFileExt", app_config.MOD_FILE_EXT)
         context.setContextProperty("modFileExtUpper", app_config.MOD_FILE_EXT_UPPER)
-        context.setContextProperty("logoPng", app_config.LOGO_PNG)
-        context.setContextProperty("logo256", app_config.LOGO_256)
-        context.setContextProperty("assetsDir", app_config.ASSETS_DIR)
-        context.setContextProperty("accentColor", app_config.ACCENT_COLOR)
-        context.setContextProperty("accentColorLight", app_config.ACCENT_COLOR_LIGHT)
-        context.setContextProperty("accentColorDark", app_config.ACCENT_COLOR_DARK)
 
+        # Each game with its own logo and accent, as the game selector shows them whatever custom theme is on.
         context.setContextProperty(
             "supportedGames",
             [
@@ -373,17 +372,14 @@ class Application(
                     "displayName": g.display_name,
                     "shortLabel": g.short_label,
                     "dataDirName": g.data_dir_name,
-                    "logo": f"../assets/{g.assets_dir}/{g.logo_256}" if (g.assets_dir and g.logo_256) else "",
-                    "accent": app_config.GAME_THEME_PALETTES.get(
-                        g.id, app_config.GAME_THEME_PALETTES["zzz"]
-                    )[0],
+                    "logo": themes.game_asset_path(g.id, themes.LOGO_FILE),
+                    "accent": themes.GAME_THEMES[g.id]["accent"],
                 }
                 for g in get_supported_games()
             ],
         )
 
         context.setContextProperty("translationManager", self.translation_manager)
-        # Texts made in Python follow a language change made while the app runs.
         self.translation_manager.languageChanged.connect(self.audio_browser_bridge.retranslate)
         self.translation_manager.languageChanged.connect(self.hirc_editor_bridge.retranslate)
 
@@ -591,7 +587,6 @@ class Application(
         )
 
     def on_error_occurred(self, title, message):
-        # The banner reads "title: message", so a message that already says what failed comes with no title, and one that gives only the cause never repeats it.
         full_message = f"{title}: {message}" if title else message
         QMetaObject.invokeMethod(
             self.root,
@@ -619,7 +614,7 @@ class Application(
             Qt.ConnectionType.QueuedConnection,
             Q_ARG("QVariant", QCoreApplication.translate("Application", "Work in Progress")),
             Q_ARG("QVariant", QCoreApplication.translate("Application", "This feature is not yet implemented.\n\nThis will be added in a future update. (i hope)")),
-            Q_ARG("QVariant", f"../assets/{app_config.ASSETS_DIR}/YuzuhaSilly.png")
+            Q_ARG("QVariant", themes.asset_path("YuzuhaSilly.png"))
         )
 
     def on_audio_success_dialog(self, title, message, image_path):

@@ -39,9 +39,6 @@ class GameDefinition:
     app_full_name: str = ""
     mod_file_ext: str = ""
     mod_file_ext_upper: str = ""
-    assets_dir: str = ""
-    logo_png: str = ""
-    logo_256: str = ""
 
     def is_protected_pck(self, pck_key: str):
         # Tracker keys may be bare names, folder-qualified ("En/Patch.pck") or full paths: match by basename.
@@ -85,9 +82,6 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
         app_full_name="Zenless Zone Zero Audio Replacer",
         mod_file_ext=".zzar",
         mod_file_ext_upper="ZZAR",
-        assets_dir="ZZAR",
-        logo_png="ZZAR-Logo2.png",
-        logo_256="ZZAR-Logo2-256.png",
     ),
     GameDefinition(
         id="genshin",
@@ -123,9 +117,6 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
         app_full_name="Genshin Impact Audio Replacer",
         mod_file_ext=".giar",
         mod_file_ext_upper="GIAR",
-        assets_dir="GIAR",
-        logo_png="GIAR-Logo2.png",
-        logo_256="GIAR-Logo2-256.png",
     ),
     GameDefinition(
         id="hsr",
@@ -161,9 +152,6 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
         app_full_name="Honkai Star Rail Audio Replacer",
         mod_file_ext=".srar",
         mod_file_ext_upper="SRAR",
-        assets_dir="SRAR",
-        logo_png="SRAR-Logo2.png",
-        logo_256="SRAR-Logo2-256.png",
     ),
 )
 

@@ -5,8 +5,6 @@ import QtQuick.Window 2.15
 import "../app"
 import "../components"
 
-// The HIRC Editor: the music list beside the open playlist, switch or segment, with the Browser-style bottom row.
-// The page reads and edits everything through hircEditorBackend, and the toasts and menus live here.
 Item {
     id: page
     objectName: "hircEditorPage"
@@ -22,36 +20,10 @@ Item {
     readonly property var tabsByKind: ({ "playlist": ["groups", "timeline", "properties"], "switch": ["paths", "trans", "states", "properties"],
                                          "segment": ["timeline", "properties"] })
 
-    // A page of another kind opens on its first tab, unless the tab shown is one it has too.
     onPageKindChanged: {
         var tabs = tabsByKind[pageKind] || []
         if (tabs.indexOf(view) < 0 && tabs.length > 0)
             view = tabs[0]
-    }
-
-    function tabText(key) {
-        if (key === "groups")
-            return qsTranslate("Application", "Sequence groups")
-        // A playlist can hold several segments, so its tab names the open one, by its id when it has no audio to be named after.
-        // A segment's own page already names it in its title.
-        if (key === "timeline") {
-            if (page.pageKind !== "playlist" || !page.segment || !page.segment.label)
-                return qsTranslate("Application", "Segment timeline")
-            return qsTranslate("Application", "Segment timeline") + " · " + (page.segment.label_is_id ? String(page.segment.id) : page.segment.label)
-        }
-        if (key === "paths")
-            return qsTranslate("Application", "Paths")
-        if (key === "trans")
-            return qsTranslate("Application", "Transitions")
-        if (key === "states")
-            return qsTranslate("Application", "States & triggers")
-        return qsTranslate("Application", "Properties")
-    }
-
-    function showTimelineAt(segmentId, ms) {
-        hircEditorBackend.openSegment(segmentId)
-        view = "timeline"
-        timelineView.showAt(ms)
     }
 
     function toast(text) {
@@ -72,18 +44,16 @@ Item {
     }
 
     Rectangle {
-        id: outerFrame
         anchors.fill: parent
         anchors.margins: 15
         radius: 36
-        color: Theme.backgroundColor
+        color: Theme.frame
 
         Rectangle {
-            id: innerFrame
             anchors.fill: parent
             anchors.margins: 15
             radius: 36
-            color: Theme.surfaceColor
+            color: Theme.page
 
             ColumnLayout {
                 anchors.fill: parent
@@ -94,7 +64,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 31
                     radius: height / 2
-                    color: Theme.cardBackground
+                    color: Theme.card
 
                     Row {
                         anchors.fill: parent
@@ -107,7 +77,7 @@ Item {
                             width: 14
                             height: 14
                             name: "search"
-                            color: Theme.textPrimary
+                            color: Theme.text
                         }
                         UiTextInput {
                             id: searchInput
@@ -115,7 +85,7 @@ Item {
                             width: parent.width - 22
                             height: parent.height
                             verticalAlignment: TextInput.AlignVCenter
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: 14
                             selectByMouse: true
@@ -123,7 +93,6 @@ Item {
                             clip: true
                             onTextEdited: searchDelay.restart()
 
-                            // The list rebuilds once typing pauses, not at every key.
                             Timer {
                                 id: searchDelay
                                 interval: 150
@@ -135,7 +104,7 @@ Item {
                                 verticalAlignment: Text.AlignVCenter
                                 text: qsTranslate("Application", "Search music by name, switch, playlist, segment or WEM id")
                                 visible: searchInput.text === ""
-                                color: "#d9d9d9"
+                                color: Theme.textHint
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 elide: Text.ElideRight
@@ -150,7 +119,6 @@ Item {
                     spacing: 12
 
                     HircMusicList {
-                        id: musicList
                         Layout.preferredWidth: Math.max(210, Math.min(300, page.viewportWidth * 0.18))
                         Layout.fillHeight: true
                         onRequestSearchReset: searchInput.text = ""
@@ -169,7 +137,6 @@ Item {
                             narrow: page.narrow
                             onReveal: function(kind) { hircEditorBackend.reveal(kind) }
                             onSiblingsMenu: function(anchor) {
-                                // The menu opens beside the switch's step and its count, so it needs no head of its own.
                                 var entries = []
                                 for (var i = 0; i < page.playlist.siblings.length; i++) {
                                     var sibling = page.playlist.siblings[i]
@@ -180,13 +147,29 @@ Item {
                         }
 
                         UiPillTabs {
-                            id: pageTabs
                             Layout.alignment: Qt.AlignLeft
                             fontSize: 13
                             tabPadding: 16
                             tabHeight: 26
                             current: page.view
-                            items: (page.tabsByKind[page.pageKind] || []).map(function(key) { return { key: key, text: page.tabText(key) } })
+                            items: (page.tabsByKind[page.pageKind] || []).map(function(key) {
+                                var text = qsTranslate("Application", "Properties")
+                                if (key === "groups")
+                                    text = qsTranslate("Application", "Sequence groups")
+                                else if (key === "paths")
+                                    text = qsTranslate("Application", "Paths")
+                                else if (key === "trans")
+                                    text = qsTranslate("Application", "Transitions")
+                                else if (key === "states")
+                                    text = qsTranslate("Application", "States & triggers")
+                                else if (key === "timeline") {
+                                    // A playlist can hold several segments, so its tab names the open one, by its id when it has no audio to be named after.
+                                    text = qsTranslate("Application", "Segment timeline")
+                                    if (page.pageKind === "playlist" && page.segment && page.segment.label)
+                                        text += " · " + (page.segment.label_is_id ? String(page.segment.id) : page.segment.label)
+                                }
+                                return { key: key, text: text }
+                            })
                             onPicked: function(key) { page.view = key }
                         }
 
@@ -196,10 +179,13 @@ Item {
                             currentIndex: page.view === "groups" ? 0 : page.view === "timeline" ? 1 : page.view === "properties" ? 3 : 2
 
                             HircGroupsView {
-                                id: groupsView
                                 narrow: page.narrow
                                 viewportWidth: page.viewportWidth
-                                onShowCheck: function(segmentId, ms) { page.showTimelineAt(segmentId, ms) }
+                                onShowCheck: function(segmentId, ms) {
+                                    hircEditorBackend.openSegment(segmentId)
+                                    page.view = "timeline"
+                                    timelineView.showAt(ms)
+                                }
                                 onOpenMenu: function(anchor, entries, handler) { page.openMenu(anchor, entries, handler) }
                             }
                             HircTimelineView {
@@ -255,8 +241,10 @@ Item {
                     }
                     UiButton {
                         text: qsTranslate("Application", "Reset All Changes")
-                        buttonColor: Theme.disabledAccent
-                        textColor: Theme.textPrimary
+                        buttonColor: Theme.accentDisabled
+                        hoverColor: Theme.accentDisabledHover
+                        pressedColor: Theme.accentDisabledPressed
+                        textColor: Theme.text
                         onClicked: {
                             if (hircEditorBackend.changesCount === 0) {
                                 page.toast(qsTranslate("Application", "Nothing to reset."))
@@ -275,7 +263,6 @@ Item {
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
                         elide: Text.ElideRight
-                        // A narrow window cuts the status short; the whole of it shows on hover.
                         UiTipArea { text: statusLine.truncated ? statusLine.text : "" }
                     }
                 }
@@ -312,15 +299,15 @@ Item {
         width: Math.min(toastText.implicitWidth + 32, parent.width - 32)
         height: 36
         radius: 18
-        color: Theme.raisedColorLight
-        border.color: Theme.lineColorLight
+        color: Theme.editorButton
+        border.color: Theme.editorBorder
         border.width: 1
         Text {
             id: toastText
             anchors.centerIn: parent
             width: parent.width - 32
             horizontalAlignment: Text.AlignHCenter
-            color: Theme.textPrimary
+            color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 13
             elide: Text.ElideRight

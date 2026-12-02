@@ -46,17 +46,11 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#80000000"
+        color: Theme.withAlpha(Theme.shadow, 0.5)
         opacity: (!closing && visible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 200 } }
 
-        Image {
-            anchors.fill: parent
-            source: "../assets/" + assetsDir + "/gradient.png"
-            fillMode: Image.Stretch
-            mipmap: true
-            opacity: 0.6
-        }
+        UiBackdropGradient {}
 
         UiOverlayBackdropMouseArea {}
     }
@@ -70,14 +64,14 @@ Item {
         anchors.centerIn: parent
         width: 700
         height: 650
-        color: "#252525"
+        color: Theme.page
         radius: 20
 
         Rectangle {
             anchors.fill: parent
             anchors.topMargin: 5
             radius: 20
-            color: "#40000000"
+            color: Theme.withAlpha(Theme.shadow, 0.25)
             z: -1
         }
 
@@ -88,8 +82,8 @@ Item {
 
             Text {
                 text: qsTranslate("Application", "Import Existing Mod")
-                color: Theme.primaryAccent
-                font.family: "Stretch Pro"
+                color: Theme.accent
+                font.family: Theme.fontFamilyWizardTitle
                 font.pixelSize: 28
                 font.letterSpacing: 2
                 font.bold: false
@@ -99,8 +93,8 @@ Item {
 
             Text {
                 text: qsTranslate("Application", "Convert PCK or WEM files to %1 mod package").replace("%1", modFileExt)
-                color: "#888888"
-                font.family: "Alatsi"
+                color: Theme.textDescription
+                font.family: Theme.fontFamily
                 font.pixelSize: 14
             }
 
@@ -114,7 +108,7 @@ Item {
                         width: 120
                         height: 6
                         radius: 3
-                        color: index < currentPage ? Theme.primaryAccent : "#3c3d3f"
+                        color: index < currentPage ? Theme.accent : Theme.stepInactive
 
                         Behavior on color { ColorAnimation { duration: 200 } }
                     }
@@ -124,7 +118,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 1
-                color: "#3c3d3f"
+                color: Theme.border
             }
 
             Item {
@@ -138,16 +132,16 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Step 1: Select Import Mode")
-                        color: "#ffffff"
-                        font.family: "Alatsi"
+                        color: Theme.text
+                        font.family: Theme.fontFamily
                         font.pixelSize: 18
                         font.bold: false
                     }
 
                     Text {
                         text: qsTranslate("Application", "What type of mod files do you have?")
-                        color: "#aaaaaa"
-                        font.family: "Alatsi"
+                        color: Theme.textLabel
+                        font.family: Theme.fontFamily
                         font.pixelSize: 14
                     }
 
@@ -159,8 +153,8 @@ Item {
                             width: parent.width
                             height: 50
                             radius: 10
-                            color: importMode === "pck_file" ? "#3c3d3f" : "#2a2a2a"
-                            border.color: importMode === "pck_file" ? Theme.primaryAccent : "transparent"
+                            color: importMode === "pck_file" ? Theme.optionSelected : Theme.inset
+                            border.color: importMode === "pck_file" ? Theme.accent : "transparent"
                             border.width: 2
 
                             Row {
@@ -173,8 +167,8 @@ Item {
                                     height: 20
                                     radius: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: importMode === "pck_file" ? Theme.primaryAccent : "#555555"
-                                    border.color: Theme.primaryAccent
+                                    color: importMode === "pck_file" ? Theme.accent : Theme.controlOff
+                                    border.color: Theme.accent
                                     border.width: 2
 
                                     Rectangle {
@@ -182,15 +176,15 @@ Item {
                                         width: 10
                                         height: 10
                                         radius: 5
-                                        color: "#252525"
+                                        color: Theme.page
                                         visible: importMode === "pck_file"
                                     }
                                 }
 
                                 Text {
                                     text: qsTranslate("Application", "Single PCK file (modded game archive)")
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -207,8 +201,8 @@ Item {
                             width: parent.width
                             height: 50
                             radius: 10
-                            color: importMode === "pck_folder" ? "#3c3d3f" : "#2a2a2a"
-                            border.color: importMode === "pck_folder" ? Theme.primaryAccent : "transparent"
+                            color: importMode === "pck_folder" ? Theme.optionSelected : Theme.inset
+                            border.color: importMode === "pck_folder" ? Theme.accent : "transparent"
                             border.width: 2
 
                             Row {
@@ -221,8 +215,8 @@ Item {
                                     height: 20
                                     radius: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: importMode === "pck_folder" ? Theme.primaryAccent : "#555555"
-                                    border.color: Theme.primaryAccent
+                                    color: importMode === "pck_folder" ? Theme.accent : Theme.controlOff
+                                    border.color: Theme.accent
                                     border.width: 2
 
                                     Rectangle {
@@ -230,15 +224,15 @@ Item {
                                         width: 10
                                         height: 10
                                         radius: 5
-                                        color: "#252525"
+                                        color: Theme.page
                                         visible: importMode === "pck_folder"
                                     }
                                 }
 
                                 Text {
                                     text: qsTranslate("Application", "Folder containing PCK files")
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -255,8 +249,8 @@ Item {
                             width: parent.width
                             height: 50
                             radius: 10
-                            color: importMode === "wem_file" ? "#3c3d3f" : "#2a2a2a"
-                            border.color: importMode === "wem_file" ? Theme.primaryAccent : "transparent"
+                            color: importMode === "wem_file" ? Theme.optionSelected : Theme.inset
+                            border.color: importMode === "wem_file" ? Theme.accent : "transparent"
                             border.width: 2
 
                             Row {
@@ -269,8 +263,8 @@ Item {
                                     height: 20
                                     radius: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: importMode === "wem_file" ? Theme.primaryAccent : "#555555"
-                                    border.color: Theme.primaryAccent
+                                    color: importMode === "wem_file" ? Theme.accent : Theme.controlOff
+                                    border.color: Theme.accent
                                     border.width: 2
 
                                     Rectangle {
@@ -278,15 +272,15 @@ Item {
                                         width: 10
                                         height: 10
                                         radius: 5
-                                        color: "#252525"
+                                        color: Theme.page
                                         visible: importMode === "wem_file"
                                     }
                                 }
 
                                 Text {
                                     text: qsTranslate("Application", "Single WEM file (audio replacement)")
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -303,8 +297,8 @@ Item {
                             width: parent.width
                             height: 50
                             radius: 10
-                            color: importMode === "wem_folder" ? "#3c3d3f" : "#2a2a2a"
-                            border.color: importMode === "wem_folder" ? Theme.primaryAccent : "transparent"
+                            color: importMode === "wem_folder" ? Theme.optionSelected : Theme.inset
+                            border.color: importMode === "wem_folder" ? Theme.accent : "transparent"
                             border.width: 2
 
                             Row {
@@ -317,8 +311,8 @@ Item {
                                     height: 20
                                     radius: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: importMode === "wem_folder" ? Theme.primaryAccent : "#555555"
-                                    border.color: Theme.primaryAccent
+                                    color: importMode === "wem_folder" ? Theme.accent : Theme.controlOff
+                                    border.color: Theme.accent
                                     border.width: 2
 
                                     Rectangle {
@@ -326,15 +320,15 @@ Item {
                                         width: 10
                                         height: 10
                                         radius: 5
-                                        color: "#252525"
+                                        color: Theme.page
                                         visible: importMode === "wem_folder"
                                     }
                                 }
 
                                 Text {
                                     text: qsTranslate("Application", "Folder containing WEM files")
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -351,8 +345,8 @@ Item {
                             width: parent.width
                             height: pckWarningCol.implicitHeight + 20
                             radius: 10
-                            color: "#2a1a1a"
-                            border.color: "#ff6b6b"
+                            color: Theme.errorBox
+                            border.color: Theme.error
                             border.width: 1
                             visible: importMode === "pck_file" || importMode === "pck_folder"
 
@@ -364,16 +358,16 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Warning")
-                                    color: "#ff6b6b"
-                                    font.family: "Alatsi"
+                                    color: Theme.error
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 13
                                     font.bold: true
                                 }
 
                                 Text {
                                     text: qsTranslate("Application", "PCK files must match the current game version. Using PCK files from a different game version will cause issues, if you dont know what your doing use the WEM file option.")
-                                    color: "#cc8888"
-                                    font.family: "Alatsi"
+                                    color: Theme.errorText
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 12
                                     width: parent.width
                                     wrapMode: Text.WordWrap
@@ -391,8 +385,8 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Step 2: Select Files")
-                        color: "#ffffff"
-                        font.family: "Alatsi"
+                        color: Theme.text
+                        font.family: Theme.fontFamily
                         font.pixelSize: 18
                         font.bold: false
                     }
@@ -403,8 +397,8 @@ Item {
 
                         Text {
                             text: importMode.indexOf("folder") >= 0 ? qsTranslate("Application", "Folder:") : qsTranslate("Application", "File(s):")
-                            color: "#aaaaaa"
-                            font.family: "Alatsi"
+                            color: Theme.textLabel
+                            font.family: Theme.fontFamily
                             font.pixelSize: 14
                             anchors.verticalCenter: parent.verticalCenter
                             width: 60
@@ -414,8 +408,8 @@ Item {
                             width: parent.width - 170
                             height: 40
                             radius: 8
-                            color: "#1a1a1a"
-                            border.color: "#3c3d3f"
+                            color: Theme.field
+                            border.color: Theme.border
                             border.width: 1
 
                             Text {
@@ -424,8 +418,8 @@ Item {
                                 text: importMode.indexOf("folder") >= 0 ?
                                       (selectedFolder || qsTranslate("Application", "No folder selected")) :
                                       (selectedFiles.length > 0 ? qsTranslate("Application", "%1 file(s) selected").arg(selectedFiles.length) : qsTranslate("Application", "No files selected"))
-                                color: selectedFiles.length > 0 || selectedFolder ? "#ffffff" : "#666666"
-                                font.family: "Alatsi"
+                                color: selectedFiles.length > 0 || selectedFolder ? Theme.text : Theme.textSecondary
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 elide: Text.ElideMiddle
                                 verticalAlignment: Text.AlignVCenter
@@ -436,7 +430,7 @@ Item {
                             width: 90
                             height: 40
                             radius: Theme.radiusMedium
-                            color: Theme.primaryAccent
+                            color: Theme.accent
                             scale: browseBtn.pressed ? 0.97 : (browseBtn.containsMouse ? 1.03 : 1.0)
                             Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
 
@@ -466,8 +460,8 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Selected files:")
-                        color: "#aaaaaa"
-                        font.family: "Alatsi"
+                        color: Theme.textLabel
+                        font.family: Theme.fontFamily
                         font.pixelSize: 14
                     }
 
@@ -475,8 +469,8 @@ Item {
                         width: parent.width
                         height: 200
                         radius: 10
-                        color: "#1a1a1a"
-                        border.color: "#3c3d3f"
+                        color: Theme.field
+                        border.color: Theme.border
                         border.width: 1
 
                         ListView {
@@ -488,8 +482,8 @@ Item {
 
                             delegate: Text {
                                 text: modelData
-                                color: "#cccccc"
-                                font.family: "Alatsi"
+                                color: Theme.textBody
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 elide: Text.ElideMiddle
                                 width: fileListView.width
@@ -498,8 +492,8 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: qsTranslate("Application", "No files selected")
-                                color: "#555555"
-                                font.family: "Alatsi"
+                                color: Theme.textPlaceholder
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 visible: selectedFiles.length === 0
                             }
@@ -514,16 +508,16 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Step 3: Review Detected Files")
-                        color: "#ffffff"
-                        font.family: "Alatsi"
+                        color: Theme.text
+                        font.family: Theme.fontFamily
                         font.pixelSize: 18
                         font.bold: false
                     }
 
                     Text {
                         text: qsTranslate("Application", "The following files will be included in the mod:")
-                        color: "#aaaaaa"
-                        font.family: "Alatsi"
+                        color: Theme.textLabel
+                        font.family: Theme.fontFamily
                         font.pixelSize: 14
                     }
 
@@ -531,8 +525,8 @@ Item {
                         width: parent.width
                         height: 280
                         radius: 10
-                        color: "#1a1a1a"
-                        border.color: "#3c3d3f"
+                        color: Theme.field
+                        border.color: Theme.border
                         border.width: 1
 
                         ScrollView {
@@ -544,8 +538,8 @@ Item {
                                 id: detectedFilesText
                                 selectByMouse: true
                                 text: detectedFilesSummary
-                                color: "#cccccc"
-                                font.family: "Alatsi"
+                                color: Theme.textBody
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 readOnly: true
                                 wrapMode: Text.Wrap
@@ -562,16 +556,16 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Step 4: Mod Information")
-                        color: "#ffffff"
-                        font.family: "Alatsi"
+                        color: Theme.text
+                        font.family: Theme.fontFamily
                         font.pixelSize: 18
                         font.bold: false
                     }
 
                     Text {
                         text: qsTranslate("Application", "Enter information about this mod:")
-                        color: "#aaaaaa"
-                        font.family: "Alatsi"
+                        color: Theme.textLabel
+                        font.family: Theme.fontFamily
                         font.pixelSize: 14
                     }
 
@@ -579,7 +573,7 @@ Item {
                         width: parent.width
                         height: 300
                         radius: 10
-                        color: "#2a2a2a"
+                        color: Theme.inset
 
                         Column {
                             anchors.fill: parent
@@ -592,8 +586,8 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Name:*")
-                                    color: "#aaaaaa"
-                                    font.family: "Alatsi"
+                                    color: Theme.textLabel
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     width: 80
                                     anchors.verticalCenter: parent.verticalCenter
@@ -603,15 +597,15 @@ Item {
                                     width: parent.width - 90
                                     height: 35
                                     radius: 6
-                                    color: "#1a1a1a"
-                                    border.color: "#3c3d3f"
+                                    color: Theme.field
+                                    border.color: Theme.border
 
                                     TextInput {
                                         id: nameInput
                                         anchors.fill: parent
                                         anchors.margins: 8
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         selectByMouse: true
                                         clip: true
@@ -620,8 +614,8 @@ Item {
                                         Text {
                                             anchors.fill: parent
                                             text: qsTranslate("Application", "My Awesome Mod")
-                                            color: "#555555"
-                                            font.family: "Alatsi"
+                                            color: Theme.textPlaceholder
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                             visible: !nameInput.text && !nameInput.activeFocus
                                         }
@@ -635,8 +629,8 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Author:*")
-                                    color: "#aaaaaa"
-                                    font.family: "Alatsi"
+                                    color: Theme.textLabel
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     width: 80
                                     anchors.verticalCenter: parent.verticalCenter
@@ -646,15 +640,15 @@ Item {
                                     width: parent.width - 90
                                     height: 35
                                     radius: 6
-                                    color: "#1a1a1a"
-                                    border.color: "#3c3d3f"
+                                    color: Theme.field
+                                    border.color: Theme.border
 
                                     TextInput {
                                         id: authorInput
                                         anchors.fill: parent
                                         anchors.margins: 8
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         selectByMouse: true
                                         clip: true
@@ -663,8 +657,8 @@ Item {
                                         Text {
                                             anchors.fill: parent
                                             text: qsTranslate("Application", "Your Name")
-                                            color: "#555555"
-                                            font.family: "Alatsi"
+                                            color: Theme.textPlaceholder
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                             visible: !authorInput.text && !authorInput.activeFocus
                                         }
@@ -678,8 +672,8 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Version:")
-                                    color: "#aaaaaa"
-                                    font.family: "Alatsi"
+                                    color: Theme.textLabel
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     width: 80
                                     anchors.verticalCenter: parent.verticalCenter
@@ -689,15 +683,15 @@ Item {
                                     width: 100
                                     height: 35
                                     radius: 6
-                                    color: "#1a1a1a"
-                                    border.color: "#3c3d3f"
+                                    color: Theme.field
+                                    border.color: Theme.border
 
                                     TextInput {
                                         id: versionInput
                                         anchors.fill: parent
                                         anchors.margins: 8
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         text: "1.0.0"
                                         selectByMouse: true
@@ -713,8 +707,8 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Description:")
-                                    color: "#aaaaaa"
-                                    font.family: "Alatsi"
+                                    color: Theme.textLabel
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                 }
 
@@ -722,15 +716,15 @@ Item {
                                     width: parent.width
                                     height: 60
                                     radius: 6
-                                    color: "#1a1a1a"
-                                    border.color: "#3c3d3f"
+                                    color: Theme.field
+                                    border.color: Theme.border
 
                                     TextInput {
                                         id: descInput
                                         anchors.fill: parent
                                         anchors.margins: 8
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         selectByMouse: true
                                         clip: true
@@ -740,8 +734,8 @@ Item {
                                         Text {
                                             anchors.fill: parent
                                             text: qsTranslate("Application", "Describe what this mod does...")
-                                            color: "#555555"
-                                            font.family: "Alatsi"
+                                            color: Theme.textPlaceholder
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                             visible: !descInput.text && !descInput.activeFocus
                                         }
@@ -755,8 +749,8 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Thumbnail:")
-                                    color: "#aaaaaa"
-                                    font.family: "Alatsi"
+                                    color: Theme.textLabel
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     width: 80
                                     anchors.verticalCenter: parent.verticalCenter
@@ -766,15 +760,15 @@ Item {
                                     width: parent.width - 180
                                     height: 35
                                     radius: 6
-                                    color: "#1a1a1a"
-                                    border.color: "#3c3d3f"
+                                    color: Theme.field
+                                    border.color: Theme.border
 
                                     Text {
                                         anchors.fill: parent
                                         anchors.margins: 8
                                         text: thumbnailPath ? thumbnailPath.split("/").pop() : qsTranslate("Application", "Optional - Browse for image")
-                                        color: thumbnailPath ? "#ffffff" : "#555555"
-                                        font.family: "Alatsi"
+                                        color: thumbnailPath ? Theme.text : Theme.textPlaceholder
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         elide: Text.ElideMiddle
                                         verticalAlignment: Text.AlignVCenter
@@ -785,7 +779,7 @@ Item {
                                     width: 80
                                     height: 35
                                     radius: Theme.radiusMedium
-                                    color: Theme.primaryAccent
+                                    color: Theme.accent
                                     scale: thumbBtn.pressed ? 0.97 : (thumbBtn.containsMouse ? 1.03 : 1.0)
                                     Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
 
@@ -811,8 +805,8 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "* Required fields")
-                        color: "#666666"
-                        font.family: "Alatsi"
+                        color: Theme.textSecondary
+                        font.family: Theme.fontFamily
                         font.pixelSize: 12
                     }
                 }
@@ -826,8 +820,8 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Importing Mod...")
-                        color: "#ffffff"
-                        font.family: "Alatsi"
+                        color: Theme.text
+                        font.family: Theme.fontFamily
                         font.pixelSize: 22
                         anchors.horizontalCenter: parent.horizontalCenter
                     }
@@ -840,21 +834,21 @@ Item {
                             width: parent.width
                             height: 8
                             radius: 4
-                            color: "#1a1a1a"
+                            color: Theme.field
 
                             Rectangle {
                                 width: parent.width * (importPercent / 100)
                                 height: parent.height
                                 radius: 4
-                                color: Theme.primaryAccent
+                                color: Theme.accent
                                 Behavior on width { NumberAnimation { duration: 200 } }
                             }
                         }
 
                         Text {
                             text: importPercent + "%"
-                            color: Theme.primaryAccent
-                            font.family: "Alatsi"
+                            color: Theme.accent
+                            font.family: Theme.fontFamily
                             font.pixelSize: 16
                             anchors.horizontalCenter: parent.horizontalCenter
                         }
@@ -862,8 +856,8 @@ Item {
 
                     Text {
                         text: importStatus
-                        color: "#aaaaaa"
-                        font.family: "Alatsi"
+                        color: Theme.textLabel
+                        font.family: Theme.fontFamily
                         font.pixelSize: 14
                         anchors.horizontalCenter: parent.horizontalCenter
                         width: parent.width
@@ -877,7 +871,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 1
-                color: "#3c3d3f"
+                color: Theme.border
                 visible: !isImporting
             }
 
@@ -890,7 +884,7 @@ Item {
                     width: 100
                     height: 40
                     radius: Theme.radiusMedium
-                    color: Theme.surfaceColor
+                    color: Theme.page
                     visible: currentPage > 1
                     scale: backBtnMouse.pressed ? 0.97 : (backBtnMouse.containsMouse ? 1.03 : 1.0)
                     Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -898,7 +892,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: qsTranslate("Application", "< Back")
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeNormal
                     }
@@ -916,7 +910,7 @@ Item {
                     width: 100
                     height: 40
                     radius: Theme.radiusMedium
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                     visible: currentPage < 4
                     scale: nextBtnMouse.pressed ? 0.97 : (nextBtnMouse.containsMouse ? 1.03 : 1.0)
                     Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -942,7 +936,7 @@ Item {
                     width: 130
                     height: 40
                     radius: Theme.radiusMedium
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                     visible: currentPage === 4
                     scale: createBtnMouse.pressed ? 0.97 : (createBtnMouse.containsMouse ? 1.03 : 1.0)
                     Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -968,14 +962,14 @@ Item {
                     width: 100
                     height: 40
                     radius: Theme.radiusMedium
-                    color: Theme.disabledAccent
+                    color: Theme.accentDisabled
                     scale: cancelBtnMouse.pressed ? 0.97 : (cancelBtnMouse.containsMouse ? 1.03 : 1.0)
                     Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
 
                     Text {
                         anchors.centerIn: parent
                         text: qsTranslate("Application", "Cancel")
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeNormal
                     }

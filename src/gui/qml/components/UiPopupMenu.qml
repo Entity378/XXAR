@@ -2,7 +2,6 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import "../app"
 
-// A menu built from entries: { head } for a section title, { sep } for a line, { label, action, disabled } for an item.
 UiContextMenu {
     id: menu
 
@@ -29,7 +28,7 @@ UiContextMenu {
             font.pixelSize: entry.head ? 10 : 12
             contentItem: Text {
                 text: parent.text
-                color: entry.head ? Theme.textFaint : parent.highlighted ? Theme.textOnAccent : Theme.textPrimary
+                color: entry.head ? Theme.textFaint : parent.highlighted ? Theme.textOnAccent : Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: entry.head ? 10 : 12
                 font.letterSpacing: entry.head ? 0.8 : 0
@@ -37,14 +36,14 @@ UiContextMenu {
                 elide: Text.ElideRight
             }
             background: Rectangle {
-                color: entry.sep ? "transparent" : parent.highlighted ? Theme.primaryAccent : "transparent"
+                color: entry.sep ? "transparent" : parent.highlighted ? Theme.accent : "transparent"
                 radius: 8
                 Rectangle {
                     visible: entry.sep === true
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width
                     height: 1
-                    color: Theme.lineColor
+                    color: Theme.divider
                 }
             }
             onTriggered: menu.chosen(entry.action)

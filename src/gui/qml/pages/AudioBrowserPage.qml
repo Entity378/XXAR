@@ -140,14 +140,14 @@ Item {
         id: outerFrame
         anchors.fill: parent
         anchors.margins: 15
-        color: Theme.backgroundColor
+        color: Theme.frame
         radius: Theme.radiusLarge
 
         Rectangle {
             id: innerFrame
             anchors.fill: parent
             anchors.margins: 15
-            color: Theme.surfaceColor
+            color: Theme.page
             radius: Theme.radiusLarge
 
             ColumnLayout {
@@ -178,10 +178,10 @@ Item {
                                     anchors.fill: parent
                                     color: {
                                         var active = langTabs.currentIndex === index
-                                        if (active) return Theme.primaryAccent
-                                        return tabMouse.pressed ? Qt.darker(Theme.cardBackground, 1.1)
-                                             : tabMouse.containsMouse ? Qt.lighter(Theme.cardBackground, 1.1)
-                                             : Theme.cardBackground
+                                        if (active) return Theme.accent
+                                        return tabMouse.pressed ? Theme.cardPressed
+                                             : tabMouse.containsMouse ? Theme.cardHover
+                                             : Theme.card
                                     }
                                     radius: Theme.radiusMedium
                                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -191,7 +191,7 @@ Item {
                                     id: tabLabel
                                     anchors.centerIn: parent
                                     text: model.label
-                                    color: langTabs.currentIndex === index ? Theme.textOnAccent : Theme.textPrimary
+                                    color: langTabs.currentIndex === index ? Theme.textOnAccent : Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                 }
@@ -228,9 +228,9 @@ Item {
 
                         background: Rectangle {
                             HoverHandler { id: abFolderBgHover }
-                            color: openFolderCombo.pressed ? Qt.darker(Theme.primaryAccent, 1.1)
-                                 : abFolderBgHover.hovered ? Qt.lighter(Theme.primaryAccent, 1.1)
-                                 : Theme.primaryAccent
+                            color: openFolderCombo.pressed ? Theme.accentDark
+                                 : abFolderBgHover.hovered ? Theme.accentLight
+                                 : Theme.accent
                             radius: Theme.radiusMedium
                             Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
                             scale: openFolderCombo.pressed ? 0.97 : 1.0
@@ -281,9 +281,9 @@ Item {
 
                             background: Rectangle {
                                 color: {
-                                    if (abFolderDelegate.highlighted) return Theme.primaryAccent
-                                    if (abFolderDelegateHover.hovered) return Qt.lighter(Theme.surfaceDark, 1.3)
-                                    return Theme.surfaceDark
+                                    if (abFolderDelegate.highlighted) return Theme.accent
+                                    if (abFolderDelegateHover.hovered) return Theme.windowHover
+                                    return Theme.window
                                 }
                                 radius: Theme.radiusSmall
                                 Behavior on color { ColorAnimation { duration: 100 } }
@@ -291,7 +291,7 @@ Item {
 
                             contentItem: Text {
                                 text: modelData
-                                color: abFolderDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
+                                color: abFolderDelegate.highlighted ? Theme.textOnAccent : Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 verticalAlignment: Text.AlignVCenter
@@ -306,9 +306,9 @@ Item {
                             z: 200
 
                             background: Rectangle {
-                                color: Theme.surfaceDark
+                                color: Theme.window
                                 radius: Theme.radiusMedium
-                                border.color: Qt.rgba(1, 1, 1, 0.1)
+                                border.color: Theme.withAlpha(Theme.text, 0.1)
                                 border.width: 1
 
                                 layer.enabled: true
@@ -317,7 +317,7 @@ Item {
                                     shadowHorizontalOffset: 0
                                     shadowVerticalOffset: 4
                                     shadowBlur: 0.50
-                                    shadowColor: "#80000000"
+                                    shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
                                 }
                             }
 
@@ -343,7 +343,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         height: Theme.buttonHeight
-                        color: Theme.cardBackground
+                        color: Theme.card
                         radius: Theme.radiusMedium
 
                         TextInput {
@@ -353,7 +353,7 @@ Item {
                             anchors.leftMargin: 14
                             anchors.rightMargin: 14
                             verticalAlignment: Text.AlignVCenter
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             selectByMouse: true
@@ -364,7 +364,7 @@ Item {
                             Text {
                                 anchors.fill: parent
                                 verticalAlignment: Text.AlignVCenter
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 text: qsTranslate("Application", "Search by ID, name, or tag")
@@ -390,7 +390,7 @@ Item {
                         allowDuringWrite: true
                         id: findMatchingSoundBtn
                         text: qsTranslate("Application", "Find Matching Sound")
-                        buttonColor: Theme.primaryAccent
+                        buttonColor: Theme.accent
                         onClicked: audioMatchDialog.show()
                     }
                 }
@@ -404,8 +404,8 @@ Item {
                         width: optionsBtnRow.width + Theme.spacingMedium * 2
                         height: Theme.buttonHeight
                         radius: Theme.radiusMedium
-                        color: optionsBtnMouse.pressed ? Qt.darker(Theme.cardBackground, 1.1) :
-                               optionsBtnMouse.containsMouse ? Qt.lighter(Theme.cardBackground, 1.1) : Theme.cardBackground
+                        color: optionsBtnMouse.pressed ? Theme.cardPressed :
+                               optionsBtnMouse.containsMouse ? Theme.cardHover : Theme.card
                         Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
                         scale: optionsBtnMouse.pressed ? 0.97 : 1.0
                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -414,7 +414,7 @@ Item {
                             id: optionsBtnRow
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Options")
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeMedium
                         }
@@ -451,9 +451,9 @@ Item {
                         background: Item {}
 
                         contentItem: Rectangle {
-                            color: Theme.surfaceDark
+                            color: Theme.window
                             radius: Theme.radiusMedium
-                            border.color: Qt.rgba(1, 1, 1, 0.1)
+                            border.color: Theme.withAlpha(Theme.text, 0.1)
                             border.width: 1
                             implicitWidth: optionsCol.width + 24
                             implicitHeight: optionsCol.height + 24
@@ -472,8 +472,8 @@ Item {
                                     width: 20
                                     height: 20
                                     radius: 4
-                                    color: mergeWemChecked ? Theme.primaryAccent : Theme.cardBackground
-                                    border.color: mergeWemChecked ? Theme.primaryAccent : Theme.textSecondary
+                                    color: mergeWemChecked ? Theme.accent : Theme.card
+                                    border.color: mergeWemChecked ? Theme.accent : Theme.textSecondary
                                     border.width: 1
                                     anchors.verticalCenter: parent.verticalCenter
                                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -499,7 +499,7 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Merge Streaming PCK")
-                                    color: Theme.textPrimary
+                                    color: Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     anchors.verticalCenter: parent.verticalCenter
@@ -523,8 +523,8 @@ Item {
                                     width: 20
                                     height: 20
                                     radius: 4
-                                    color: hideUselessPckChecked ? Theme.primaryAccent : Theme.cardBackground
-                                    border.color: hideUselessPckChecked ? Theme.primaryAccent : Theme.textSecondary
+                                    color: hideUselessPckChecked ? Theme.accent : Theme.card
+                                    border.color: hideUselessPckChecked ? Theme.accent : Theme.textSecondary
                                     border.width: 1
                                     anchors.verticalCenter: parent.verticalCenter
                                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -550,7 +550,7 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Hide all non soundbank language PCK's")
-                                    color: Theme.textPrimary
+                                    color: Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     anchors.verticalCenter: parent.verticalCenter
@@ -573,8 +573,8 @@ Item {
                                     width: 20
                                     height: 20
                                     radius: 4
-                                    color: hideEmptyBnkChecked ? Theme.primaryAccent : Theme.cardBackground
-                                    border.color: hideEmptyBnkChecked ? Theme.primaryAccent : Theme.textSecondary
+                                    color: hideEmptyBnkChecked ? Theme.accent : Theme.card
+                                    border.color: hideEmptyBnkChecked ? Theme.accent : Theme.textSecondary
                                     border.width: 1
                                     anchors.verticalCenter: parent.verticalCenter
                                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -600,7 +600,7 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Hide BNK files with no audio")
-                                    color: Theme.textPrimary
+                                    color: Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     anchors.verticalCenter: parent.verticalCenter
@@ -623,8 +623,8 @@ Item {
                                     width: 20
                                     height: 20
                                     radius: 4
-                                    color: normalizeAudioChecked ? Theme.primaryAccent : Theme.cardBackground
-                                    border.color: normalizeAudioChecked ? Theme.primaryAccent : Theme.textSecondary
+                                    color: normalizeAudioChecked ? Theme.accent : Theme.card
+                                    border.color: normalizeAudioChecked ? Theme.accent : Theme.textSecondary
                                     border.width: 1
                                     anchors.verticalCenter: parent.verticalCenter
                                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -650,7 +650,7 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Normalize Audio on Replace")
-                                    color: Theme.textPrimary
+                                    color: Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     anchors.verticalCenter: parent.verticalCenter
@@ -699,13 +699,13 @@ Item {
                                         width: lufsSlider.availableWidth
                                         height: 4
                                         radius: 2
-                                        color: Theme.cardBackground
+                                        color: Theme.card
 
                                         Rectangle {
                                             width: lufsSlider.visualPosition * parent.width
                                             height: parent.height
                                             radius: 2
-                                            color: Theme.primaryAccent
+                                            color: Theme.accent
                                             opacity: 0.7
                                         }
                                     }
@@ -716,13 +716,13 @@ Item {
                                         width: 14
                                         height: 14
                                         radius: 7
-                                        color: Theme.primaryAccent
+                                        color: Theme.accent
                                     }
                                 }
 
                                 Text {
                                     text: normalizeTargetLufs === -9 ? qsTranslate("Application", "Default") : (normalizeTargetLufs + " LUFS")
-                                    color: Theme.primaryAccent
+                                    color: Theme.accent
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     anchors.verticalCenter: parent.verticalCenter
@@ -732,7 +732,7 @@ Item {
                             Rectangle {
                                 width: parent.width
                                 height: 1
-                                color: Theme.cardBackground
+                                color: Theme.card
                             }
 
                             Row {
@@ -743,7 +743,9 @@ Item {
                                     text: tagDbDownloading
                                         ? qsTranslate("Application", "Downloading...")
                                         : qsTranslate("Application", "Download Official Tags")
-                                    buttonColor: tagDbDownloading ? Theme.disabledAccent : Theme.secondaryAccent
+                                    buttonColor: tagDbDownloading ? Theme.accentDisabled : Theme.accentDark
+                                    hoverColor: Theme.accent
+                                    pressedColor: Theme.accentDark
                                     enabled: !tagDbDownloading
                                     onClicked: {
                                         optionsPopup.close()
@@ -756,7 +758,7 @@ Item {
                                     width: 20
                                     height: 20
                                     radius: 10
-                                    color: tagInfoMouse.containsMouse ? Theme.primaryAccent : "#555555"
+                                    color: tagInfoMouse.containsMouse ? Theme.accent : Theme.button
                                     anchors.verticalCenter: parent.verticalCenter
                                     z: 200
                                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -766,8 +768,8 @@ Item {
                                     Text {
                                         anchors.centerIn: parent
                                         text: "?"
-                                        color: tagInfoMouse.containsMouse ? Theme.textOnAccent : "#cccccc"
-                                        font.family: "Alatsi"
+                                        color: tagInfoMouse.containsMouse ? Theme.textOnAccent : Theme.textBody
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                         font.bold: true
                                     }
@@ -803,9 +805,9 @@ Item {
                                         y: -height / 2 + parent.height / 2 - 35
                                         width: 280
                                         height: tagInfoColumn.implicitHeight + 24
-                                        color: "#1a1a1a"
+                                        color: Theme.field
                                         radius: 8
-                                        border.color: "#555555"
+                                        border.color: Theme.borderStrong
                                         border.width: 1
                                         z: 1000
 
@@ -832,8 +834,8 @@ Item {
                                                 id: tagInfoText
                                                 width: parent.width
                                                 text: qsTranslate("Application", "Tags help you identify and search\nfor audio files. The official tag\ndatabase provides community names\nand labels for game audio.")
-                                                color: "#cccccc"
-                                                font.family: "Alatsi"
+                                                color: Theme.textBody
+                                                font.family: Theme.fontFamily
                                                 font.pixelSize: 15
                                                 lineHeight: 1.4
                                                 wrapMode: Text.WordWrap
@@ -843,8 +845,8 @@ Item {
                                                 id: contributeLink
                                                 width: parent.width
                                                 text: qsTranslate("Application", "Want to contribute?")
-                                                color: "#4a9eff"
-                                                font.family: "Alatsi"
+                                                color: Theme.link
+                                                font.family: Theme.fontFamily
                                                 font.pixelSize: 15
                                                 font.underline: contributeMouse.containsMouse
                                                 horizontalAlignment: Text.AlignHCenter
@@ -872,7 +874,9 @@ Item {
                             UiButton {
                                 allowDuringWrite: true
                                 text: qsTranslate("Application", "Open Tag Database Folder")
-                                buttonColor: Theme.disabledAccent
+                                buttonColor: Theme.accentDisabled
+                                hoverColor: Theme.accentDisabledHover
+                                pressedColor: Theme.accentDisabledPressed
                                 z: 10
                                 onClicked: {
                                     optionsPopup.close()
@@ -887,7 +891,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
-                    color: Theme.surfaceDark
+                    color: Theme.window
                     radius: Theme.radiusMedium
 
                     Row {
@@ -932,7 +936,7 @@ Item {
                         Rectangle {
                             width: treeHeader.colAvail * 0.15
                             height: parent.height
-                            color: sizeHeaderMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+                            color: sizeHeaderMouse.containsMouse ? Theme.withAlpha(Theme.text, 0.05) : "transparent"
 
                             Text {
                                 anchors.fill: parent
@@ -958,7 +962,7 @@ Item {
                         Rectangle {
                             width: treeHeader.colAvail * 0.13
                             height: parent.height
-                            color: durationHeaderMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.05) : "transparent"
+                            color: durationHeaderMouse.containsMouse ? Theme.withAlpha(Theme.text, 0.05) : "transparent"
 
                             Text {
                                 anchors.fill: parent
@@ -1038,15 +1042,15 @@ Item {
                             width: treeList.width
                             height: 30
                             property bool isHighlighted: highlightItemId !== "" && model.itemId === highlightItemId && model.pckPath === highlightPckPath
-                            color: isHighlighted ? Qt.rgba(Theme.primaryAccent.r, Theme.primaryAccent.g, Theme.primaryAccent.b, 0.25)
-                                 : itemMouse.containsMouse ? Qt.lighter(Theme.surfaceDark, 1.8) : "transparent"
+                            color: isHighlighted ? Theme.withAlpha(Theme.accent, 0.25)
+                                 : itemMouse.containsMouse ? Theme.browserRowHover : Theme.withAlpha(Theme.browserRowHover, 0)
                             radius: 4
                             Behavior on color { ColorAnimation { duration: 80 } }
 
                             Rectangle {
                                 anchors.fill: parent
                                 radius: parent.radius
-                                color: (index % 2 === 1) ? Qt.rgba(1, 1, 1, 0.04) : Qt.rgba(1, 1, 1, 0.015)
+                                color: (index % 2 === 1) ? Theme.withAlpha(Theme.text, 0.04) : Theme.withAlpha(Theme.text, 0.015)
                                 visible: !isHighlighted && !itemMouse.containsMouse
                             }
 
@@ -1098,7 +1102,7 @@ Item {
                                                 }
                                                 return model.fileName || ""
                                             }
-                                            color: model.isModified ? Theme.primaryAccent : Theme.textPrimary
+                                            color: model.isModified ? Theme.accent : Theme.text
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeSmall
                                             verticalAlignment: Text.AlignVCenter
@@ -1109,7 +1113,7 @@ Item {
                                             width: (treeList.width - 40 - 20 - depth * 20) * 0.13
                                             height: parent.height
                                             text: model.itemId || ""
-                                            color: Theme.textPrimary
+                                            color: Theme.text
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeSmall
                                             verticalAlignment: Text.AlignVCenter
@@ -1120,7 +1124,7 @@ Item {
                                             width: (treeList.width - 40 - 20 - depth * 20) * 0.15
                                             height: parent.height
                                             text: model.fileSize || ""
-                                            color: Theme.textPrimary
+                                            color: Theme.text
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeSmall
                                             verticalAlignment: Text.AlignVCenter
@@ -1130,7 +1134,7 @@ Item {
                                             width: (treeList.width - 40 - 20 - depth * 20) * 0.13
                                             height: parent.height
                                             text: model.duration || ""
-                                            color: Theme.textPrimary
+                                            color: Theme.text
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeSmall
                                             verticalAlignment: Text.AlignVCenter
@@ -1152,7 +1156,7 @@ Item {
                                                 visible: model.itemType === "WEM" && model.merged === true
                                                 height: parent.height
                                                 text: "merged"
-                                                color: Theme.primaryAccent
+                                                color: Theme.accent
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: Theme.fontSizeSmall
                                                 font.bold: true
@@ -1237,7 +1241,7 @@ Item {
                     UiButton {
                         objectName: "tutorialImportModBtn"
                         text: qsTranslate("Application", "Import %1 for Editing").replace("%1", modFileExt)
-                        buttonColor: Theme.primaryAccent
+                        buttonColor: Theme.accent
                         onClicked: importModForEditingClicked()
                     }
                     UiButton {
@@ -1254,8 +1258,10 @@ Item {
                     UiButton {
                         objectName: "tutorialResetBtn"
                         text: qsTranslate("Application", "Reset All Changes")
-                        buttonColor: Theme.disabledAccent
-                        textColor: Theme.textPrimary
+                        buttonColor: Theme.accentDisabled
+                        hoverColor: Theme.accentDisabledHover
+                        pressedColor: Theme.accentDisabledPressed
+                        textColor: Theme.text
                         onClicked: resetAllClicked()
                     }
                     Item { Layout.fillWidth: true }
@@ -1265,7 +1271,7 @@ Item {
                     objectName: "tutorialAudioPlayer"
                     Layout.fillWidth: true
                     height: 100
-                    color: Theme.surfaceDark
+                    color: Theme.window
                     radius: Theme.radiusMedium
 
                     ColumnLayout {
@@ -1291,7 +1297,7 @@ Item {
                                 id: playerBtnPlay
                                 text: qsTranslate("Application", "Play")
                                 enabled: playbackEnabled
-                                buttonColor: enabled ? Theme.primaryAccent : Theme.disabledAccent
+                                buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                                 onClicked: playClicked()
                                 contentItem: Item {
                                     implicitWidth: playRow.implicitWidth
@@ -1331,7 +1337,7 @@ Item {
                                 id: playerBtnPause
                                 text: qsTranslate("Application", "Pause")
                                 enabled: isPlaying
-                                buttonColor: enabled ? Theme.primaryAccent : Theme.disabledAccent
+                                buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                                 onClicked: pauseClicked()
                                 contentItem: Item {
                                     implicitWidth: pauseRow.implicitWidth
@@ -1361,7 +1367,7 @@ Item {
                                 id: playerBtnStop
                                 text: qsTranslate("Application", "Stop")
                                 enabled: isPlaying || isPaused
-                                buttonColor: enabled ? Theme.primaryAccent : Theme.disabledAccent
+                                buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                                 onClicked: stopClicked()
                                 contentItem: Item {
                                     implicitWidth: stopRow.implicitWidth
@@ -1407,13 +1413,13 @@ Item {
                                     width: progressSlider.availableWidth
                                     height: 4
                                     radius: 2
-                                    color: Theme.cardBackground
+                                    color: Theme.card
 
                                     Rectangle {
                                         width: progressSlider.visualPosition * parent.width
                                         height: parent.height
                                         radius: 2
-                                        color: Theme.primaryAccent
+                                        color: Theme.accent
                                     }
                                 }
                                 handle: Rectangle {
@@ -1422,13 +1428,13 @@ Item {
                                     width: 14
                                     height: 14
                                     radius: 7
-                                    color: progressSlider.pressed ? Qt.darker(Theme.primaryAccent, 1.1) : Theme.primaryAccent
+                                    color: progressSlider.pressed ? Theme.accentDark : Theme.accent
                                 }
                             }
 
                             Text {
                                 text: timeText
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 Layout.preferredWidth: 100
@@ -1464,13 +1470,13 @@ Item {
                                     width: volumeSlider.availableWidth
                                     height: 4
                                     radius: 2
-                                    color: Theme.cardBackground
+                                    color: Theme.card
 
                                     Rectangle {
                                         width: volumeSlider.visualPosition * parent.width
                                         height: parent.height
                                         radius: 2
-                                        color: Theme.primaryAccent
+                                        color: Theme.accent
                                     }
                                 }
                                 handle: Rectangle {
@@ -1479,13 +1485,13 @@ Item {
                                     width: 12
                                     height: 12
                                     radius: 6
-                                    color: volumeSlider.pressed ? Qt.darker(Theme.primaryAccent, 1.1) : Theme.primaryAccent
+                                    color: volumeSlider.pressed ? Theme.accentDark : Theme.accent
                                 }
                             }
 
                             Text {
                                 text: Math.round(volumeSlider.value) + "%"
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 Layout.preferredWidth: 40
@@ -2012,8 +2018,8 @@ Item {
             y: contextMenuY
             width: 260
             implicitHeight: menuColumn.implicitHeight + 8
-            color: Theme.surfaceDark
-            border.color: Qt.rgba(1, 1, 1, 0.1)
+            color: Theme.window
+            border.color: Theme.withAlpha(Theme.text, 0.1)
             border.width: 1
             radius: Theme.radiusMedium
 
@@ -2023,7 +2029,7 @@ Item {
                 shadowHorizontalOffset: 0
                 shadowVerticalOffset: 4
                 shadowBlur: 0.50
-                shadowColor: "#80000000"
+                shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
             }
 
             MouseArea { anchors.fill: parent }
@@ -2039,7 +2045,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Theme.buttonHeightLarge
-                    color: replaceArea.containsMouse ? (replaceArea.pressed ? Theme.primaryAccent : Qt.lighter(Theme.surfaceDark, 1.3)) : Theme.surfaceDark
+                    color: replaceArea.containsMouse ? (replaceArea.pressed ? Theme.accent : Theme.windowHover) : Theme.window
                     radius: Theme.radiusSmall
                     Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -2047,7 +2053,7 @@ Item {
                         anchors.fill: parent
                         leftPadding: 14
                         text: qsTranslate("Application", "Replace with Custom Audio...")
-                        color: replaceArea.containsMouse && replaceArea.pressed ? Theme.textOnAccent : Theme.textPrimary
+                        color: replaceArea.containsMouse && replaceArea.pressed ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -2070,7 +2076,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Theme.buttonHeightLarge
-                    color: tagArea.containsMouse ? (tagArea.pressed ? Theme.primaryAccent : Qt.lighter(Theme.surfaceDark, 1.3)) : Theme.surfaceDark
+                    color: tagArea.containsMouse ? (tagArea.pressed ? Theme.accent : Theme.windowHover) : Theme.window
                     radius: Theme.radiusSmall
                     Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -2078,7 +2084,7 @@ Item {
                         anchors.fill: parent
                         leftPadding: 14
                         text: qsTranslate("Application", "Tag This Sound...")
-                        color: tagArea.containsMouse && tagArea.pressed ? Theme.textOnAccent : Theme.textPrimary
+                        color: tagArea.containsMouse && tagArea.pressed ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -2100,7 +2106,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Theme.buttonHeightLarge
-                    color: muteArea.containsMouse ? (muteArea.pressed ? Theme.primaryAccent : Qt.lighter(Theme.surfaceDark, 1.3)) : Theme.surfaceDark
+                    color: muteArea.containsMouse ? (muteArea.pressed ? Theme.accent : Theme.windowHover) : Theme.window
                     radius: Theme.radiusSmall
                     Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -2108,7 +2114,7 @@ Item {
                         anchors.fill: parent
                         leftPadding: 14
                         text: qsTranslate("Application", "Mute Audio")
-                        color: muteArea.containsMouse && muteArea.pressed ? Theme.textOnAccent : Theme.textPrimary
+                        color: muteArea.containsMouse && muteArea.pressed ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -2135,7 +2141,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Theme.buttonHeightLarge
-                    color: playArea.containsMouse ? (playArea.pressed ? Theme.primaryAccent : Qt.lighter(Theme.surfaceDark, 1.3)) : Theme.surfaceDark
+                    color: playArea.containsMouse ? (playArea.pressed ? Theme.accent : Theme.windowHover) : Theme.window
                     radius: Theme.radiusSmall
                     Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -2143,7 +2149,7 @@ Item {
                         anchors.fill: parent
                         leftPadding: 14
                         text: qsTranslate("Application", "Play")
-                        color: playArea.containsMouse && playArea.pressed ? Theme.textOnAccent : Theme.textPrimary
+                        color: playArea.containsMouse && playArea.pressed ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -2165,7 +2171,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Theme.buttonHeightLarge
-                    color: exportArea.containsMouse ? (exportArea.pressed ? Theme.primaryAccent : Qt.lighter(Theme.surfaceDark, 1.3)) : Theme.surfaceDark
+                    color: exportArea.containsMouse ? (exportArea.pressed ? Theme.accent : Theme.windowHover) : Theme.window
                     radius: Theme.radiusSmall
                     Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -2173,7 +2179,7 @@ Item {
                         anchors.fill: parent
                         leftPadding: 14
                         text: qsTranslate("Application", "Export as WAV...")
-                        color: exportArea.containsMouse && exportArea.pressed ? Theme.textOnAccent : Theme.textPrimary
+                        color: exportArea.containsMouse && exportArea.pressed ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -2201,7 +2207,7 @@ Item {
                 Rectangle {
                     width: parent.width
                     height: Theme.buttonHeightLarge
-                    color: copyIdArea.containsMouse ? (copyIdArea.pressed ? Theme.primaryAccent : Qt.lighter(Theme.surfaceDark, 1.3)) : Theme.surfaceDark
+                    color: copyIdArea.containsMouse ? (copyIdArea.pressed ? Theme.accent : Theme.windowHover) : Theme.window
                     radius: Theme.radiusSmall
                     Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -2209,7 +2215,7 @@ Item {
                         anchors.fill: parent
                         leftPadding: 14
                         text: qsTranslate("Application", "Copy ID")
-                        color: copyIdArea.containsMouse && copyIdArea.pressed ? Theme.textOnAccent : Theme.textPrimary
+                        color: copyIdArea.containsMouse && copyIdArea.pressed ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -2250,7 +2256,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#80000000"
+            color: Theme.withAlpha(Theme.shadow, 0.5)
             opacity: (!searchResultsOverlay.closing && searchResultsOverlay.visible) ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
@@ -2268,9 +2274,9 @@ Item {
             width: Math.min(650, parent.width - 60)
             height: Math.min(500, parent.height - 80)
             anchors.centerIn: parent
-            color: Theme.surfaceColor
+            color: Theme.page
             radius: Theme.radiusLarge
-            border.color: Theme.cardBackground
+            border.color: Theme.card
             border.width: 1
             scale: (!searchResultsOverlay.closing && searchResultsOverlay.visible) ? 1.0 : 0.9
             opacity: (!searchResultsOverlay.closing && searchResultsOverlay.visible) ? 1.0 : 0.0
@@ -2285,7 +2291,7 @@ Item {
                 Text {
                     id: searchResultsTitle
                     text: qsTranslate("Application", "Search Results")
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -2308,7 +2314,7 @@ Item {
                     delegate: Rectangle {
                         width: searchResultsList.width
                         height: 36
-                        color: resultMouse.containsMouse ? Qt.lighter(Theme.surfaceDark, 1.4) : Theme.surfaceDark
+                        color: resultMouse.containsMouse ? Theme.windowHover : Theme.window
                         radius: 6
                         Behavior on color { ColorAnimation { duration: 80 } }
 
@@ -2320,7 +2326,7 @@ Item {
 
                             Text {
                                 text: model.name
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 elide: Text.ElideRight
@@ -2344,7 +2350,7 @@ Item {
                             }
                             Text {
                                 text: model.tags
-                                color: Theme.secondaryAccent
+                                color: Theme.accentDark
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 elide: Text.ElideRight
@@ -2413,7 +2419,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#80000000"
+            color: Theme.withAlpha(Theme.shadow, 0.5)
             opacity: (!matchResultsOverlay.closing && matchResultsOverlay.visible) ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
@@ -2431,9 +2437,9 @@ Item {
             width: Math.min(750, parent.width - 60)
             height: Math.min(550, parent.height - 80)
             anchors.centerIn: parent
-            color: Theme.surfaceColor
+            color: Theme.page
             radius: Theme.radiusLarge
-            border.color: Theme.cardBackground
+            border.color: Theme.card
             border.width: 1
             scale: (!matchResultsOverlay.closing && matchResultsOverlay.visible) ? 1.0 : 0.9
             opacity: (!matchResultsOverlay.closing && matchResultsOverlay.visible) ? 1.0 : 0.0
@@ -2448,7 +2454,7 @@ Item {
                 Text {
                     id: matchResultsTitle
                     text: qsTranslate("Application", "Match Results (%1 found)").replace("%1", matchResultsModel.count)
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -2510,7 +2516,7 @@ Item {
                     delegate: Rectangle {
                         width: matchResultsList.width
                         height: 40
-                        color: matchResultMouse.containsMouse ? Qt.lighter(Theme.surfaceDark, 1.4) : Theme.surfaceDark
+                        color: matchResultMouse.containsMouse ? Theme.windowHover : Theme.window
                         radius: 6
                         Behavior on color { ColorAnimation { duration: 80 } }
 
@@ -2524,7 +2530,7 @@ Item {
                                 text: "▶"
                                 Layout.preferredWidth: 45
                                 Layout.preferredHeight: 28
-                                buttonColor: Theme.primaryAccent
+                                buttonColor: Theme.accent
                                 fontSize: 12
                                 onClicked: {
                                     console.log("Play button clicked for:", model.fileId, model.itemType, model.pckPath)
@@ -2538,10 +2544,10 @@ Item {
                                 radius: 11
                                 color: {
                                     var s = model.score
-                                    if (s >= 70) return "#2e7d32"
-                                    if (s >= 50) return "#f57f17"
-                                    if (s >= 30) return "#e65100"
-                                    return "#c62828"
+                                    if (s >= 70) return Theme.scoreHigh
+                                    if (s >= 50) return Theme.scoreMedium
+                                    if (s >= 30) return Theme.scoreLow
+                                    return Theme.scorePoor
                                 }
                                 Layout.preferredWidth: 60
                                 Layout.alignment: Qt.AlignVCenter
@@ -2549,7 +2555,7 @@ Item {
                                 Text {
                                     anchors.centerIn: parent
                                     text: model.score + "%"
-                                    color: "#ffffff"
+                                    color: Theme.textOnColor
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 12
                                     font.bold: true
@@ -2557,7 +2563,7 @@ Item {
                             }
                             Text {
                                 text: model.name
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 elide: Text.ElideRight
@@ -2653,17 +2659,11 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#80000000"
+            color: Theme.withAlpha(Theme.shadow, 0.5)
             opacity: (!changesOverlay.closing && changesOverlay.visible) ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
-            Image {
-                anchors.fill: parent
-                source: "../assets/" + assetsDir + "/gradient.png"
-                fillMode: Image.Stretch
-                mipmap: true
-                opacity: 0.6
-            }
+            UiBackdropGradient {}
 
             UiOverlayBackdropMouseArea {
                 dialog: changesDialog
@@ -2681,9 +2681,9 @@ Item {
                 + (changesOverlay.volumeColumnVisible ? 100 : 0))
             height: Math.min(620, parent.height - 60)
             anchors.centerIn: parent
-            color: Theme.surfaceColor
+            color: Theme.page
             radius: Theme.radiusLarge
-            border.color: Theme.cardBackground
+            border.color: Theme.card
             border.width: 1
             scale: (!changesOverlay.closing && changesOverlay.visible) ? 1.0 : 0.9
             opacity: (!changesOverlay.closing && changesOverlay.visible) ? 1.0 : 0.0
@@ -2710,14 +2710,14 @@ Item {
                 property int _fixedTotal: colFileId + colTagged + colType + colModified + colActions + colLoop + colVol
                 property int _rowSpacing: 8
                 property int _rowPadding: 24  // 12 left + 12 right
-                property int _gaps: 7 * _rowSpacing  // 8 columns have 7 gaps
+                property int _gaps: 7 * _rowSpacing
                 property int _availableWidth: changesDialog.width - 40 - _rowPadding - _gaps
                 property int colReplaced: Math.max(80, _availableWidth - _fixedTotal)
 
                 Text {
                     id: changesTitle
                     text: qsTranslate("Application", "Current Changes")
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -2727,7 +2727,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     height: 32
-                    color: Theme.surfaceDark
+                    color: Theme.window
                     radius: 6
 
                     Row {
@@ -2780,7 +2780,7 @@ Item {
                         property int rowIndex: index
                         width: changesList.width
                         height: 36
-                        color: changeMouse.containsMouse ? Qt.lighter(Theme.surfaceDark, 1.4) : Theme.surfaceDark
+                        color: changeMouse.containsMouse ? Theme.windowHover : Theme.window
                         radius: 6
                         Behavior on color { ColorAnimation { duration: 80 } }
 
@@ -2795,7 +2795,7 @@ Item {
                                 width: changesColumns.colFileId
                                 height: parent.height
                                 verticalAlignment: Text.AlignVCenter
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 clip: true
@@ -2805,7 +2805,7 @@ Item {
                                 width: changesColumns.colTagged
                                 height: parent.height
                                 verticalAlignment: Text.AlignVCenter
-                                color: model.taggedName ? Theme.primaryAccent : Theme.textSecondary
+                                color: model.taggedName ? Theme.accent : Theme.textSecondary
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 elide: Text.ElideRight
@@ -2816,7 +2816,7 @@ Item {
                                 width: changesColumns.colReplaced
                                 height: parent.height
                                 verticalAlignment: Text.AlignVCenter
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 elide: Text.ElideMiddle
@@ -2827,7 +2827,7 @@ Item {
                                 width: changesColumns.colType
                                 height: parent.height
                                 verticalAlignment: Text.AlignVCenter
-                                color: Theme.secondaryAccent
+                                color: Theme.accentDark
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                             }
@@ -2855,9 +2855,9 @@ Item {
 
                                         background: Rectangle {
                                             HoverHandler { id: loopModeBgHover }
-                                            color: rowLoopModeCombo.pressed ? Qt.darker(Theme.cardBackground, 1.2)
-                                                 : loopModeBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1)
-                                                 : Theme.cardBackground
+                                            color: rowLoopModeCombo.pressed ? Theme.cardPressed
+                                                 : loopModeBgHover.hovered ? Theme.cardHover
+                                                 : Theme.card
                                             radius: Theme.radiusSmall
                                             border.color: "transparent"
                                             border.width: 0
@@ -2866,7 +2866,7 @@ Item {
 
                                         contentItem: Text {
                                             text: rowLoopModeCombo.displayText
-                                            color: Theme.textPrimary
+                                            color: Theme.text
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeSmall
                                             verticalAlignment: Text.AlignVCenter
@@ -2883,7 +2883,7 @@ Item {
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: "\u25BC"
-                                                color: Theme.textPrimary
+                                                color: Theme.text
                                                 font.pixelSize: 9
                                             }
                                         }
@@ -2897,9 +2897,9 @@ Item {
 
                                             background: Rectangle {
                                                 color: {
-                                                    if (loopModeDelegate.highlighted) return Theme.primaryAccent
-                                                    if (loopModeDelegateHover.hovered) return Qt.lighter(Theme.surfaceDark, 1.3)
-                                                    return Theme.surfaceDark
+                                                    if (loopModeDelegate.highlighted) return Theme.accent
+                                                    if (loopModeDelegateHover.hovered) return Theme.windowHover
+                                                    return Theme.window
                                                 }
                                                 radius: Theme.radiusSmall
                                                 Behavior on color { ColorAnimation { duration: 100 } }
@@ -2907,7 +2907,7 @@ Item {
 
                                             contentItem: Text {
                                                 text: modelData
-                                                color: loopModeDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
+                                                color: loopModeDelegate.highlighted ? Theme.textOnAccent : Theme.text
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: Theme.fontSizeSmall
                                                 verticalAlignment: Text.AlignVCenter
@@ -2922,9 +2922,9 @@ Item {
                                             z: 3000
 
                                             background: Rectangle {
-                                                color: Theme.surfaceDark
+                                                color: Theme.window
                                                 radius: Theme.radiusSmall
-                                                border.color: Qt.rgba(1, 1, 1, 0.1)
+                                                border.color: Theme.withAlpha(Theme.text, 0.1)
                                                 border.width: 1
                                             }
 
@@ -2980,8 +2980,8 @@ Item {
                                         background: Rectangle {
                                             HoverHandler { id: loopSpinBgHover }
                                             color: loopSpinBgHover.hovered
-                                                ? Qt.lighter(Theme.cardBackground, 1.08)
-                                                : Theme.cardBackground
+                                                ? Theme.cardHover
+                                                : Theme.card
                                             radius: Theme.radiusSmall
                                         }
 
@@ -2992,7 +2992,7 @@ Item {
                                             anchors.rightMargin: 22
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeSmall
-                                            color: Theme.textPrimary
+                                            color: Theme.text
                                             horizontalAlignment: Text.AlignHCenter
                                             verticalAlignment: Text.AlignVCenter
                                             readOnly: !rowLoopManualSpin.editable
@@ -3017,7 +3017,7 @@ Item {
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: "+"
-                                                color: Theme.textPrimary
+                                                color: Theme.text
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: 12
                                             }
@@ -3032,7 +3032,7 @@ Item {
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: "-"
-                                                color: Theme.textPrimary
+                                                color: Theme.text
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: 12
                                             }
@@ -3083,8 +3083,8 @@ Item {
                                             width: 16; height: 16
                                             radius: 3
                                             anchors.centerIn: parent
-                                            color: volEnableCheck.checked ? Theme.primaryAccent : "transparent"
-                                            border.color: volEnableCheck.checked ? Theme.primaryAccent : Theme.textSecondary
+                                            color: volEnableCheck.checked ? Theme.accent : "transparent"
+                                            border.color: volEnableCheck.checked ? Theme.accent : Theme.textSecondary
                                             border.width: 1
                                             Text {
                                                 anchors.centerIn: parent
@@ -3131,8 +3131,8 @@ Item {
                                         }
 
                                         background: Rectangle {
-                                            color: Theme.inputBackground || "#2a2a2a"
-                                            border.color: Theme.cardBackground
+                                            color: Theme.inset
+                                            border.color: Theme.card
                                             border.width: 1
                                             radius: Theme.radiusSmall
                                         }
@@ -3141,7 +3141,7 @@ Item {
                                             text: parent.textFromValue(parent.value, parent.locale)
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeSmall
-                                            color: Theme.textPrimary
+                                            color: Theme.text
                                             horizontalAlignment: Qt.AlignHCenter
                                             verticalAlignment: Qt.AlignVCenter
                                             readOnly: !parent.editable
@@ -3198,7 +3198,7 @@ Item {
                                         text: qsTranslate("Application", "Play")
                                         width: Math.max(52, contentItem.implicitWidth + 12)
                                         height: 28
-                                        buttonColor: Theme.primaryAccent
+                                        buttonColor: Theme.accent
                                         fontSize: 12
                                         visible: model.wemPath !== ""
                                         onClicked: {
@@ -3210,7 +3210,9 @@ Item {
                                         text: qsTranslate("Application", "Orig")
                                         width: Math.max(60, contentItem.implicitWidth + 12)
                                         height: 28
-                                        buttonColor: "#555555"
+                                        buttonColor: Theme.button
+                                        hoverColor: Theme.buttonHover
+                                        pressedColor: Theme.buttonPressed
                                         fontSize: 11
                                         visible: model.pckPath !== ""
                                         onClicked: {
@@ -3222,7 +3224,9 @@ Item {
                                         text: qsTranslate("Application", "Remove")
                                         width: Math.max(72, contentItem.implicitWidth + 12)
                                         height: 28
-                                        buttonColor: Theme.disabledAccent
+                                        buttonColor: Theme.accentDisabled
+                                        hoverColor: Theme.accentDisabledHover
+                                        pressedColor: Theme.accentDisabledPressed
                                         fontSize: 11
                                         onClicked: {
                                             removeChangeRequested(model.pckFile, model.trackerKey)
@@ -3270,8 +3274,10 @@ Item {
 
                     UiButton {
                         text: qsTranslate("Application", "Remove from Game")
-                        buttonColor: Theme.disabledAccent
-                        textColor: Theme.textPrimary
+                        buttonColor: Theme.accentDisabled
+                        hoverColor: Theme.accentDisabledHover
+                        pressedColor: Theme.accentDisabledPressed
+                        textColor: Theme.text
                         visible: changesInGame
                         onClicked: {
                             removeChangesFromGameClicked()
@@ -3282,7 +3288,7 @@ Item {
 
                     UiButton {
                         text: qsTranslate("Application", "Apply Changes")
-                        buttonColor: Theme.primaryAccent
+                        buttonColor: Theme.accent
                         visible: changesModel.count > 0
                         onClicked: {
                             applyChangesClicked()
@@ -3322,7 +3328,7 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#80000000"
+            color: Theme.withAlpha(Theme.shadow, 0.5)
             opacity: (!tagOverlay.closing && tagOverlay.visible) ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
@@ -3340,9 +3346,9 @@ Item {
             width: Math.min(450, parent.width - 60)
             height: Math.min(400, parent.height - 80)
             anchors.centerIn: parent
-            color: Theme.surfaceColor
+            color: Theme.page
             radius: Theme.radiusLarge
-            border.color: Theme.cardBackground
+            border.color: Theme.card
             border.width: 1
             scale: (!tagOverlay.closing && tagOverlay.visible) ? 1.0 : 0.9
             opacity: (!tagOverlay.closing && tagOverlay.visible) ? 1.0 : 0.0
@@ -3360,7 +3366,7 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Tag Sound")
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -3369,14 +3375,14 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Name:")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     height: Theme.buttonHeight
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: Theme.radiusMedium
 
                     TextInput {
@@ -3385,7 +3391,7 @@ Item {
                         anchors.leftMargin: 14
                         anchors.rightMargin: 14
                         verticalAlignment: Text.AlignVCenter
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         clip: true
@@ -3405,14 +3411,14 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Tags (comma-separated):")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     height: Theme.buttonHeight
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: Theme.radiusMedium
 
                     TextInput {
@@ -3421,7 +3427,7 @@ Item {
                         anchors.leftMargin: 14
                         anchors.rightMargin: 14
                         verticalAlignment: Text.AlignVCenter
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         clip: true
@@ -3441,21 +3447,21 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Notes:")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 80
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: Theme.radiusMedium
 
                     TextEdit {
                         id: tagNotesInput
                         anchors.fill: parent
                         anchors.margins: 14
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         wrapMode: TextEdit.Wrap
@@ -3493,7 +3499,9 @@ Item {
                     UiButton {
                         allowDuringWrite: true
                         text: qsTranslate("Application", "Cancel")
-                        buttonColor: Theme.disabledAccent
+                        buttonColor: Theme.accentDisabled
+                        hoverColor: Theme.accentDisabledHover
+                        pressedColor: Theme.accentDisabledPressed
                         onClicked: {
                             tagOverlay.closing = true
                             tagHideTimer.start()
@@ -3503,7 +3511,7 @@ Item {
                     UiButton {
                         allowDuringWrite: true
                         text: qsTranslate("Application", "Save")
-                        buttonColor: Theme.primaryAccent
+                        buttonColor: Theme.accent
                         onClicked: {
                             var name = tagNameInput.text.trim()
                             if (!name) {
@@ -3559,17 +3567,11 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#80000000"
+            color: Theme.withAlpha(Theme.shadow, 0.5)
             opacity: (!metadataOverlay.closing && metadataOverlay.visible) ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
-            Image {
-                anchors.fill: parent
-                source: "../assets/" + assetsDir + "/gradient.png"
-                fillMode: Image.Stretch
-                mipmap: true
-                opacity: 0.6
-            }
+            UiBackdropGradient {}
 
             UiOverlayBackdropMouseArea {
                 dialog: metadataDialog
@@ -3585,9 +3587,9 @@ Item {
             width: Math.min(500, parent.width - 60)
             height: Math.min(550, parent.height - 80)
             anchors.centerIn: parent
-            color: Theme.surfaceColor
+            color: Theme.page
             radius: Theme.radiusLarge
-            border.color: Theme.cardBackground
+            border.color: Theme.card
             border.width: 1
             scale: (!metadataOverlay.closing && metadataOverlay.visible) ? 1.0 : 0.9
             opacity: (!metadataOverlay.closing && metadataOverlay.visible) ? 1.0 : 0.0
@@ -3601,7 +3603,7 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Mod Package Metadata")
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -3610,14 +3612,14 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Name*:")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     height: Theme.buttonHeight
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: Theme.radiusMedium
 
                     TextInput {
@@ -3626,7 +3628,7 @@ Item {
                         anchors.leftMargin: 14
                         anchors.rightMargin: 14
                         verticalAlignment: Text.AlignVCenter
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         selectByMouse: true
@@ -3646,14 +3648,14 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Author*:")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     height: Theme.buttonHeight
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: Theme.radiusMedium
 
                     TextInput {
@@ -3662,7 +3664,7 @@ Item {
                         anchors.leftMargin: 14
                         anchors.rightMargin: 14
                         verticalAlignment: Text.AlignVCenter
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         selectByMouse: true
@@ -3682,14 +3684,14 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Version:")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     height: Theme.buttonHeight
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: Theme.radiusMedium
 
                     TextInput {
@@ -3698,7 +3700,7 @@ Item {
                         anchors.leftMargin: 14
                         anchors.rightMargin: 14
                         verticalAlignment: Text.AlignVCenter
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         text: "1.0.0"
@@ -3709,21 +3711,21 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Description:")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 100
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: Theme.radiusMedium
 
                     TextEdit {
                         id: metadataDescriptionInput
                         anchors.fill: parent
                         anchors.margins: 14
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         wrapMode: TextEdit.Wrap
@@ -3743,7 +3745,7 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Thumbnail:")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                 }
@@ -3754,7 +3756,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         height: Theme.buttonHeight
-                        color: Theme.cardBackground
+                        color: Theme.card
                         radius: Theme.radiusMedium
 
                         TextInput {
@@ -3763,7 +3765,7 @@ Item {
                             anchors.leftMargin: 14
                             anchors.rightMargin: 14
                             verticalAlignment: Text.AlignVCenter
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             readOnly: true
@@ -3800,7 +3802,9 @@ Item {
                     UiButton {
                         allowDuringWrite: true
                         text: qsTranslate("Application", "Cancel")
-                        buttonColor: Theme.disabledAccent
+                        buttonColor: Theme.accentDisabled
+                        hoverColor: Theme.accentDisabledHover
+                        pressedColor: Theme.accentDisabledPressed
                         onClicked: {
                             metadataOverlay.closing = true
                             metadataHideTimer.start()
@@ -3809,7 +3813,7 @@ Item {
 
                     UiButton {
                         text: qsTranslate("Application", "Create Package")
-                        buttonColor: Theme.primaryAccent
+                        buttonColor: Theme.accent
                         onClicked: {
                             var name = metadataNameInput.text.trim()
                             var author = metadataAuthorInput.text.trim()
@@ -3852,17 +3856,11 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#80000000"
+            color: Theme.withAlpha(Theme.shadow, 0.5)
             opacity: (!tagDbOverlay.closing && tagDbOverlay.visible) ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
-            Image {
-                anchors.fill: parent
-                source: "../assets/" + assetsDir + "/gradient.png"
-                fillMode: Image.Stretch
-                mipmap: true
-                opacity: 0.6
-            }
+            UiBackdropGradient {}
 
             UiOverlayBackdropMouseArea {
                 dialog: tagDbDialog
@@ -3878,9 +3876,9 @@ Item {
             width: Math.min(500, parent.width - 40)
             height: tagDbCol.height + 60
             anchors.centerIn: parent
-            color: "#252525"
+            color: Theme.page
             radius: 20
-            border.color: "#3c3d3f"
+            border.color: Theme.border
             border.width: 1
             scale: (!tagDbOverlay.closing && tagDbOverlay.visible) ? 1.0 : 0.9
             opacity: (!tagDbOverlay.closing && tagDbOverlay.visible) ? 1.0 : 0.0
@@ -3896,7 +3894,7 @@ Item {
                 Item { height: 10; width: 1 }
 
                 Image {
-                    source: "../assets/" + assetsDir + "/ZhuYuanWrite.png"
+                    source: Theme.asset("ZhuYuanWrite.png")
                     width: 160
                     height: 160
                     fillMode: Image.PreserveAspectFit
@@ -3906,8 +3904,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Official Tag Database")
-                    color: Theme.primaryAccent
-                    font.family: "Alatsi"
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
                     font.pixelSize: 24
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
@@ -3916,8 +3914,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Downloaded %1 tag entries.\n\nHow would you like to apply them?").arg(tagDbEntryCount)
-                    color: "#ffffff"
-                    font.family: "Alatsi"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
                     font.pixelSize: 16
                     width: parent.width
                     wrapMode: Text.WordWrap
@@ -3927,8 +3925,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Merge adds new entries and updates existing ones.\nReplace completely replaces your local database.")
-                    color: "#999999"
-                    font.family: "Alatsi"
+                    color: Theme.textNote
+                    font.family: Theme.fontFamily
                     font.pixelSize: 13
                     width: parent.width
                     wrapMode: Text.WordWrap
@@ -3945,7 +3943,7 @@ Item {
                     Rectangle {
                         width: 120
                         height: 45
-                        color: Theme.disabledAccent
+                        color: Theme.accentDisabled
                         radius: Theme.radiusMedium
                         scale: tagDbCancelMouse.pressed ? 0.97 : (tagDbCancelMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -3953,8 +3951,8 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Cancel")
-                            color: Theme.textPrimary
-                            font.family: "Alatsi"
+                            color: Theme.text
+                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }
 
@@ -3973,7 +3971,7 @@ Item {
                     Rectangle {
                         width: 120
                         height: 45
-                        color: Theme.dangerAccent
+                        color: Theme.danger
                         radius: Theme.radiusMedium
                         scale: tagDbReplaceMouse.pressed ? 0.97 : (tagDbReplaceMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -3982,7 +3980,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Replace")
                             color: Theme.textOnAccent
-                            font.family: "Alatsi"
+                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }
 
@@ -4002,7 +4000,7 @@ Item {
                     Rectangle {
                         width: 120
                         height: 45
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         radius: Theme.radiusMedium
                         scale: tagDbMergeMouse.pressed ? 0.97 : (tagDbMergeMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -4011,7 +4009,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Merge")
                             color: Theme.textOnAccent
-                            font.family: "Alatsi"
+                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }
 
@@ -4054,17 +4052,11 @@ Item {
 
         Rectangle {
             anchors.fill: parent
-            color: "#80000000"
+            color: Theme.withAlpha(Theme.shadow, 0.5)
             opacity: (!tagDbNotifyOverlay.closing && tagDbNotifyOverlay.visible) ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
-            Image {
-                anchors.fill: parent
-                source: "../assets/" + assetsDir + "/gradient.png"
-                fillMode: Image.Stretch
-                mipmap: true
-                opacity: 0.6
-            }
+            UiBackdropGradient {}
 
             UiOverlayBackdropMouseArea {
                 dialog: tagDbNotifyDialog
@@ -4081,9 +4073,9 @@ Item {
             width: Math.min(500, parent.width - 40)
             height: notifyCol.height + 60
             anchors.centerIn: parent
-            color: "#252525"
+            color: Theme.page
             radius: 20
-            border.color: "#3c3d3f"
+            border.color: Theme.border
             border.width: 1
             scale: (!tagDbNotifyOverlay.closing && tagDbNotifyOverlay.visible) ? 1.0 : 0.9
             opacity: (!tagDbNotifyOverlay.closing && tagDbNotifyOverlay.visible) ? 1.0 : 0.0
@@ -4099,7 +4091,7 @@ Item {
                 Item { height: 10; width: 1 }
 
                 Image {
-                    source: "../assets/" + assetsDir + "/EvelynCall.png"
+                    source: Theme.asset("EvelynCall.png")
                     width: 160
                     height: 160
                     fillMode: Image.PreserveAspectFit
@@ -4109,8 +4101,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "New Official Tags Available!")
-                    color: Theme.primaryAccent
-                    font.family: "Alatsi"
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
                     font.pixelSize: 22
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
@@ -4119,8 +4111,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "%1 tag entries are available for download.").arg(tagDbNewCount)
-                    color: "#ffffff"
-                    font.family: "Alatsi"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
                     font.pixelSize: 15
                     width: parent.width
                     wrapMode: Text.WordWrap
@@ -4130,8 +4122,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "You can always download them later from the Options menu on this page.")
-                    color: "#999999"
-                    font.family: "Alatsi"
+                    color: Theme.textNote
+                    font.family: Theme.fontFamily
                     font.pixelSize: 12
                     width: parent.width
                     wrapMode: Text.WordWrap
@@ -4155,7 +4147,7 @@ Item {
                             anchors.fill: parent
                             radius: 4
                             color: "transparent"
-                            border.color: notifyDontShowBox.checked ? Theme.primaryAccent : "#888888"
+                            border.color: notifyDontShowBox.checked ? Theme.accent : Theme.checkboxBorder
                             border.width: 2
                             Behavior on border.color { ColorAnimation { duration: 100 } }
 
@@ -4164,7 +4156,7 @@ Item {
                                 width: 12
                                 height: 12
                                 radius: 2
-                                color: Theme.primaryAccent
+                                color: Theme.accent
                                 visible: notifyDontShowBox.checked
                             }
                         }
@@ -4178,8 +4170,8 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Don't show this again")
-                        color: "#ffffff"
-                        font.family: "Alatsi"
+                        color: Theme.text
+                        font.family: Theme.fontFamily
                         font.pixelSize: 14
                         anchors.verticalCenter: parent.verticalCenter
 
@@ -4200,7 +4192,7 @@ Item {
                     Rectangle {
                         width: 120
                         height: 45
-                        color: Theme.disabledAccent
+                        color: Theme.accentDisabled
                         radius: Theme.radiusMedium
                         scale: notifyDismissMouse.pressed ? 0.97 : (notifyDismissMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -4208,8 +4200,8 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Dismiss")
-                            color: Theme.textPrimary
-                            font.family: "Alatsi"
+                            color: Theme.text
+                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }
 
@@ -4230,7 +4222,7 @@ Item {
                     Rectangle {
                         width: 150
                         height: 45
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         radius: Theme.radiusMedium
                         scale: notifyDownloadMouse.pressed ? 0.97 : (notifyDownloadMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -4239,7 +4231,7 @@ Item {
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Download Now")
                             color: Theme.textOnAccent
-                            font.family: "Alatsi"
+                            font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }
 

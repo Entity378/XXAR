@@ -35,17 +35,11 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#80000000"
+        color: Theme.withAlpha(Theme.shadow, 0.5)
         opacity: (!closing && visible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 200 } }
 
-        Image {
-            anchors.fill: parent
-            source: "../assets/" + assetsDir + "/gradient.png"
-            fillMode: Image.Stretch
-            mipmap: true
-            opacity: 0.6
-        }
+        UiBackdropGradient {}
 
         UiOverlayBackdropMouseArea {}
     }
@@ -55,7 +49,7 @@ Item {
         anchors.centerIn: parent
         width: 600
         height: 550
-        color: "#252525"
+        color: Theme.page
         radius: 20
         scale: (!closing && visible) ? 1.0 : 0.9
         opacity: (!closing && visible) ? 1.0 : 0.0
@@ -66,7 +60,7 @@ Item {
             anchors.fill: parent
             anchors.topMargin: 5
             radius: 20
-            color: "#40000000"
+            color: Theme.withAlpha(Theme.shadow, 0.25)
             z: -1
         }
 
@@ -85,7 +79,7 @@ Item {
                     id: thumbnailContainer
                     width: 100
                     height: 100
-                    color: "#444444"
+                    color: Theme.thumbnail
                     radius: 36.44
 
                     Image {
@@ -122,8 +116,8 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: modName ? modName.charAt(0).toUpperCase() : "M"
-                        color: "#888888"
-                        font.family: "Alatsi"
+                        color: Theme.textDescription
+                        font.family: Theme.fontFamily
                         font.pixelSize: 42
                         visible: !modThumbnailPath || modThumbnailPath.length === 0
                     }
@@ -141,7 +135,7 @@ Item {
                         Rectangle {
                             anchors.fill: parent
                             radius: 36.44
-                            color: "#ffffff"
+                            color: Theme.text
                             opacity: parent.containsMouse && modThumbnailPath && modThumbnailPath.length > 0 ? 0.1 : 0.0
                             Behavior on opacity { NumberAnimation { duration: 150 } }
                         }
@@ -155,8 +149,8 @@ Item {
 
                     Text {
                         text: modName
-                        color: Theme.primaryAccent
-                        font.family: "Audiowide"
+                        color: Theme.accent
+                        font.family: Theme.fontFamilyTitle
                         font.pixelSize: 24
                         font.letterSpacing: 1
                         elide: Text.ElideRight
@@ -165,15 +159,15 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "By %1").arg(modAuthor)
-                        color: "#aaaaaa"
-                        font.family: "Alatsi"
+                        color: Theme.textLabel
+                        font.family: Theme.fontFamily
                         font.pixelSize: 16
                     }
 
                     Text {
                         text: qsTranslate("Application", "Version %1").arg(modVersion)
-                        color: "#888888"
-                        font.family: "Alatsi"
+                        color: Theme.textDescription
+                        font.family: Theme.fontFamily
                         font.pixelSize: 14
                     }
                 }
@@ -182,7 +176,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 1
-                color: "#3c3d3f"
+                color: Theme.border
             }
 
             Column {
@@ -191,8 +185,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Description")
-                    color: "#ffffff"
-                    font.family: "Alatsi"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
                     font.pixelSize: 16
                     font.bold: false
                 }
@@ -201,7 +195,7 @@ Item {
                     width: parent.width
                     height: 80
                     radius: 10
-                    color: "#1a1a1a"
+                    color: Theme.field
 
                     ScrollView {
                         id: descScrollView
@@ -212,8 +206,8 @@ Item {
 
                         TextEdit {
                             text: modDescription || qsTranslate("Application", "No description provided.")
-                            color: modDescription ? "#cccccc" : "#666666"
-                            font.family: "Alatsi"
+                            color: modDescription ? Theme.textBody : Theme.textSecondary
+                            font.family: Theme.fontFamily
                             font.pixelSize: 14
                             wrapMode: TextEdit.WordWrap
                             textFormat: TextEdit.AutoText
@@ -231,8 +225,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Details")
-                    color: "#ffffff"
-                    font.family: "Alatsi"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
                     font.pixelSize: 16
                     font.bold: false
                 }
@@ -241,7 +235,7 @@ Item {
                     width: parent.width
                     height: modGameBananaUrl ? 152 : 120
                     radius: 10
-                    color: "#1a1a1a"
+                    color: Theme.field
 
                     Column {
                         anchors.fill: parent
@@ -252,15 +246,15 @@ Item {
                             spacing: 10
                             Text {
                                 text: qsTranslate("Application", "UUID:")
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 width: 100
                             }
                             Text {
                                 text: modUuid
-                                color: "#cccccc"
-                                font.family: "Alatsi"
+                                color: Theme.textBody
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 elide: Text.ElideMiddle
                                 width: 350
@@ -271,15 +265,15 @@ Item {
                             spacing: 10
                             Text {
                                 text: qsTranslate("Application", "Created:")
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 width: 100
                             }
                             Text {
                                 text: modCreatedDate || qsTranslate("Application", "Unknown")
-                                color: "#cccccc"
-                                font.family: "Alatsi"
+                                color: Theme.textBody
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                             }
                         }
@@ -288,15 +282,15 @@ Item {
                             spacing: 10
                             Text {
                                 text: qsTranslate("Application", "Audio Files:")
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 width: 100
                             }
                             Text {
                                 text: qsTranslate("Application", "%1 replacement(s)").replace("%1", modFileCount)
-                                color: "#cccccc"
-                                font.family: "Alatsi"
+                                color: Theme.textBody
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                             }
                         }
@@ -305,15 +299,15 @@ Item {
                             spacing: 10
                             Text {
                                 text: qsTranslate("Application", "Target PCKs:")
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 width: 100
                             }
                             Text {
                                 text: qsTranslate("Application", "%1 PCK file(s)").replace("%1", Object.keys(modReplacements).length)
-                                color: "#cccccc"
-                                font.family: "Alatsi"
+                                color: Theme.textBody
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                             }
                         }
@@ -323,15 +317,15 @@ Item {
                             spacing: 10
                             Text {
                                 text: "GameBanana:"
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 width: 100
                             }
                             Text {
                                 text: qsTranslate("Application", "Open mod page")
-                                color: gbLinkMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: gbLinkMouse.containsMouse ? Theme.accentLight : Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 font.underline: true
                                 Behavior on color { ColorAnimation { duration: 120 } }
@@ -362,7 +356,7 @@ Item {
                 width: 150
                 height: 45
                 radius: Theme.radiusMedium
-                color: Theme.disabledAccent
+                color: Theme.accentDisabled
                 scale: exportBtnMouse.pressed ? 0.97 : (exportBtnMouse.containsMouse ? 1.03 : 1.0)
                 Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
 
@@ -387,7 +381,7 @@ Item {
                 width: 120
                 height: 45
                 radius: Theme.radiusMedium
-                color: Theme.primaryAccent
+                color: Theme.accent
                 scale: closeBtnMouse.pressed ? 0.97 : (closeBtnMouse.containsMouse ? 1.03 : 1.0)
                 Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
 
@@ -434,9 +428,9 @@ Item {
         }
 
         background: Rectangle {
-            color: "#1a1a1a"
+            color: Theme.field
             radius: Theme.radiusLarge || 15
-            border.color: "#3c3d3f"
+            border.color: Theme.border
             border.width: 1
         }
 

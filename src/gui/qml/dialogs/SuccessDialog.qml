@@ -36,17 +36,11 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#80000000"
+        color: Theme.withAlpha(Theme.shadow, 0.5)
         opacity: (!closing && visible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 200 } }
 
-        Image {
-            anchors.fill: parent
-            source: "../assets/" + assetsDir + "/gradient.png"
-            fillMode: Image.Stretch
-            mipmap: true
-            opacity: 0.6
-        }
+        UiBackdropGradient {}
 
         UiOverlayBackdropMouseArea {}
     }
@@ -56,9 +50,9 @@ Item {
         width: Math.min(500, parent.width - 40)
         height: contentCol.height + 60
         anchors.centerIn: parent
-        color: "#252525"
+        color: Theme.page
         radius: 20
-        border.color: "#3c3d3f"
+        border.color: Theme.border
         border.width: 1
         scale: (!closing && visible) ? 1.0 : 0.9
         opacity: (!closing && visible) ? 1.0 : 0.0
@@ -75,9 +69,9 @@ Item {
 
             Image {
                 source: root.customStickerPath !== "" ? root.customStickerPath :
-                        (root.randomSticker === 0 ? "../assets/" + assetsDir + "/AliceMoney.png" :
-                         root.randomSticker === 1 ? "../assets/" + assetsDir + "/AriaHappy.png" :
-                         "../assets/" + assetsDir + "/HarumasaHehe.png")
+                        (root.randomSticker === 0 ? Theme.asset("AliceMoney.png") :
+                         root.randomSticker === 1 ? Theme.asset("AriaHappy.png") :
+                         Theme.asset("HarumasaHehe.png"))
                 width: 160
                 height: 160
                 fillMode: Image.PreserveAspectFit
@@ -87,8 +81,8 @@ Item {
 
             Text {
                 text: root.title
-                color: Theme.primaryAccent
-                font.family: "Alatsi"
+                color: Theme.accent
+                font.family: Theme.fontFamily
                 font.pixelSize: 24
                 font.bold: false
                 width: parent.width
@@ -98,8 +92,8 @@ Item {
 
             Text {
                 text: root.message
-                color: "#ffffff"
-                font.family: "Alatsi"
+                color: Theme.text
+                font.family: Theme.fontFamily
                 font.pixelSize: 16
                 width: parent.width
                 wrapMode: Text.WordWrap
@@ -117,7 +111,7 @@ Item {
                 Rectangle {
                     width: 120
                     height: 45
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                     radius: Theme.radiusMedium
                     scale: okMouse.pressed ? 0.97 : (okMouse.containsMouse ? 1.03 : 1.0)
                     Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }

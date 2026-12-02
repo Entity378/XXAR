@@ -4,7 +4,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// Export as Mod Package: the Browser's metadata form.
 UiDialogFrame {
     id: overlay
 
@@ -30,28 +29,29 @@ UiDialogFrame {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
                 radius: 10
-                color: Theme.surfaceDark
+                color: Theme.window
                 border.width: 1
-                border.color: Theme.lineColorLight
+                border.color: Theme.editorBorder
                 Text {
                     anchors.fill: parent
                     anchors.leftMargin: 9
                     anchors.rightMargin: 9
                     verticalAlignment: Text.AlignVCenter
                     text: overlay.thumbnailPath !== "" ? overlay.thumbnailPath : qsTranslate("Application", "None")
-                    color: overlay.thumbnailPath !== "" ? Theme.textPrimary : Theme.textFaint
+                    color: overlay.thumbnailPath !== "" ? Theme.text : Theme.textFaint
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
                     elide: Text.ElideMiddle
                 }
             }
-            // Browse is as tall as the path box beside it and the form's other boxes.
             UiButton {
                 Layout.preferredHeight: thumbnailBox.height
                 allowDuringWrite: true
                 text: qsTranslate("Application", "Browse…")
-                buttonColor: Theme.cardBackground
-                textColor: Theme.textPrimary
+                buttonColor: Theme.card
+                hoverColor: Theme.cardHover
+                pressedColor: Theme.cardPressed
+                textColor: Theme.text
                 onClicked: {
                     var path = hircEditorBackend.browseThumbnail()
                     if (path !== "")
@@ -68,8 +68,10 @@ UiDialogFrame {
         UiButton {
             allowDuringWrite: true
             text: qsTranslate("Application", "Cancel")
-            buttonColor: Theme.cardBackground
-            textColor: Theme.textPrimary
+            buttonColor: Theme.card
+            hoverColor: Theme.cardHover
+            pressedColor: Theme.cardPressed
+            textColor: Theme.text
             onClicked: overlay.close()
         }
         UiButton {
@@ -96,7 +98,7 @@ UiDialogFrame {
             Layout.fillWidth: true
             boxHeight: 34
             fontSize: 13
-            color: Theme.surfaceDark
+            color: Theme.window
             radius: 10
             allowDuringWrite: true
             value: parent.initial

@@ -2,7 +2,6 @@ import QtQuick 2.15
 import QtQuick.Layouts 1.15
 import "../app"
 
-// A folded Advanced section with the rarely used fields: a note on what is set, then the fields when open.
 ColumnLayout {
     id: disclosure
 
@@ -18,7 +17,7 @@ ColumnLayout {
         visible: disclosure.topRule
         Layout.fillWidth: true
         Layout.preferredHeight: 1
-        color: Theme.lineColor
+        color: Theme.divider
     }
 
     Item {
@@ -29,13 +28,13 @@ ColumnLayout {
             spacing: 6
             Text {
                 text: disclosure.open ? "▾" : "▸"
-                color: Theme.primaryAccent
+                color: Theme.accent
                 font.family: Theme.fontFamilySymbols
                 font.pixelSize: 11
             }
             Text {
                 text: qsTranslate("Application", "Advanced").toUpperCase()
-                color: summaryMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                color: summaryMouse.containsMouse ? Theme.text : Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
                 font.letterSpacing: 1

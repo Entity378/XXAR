@@ -83,14 +83,14 @@ Item {
         id: outerFrame
         anchors.fill: parent
         anchors.margins: 15
-        color: "#3c3d3f"
+        color: Theme.frame
         radius: 36.44
 
         Rectangle {
             id: innerFrame
             anchors.fill: parent
             anchors.margins: 15
-            color: "#252525"
+            color: Theme.page
             radius: 36.44
 
             Item {
@@ -106,7 +106,7 @@ Item {
                     y: 0
                     height: 44
                     radius: 22
-                    color: Theme.primaryAccent
+                    color: Theme.accent
 
                     property var tabWidths: []
 
@@ -139,7 +139,7 @@ Item {
                             Rectangle {
                                 anchors.fill: parent
                                 radius: 22
-                                color: "#555555"
+                                color: Theme.button
                                 opacity: tabMouse.containsMouse && currentCategory !== index ? 1.0 : 0.0
                                 Behavior on opacity { NumberAnimation { duration: 100 } }
                             }
@@ -148,8 +148,8 @@ Item {
                                 id: tabLabel
                                 anchors.centerIn: parent
                                 text: modelData
-                                color: currentCategory === index ? "#000000" : "#ffffff"
-                                font.family: "Alatsi"
+                                color: currentCategory === index ? Theme.textOnAccent : Theme.text
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 18
                                 Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
                             }
@@ -210,7 +210,7 @@ Item {
                         implicitWidth: 8
                         radius: 4
                         HoverHandler { id: settingsScrollHover }
-                        color: parent.pressed ? Theme.primaryAccent : (settingsScrollHover.hovered ? Theme.accentLight : "#555555")
+                        color: parent.pressed ? Theme.accent : (settingsScrollHover.hovered ? Theme.accentLight : Theme.scrollHandle)
                         opacity: parent.active ? 1.0 : 0.5
 
                         Behavior on color { ColorAnimation { duration: 150 } }
@@ -220,7 +220,7 @@ Item {
                     background: Rectangle {
                         implicitWidth: 8
                         radius: 4
-                        color: "#2a2a2a"
+                        color: Theme.track
                         opacity: 0.3
                     }
                 }
@@ -233,7 +233,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: languageContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 0
 
@@ -247,16 +247,16 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Language")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
 
                             Text {
                                 text: qsTranslate("Application", "Select the display language for %1.").replace("%1", appName)
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -289,9 +289,9 @@ Item {
 
                                 background: Rectangle {
                                     HoverHandler { id: langComboBgHover }
-                                    color: languageCombo.pressed ? Qt.darker(Theme.cardBackground, 1.2)
-                                         : langComboBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1)
-                                         : Theme.cardBackground
+                                    color: languageCombo.pressed ? Theme.cardPressed
+                                         : langComboBgHover.hovered ? Theme.cardHover
+                                         : Theme.card
                                     radius: Theme.radiusMedium
                                     border.color: "transparent"
                                     border.width: 0
@@ -301,7 +301,7 @@ Item {
 
                                 contentItem: Text {
                                     text: languageCombo.displayText
-                                    color: Theme.textPrimary
+                                    color: Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     verticalAlignment: Text.AlignVCenter
@@ -319,7 +319,7 @@ Item {
                                     Text {
                                         anchors.centerIn: parent
                                         text: "\u25BC"
-                                        color: Theme.textPrimary
+                                        color: Theme.text
                                         font.pixelSize: 10
                                     }
                                 }
@@ -334,9 +334,9 @@ Item {
 
                                     background: Rectangle {
                                         color: {
-                                            if (langComboDelegate.highlighted) return Theme.primaryAccent
-                                            if (langComboDelegateHover.hovered) return Qt.lighter(Theme.surfaceDark, 1.3)
-                                            return Theme.surfaceDark
+                                            if (langComboDelegate.highlighted) return Theme.accent
+                                            if (langComboDelegateHover.hovered) return Theme.windowHover
+                                            return Theme.window
                                         }
                                         radius: Theme.radiusSmall
                                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -344,7 +344,7 @@ Item {
 
                                     contentItem: Text {
                                         text: modelData.name
-                                        color: langComboDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
+                                        color: langComboDelegate.highlighted ? Theme.textOnAccent : Theme.text
                                         font.family: Theme.fontFamily
                                         font.pixelSize: Theme.fontSizeSmall
                                         verticalAlignment: Text.AlignVCenter
@@ -358,9 +358,9 @@ Item {
                                     padding: 4
 
                                     background: Rectangle {
-                                        color: Theme.surfaceDark
+                                        color: Theme.window
                                         radius: Theme.radiusMedium
-                                        border.color: Qt.rgba(1, 1, 1, 0.1)
+                                        border.color: Theme.withAlpha(Theme.text, 0.1)
                                         border.width: 1
 
                                         layer.enabled: true
@@ -369,7 +369,7 @@ Item {
                                             shadowHorizontalOffset: 0
                                             shadowVerticalOffset: 4
                                             shadowBlur: 0.50
-                                            shadowColor: "#80000000"
+                                            shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
                                         }
                                     }
 
@@ -391,8 +391,8 @@ Item {
                                 width: parent.width
                                 height: langWarningCol.implicitHeight + 20
                                 radius: 10
-                                color: "#2a2a1a"
-                                border.color: "#ffaa00"
+                                color: Theme.noticeBox
+                                border.color: Theme.notice
                                 border.width: 1
                                 visible: languageCombo.selectedIncomplete
 
@@ -404,16 +404,16 @@ Item {
 
                                     Text {
                                         text: qsTranslate("Application", "Warning")
-                                        color: "#ffaa00"
-                                        font.family: "Alatsi"
+                                        color: Theme.notice
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 13
                                         font.bold: true
                                     }
 
                                     Text {
                                         text: qsTranslate("Application", "This translation is incomplete. Some text may appear in English.")
-                                        color: "#ccaa66"
-                                        font.family: "Alatsi"
+                                        color: Theme.noticeText
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                         width: parent.width
                                         wrapMode: Text.WordWrap
@@ -427,8 +427,8 @@ Item {
                                         Text {
                                             id: helpLink
                                             text: qsTranslate("Application", "Want to help?")
-                                            color: helpArea.containsMouse ? "#ffffff" : Theme.primaryAccent
-                                            font.family: "Alatsi"
+                                            color: helpArea.containsMouse ? Theme.text : Theme.accent
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 12
                                             font.underline: helpArea.containsMouse
                                         }
@@ -441,7 +441,7 @@ Item {
                                             onClicked: mainWindow.showAlertDialog(
                                                 qsTranslate("Application", "Help Translate %1!").replace("%1", appName),
                                                 qsTranslate("Application", "I need your help to translate %1 to more languages!\n\nIf you're interested in translating, reach out to:\n\nDiscord: Entity378\n\nOr open an issue on the GitHub repo.\n\nI only speak English and Italian.").replace("%1", appName),
-                                                "../assets/" + assetsDir + "/YeShunguangReed.png"
+                                                Theme.asset("YeShunguangReed.png")
                                             )
                                         }
                                     }
@@ -453,7 +453,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: uiScaleContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 0
                         Behavior on height { NumberAnimation { duration: 350; easing.type: Easing.OutBack; easing.overshoot: 1.5 } }
@@ -468,8 +468,8 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "UI Scale")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
@@ -502,13 +502,13 @@ Item {
                                         width: uiScaleSlider.availableWidth
                                         height: 4
                                         radius: 2
-                                        color: Qt.rgba(1, 1, 1, 0.1)
+                                        color: Theme.withAlpha(Theme.text, 0.1)
 
                                         Rectangle {
                                             width: uiScaleSlider.visualPosition * parent.width
                                             height: parent.height
                                             radius: 2
-                                            color: Theme.primaryAccent
+                                            color: Theme.accent
                                         }
                                     }
 
@@ -518,7 +518,7 @@ Item {
                                         width: 20
                                         height: 20
                                         radius: 10
-                                        color: uiScaleSlider.pressed ? Theme.accentDark : Theme.primaryAccent
+                                        color: uiScaleSlider.pressed ? Theme.accentDark : Theme.accent
                                         Behavior on color { ColorAnimation { duration: 100 } }
                                     }
                                 }
@@ -526,8 +526,8 @@ Item {
                                 Text {
                                     id: scaleLabel
                                     text: Math.round(settingsPage.uiScale * 100) + "%"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     font.bold: false
                                     anchors.verticalCenter: uiScaleSlider.verticalCenter
@@ -537,8 +537,8 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Requires restart to apply.")
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -555,8 +555,8 @@ Item {
                                     width: parent.width
                                     implicitHeight: scaleWarningCol.implicitHeight + 20
                                     radius: 10
-                                    color: "#2a2000"
-                                    border.color: "#ffaa00"
+                                    color: Theme.warningBox
+                                    border.color: Theme.notice
                                     border.width: 1
 
                                     Column {
@@ -569,16 +569,16 @@ Item {
 
                                         Text {
                                             text: qsTranslate("Application", "Warning")
-                                            color: "#ffaa00"
-                                            font.family: "Alatsi"
+                                            color: Theme.notice
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 13
                                             font.bold: true
                                         }
 
                                         Text {
                                             text: qsTranslate("Application", "Extreme scale values may cause UI elements to overlap or get cut off.")
-                                            color: "#ccaa66"
-                                            font.family: "Alatsi"
+                                            color: Theme.noticeText
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 12
                                             width: parent.width
                                             wrapMode: Text.WordWrap
@@ -593,7 +593,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: gameDirContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 0
 
@@ -607,8 +607,8 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Game Directory")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
@@ -630,8 +630,8 @@ Item {
                                         Rectangle {
                                             anchors.fill: parent
                                             radius: 16
-                                            color: parent.isActive ? Theme.primaryAccent : "#1a1a1a"
-                                            border.color: parent.isActive ? Theme.primaryAccent : "#555555"
+                                            color: parent.isActive ? Theme.accent : Theme.field
+                                            border.color: parent.isActive ? Theme.accent : Theme.borderStrong
                                             border.width: 1
                                             scale: pillMouse.pressed ? 0.97 : (pillMouse.containsMouse ? 1.03 : 1.0)
                                             Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -642,8 +642,8 @@ Item {
                                             id: pillLabel
                                             anchors.centerIn: parent
                                             text: modelData.shortLabel
-                                            color: parent.isActive ? Theme.textOnAccent : "#dddddd"
-                                            font.family: "Alatsi"
+                                            color: parent.isActive ? Theme.textOnAccent : Theme.textPill
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 13
                                             font.weight: Font.Medium
                                         }
@@ -665,8 +665,8 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Select the %1 folder from your game installation.").replace("%1", gameDataFolderName)
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -679,17 +679,17 @@ Item {
                                 Rectangle {
                                     width: parent.width - browseBtn.width - autoDetectBtn.width - 20
                                     height: 45
-                                    color: "#1a1a1a"
+                                    color: Theme.field
                                     radius: 10
-                                    border.color: "#555555"
+                                    border.color: Theme.borderStrong
                                     border.width: 1
 
                                     TextInput {
                                         id: gameDirInput
                                         anchors.fill: parent
                                         anchors.margins: 12
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         verticalAlignment: Text.AlignVCenter
                                         selectByMouse: true
@@ -704,8 +704,8 @@ Item {
                                             anchors.fill: parent
                                             verticalAlignment: Text.AlignVCenter
                                             text: qsTranslate("Application", "Path to %1 folder...").replace("%1", gameDataFolderName)
-                                            color: "#555555"
-                                            font.family: "Alatsi"
+                                            color: Theme.textPlaceholder
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                             visible: gameDirInput.text.length === 0
                                         }
@@ -719,7 +719,7 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: Theme.primaryAccent
+                                        color: Theme.accent
                                         radius: Theme.radiusMedium
                                         scale: browseMouse.pressed ? 0.97 : (browseMouse.containsMouse ? 1.03 : 1.0)
                                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -749,7 +749,7 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: settingsPage.isAutoDetecting ? "#888888" : Theme.primaryAccent
+                                        color: settingsPage.isAutoDetecting ? Theme.buttonBusy : Theme.accent
                                         radius: Theme.radiusMedium
                                         scale: autoDetectMouse.pressed ? 0.97 : (autoDetectMouse.containsMouse ? 1.03 : 1.0)
                                         opacity: settingsPage.isAutoDetecting ? 0.7 : 1.0
@@ -822,8 +822,8 @@ Item {
                             Text {
                                 id: statusText
                                 text: gameDirectory.length > 0 ? qsTranslate("Application", "Game directory set") : qsTranslate("Application", "No game directory configured")
-                                color: gameDirectory.length > 0 ? Theme.accentDark : "#e91a1a"
-                                font.family: "Alatsi"
+                                color: gameDirectory.length > 0 ? Theme.accentDark : Theme.danger
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 12
                             }
                         }
@@ -832,7 +832,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: gbThumbnailsContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 2
 
@@ -854,16 +854,16 @@ Item {
 
                                     Text {
                                         text: qsTranslate("Application", "GameBanana Thumbnails")
-                                        color: Theme.primaryAccent
-                                        font.family: "Alatsi"
+                                        color: Theme.accent
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 24
                                         font.weight: Font.Normal
                                     }
 
                                     Text {
                                         text: qsTranslate("Application", "Load mod thumbnails from GameBanana. Enabling this uses API calls and may lead to temporary rate limits if overused.")
-                                        color: "#888888"
-                                        font.family: "Alatsi"
+                                        color: Theme.textDescription
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         wrapMode: Text.WordWrap
                                         width: parent.width
@@ -878,14 +878,14 @@ Item {
                                         id: gbThumbnailsSwitchBg
                                         anchors.fill: parent
                                         radius: 15
-                                        color: settingsPage.enableGbThumbnails ? Theme.primaryAccent : "#555555"
+                                        color: settingsPage.enableGbThumbnails ? Theme.accent : Theme.controlOff
                                         Behavior on color { ColorAnimation { duration: 200 } }
 
                                         Rectangle {
                                             width: 26
                                             height: 26
                                             radius: 13
-                                            color: "#ffffff"
+                                            color: Theme.switchKnob
                                             anchors.verticalCenter: parent.verticalCenter
                                             x: settingsPage.enableGbThumbnails ? parent.width - width - 2 : 2
                                             Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
@@ -916,7 +916,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: enableHorizontalGameSwapContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 2
 
@@ -938,16 +938,16 @@ Item {
 
                                     Text {
                                         text: qsTranslate("Application", "Horizontal Game Swap")
-                                        color: Theme.primaryAccent
-                                        font.family: "Alatsi"
+                                        color: Theme.accent
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 24
                                         font.weight: Font.Normal
                                     }
 
                                     Text {
                                         text: qsTranslate("Application", "Switch games using a horizontal list at the top of %1, similar to XXMI Launcher.").replace("%1", appName)
-                                        color: "#888888"
-                                        font.family: "Alatsi"
+                                        color: Theme.textDescription
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         wrapMode: Text.WordWrap
                                         width: parent.width
@@ -962,14 +962,14 @@ Item {
                                         id: enableHorizontalGameSwapSwitchBg
                                         anchors.fill: parent
                                         radius: 15
-                                        color: settingsPage.enableHorizontalGameSwap ? Theme.primaryAccent : "#555555"
+                                        color: settingsPage.enableHorizontalGameSwap ? Theme.accent : Theme.controlOff
                                         Behavior on color { ColorAnimation { duration: 200 } }
 
                                         Rectangle {
                                             width: 26
                                             height: 26
                                             radius: 13
-                                            color: "#ffffff"
+                                            color: Theme.switchKnob
                                             anchors.verticalCenter: parent.verticalCenter
                                             x: settingsPage.enableHorizontalGameSwap ? parent.width - width - 2 : 2
                                             Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
@@ -995,7 +995,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: modsDirContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 0
 
@@ -1009,16 +1009,16 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Mods Directory")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
 
                             Text {
                                 text: qsTranslate("Application", "Choose where mod files are stored. Leave empty to use the default location.")
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -1031,17 +1031,17 @@ Item {
                                 Rectangle {
                                     width: parent.width - browseModsBtn.width - resetModsBtn.width - 20
                                     height: 45
-                                    color: "#1a1a1a"
+                                    color: Theme.field
                                     radius: 10
-                                    border.color: "#555555"
+                                    border.color: Theme.borderStrong
                                     border.width: 1
 
                                     TextInput {
                                         id: modsDirInput
                                         anchors.fill: parent
                                         anchors.margins: 12
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         verticalAlignment: Text.AlignVCenter
                                         selectByMouse: true
@@ -1056,8 +1056,8 @@ Item {
                                             anchors.fill: parent
                                             verticalAlignment: Text.AlignVCenter
                                             text: defaultModsDirectory.length > 0 ? defaultModsDirectory : qsTranslate("Application", "Default mods directory...")
-                                            color: "#555555"
-                                            font.family: "Alatsi"
+                                            color: Theme.textPlaceholder
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                             visible: modsDirInput.text.length === 0
                                         }
@@ -1071,7 +1071,7 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: Theme.primaryAccent
+                                        color: Theme.accent
                                         radius: Theme.radiusMedium
                                         scale: browseModsMouse.pressed ? 0.97 : (browseModsMouse.containsMouse ? 1.03 : 1.0)
                                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -1101,7 +1101,7 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: "#555555"
+                                        color: Theme.button
                                         radius: Theme.radiusMedium
                                         scale: resetModsMouse.pressed ? 0.97 : (resetModsMouse.containsMouse ? 1.03 : 1.0)
                                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -1110,7 +1110,7 @@ Item {
                                     Text {
                                         anchors.centerIn: parent
                                         text: qsTranslate("Application", "Reset")
-                                        color: "#ffffff"
+                                        color: Theme.text
                                         font.family: Theme.fontFamily
                                         font.pixelSize: Theme.fontSizeMedium
                                     }
@@ -1127,8 +1127,8 @@ Item {
 
                             Text {
                                 text: modsDirectory.length > 0 ? qsTranslate("Application", "Custom mods directory set") : qsTranslate("Application", "Using default: ") + defaultModsDirectory
-                                color: modsDirectory.length > 0 ? Theme.accentDark : "#888888"
-                                font.family: "Alatsi"
+                                color: modsDirectory.length > 0 ? Theme.accentDark : Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 12
                             }
                         }
@@ -1137,7 +1137,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: modCreationContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 1
 
@@ -1159,16 +1159,16 @@ Item {
 
                                     Text {
                                         text: qsTranslate("Application", "Mod Creation Mode")
-                                        color: Theme.primaryAccent
-                                        font.family: "Alatsi"
+                                        color: Theme.accent
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 24
                                         font.weight: Font.Normal
                                     }
 
                                     Text {
                                         text: qsTranslate("Application", "Enable tools for creating new mods.")
-                                        color: "#888888"
-                                        font.family: "Alatsi"
+                                        color: Theme.textDescription
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         wrapMode: Text.WordWrap
                                         width: parent.width
@@ -1183,14 +1183,14 @@ Item {
                                         id: modCreationSwitchBg
                                         anchors.fill: parent
                                         radius: 15
-                                        color: settingsPage.modCreationEnabled ? Theme.primaryAccent : "#555555"
+                                        color: settingsPage.modCreationEnabled ? Theme.accent : Theme.controlOff
                                         Behavior on color { ColorAnimation { duration: 200 } }
 
                                         Rectangle {
                                             width: 26
                                             height: 26
                                             radius: 13
-                                            color: "#ffffff"
+                                            color: Theme.switchKnob
                                             anchors.verticalCenter: parent.verticalCenter
                                             x: settingsPage.modCreationEnabled ? parent.width - width - 2 : 2
                                             Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
@@ -1219,15 +1219,15 @@ Item {
 
                                     Text {
                                         text: qsTranslate("Application", "HIRC Editor")
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 18
                                     }
 
                                     Text {
                                         text: qsTranslate("Application", "Show the HIRC Editor tab in the navigation bar. Lets you inspect and edit Wwise music HIRC sections directly.")
-                                        color: "#888888"
-                                        font.family: "Alatsi"
+                                        color: Theme.textDescription
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         wrapMode: Text.WordWrap
                                         width: parent.width
@@ -1242,14 +1242,14 @@ Item {
                                         id: hircEditorSwitchBg
                                         anchors.fill: parent
                                         radius: 15
-                                        color: settingsPage.hircEditorEnabled ? Theme.primaryAccent : "#555555"
+                                        color: settingsPage.hircEditorEnabled ? Theme.accent : Theme.controlOff
                                         Behavior on color { ColorAnimation { duration: 200 } }
 
                                         Rectangle {
                                             width: 26
                                             height: 26
                                             radius: 13
-                                            color: "#ffffff"
+                                            color: Theme.switchKnob
                                             anchors.verticalCenter: parent.verticalCenter
                                             x: settingsPage.hircEditorEnabled ? parent.width - width - 2 : 2
                                             Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
@@ -1272,7 +1272,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: tutorialContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 2
 
@@ -1286,16 +1286,16 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Tutorial")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
 
                             Text {
                                 text: qsTranslate("Application", "Walk through the main features of %1 with a guided tutorial.").replace("%1", appName)
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -1307,7 +1307,7 @@ Item {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    color: redoTutorialMouse.pressed ? Theme.accentDark : redoTutorialMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                                    color: redoTutorialMouse.pressed ? Theme.accentDark : redoTutorialMouse.containsMouse ? Theme.accentLight : Theme.accent
                                     radius: 10
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                 }
@@ -1315,8 +1315,8 @@ Item {
                                 Text {
                                     anchors.centerIn: parent
                                     text: qsTranslate("Application", "Redo Tutorial")
-                                    color: "#000000"
-                                    font.family: "Alatsi"
+                                    color: Theme.textOnAccent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     font.bold: false
                                 }
@@ -1335,7 +1335,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: audioToolsContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 1 && Qt.platform.os === "windows"
 
@@ -1349,16 +1349,16 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Windows Audio Tools")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
 
                             Text {
                                 text: qsTranslate("Application", "FFmpeg and vgmstream are required to convert audio files.")
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -1369,15 +1369,15 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Status:")
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                 }
 
                                 Text {
                                     text: settingsPage.audioToolsInstalled ? qsTranslate("Application", "INSTALLED") : qsTranslate("Application", "NOT INSTALLED")
-                                    color: settingsPage.audioToolsInstalled ? Theme.accentDark : "#e91a1a"
-                                    font.family: "Alatsi"
+                                    color: settingsPage.audioToolsInstalled ? Theme.accentDark : Theme.danger
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     font.bold: false
                                 }
@@ -1391,15 +1391,15 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: checkAudioToolsBtnMouse.pressed ? "#444444" : "#555555"
+                                        color: checkAudioToolsBtnMouse.pressed ? Theme.buttonPressed : Theme.button
                                         radius: 20
                                     }
 
                                     Text {
                                         anchors.centerIn: parent
                                         text: qsTranslate("Application", "Check")
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                     }
 
@@ -1420,7 +1420,7 @@ Item {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    color: settingsPage.audioToolsInstalled ? "#3c3d3f" : (audioToolsSetupBtnMouse.pressed ? Theme.accentDark : audioToolsSetupBtnMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
+                                    color: settingsPage.audioToolsInstalled ? Theme.buttonDisabled : (audioToolsSetupBtnMouse.pressed ? Theme.accentDark : audioToolsSetupBtnMouse.containsMouse ? Theme.accentLight : Theme.accent)
                                     radius: 10
                                     opacity: (settingsPage.audioToolsInstalled || settingsPage.isInstallingAudioTools) ? 0.5 : 1.0
                                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -1465,8 +1465,8 @@ Item {
 
                                     Text {
                                         text: settingsPage.isInstallingAudioTools ? qsTranslate("Application", "Installing...") : qsTranslate("Application", "Install Audio Tools")
-                                        color: "#000000"
-                                        font.family: "Alatsi"
+                                        color: Theme.textOnAccent
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 16
                                         font.bold: false
                                     }
@@ -1491,7 +1491,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: updatesContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 2
 
@@ -1505,16 +1505,16 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Updates")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
 
                             Text {
                                 text: qsTranslate("Application", "Check for new versions of %1.").replace("%1", appName)
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -1525,15 +1525,15 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Current Version:")
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                 }
 
                                 Text {
                                     text: Qt.application.version
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                 }
 
@@ -1546,7 +1546,7 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: checkUpdatesMouse.pressed ? "#444444" : "#555555"
+                                        color: checkUpdatesMouse.pressed ? Theme.buttonPressed : Theme.button
                                         radius: 20
                                     }
 
@@ -1554,8 +1554,8 @@ Item {
                                         id: checkUpdatesText
                                         anchors.centerIn: parent
                                         text: qsTranslate("Application", "Check for Updates")
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                     }
 
@@ -1575,7 +1575,7 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: "#555555"
+                                        color: Theme.button
                                         radius: 20
                                         opacity: 0.7
                                     }
@@ -1605,7 +1605,7 @@ Item {
                                                     ctx.reset();
                                                     ctx.beginPath();
                                                     ctx.arc(8, 8, 6, 0, Math.PI * 1.5);
-                                                    ctx.strokeStyle = Theme.primaryAccent;
+                                                    ctx.strokeStyle = Theme.accent;
                                                     ctx.lineWidth = 2;
                                                     ctx.stroke();
                                                 }
@@ -1619,8 +1619,8 @@ Item {
 
                                         Text {
                                             text: qsTranslate("Application", "Checking...")
-                                            color: "#ffffff"
-                                            font.family: "Alatsi"
+                                            color: Theme.text
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                         }
                                     }
@@ -1633,7 +1633,7 @@ Item {
 
                                     Rectangle {
                                         anchors.fill: parent
-                                        color: testDialogMouse.pressed ? Theme.accentDark : testDialogMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                                        color: testDialogMouse.pressed ? Theme.accentDark : testDialogMouse.containsMouse ? Theme.accentLight : Theme.accent
                                         radius: 20
                                         Behavior on color { ColorAnimation { duration: 100 } }
                                     }
@@ -1641,8 +1641,8 @@ Item {
                                     Text {
                                         anchors.centerIn: parent
                                         text: qsTranslate("Application", "Test Dialog")
-                                        color: "#000000"
-                                        font.family: "Alatsi"
+                                        color: Theme.textOnAccent
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                     }
 
@@ -1666,15 +1666,15 @@ Item {
 
                                     Text {
                                         text: qsTranslate("Application", "Check Automatically at Startup")
-                                        color: "#ffffff"
-                                        font.family: "Alatsi"
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 16
                                     }
 
                                     Text {
                                         text: qsTranslate("Application", "Contact GitHub on launch to look for a new version. Turn this off to keep %1 fully offline.").replace("%1", appName)
-                                        color: "#888888"
-                                        font.family: "Alatsi"
+                                        color: Theme.textDescription
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         wrapMode: Text.WordWrap
                                         width: parent.width
@@ -1688,14 +1688,14 @@ Item {
                                     Rectangle {
                                         anchors.fill: parent
                                         radius: 15
-                                        color: settingsPage.autoCheckUpdates ? Theme.primaryAccent : "#555555"
+                                        color: settingsPage.autoCheckUpdates ? Theme.accent : Theme.controlOff
                                         Behavior on color { ColorAnimation { duration: 200 } }
 
                                         Rectangle {
                                             width: 26
                                             height: 26
                                             radius: 13
-                                            color: "#ffffff"
+                                            color: Theme.switchKnob
                                             anchors.verticalCenter: parent.verticalCenter
                                             x: settingsPage.autoCheckUpdates ? parent.width - width - 2 : 2
                                             Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
@@ -1727,7 +1727,7 @@ Item {
                                     Text {
                                         text: qsTranslate("Application", "Version %1 is available!").arg(settingsPage.latestVersion)
                                         color: Theme.accentDark
-                                        font.family: "Alatsi"
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 16
                                     }
 
@@ -1737,7 +1737,7 @@ Item {
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            color: settingsPage.isDownloadingUpdate ? "#3c3d3f" : (downloadBtnMouse.pressed ? Theme.accentDark : downloadBtnMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
+                                            color: settingsPage.isDownloadingUpdate ? Theme.buttonDisabled : (downloadBtnMouse.pressed ? Theme.accentDark : downloadBtnMouse.containsMouse ? Theme.accentLight : Theme.accent)
                                             radius: 10
                                             opacity: settingsPage.isDownloadingUpdate ? 0.7 : 1.0
                                             Behavior on color { ColorAnimation { duration: 100 } }
@@ -1782,8 +1782,8 @@ Item {
 
                                             Text {
                                                 text: settingsPage.isDownloadingUpdate ? qsTranslate("Application", "Downloading... %1%").arg(settingsPage.downloadPercent) : settingsPage.updateManualOnly ? qsTranslate("Application", "Open Download Page") : qsTranslate("Application", "Download & Install")
-                                                color: "#000000"
-                                                font.family: "Alatsi"
+                                                color: Theme.textOnAccent
+                                                font.family: Theme.fontFamily
                                                 font.pixelSize: 16
                                                 font.bold: false
                                             }
@@ -1821,7 +1821,7 @@ Item {
                                     Text {
                                         text: qsTranslate("Application", "Update downloaded! Restart to apply.")
                                         color: Theme.accentDark
-                                        font.family: "Alatsi"
+                                        font.family: Theme.fontFamily
                                         font.pixelSize: 16
                                     }
 
@@ -1831,7 +1831,7 @@ Item {
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            color: restartBtnMouse.pressed ? Theme.accentDark : restartBtnMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                                            color: restartBtnMouse.pressed ? Theme.accentDark : restartBtnMouse.containsMouse ? Theme.accentLight : Theme.accent
                                             radius: 10
                                             Behavior on color { ColorAnimation { duration: 100 } }
                                         }
@@ -1839,8 +1839,8 @@ Item {
                                         Text {
                                             anchors.centerIn: parent
                                             text: qsTranslate("Application", "Restart Now")
-                                            color: "#000000"
-                                            font.family: "Alatsi"
+                                            color: Theme.textOnAccent
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 16
                                             font.bold: false
                                         }
@@ -1863,15 +1863,15 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "GitHub Token (Dev Mode)")
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                 }
 
                                 Text {
                                     text: qsTranslate("Application", "Required for private repos. Leave empty for public repos.")
-                                    color: "#888888"
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 12
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -1884,17 +1884,17 @@ Item {
                                     Rectangle {
                                         width: parent.width - saveTokenBtn.width - 10
                                         height: 40
-                                        color: "#1a1a1a"
+                                        color: Theme.field
                                         radius: 10
-                                        border.color: "#555555"
+                                        border.color: Theme.borderStrong
                                         border.width: 1
 
                                         TextInput {
                                             id: tokenInput
                                             anchors.fill: parent
                                             anchors.margins: 10
-                                            color: "#ffffff"
-                                            font.family: "Alatsi"
+                                            color: Theme.text
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                             verticalAlignment: Text.AlignVCenter
                                             selectByMouse: true
@@ -1906,8 +1906,8 @@ Item {
                                                 anchors.fill: parent
                                                 verticalAlignment: Text.AlignVCenter
                                                 text: "ghp_xxxxxxxxxxxx..."
-                                                color: "#555555"
-                                                font.family: "Alatsi"
+                                                color: Theme.textPlaceholder
+                                                font.family: Theme.fontFamily
                                                 font.pixelSize: 14
                                                 visible: tokenInput.text.length === 0
                                             }
@@ -1921,7 +1921,7 @@ Item {
 
                                         Rectangle {
                                             anchors.fill: parent
-                                            color: saveTokenMouse.pressed ? Theme.accentDark : saveTokenMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                                            color: saveTokenMouse.pressed ? Theme.accentDark : saveTokenMouse.containsMouse ? Theme.accentLight : Theme.accent
                                             radius: 10
                                             Behavior on color { ColorAnimation { duration: 100 } }
                                         }
@@ -1929,8 +1929,8 @@ Item {
                                         Text {
                                             anchors.centerIn: parent
                                             text: qsTranslate("Application", "Save")
-                                            color: "#000000"
-                                            font.family: "Alatsi"
+                                            color: Theme.textOnAccent
+                                            font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                         }
 
@@ -1950,7 +1950,7 @@ Item {
                     Rectangle {
                         width: parent.width
                         height: aboutContent.height + 40
-                        color: "#333333"
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 2
 
@@ -1964,23 +1964,23 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "About %1").replace("%1", appName)
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
 
                             Text {
                                 text: appFullName
-                                color: "#ffffff"
-                                font.family: "Alatsi"
+                                color: Theme.text
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 16
                             }
 
                             Text {
                                 text: qsTranslate("Application", "A tool for managing, making and applying audio mods to %1.").replace("%1", gameName)
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 14
                                 wrapMode: Text.WordWrap
                                 width: parent.width
@@ -1991,15 +1991,15 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Version:")
-                                    color: "#888888"
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                 }
 
                                 Text {
                                     text: Qt.application.version
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                 }
                             }
@@ -2009,15 +2009,15 @@ Item {
 
                                 Text {
                                     text: qsTranslate("Application", "Authors:")
-                                    color: "#888888"
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                 }
 
                                 Text {
                                     text: "Pucas01 and Entity378"
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                 }
                             }
@@ -2026,8 +2026,8 @@ Item {
 
                     Rectangle {
                         width: parent.width
-                        height: creditContent.height + 105
-                        color: "#333333"
+                        height: creditContent.height + 40
+                        color: Theme.panel
                         radius: 20
                         visible: currentCategory === 2
 
@@ -2041,16 +2041,16 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Credits")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
 
                             Text {
                                     text: qsTranslate("Application", "Some of the awsesome people who made this posible")
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                 }
 
@@ -2059,16 +2059,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "failsafe65"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "For making the original audio modding scripts")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2080,16 +2080,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "mob159"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "For making PCK extraction and packing scripts which have been used as refrence.")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2101,16 +2101,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "Thoronium"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "For making HAMM and for making the Wwise project file.")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2122,16 +2122,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "noirs_rf"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "For making a free concept ZZZ design which this programs design is based on.")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2142,16 +2142,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "Retrotecho"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "For making the first %1 logo design.").replace("%1", appName)
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2163,16 +2163,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "alver_418"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "Maker of Zenless Tools, for making the Chat generator which assets of it where used.")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2181,8 +2181,8 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Testers")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
@@ -2192,16 +2192,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "mob159"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "For helping me out the most during development.")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2213,16 +2213,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "Marbles"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "For helping me to do some testing and providing feedback.")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2234,16 +2234,16 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "Skysill"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "For helping me test the linux build.")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
@@ -2252,8 +2252,8 @@ Item {
 
                             Text {
                                 text: qsTranslate("Application", "Translators")
-                                color: Theme.primaryAccent
-                                font.family: "Alatsi"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 24
                                 font.weight: Font.Normal
                             }
@@ -2263,19 +2263,182 @@ Item {
                             width: parent.width
                                 Text {
                                     text: "Luafile_Gabriel"
-                                    color: Theme.primaryAccent
-                                    font.family: "Alatsi"
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
                                 }
                                 Text {
                                     text: qsTranslate("Application", "Spanish translation.")
-                                    color: '#888888'
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     wrapMode: Text.WordWrap
                                     width: parent.width
+                                }
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: parent.width
+                        height: consoleContent.height + 40
+                        color: Theme.panel
+                        radius: 20
+                        visible: currentCategory === 2
+
+                        Column {
+                            id: consoleContent
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: 20
+                            spacing: 15
+
+                            // The console is in English in every language of the app, so its texts are not translated.
+                            Text {
+                                text: "Console"
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 24
+                                font.weight: Font.Normal
+                            }
+
+                            Rectangle {
+                                width: parent.width
+                                height: 300
+                                color: Theme.field
+                                radius: 10
+                                border.color: consoleInput.activeFocus ? Theme.accent : Theme.borderStrong
+                                border.width: 1
+                                Behavior on border.color { ColorAnimation { duration: 150 } }
+
+                                ListView {
+                                    id: consoleOutput
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.top: parent.top
+                                    anchors.bottom: consoleInputRow.top
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    anchors.topMargin: 1
+                                    anchors.bottomMargin: 12
+                                    // The lines scroll up to the frame's edge, so the top one is cut there and not inside the padding.
+                                    topMargin: 11
+                                    clip: true
+                                    spacing: 2
+                                    boundsBehavior: Flickable.StopAtBounds
+                                    model: consoleBackend.lines
+                                    onModelChanged: Qt.callLater(consoleOutput.positionViewAtEnd)
+                                    ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+                                    delegate: Row {
+                                        width: ListView.view.width
+                                        spacing: 8
+
+                                        Text {
+                                            id: consoleLineLabel
+                                            text: modelData.kind === "command" ? ">" : modelData.label
+                                            visible: text !== ""
+                                            color: Theme.accent
+                                            font.family: Theme.fontFamilyMono
+                                            font.pixelSize: 14
+                                        }
+
+                                        TextEdit {
+                                            width: parent.width - (consoleLineLabel.visible ? consoleLineLabel.width + parent.spacing : 0)
+                                            text: modelData.text
+                                            textFormat: TextEdit.PlainText
+                                            readOnly: true
+                                            selectByMouse: true
+                                            wrapMode: TextEdit.Wrap
+                                            color: modelData.kind === "error" ? Theme.danger : (modelData.kind === "command" ? Theme.text : Theme.textLabel)
+                                            selectionColor: Theme.accentDark
+                                            selectedTextColor: Theme.textOnColor
+                                            font.family: Theme.fontFamilyMono
+                                            font.pixelSize: 14
+                                        }
+                                    }
+                                }
+
+                                Rectangle {
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: consoleInputRow.top
+                                    height: 1
+                                    color: Theme.panel
+                                }
+
+                                Item {
+                                    id: consoleInputRow
+                                    anchors.left: parent.left
+                                    anchors.right: parent.right
+                                    anchors.bottom: parent.bottom
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    height: 44
+
+                                    Text {
+                                        id: consolePrompt
+                                        anchors.left: parent.left
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        text: ">"
+                                        color: Theme.accent
+                                        font.family: Theme.fontFamilyMono
+                                        font.pixelSize: 14
+                                    }
+
+                                    UiTextInput {
+                                        id: consoleInput
+                                        anchors.left: consolePrompt.right
+                                        anchors.leftMargin: 8
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: Theme.text
+                                        selectionColor: Theme.accentDark
+                                        selectedTextColor: Theme.textOnColor
+                                        font.family: Theme.fontFamilyMono
+                                        font.pixelSize: 14
+                                        selectByMouse: true
+                                        clip: true
+
+                                        property int historyIndex: 0
+                                        property string typedLine: ""
+
+                                        function showHistoryLine(index) {
+                                            var history = consoleBackend.history
+                                            if (writeLocked || index < 0 || index > history.length)
+                                                return
+                                            if (historyIndex === history.length)
+                                                typedLine = text
+                                            historyIndex = index
+                                            text = index === history.length ? typedLine : history[index]
+                                        }
+
+                                        function runLine() {
+                                            if (writeLocked)
+                                                return
+                                            consoleBackend.run(text)
+                                            text = ""
+                                            typedLine = ""
+                                            historyIndex = consoleBackend.history.length
+                                        }
+
+                                        Keys.onReturnPressed: runLine()
+                                        Keys.onEnterPressed: runLine()
+                                        Keys.onUpPressed: showHistoryLine(historyIndex - 1)
+                                        Keys.onDownPressed: showHistoryLine(historyIndex + 1)
+
+                                        Text {
+                                            anchors.fill: parent
+                                            verticalAlignment: Text.AlignVCenter
+                                            text: "Type help to see the commands."
+                                            color: Theme.textPlaceholder
+                                            font: consoleInput.font
+                                            visible: consoleInput.text === "" && !consoleInput.activeFocus
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2298,7 +2461,7 @@ Item {
                 z: 1
 
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#252525" }
+                    GradientStop { position: 0.0; color: Theme.page }
                     GradientStop { position: 1.0; color: "transparent" }
                 }
 
@@ -2316,7 +2479,7 @@ Item {
 
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: "transparent" }
-                    GradientStop { position: 1.0; color: "#252525" }
+                    GradientStop { position: 1.0; color: Theme.page }
                 }
 
                 Behavior on opacity { NumberAnimation { duration: 80 } }
@@ -2335,7 +2498,7 @@ Item {
                     anchors.fill: parent
                     anchors.topMargin: 4
                     radius: 30
-                    color: saveMouse.containsMouse ? Qt.rgba(Theme.primaryAccent.r, Theme.primaryAccent.g, Theme.primaryAccent.b, 0.25) : "#30000000"
+                    color: saveMouse.containsMouse ? Theme.withAlpha(Theme.accent, 0.25) : Theme.withAlpha(Theme.shadow, 0.19)
                     Behavior on color { ColorAnimation { duration: 150 } }
                 }
 
@@ -2343,7 +2506,7 @@ Item {
                     id: saveButtonBg
                     anchors.fill: parent
                     radius: 30
-                    color: saveMouse.pressed ? Theme.accentDark : saveMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                    color: saveMouse.pressed ? Theme.accentDark : saveMouse.containsMouse ? Theme.accentLight : Theme.accent
                     scale: saveMouse.pressed ? 0.97 : 1.0
                     Behavior on color { ColorAnimation { duration: 100 } }
                     Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
@@ -2353,7 +2516,7 @@ Item {
                         anchors.margins: 2
                         radius: 28
                         color: "transparent"
-                        border.color: "#40ffffff"
+                        border.color: Theme.withAlpha(Theme.text, 0.25)
                         border.width: 1
                         opacity: saveMouse.containsMouse ? 0.5 : 0
                         Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -2367,8 +2530,8 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Save Settings")
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 22
                         font.bold: false
                         horizontalAlignment: Text.AlignHCenter

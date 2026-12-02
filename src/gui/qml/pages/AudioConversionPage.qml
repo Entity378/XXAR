@@ -29,14 +29,14 @@ Item {
         id: outerFrame
         anchors.fill: parent
         anchors.margins: 15
-        color: Theme.backgroundColor
+        color: Theme.frame
         radius: Theme.radiusLarge
 
         Rectangle {
             id: innerFrame
             anchors.fill: parent
             anchors.margins: 15
-            color: Theme.surfaceColor
+            color: Theme.page
             radius: Theme.radiusLarge
 
             ColumnLayout {
@@ -46,7 +46,7 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Conversion Mode")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -69,11 +69,11 @@ Item {
 
                     background: Rectangle {
                         HoverHandler { id: modeComboBgHover }
-                        color: modeCombo.pressed ? Qt.darker(Theme.cardBackground, 1.2)
-                             : modeComboBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1)
-                             : Theme.cardBackground
+                        color: modeCombo.pressed ? Theme.cardPressed
+                             : modeComboBgHover.hovered ? Theme.cardHover
+                             : Theme.card
                         radius: Theme.radiusMedium
-                        border.color: modeCombo.activeFocus ? Theme.primaryAccent : "transparent"
+                        border.color: modeCombo.activeFocus ? Theme.accent : Theme.withAlpha(Theme.accent, 0)
                         border.width: modeCombo.activeFocus ? 2 : 0
                         Behavior on color { ColorAnimation { duration: 150 } }
                         Behavior on border.color { ColorAnimation { duration: 150 } }
@@ -81,7 +81,7 @@ Item {
 
                     contentItem: Text {
                         text: modeCombo.displayText
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -114,9 +114,9 @@ Item {
 
                         background: Rectangle {
                             color: {
-                                if (modeComboDelegate.highlighted) return Theme.primaryAccent
-                                if (modeComboDelegateHover.hovered) return Qt.lighter(Theme.surfaceDark, 1.3)
-                                return Theme.surfaceDark
+                                if (modeComboDelegate.highlighted) return Theme.accent
+                                if (modeComboDelegateHover.hovered) return Theme.windowHover
+                                return Theme.window
                             }
                             radius: Theme.radiusSmall
                             Behavior on color { ColorAnimation { duration: 100 } }
@@ -124,7 +124,7 @@ Item {
 
                         contentItem: Text {
                             text: modelData
-                            color: modeComboDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
+                            color: modeComboDelegate.highlighted ? Theme.textOnAccent : Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             verticalAlignment: Text.AlignVCenter
@@ -138,9 +138,9 @@ Item {
                         padding: 4
 
                         background: Rectangle {
-                            color: Theme.surfaceDark
+                            color: Theme.window
                             radius: Theme.radiusMedium
-                            border.color: Qt.rgba(1, 1, 1, 0.1)
+                            border.color: Theme.withAlpha(Theme.text, 0.1)
                             border.width: 1
 
                             layer.enabled: true
@@ -149,7 +149,7 @@ Item {
                                 shadowHorizontalOffset: 0
                                 shadowVerticalOffset: 4
                                 shadowBlur: 0.50
-                                shadowColor: "#80000000"
+                                shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
                             }
                         }
 
@@ -174,8 +174,8 @@ Item {
                         width: 20
                         height: 20
                         radius: 4
-                        color: normalizeChecked ? Theme.primaryAccent : Theme.cardBackground
-                        border.color: normalizeChecked ? Theme.primaryAccent : Theme.textSecondary
+                        color: normalizeChecked ? Theme.accent : Theme.card
+                        border.color: normalizeChecked ? Theme.accent : Theme.textSecondary
                         border.width: 1
                         anchors.verticalCenter: parent.verticalCenter
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -201,7 +201,7 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Normalize Audio")
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         anchors.verticalCenter: parent.verticalCenter
@@ -256,13 +256,13 @@ Item {
                             width: lufsSlider.availableWidth
                             height: 4
                             radius: 2
-                            color: Theme.cardBackground
+                            color: Theme.card
 
                             Rectangle {
                                 width: lufsSlider.visualPosition * parent.width
                                 height: parent.height
                                 radius: 2
-                                color: Theme.primaryAccent
+                                color: Theme.accent
                                 opacity: 0.7
                             }
                         }
@@ -273,13 +273,13 @@ Item {
                             width: 14
                             height: 14
                             radius: 7
-                            color: Theme.primaryAccent
+                            color: Theme.accent
                         }
                     }
 
                     Text {
                         text: normalizeTargetLufs === -9 ? qsTranslate("Application", "Default") : (normalizeTargetLufs + " LUFS")
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         anchors.verticalCenter: parent.verticalCenter
@@ -288,7 +288,7 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Input")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -298,7 +298,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     height: Theme.buttonHeight
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: Theme.radiusMedium
 
                     TextInput {
@@ -308,7 +308,7 @@ Item {
                         anchors.leftMargin: 14
                         anchors.rightMargin: 14
                         verticalAlignment: Text.AlignVCenter
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         selectByMouse: true
@@ -318,7 +318,7 @@ Item {
                         Text {
                             anchors.fill: parent
                             verticalAlignment: Text.AlignVCenter
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             text: qsTranslate("Application", "Select file or directory")
@@ -347,7 +347,7 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Output Settings")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -368,7 +368,7 @@ Item {
                     Rectangle {
                         Layout.fillWidth: true
                         height: Theme.buttonHeight
-                        color: Theme.cardBackground
+                        color: Theme.card
                         radius: Theme.radiusMedium
 
                         TextInput {
@@ -378,7 +378,7 @@ Item {
                             anchors.leftMargin: 14
                             anchors.rightMargin: 14
                             verticalAlignment: Text.AlignVCenter
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             selectByMouse: true
@@ -388,7 +388,7 @@ Item {
                             Text {
                                 anchors.fill: parent
                                 verticalAlignment: Text.AlignVCenter
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 text: qsTranslate("Application", "Auto (same as input)")
@@ -425,9 +425,9 @@ Item {
 
                         background: Rectangle {
                             HoverHandler { id: sampleRateBgHover }
-                            color: sampleRateCombo.pressed ? Qt.darker(Theme.cardBackground, 1.2)
-                                 : sampleRateBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1)
-                                 : Theme.cardBackground
+                            color: sampleRateCombo.pressed ? Theme.cardPressed
+                                 : sampleRateBgHover.hovered ? Theme.cardHover
+                                 : Theme.card
                             radius: Theme.radiusMedium
                             border.color: "transparent"
                             border.width: 0
@@ -437,7 +437,7 @@ Item {
 
                         contentItem: Text {
                             text: sampleRateCombo.displayText
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             verticalAlignment: Text.AlignVCenter
@@ -455,7 +455,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: "▼"
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.pixelSize: 10
                             }
                         }
@@ -470,9 +470,9 @@ Item {
 
                             background: Rectangle {
                                 color: {
-                                    if (sampleRateDelegate.highlighted) return Theme.primaryAccent
-                                    if (sampleRateDelegateHover.hovered) return Qt.lighter(Theme.surfaceDark, 1.3)
-                                    return Theme.surfaceDark
+                                    if (sampleRateDelegate.highlighted) return Theme.accent
+                                    if (sampleRateDelegateHover.hovered) return Theme.windowHover
+                                    return Theme.window
                                 }
                                 radius: Theme.radiusSmall
                                 Behavior on color { ColorAnimation { duration: 100 } }
@@ -480,7 +480,7 @@ Item {
 
                             contentItem: Text {
                                 text: modelData
-                                color: sampleRateDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
+                                color: sampleRateDelegate.highlighted ? Theme.textOnAccent : Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 verticalAlignment: Text.AlignVCenter
@@ -494,9 +494,9 @@ Item {
                             padding: 4
 
                             background: Rectangle {
-                                color: Theme.surfaceDark
+                                color: Theme.window
                                 radius: Theme.radiusMedium
-                                border.color: Qt.rgba(1, 1, 1, 0.1)
+                                border.color: Theme.withAlpha(Theme.text, 0.1)
                                 border.width: 1
 
                                 layer.enabled: true
@@ -505,7 +505,7 @@ Item {
                                     shadowHorizontalOffset: 0
                                     shadowVerticalOffset: 4
                                     shadowBlur: 0.50
-                                    shadowColor: "#80000000"
+                                    shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
                                 }
                             }
 
@@ -533,7 +533,7 @@ Item {
                     Layout.preferredHeight: Theme.buttonHeightLarge
                     text: converting ? qsTranslate("Application", "Converting...") : qsTranslate("Application", "Convert Audio")
                     enabled: !converting && inputPath !== ""
-                    buttonColor: enabled ? Theme.primaryAccent : Theme.disabledAccent
+                    buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                     fontSize: Theme.fontSizeNormal
                     onClicked: {
                         convertAudioClicked(
@@ -550,7 +550,7 @@ Item {
                 Rectangle {
                     Layout.fillWidth: true
                     height: 8
-                    color: Theme.cardBackground
+                    color: Theme.card
                     radius: 4
                     visible: converting
 
@@ -560,7 +560,7 @@ Item {
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         width: parent.width * 0.5
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         radius: 4
 
                         SequentialAnimation on width {
@@ -578,7 +578,7 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Log:")
-                    color: Theme.textPrimary
+                    color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     font.bold: true
@@ -588,7 +588,7 @@ Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                     Layout.minimumHeight: 120
-                    color: Theme.surfaceDark
+                    color: Theme.window
                     radius: Theme.radiusMedium
 
                     ScrollView {
@@ -603,7 +603,7 @@ Item {
                             id: logTextEdit
                             width: parent.width
                             text: logText
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             readOnly: true

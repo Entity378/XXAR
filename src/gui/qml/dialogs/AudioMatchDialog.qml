@@ -46,7 +46,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#80000000"
+        color: Theme.withAlpha(Theme.shadow, 0.5)
         opacity: (!closing && visible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 200 } }
 
@@ -58,9 +58,9 @@ Item {
         width: Math.min(550, parent.width - 40)
         height: Math.min(contentCol.height + 60, parent.height - 80)
         anchors.centerIn: parent
-        color: "#252525"
+        color: Theme.page
         radius: 20
-        border.color: "#3c3d3f"
+        border.color: Theme.border
         border.width: 1
         scale: (!closing && visible) ? 1.0 : 0.9
         opacity: (!closing && visible) ? 1.0 : 0.0
@@ -78,7 +78,7 @@ Item {
             Item { height: 10; width: 1 }
 
             Image {
-                source: "../assets/" + assetsDir + "/AriaScared.png"
+                source: Theme.asset("AriaScared.png")
                 width: 160
                 height: 160
                 fillMode: Image.PreserveAspectFit
@@ -88,8 +88,8 @@ Item {
 
             Text {
                 text: qsTranslate("Application", "Find Matching Sound")
-                color: Theme.primaryAccent
-                font.family: "Alatsi"
+                color: Theme.accent
+                font.family: Theme.fontFamily
                 font.pixelSize: 24
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
@@ -101,8 +101,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "⚠️ Experimental Beta Feature")
-                    color: Theme.primaryAccent
-                    font.family: "Alatsi"
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
                     font.pixelSize: 14
                     font.bold: true
                     width: parent.width
@@ -111,8 +111,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Audio matching is still being tested. Results may not always be accurate.")
-                    color: "#cccccc"
-                    font.family: "Alatsi"
+                    color: Theme.textBody
+                    font.family: Theme.fontFamily
                     font.pixelSize: 13
                     wrapMode: Text.WordWrap
                     width: parent.width
@@ -122,8 +122,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Note: First time matching can take up to an hour as audio fingerprints are being cached.")
-                    color: "#888888"
-                    font.family: "Alatsi"
+                    color: Theme.textDescription
+                    font.family: Theme.fontFamily
                     font.pixelSize: 12
                     font.italic: true
                     wrapMode: Text.WordWrap
@@ -139,17 +139,17 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Select Recording")
-                    color: "#ffffff"
-                    font.family: "Alatsi"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
                     font.pixelSize: 14
                 }
 
                 Rectangle {
                     width: parent.width
                     height: 50
-                    color: "#1a1a1a"
+                    color: Theme.field
                     radius: 10
-                    border.color: "#3c3d3f"
+                    border.color: Theme.border
                     border.width: 1
 
                     Text {
@@ -159,8 +159,8 @@ Item {
                         anchors.right: browseBtn.left
                         anchors.rightMargin: 10
                         text: root.selectedFileName || qsTranslate("Application", "No file selected")
-                        color: root.selectedFileName ? "#ffffff" : "#888888"
-                        font.family: "Alatsi"
+                        color: root.selectedFileName ? Theme.text : Theme.textDescription
+                        font.family: Theme.fontFamily
                         font.pixelSize: 13
                         elide: Text.ElideMiddle
                     }
@@ -172,7 +172,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 90
                         height: 34
-                        color: browseMouse.pressed ? Theme.accentDark : (browseMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
+                        color: browseMouse.pressed ? Theme.accentDark : (browseMouse.containsMouse ? Theme.accentLight : Theme.accent)
                         radius: 8
                         scale: browseMouse.pressed ? 0.97 : (browseMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: 100 } }
@@ -181,8 +181,8 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Browse...")
-                            color: "#000000"
-                            font.family: "Alatsi"
+                            color: Theme.textOnAccent
+                            font.family: Theme.fontFamily
                             font.pixelSize: 13
                         }
 
@@ -207,8 +207,8 @@ Item {
                     width: 20
                     height: 20
                     radius: 4
-                    color: root.languageOnly ? Theme.primaryAccent : "#1a1a1a"
-                    border.color: root.languageOnly ? Theme.primaryAccent : "#3c3d3f"
+                    color: root.languageOnly ? Theme.accent : Theme.field
+                    border.color: root.languageOnly ? Theme.accent : Theme.border
                     border.width: 1
                     anchors.verticalCenter: parent.verticalCenter
                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -217,7 +217,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: "✓"
-                        color: "#000000"
+                        color: Theme.textOnAccent
                         font.pixelSize: 14
                         font.bold: true
                         visible: root.languageOnly
@@ -232,8 +232,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Match only in current language folder")
-                    color: "#ffffff"
-                    font.family: "Alatsi"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
                     font.pixelSize: 13
                     anchors.verticalCenter: parent.verticalCenter
 
@@ -254,29 +254,29 @@ Item {
                     width: parent.width
                     height: 8
                     radius: 4
-                    color: "#1a1a1a"
+                    color: Theme.field
 
                     Rectangle {
                         width: parent.width * (root.matchProgress / 100)
                         height: parent.height
                         radius: 4
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         Behavior on width { NumberAnimation { duration: 150 } }
                     }
                 }
 
                 Text {
                     text: root.matchProgress + "%"
-                    color: Theme.primaryAccent
-                    font.family: "Alatsi"
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
                     font.pixelSize: 16
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
 
                 Text {
                     text: root.matchStatus || (qsTranslate("Application", "Matching... %1/%2 sounds").arg(root.matchCurrent).arg(root.matchTotal))
-                    color: "#888888"
-                    font.family: "Alatsi"
+                    color: Theme.textDescription
+                    font.family: Theme.fontFamily
                     font.pixelSize: 13
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
@@ -293,7 +293,7 @@ Item {
                 Rectangle {
                     width: 120
                     height: 45
-                    color: Theme.disabledAccent
+                    color: Theme.accentDisabled
                     radius: Theme.radiusMedium
                     scale: cancelMouse.pressed ? 0.97 : (cancelMouse.containsMouse ? 1.03 : 1.0)
                     Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -301,7 +301,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: qsTranslate("Application", "Cancel")
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeNormal
                     }
@@ -324,7 +324,7 @@ Item {
                 Rectangle {
                     width: 140
                     height: 45
-                    color: (!root.selectedFilePath || root.isMatching) ? "#3c3d3f" : (startMouse.pressed ? Theme.accentDark : startMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
+                    color: (!root.selectedFilePath || root.isMatching) ? Theme.buttonDisabled : (startMouse.pressed ? Theme.accentDark : startMouse.containsMouse ? Theme.accentLight : Theme.accent)
                     radius: Theme.radiusMedium
                     opacity: (!root.selectedFilePath || root.isMatching) ? 0.5 : 1.0
                     scale: (root.selectedFilePath && !root.isMatching && startMouse.pressed) ? 0.97 : ((root.selectedFilePath && !root.isMatching && startMouse.containsMouse) ? 1.03 : 1.0)
@@ -370,7 +370,7 @@ Item {
 
                         Text {
                             text: root.isMatching ? qsTranslate("Application", "Matching...") : qsTranslate("Application", "Start Matching")
-                            color: (!root.selectedFilePath || root.isMatching) ? "#666666" : "#000000"
+                            color: (!root.selectedFilePath || root.isMatching) ? Theme.textSecondary : Theme.textOnAccent
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }

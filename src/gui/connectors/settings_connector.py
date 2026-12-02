@@ -13,7 +13,6 @@ from src.games.game_registry import (
     extract_game_data_dir_from_audio_path,
     get_audio_settings_keys,
     get_game,
-    get_supported_games,
     is_valid_game_data_dir,
     normalize_game_data_dir,
 )
@@ -54,19 +53,12 @@ class SettingsConnector:
         ctx.setContextProperty("gameDataFolder", game.data_dir_name)
         ctx.setContextProperty("modFileExt", app_config.MOD_FILE_EXT)
         ctx.setContextProperty("modFileExtUpper", app_config.MOD_FILE_EXT_UPPER)
-        ctx.setContextProperty("assetsDir", app_config.ASSETS_DIR)
-        ctx.setContextProperty("logoPng", app_config.LOGO_PNG)
-        ctx.setContextProperty("logo256", app_config.LOGO_256)
         ctx.setContextProperty("appFullName", app_config.APP_FULL_NAME)
 
         self.root.setProperty("activeGameShort", game.short_label)
         self.root.setProperty("activeGameName", game.display_name)
         self.root.setProperty("activeModFileExt", app_config.MOD_FILE_EXT)
         self.root.setProperty("activeModFileExtUpper", app_config.MOD_FILE_EXT_UPPER)
-        self.root.setProperty("activeAssetsDir", app_config.ASSETS_DIR)
-        self.root.setProperty("activeLogoPng", app_config.LOGO_PNG)
-        self.root.setProperty("activeLogo256", app_config.LOGO_256)
-        self.root.setProperty("activeLogo256Source", f"../assets/{app_config.ASSETS_DIR}/{app_config.LOGO_256}")
         self.root.setProperty("activeAppFullName", app_config.APP_FULL_NAME)
 
         if getattr(self, "settings_page", None):
@@ -124,7 +116,6 @@ class SettingsConnector:
 
         self._set_root_active_game_props(target_game_id)
 
-        # Drop the HIRC Editor's music and draft, which belong to one game; the heavy reload below scans the new one.
         if getattr(self, "hirc_editor_bridge", None) is not None:
             try:
                 self.hirc_editor_bridge.unloadAll()
@@ -165,7 +156,6 @@ class SettingsConnector:
                     self.gamebanana_bridge.refresh()
             hirc_editor_active = bool(self.root.property("hircEditorTabShown")) if self.root else False
             if hirc_editor_active and getattr(self, "hirc_editor_bridge", None) is not None and game_data_dir:
-                # The HIRC Editor scans the new game's music in the background and brings back its draft.
                 QMetaObject.invokeMethod(self.hirc_editor_bridge, "refresh", Qt.ConnectionType.QueuedConnection)
         except Exception as e:
             logger.error(f"[Settings] Background game switch error: {e}")
@@ -387,12 +377,6 @@ class SettingsConnector:
         if hasattr(self.welcome_dialog, 'startTutorialClicked'):
             self.welcome_dialog.startTutorialClicked.connect(self.on_start_tutorial)
 
-        logo_map = {}
-        for g in get_supported_games():
-            if g.assets_dir and g.logo_256:
-                logo_map[g.id] = f"../assets/{g.assets_dir}/{g.logo_256}"
-        self.welcome_dialog.setProperty("gameLogos", logo_map)
-
         settings = self.load_settings()
         selected_game = normalize_game_id(
             settings.get("selected_game", DEFAULT_GAME_ID)
@@ -508,7 +492,6 @@ class SettingsConnector:
         self.scan_hirc_editor_if_its_tab_shows()
 
     def scan_hirc_editor_if_its_tab_shows(self):
-        # The HIRC Editor scans the game's music the first time its tab shows, and never while it is hidden.
         if not self.root.property("hircEditorTabShown") or getattr(self, "hirc_editor_bridge", None) is None:
             return
         try:

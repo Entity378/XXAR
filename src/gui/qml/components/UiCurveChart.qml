@@ -2,8 +2,6 @@ import QtQuick 2.15
 import QtQuick.Shapes 1.15
 import "../app"
 
-// One curve, on axes that take in all its points and 0.
-// The ends of both axes are written out, with what the horizontal one measures.
 Item {
     id: chart
 
@@ -20,9 +18,7 @@ Item {
 
     implicitHeight: 150
 
-    function plotX(x) { return plot.x + (x - minX) / (maxX - minX) * plot.width }
     function axisText(value) { return String(Math.round(value * 100) / 100) }
-    function plotY(y) { return plot.y + (maxY - y) / spanY * plot.height }
     function valueText(value) { return (Math.round(value * 100) / 100) + (chart.unit ? " " + chart.unit : "") }
 
     Text {
@@ -42,7 +38,7 @@ Item {
         y: title.visible ? title.height + 6 : 4
         width: chart.width - x - 8
         height: chart.height - y - 18
-        color: Theme.laneColor
+        color: Theme.lane
         radius: 6
     }
 
@@ -50,12 +46,15 @@ Item {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-            strokeColor: Theme.primaryAccent
+            strokeColor: Theme.accent
             strokeWidth: 2
             fillColor: "transparent"
             joinStyle: ShapePath.RoundJoin
             PathPolyline {
-                path: chart.points.map(function(point) { return Qt.point(chart.plotX(point.x), chart.plotY(point.y)) })
+                path: chart.points.map(function(point) {
+                    return Qt.point(plot.x + (point.x - chart.minX) / (chart.maxX - chart.minX) * plot.width,
+                                    plot.y + (chart.maxY - point.y) / chart.spanY * plot.height)
+                })
             }
         }
     }
@@ -98,7 +97,6 @@ Item {
         font.family: Theme.fontFamily
         font.pixelSize: 10
     }
-    // What the horizontal axis measures sits between its two ends, apart from the numbers.
     Text {
         x: minTick.x + minTick.width + 8
         width: Math.max(0, maxTick.x - 8 - x)

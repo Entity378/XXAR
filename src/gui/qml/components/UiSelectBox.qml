@@ -2,7 +2,6 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import "../app"
 
-// A select box styled like the page's fields: options are { text, value } and picked() reports the value.
 UiComboBox {
     id: select
 
@@ -10,7 +9,7 @@ UiComboBox {
     property var value: null
     property int boxHeight: 26
     property int fontSize: 12
-    property color boxColor: Theme.raisedColor
+    property color boxColor: Theme.editorPanel
     property color arrowColor: Theme.textFaint
     signal picked(var value)
 
@@ -39,11 +38,11 @@ UiComboBox {
         color: select.boxColor
         radius: select.boxHeight > 28 ? 9 : 8
         border.width: 1
-        border.color: select.hovered || select.activeFocus ? Theme.primaryAccent : Theme.lineColorLight
+        border.color: select.hovered || select.activeFocus ? Theme.accent : Theme.editorBorder
     }
     contentItem: Text {
         text: select.displayText
-        color: Theme.textPrimary
+        color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: select.fontSize
         verticalAlignment: Text.AlignVCenter
@@ -65,12 +64,12 @@ UiComboBox {
         height: 28
         highlighted: select.highlightedIndex === index
         background: Rectangle {
-            color: option.highlighted ? Theme.primaryAccent : "transparent"
+            color: option.highlighted ? Theme.accent : "transparent"
             radius: 8
         }
         contentItem: Text {
             text: modelData.text
-            color: option.highlighted ? Theme.textOnAccent : Theme.textPrimary
+            color: option.highlighted ? Theme.textOnAccent : Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 12
             verticalAlignment: Text.AlignVCenter
@@ -84,8 +83,8 @@ UiComboBox {
         implicitHeight: Math.min(contentItem.implicitHeight + 8, 320)
         padding: 4
         background: Rectangle {
-            color: Theme.surfaceDark
-            border.color: Theme.lineColorLight
+            color: Theme.window
+            border.color: Theme.editorBorder
             border.width: 1
             radius: 12
         }

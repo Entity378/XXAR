@@ -2,7 +2,6 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import "../app"
 
-// A checkbox with its label, checked in the accent color.
 UiCheckBox {
     id: check
 
@@ -21,7 +20,7 @@ UiCheckBox {
         width: 14
         height: 14
         radius: 3
-        color: check.checked ? Theme.primaryAccent : "transparent"
+        color: check.checked ? Theme.accent : "transparent"
         border.width: check.checked ? 0 : 1
         border.color: Theme.textMuted
         Text {
@@ -37,7 +36,7 @@ UiCheckBox {
     contentItem: Text {
         text: check.text
         leftPadding: 20
-        color: Theme.textPrimary
+        color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: check.fontSize
         verticalAlignment: Text.AlignVCenter

@@ -3,7 +3,6 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import "../app"
 
-// A popup list with a search field: rows are { kind: "head", label } or { kind: "item", id, name, where, current }.
 Popup {
     id: picker
 
@@ -34,22 +33,14 @@ Popup {
         rows = rowsFor(query.input.text)
     }
 
-    function firstItem() {
-        for (var i = 0; i < rows.length; i++) {
-            if (rows[i].kind !== "head")
-                return rows[i]
-        }
-        return null
-    }
-
     width: 400
     padding: 6
     focus: true
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     background: Rectangle {
-        color: Theme.surfaceDark
-        border.color: Theme.lineColorLight
+        color: Theme.window
+        border.color: Theme.editorBorder
         border.width: 1
         radius: 12
     }
@@ -81,7 +72,7 @@ Popup {
                 target: query.input
                 function onTextEdited() { picker.refresh() }
                 function onAccepted() {
-                    var first = picker.firstItem()
+                    var first = picker.rows.find(function(row) { return row.kind !== "head" })
                     if (first) {
                         picker.close()
                         picker.picked(first)
@@ -91,7 +82,6 @@ Popup {
         }
 
         ListView {
-            id: list
             Layout.fillWidth: true
             Layout.preferredHeight: Math.min(260, Math.max(contentHeight, 40))
             clip: true
@@ -104,14 +94,14 @@ Popup {
                 height: modelData.kind === "head" ? 24 : 30
                 radius: 8
                 color: modelData.kind === "head" ? "transparent"
-                     : rowMouse.containsMouse ? Theme.primaryAccent
-                     : modelData.current ? Theme.raisedColor : "transparent"
+                     : rowMouse.containsMouse ? Theme.accent
+                     : modelData.current ? Theme.editorPanel : "transparent"
 
                 Rectangle {
                     visible: modelData.current === true
                     width: 3
                     height: parent.height
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                 }
                 Text {
                     visible: modelData.kind === "head"
@@ -132,7 +122,7 @@ Popup {
                     Text {
                         Layout.preferredWidth: 84
                         text: String(modelData.id)
-                        color: rowMouse.containsMouse ? Theme.textOnAccent : Theme.textPrimary
+                        color: rowMouse.containsMouse ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                         font.bold: true
@@ -140,7 +130,7 @@ Popup {
                     Text {
                         Layout.fillWidth: true
                         text: modelData.name || ""
-                        color: rowMouse.containsMouse ? Theme.textOnAccent : Theme.textPrimary
+                        color: rowMouse.containsMouse ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 12
                         elide: Text.ElideRight
@@ -182,7 +172,7 @@ Popup {
             visible: picker.footerText !== ""
             Layout.fillWidth: true
             Layout.preferredHeight: 1
-            color: Theme.lineColor
+            color: Theme.divider
         }
 
         Rectangle {
@@ -190,12 +180,12 @@ Popup {
             Layout.fillWidth: true
             Layout.preferredHeight: 30
             radius: 8
-            color: footerMouse.containsMouse ? Theme.primaryAccent : "transparent"
+            color: footerMouse.containsMouse ? Theme.accent : "transparent"
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 10
                 text: picker.footerText
-                color: footerMouse.containsMouse ? Theme.textOnAccent : Theme.textPrimary
+                color: footerMouse.containsMouse ? Theme.textOnAccent : Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
             }

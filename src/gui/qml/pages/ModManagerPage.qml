@@ -40,14 +40,14 @@ Item {
         id: outerFrame
         anchors.fill: parent
         anchors.margins: 15
-        color: "#3c3d3f"
+        color: Theme.frame
         radius: 36.44
 
         Rectangle {
             id: top_section
             anchors.fill: parent
             anchors.margins: 15
-            color: "#252525"
+            color: Theme.page
             radius: 36.44
 
             Row {
@@ -66,15 +66,15 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theme.radiusMedium
-                        color: !gridViewMode ? Theme.primaryAccent
-                             : listToggleMouse.containsMouse ? Qt.lighter(Theme.cardBackground, 1.15)
-                             : Theme.cardBackground
+                        color: !gridViewMode ? Theme.accent
+                             : listToggleMouse.containsMouse ? Theme.cardHover
+                             : Theme.card
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
                     Text {
                         anchors.centerIn: parent
                         text: "\u2630"
-                        color: !gridViewMode ? Theme.textOnAccent : Theme.textPrimary
+                        color: !gridViewMode ? Theme.textOnAccent : Theme.text
                         font.pixelSize: 16
                     }
                     MouseArea {
@@ -93,15 +93,15 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theme.radiusMedium
-                        color: gridViewMode ? Theme.primaryAccent
-                             : gridToggleMouse.containsMouse ? Qt.lighter(Theme.cardBackground, 1.15)
-                             : Theme.cardBackground
+                        color: gridViewMode ? Theme.accent
+                             : gridToggleMouse.containsMouse ? Theme.cardHover
+                             : Theme.card
                         Behavior on color { ColorAnimation { duration: 150 } }
                     }
                     Text {
                         anchors.centerIn: parent
                         text: "\u229E"
-                        color: gridViewMode ? Theme.textOnAccent : Theme.textPrimary
+                        color: gridViewMode ? Theme.textOnAccent : Theme.text
                         font.pixelSize: 16
                     }
                     MouseArea {
@@ -133,7 +133,7 @@ Item {
                     Rectangle {
                         id: rectangle_37
                         anchors.fill: parent
-                        color: btn_install_mouse.pressed ? Theme.accentDark : btn_install_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                        color: btn_install_mouse.pressed ? Theme.accentDark : btn_install_mouse.containsMouse ? Theme.accentLight : Theme.accent
                         radius: 36.44
                         scale: btn_install_mouse.pressed ? 0.95 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -142,8 +142,8 @@ Item {
                     Text {
                         id: install
                         anchors.centerIn: parent
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 20
                         font.weight: Font.Normal
                         horizontalAlignment: Text.AlignHCenter
@@ -168,7 +168,7 @@ Item {
                     Rectangle {
                         id: rectangle_38
                         anchors.fill: parent
-                        color: btn_import_mouse.pressed ? Theme.accentDark : btn_import_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                        color: btn_import_mouse.pressed ? Theme.accentDark : btn_import_mouse.containsMouse ? Theme.accentLight : Theme.accent
                         radius: 20
                         scale: btn_import_mouse.pressed ? 0.95 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -177,8 +177,8 @@ Item {
                     Text {
                         id: _import
                         anchors.centerIn: parent
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 20
                         font.weight: Font.Normal
                         horizontalAlignment: Text.AlignHCenter
@@ -203,7 +203,7 @@ Item {
                     Rectangle {
                         id: rectangle_39
                         anchors.fill: parent
-                        color: btn_remove_mouse.pressed ? Theme.accentDark : btn_remove_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                        color: btn_remove_mouse.pressed ? Theme.accentDark : btn_remove_mouse.containsMouse ? Theme.accentLight : Theme.accent
                         radius: 20
                         scale: btn_remove_mouse.pressed ? 0.95 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -212,8 +212,8 @@ Item {
                     Text {
                         id: remove
                         anchors.centerIn: parent
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 20
                         font.weight: Font.Normal
                         horizontalAlignment: Text.AlignHCenter
@@ -237,7 +237,7 @@ Item {
                     Rectangle {
                         id: rectangle_41
                         anchors.fill: parent
-                        color: btn_openfolder_mouse.pressed ? Theme.accentDark : btn_openfolder_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                        color: btn_openfolder_mouse.pressed ? Theme.accentDark : btn_openfolder_mouse.containsMouse ? Theme.accentLight : Theme.accent
                         radius: 20
                         scale: btn_openfolder_mouse.pressed ? 0.95 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -246,8 +246,8 @@ Item {
                     Text {
                         id: refresh_1
                         anchors.centerIn: parent
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 20
                         font.weight: Font.Normal
                         horizontalAlignment: Text.AlignHCenter
@@ -270,7 +270,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: btn_enableall_mouse.pressed ? Theme.accentDark : btn_enableall_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                        color: btn_enableall_mouse.pressed ? Theme.accentDark : btn_enableall_mouse.containsMouse ? Theme.accentLight : Theme.accent
                         radius: 20
                         scale: btn_enableall_mouse.pressed ? 0.95 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -279,8 +279,8 @@ Item {
                     Text {
                         id: enableall
                         anchors.centerIn: parent
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 20
                         font.weight: Font.Normal
                         horizontalAlignment: Text.AlignHCenter
@@ -303,7 +303,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: btn_disableall_mouse.pressed ? Theme.accentDark : btn_disableall_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                        color: btn_disableall_mouse.pressed ? Theme.accentDark : btn_disableall_mouse.containsMouse ? Theme.accentLight : Theme.accent
                         radius: 20
                         scale: btn_disableall_mouse.pressed ? 0.95 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -312,8 +312,8 @@ Item {
                     Text {
                         id: disableall
                         anchors.centerIn: parent
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 20
                         font.weight: Font.Normal
                         horizontalAlignment: Text.AlignHCenter
@@ -336,7 +336,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: btn_clearmods_mouse.pressed ? Theme.accentDark : btn_clearmods_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                        color: btn_clearmods_mouse.pressed ? Theme.accentDark : btn_clearmods_mouse.containsMouse ? Theme.accentLight : Theme.accent
                         radius: 20
                         scale: btn_clearmods_mouse.pressed ? 0.95 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -345,8 +345,8 @@ Item {
                     Text {
                         id: clearmods
                         anchors.centerIn: parent
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 20
                         font.weight: Font.Normal
                         horizontalAlignment: Text.AlignHCenter
@@ -369,7 +369,7 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        color: btn_refresh_mouse.pressed ? Theme.accentDark : btn_refresh_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                        color: btn_refresh_mouse.pressed ? Theme.accentDark : btn_refresh_mouse.containsMouse ? Theme.accentLight : Theme.accent
                         radius: 20
                         scale: btn_refresh_mouse.pressed ? 0.95 : 1.0
                         Behavior on color { ColorAnimation { duration: 100 } }
@@ -377,7 +377,7 @@ Item {
                     }
                     Text {
                         anchors.centerIn: parent
-                        color: "#000000"
+                        color: Theme.textOnAccent
                         font.pixelSize: 18
                         horizontalAlignment: Text.AlignHCenter
                         text: "↻"
@@ -420,9 +420,9 @@ Item {
 
                     background: Rectangle {
                         HoverHandler { id: mmSortBgHover }
-                        color: sortCombo.pressed ? Qt.darker(Theme.cardBackground, 1.2)
-                             : mmSortBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1)
-                             : Theme.cardBackground
+                        color: sortCombo.pressed ? Theme.cardPressed
+                             : mmSortBgHover.hovered ? Theme.cardHover
+                             : Theme.card
                         radius: Theme.radiusMedium
                         border.color: "transparent"
                         border.width: 0
@@ -432,7 +432,7 @@ Item {
 
                     contentItem: Text {
                         text: qsTranslate("Application", "Sort: ") + sortCombo.displayText
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         verticalAlignment: Text.AlignVCenter
@@ -450,7 +450,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: "\u25BC"
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.pixelSize: 10
                         }
                     }
@@ -465,9 +465,9 @@ Item {
 
                         background: Rectangle {
                             color: {
-                                if (mmSortDelegate.highlighted) return Theme.primaryAccent
-                                if (mmSortDelegateHover.hovered) return Qt.lighter(Theme.surfaceDark, 1.3)
-                                return Theme.surfaceDark
+                                if (mmSortDelegate.highlighted) return Theme.accent
+                                if (mmSortDelegateHover.hovered) return Theme.windowHover
+                                return Theme.window
                             }
                             radius: Theme.radiusSmall
                             Behavior on color { ColorAnimation { duration: 100 } }
@@ -475,7 +475,7 @@ Item {
 
                         contentItem: Text {
                             text: modelData
-                            color: mmSortDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
+                            color: mmSortDelegate.highlighted ? Theme.textOnAccent : Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             verticalAlignment: Text.AlignVCenter
@@ -489,9 +489,9 @@ Item {
                         padding: 4
 
                         background: Rectangle {
-                            color: Theme.surfaceDark
+                            color: Theme.window
                             radius: Theme.radiusMedium
-                            border.color: Qt.rgba(1, 1, 1, 0.1)
+                            border.color: Theme.withAlpha(Theme.text, 0.1)
                             border.width: 1
 
                             layer.enabled: true
@@ -500,7 +500,7 @@ Item {
                                 shadowHorizontalOffset: 0
                                 shadowVerticalOffset: 4
                                 shadowBlur: 0.50
-                                shadowColor: "#80000000"
+                                shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
                             }
                         }
 
@@ -542,7 +542,7 @@ Item {
                         implicitWidth: 8
                         radius: 4
                         HoverHandler { id: modsListScrollHover }
-                        color: parent.pressed ? Theme.primaryAccent : (modsListScrollHover.hovered ? Qt.lighter(Theme.primaryAccent, 1.3) : "#555555")
+                        color: parent.pressed ? Theme.accent : (modsListScrollHover.hovered ? Theme.accentLight : Theme.scrollHandle)
                         opacity: parent.active ? 1.0 : 0.5
                         Behavior on color { ColorAnimation { duration: 150 } }
                         Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -551,7 +551,7 @@ Item {
                     background: Rectangle {
                         implicitWidth: 8
                         radius: 4
-                        color: "#2a2a2a"
+                        color: Theme.track
                         opacity: 0.3
                     }
                 }
@@ -561,8 +561,8 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: qsTranslate("Application", "No mods installed.\nClick 'Install %1 Mod' to get started.").replace("%1", modFileExt)
-                    color: "#888888"
-                    font.family: "Alatsi"
+                    color: Theme.textDescription
+                    font.family: Theme.fontFamily
                     font.pixelSize: 18
                     horizontalAlignment: Text.AlignHCenter
                     visible: modsModel.count === 0
@@ -572,9 +572,9 @@ Item {
                     id: modItem
                     width: modsList.width - 16
                     height: 108
-                    color: modMouseArea.containsMouse ? "#6e6e6e" : "#666666"
+                    color: modMouseArea.containsMouse ? Theme.cardHover : Theme.card
                     radius: 36.44
-                    border.color: selectedModUuids.indexOf(model.uuid) !== -1 ? Theme.primaryAccent : "transparent"
+                    border.color: selectedModUuids.indexOf(model.uuid) !== -1 ? Theme.accent : Theme.withAlpha(Theme.accent, 0)
                     border.width: 2
 
                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -607,7 +607,7 @@ Item {
                             id: thumbnailContainer
                             width: 92
                             height: 92
-                            color: "#444444"
+                            color: Theme.thumbnail
                             radius: 36.44
 
                             Image {
@@ -640,8 +640,8 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: model.name ? model.name.charAt(0).toUpperCase() : "M"
-                                color: "#888888"
-                                font.family: "Alatsi"
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 36
                                 visible: !model.thumbnailPath || model.thumbnailPath.length === 0
                             }
@@ -649,14 +649,14 @@ Item {
                             Rectangle {
                                 visible: model.fromGameBanana
                                 width: 22; height: 22; radius: 11
-                                color: "#d9282828"
+                                color: Theme.withAlpha(Theme.inset, 0.85)
                                 anchors.right: parent.right
                                 anchors.bottom: parent.bottom
                                 anchors.margins: 3
                                 Image {
                                     anchors.centerIn: parent
                                     width: 14; height: 14
-                                    source: "../assets/" + assetsDir + "/Gamebanana.png"
+                                    source: Theme.asset("Gamebanana.png")
                                     fillMode: Image.PreserveAspectFit
                                     mipmap: true
                                 }
@@ -673,8 +673,8 @@ Item {
                             Text {
                                 height: 31
                                 width: parent.width - parent.leftPadding
-                                color: "#000000"
-                                font.family: "Alatsi"
+                                color: Theme.textOnCard
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 20
                                 font.weight: Font.Normal
                                 horizontalAlignment: Text.AlignLeft
@@ -686,8 +686,8 @@ Item {
                             Text {
                                 height: 31
                                 width: parent.width - parent.leftPadding
-                                color: "#1f1e1e"
-                                font.family: "Alatsi"
+                                color: Theme.textOnCardMuted
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 16
                                 font.weight: Font.Normal
                                 horizontalAlignment: Text.AlignLeft
@@ -699,8 +699,8 @@ Item {
                             Text {
                                 height: 31
                                 width: parent.width - parent.leftPadding
-                                color: "#1f1e1e"
-                                font.family: "Alatsi"
+                                color: Theme.textOnCardMuted
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 16
                                 font.weight: Font.Normal
                                 horizontalAlignment: Text.AlignLeft
@@ -728,9 +728,9 @@ Item {
                                     anchors.fill: parent
                                     color: {
                                         if (model.enabled) {
-                                            return toggleMouse.pressed ? "#72ca00" : toggleMouse.containsMouse ? Theme.accentDark : "#a2ff22"
+                                            return toggleMouse.pressed ? Theme.modEnabledPressed : toggleMouse.containsMouse ? Theme.accentDark : Theme.modEnabled
                                         } else {
-                                            return toggleMouse.pressed ? "#666666" : toggleMouse.containsMouse ? "#999999" : "#808080"
+                                            return toggleMouse.pressed ? Theme.modDisabledPressed : toggleMouse.containsMouse ? Theme.modDisabledHover : Theme.accentDisabled
                                         }
                                     }
                                     radius: 20
@@ -741,8 +741,8 @@ Item {
                                 Text {
                                     id: enableText
                                     anchors.centerIn: parent
-                                    color: "#000000"
-                                    font.family: "Alatsi"
+                                    color: Theme.textOnAccent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 20
                                     font.weight: Font.Normal
                                     horizontalAlignment: Text.AlignHCenter
@@ -769,7 +769,7 @@ Item {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    color: infoMouse.pressed ? Theme.accentDark : infoMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                                    color: infoMouse.pressed ? Theme.accentDark : infoMouse.containsMouse ? Theme.accentLight : Theme.accent
                                     radius: 20
                                     scale: infoMouse.pressed ? 0.95 : 1.0
                                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -778,8 +778,8 @@ Item {
                                 Text {
                                     id: infoText
                                     anchors.centerIn: parent
-                                    color: "#000000"
-                                    font.family: "Alatsi"
+                                    color: Theme.textOnAccent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 20
                                     font.weight: Font.Normal
                                     horizontalAlignment: Text.AlignHCenter
@@ -824,7 +824,7 @@ Item {
                         implicitWidth: 8
                         radius: 4
                         HoverHandler { id: modsGridScrollHover }
-                        color: parent.pressed ? Theme.primaryAccent : (modsGridScrollHover.hovered ? Qt.lighter(Theme.primaryAccent, 1.3) : "#555555")
+                        color: parent.pressed ? Theme.accent : (modsGridScrollHover.hovered ? Theme.accentLight : Theme.scrollHandle)
                         opacity: parent.active ? 1.0 : 0.5
                         Behavior on color { ColorAnimation { duration: 150 } }
                         Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -833,7 +833,7 @@ Item {
                     background: Rectangle {
                         implicitWidth: 8
                         radius: 4
-                        color: "#2a2a2a"
+                        color: Theme.track
                         opacity: 0.3
                     }
                 }
@@ -848,8 +848,8 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: qsTranslate("Application", "No mods installed.\nClick 'Install %1 Mod' to get started.").replace("%1", modFileExt)
-                    color: "#888888"
-                    font.family: "Alatsi"
+                    color: Theme.textDescription
+                    font.family: Theme.fontFamily
                     font.pixelSize: 18
                     horizontalAlignment: Text.AlignHCenter
                     visible: modsModel.count === 0
@@ -863,9 +863,9 @@ Item {
                         id: gridCard
                         anchors.fill: parent
                         anchors.margins: 6
-                        color: gridCardMouse.containsMouse ? "#6e6e6e" : "#666666"
+                        color: gridCardMouse.containsMouse ? Theme.cardHover : Theme.card
                         radius: 20
-                        border.color: selectedModUuids.indexOf(model.uuid) !== -1 ? Theme.primaryAccent : "transparent"
+                        border.color: selectedModUuids.indexOf(model.uuid) !== -1 ? Theme.accent : Theme.withAlpha(Theme.accent, 0)
                         border.width: 2
                         Behavior on color { ColorAnimation { duration: 100 } }
                         Behavior on border.color { ColorAnimation { duration: 100 } }
@@ -895,7 +895,7 @@ Item {
                                 width: 140
                                 height: 140
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                color: "#444444"
+                                color: Theme.thumbnail
                                 radius: 55
 
                                 Image {
@@ -925,8 +925,8 @@ Item {
                                 Text {
                                     anchors.centerIn: parent
                                     text: model.name ? model.name.charAt(0).toUpperCase() : "M"
-                                    color: "#888888"
-                                    font.family: "Alatsi"
+                                    color: Theme.textDescription
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 40
                                     visible: !model.thumbnailPath || model.thumbnailPath.length === 0
                                 }
@@ -934,14 +934,14 @@ Item {
                                 Rectangle {
                                     visible: model.fromGameBanana
                                     width: 26; height: 26; radius: 13
-                                    color: "#d9282828"
+                                    color: Theme.withAlpha(Theme.inset, 0.85)
                                     anchors.right: parent.right
                                     anchors.bottom: parent.bottom
                                     anchors.margins: 4
                                     Image {
                                         anchors.centerIn: parent
                                         width: 16; height: 16
-                                        source: "../assets/" + assetsDir + "/Gamebanana.png"
+                                        source: Theme.asset("Gamebanana.png")
                                         fillMode: Image.PreserveAspectFit
                                         mipmap: true
                                     }
@@ -950,8 +950,8 @@ Item {
 
                             Text {
                                 width: parent.width
-                                color: "#000000"
-                                font.family: "Alatsi"
+                                color: Theme.textOnCard
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 15
                                 font.weight: Font.Normal
                                 horizontalAlignment: Text.AlignLeft
@@ -961,8 +961,8 @@ Item {
 
                             Text {
                                 width: parent.width
-                                color: "#1f1e1e"
-                                font.family: "Alatsi"
+                                color: Theme.textOnCardMuted
+                                font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 horizontalAlignment: Text.AlignLeft
                                 text: qsTranslate("Application", "By: ") + model.author
@@ -976,8 +976,8 @@ Item {
                                 Rectangle {
                                     anchors.fill: parent
                                     color: {
-                                        if (model.enabled) return gridToggleBtn.pressed ? "#72ca00" : gridToggleBtn.containsMouse ? Theme.accentDark : "#a2ff22"
-                                        else return gridToggleBtn.pressed ? "#666666" : gridToggleBtn.containsMouse ? "#999999" : "#808080"
+                                        if (model.enabled) return gridToggleBtn.pressed ? Theme.modEnabledPressed : gridToggleBtn.containsMouse ? Theme.accentDark : Theme.modEnabled
+                                        else return gridToggleBtn.pressed ? Theme.modDisabledPressed : gridToggleBtn.containsMouse ? Theme.modDisabledHover : Theme.accentDisabled
                                     }
                                     radius: 16
                                     scale: gridToggleBtn.pressed ? 0.95 : 1.0
@@ -986,8 +986,8 @@ Item {
                                 }
                                 Text {
                                     anchors.centerIn: parent
-                                    color: "#000000"
-                                    font.family: "Alatsi"
+                                    color: Theme.textOnAccent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     text: model.enabled ? qsTranslate("Application", "Enabled") : qsTranslate("Application", "Disabled")
                                 }
@@ -1010,7 +1010,7 @@ Item {
 
                                 Rectangle {
                                     anchors.fill: parent
-                                    color: gridInfoBtn.pressed ? Theme.accentDark : gridInfoBtn.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                                    color: gridInfoBtn.pressed ? Theme.accentDark : gridInfoBtn.containsMouse ? Theme.accentLight : Theme.accent
                                     radius: 13
                                     scale: gridInfoBtn.pressed ? 0.95 : 1.0
                                     Behavior on color { ColorAnimation { duration: 100 } }
@@ -1018,8 +1018,8 @@ Item {
                                 }
                                 Text {
                                     anchors.centerIn: parent
-                                    color: "#000000"
-                                    font.family: "Alatsi"
+                                    color: Theme.textOnAccent
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 14
                                     text: qsTranslate("Application", "More info")
                                 }
@@ -1052,14 +1052,14 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: 30
-                    color: devErrorMouse.pressed ? "#a800cc" : devErrorMouse.containsMouse ? "#cc33ff" : "#aa00ee"
+                    color: devErrorMouse.pressed ? Theme.debugButtonPressed : devErrorMouse.containsMouse ? Theme.debugButtonHover : Theme.debugButton
                     Behavior on color { ColorAnimation { duration: 100 } }
 
                     Text {
                         anchors.centerIn: parent
                         text: devErrorTestButton.errorLabels[devErrorTestButton.kindIndex]
-                        color: "#ffffff"
-                        font.family: "Alatsi"
+                        color: Theme.textOnColor
+                        font.family: Theme.fontFamily
                         font.pixelSize: 14
                     }
                 }
@@ -1089,7 +1089,7 @@ Item {
                     anchors.fill: parent
                     anchors.topMargin: 4
                     radius: 30
-                    color: btn_apply_mouse.containsMouse ? Qt.rgba(Theme.primaryAccent.r, Theme.primaryAccent.g, Theme.primaryAccent.b, 0.25) : "#30000000"
+                    color: btn_apply_mouse.containsMouse ? Theme.withAlpha(Theme.accent, 0.25) : Theme.withAlpha(Theme.shadow, 0.19)
                     Behavior on color { ColorAnimation { duration: 150 } }
                 }
 
@@ -1097,7 +1097,7 @@ Item {
                     id: applyButtonBg
                     anchors.fill: parent
                     radius: 30
-                    color: btn_apply_mouse.pressed ? Theme.accentDark : btn_apply_mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                    color: btn_apply_mouse.pressed ? Theme.accentDark : btn_apply_mouse.containsMouse ? Theme.accentLight : Theme.accent
                     scale: btn_apply_mouse.pressed ? 0.97 : 1.0
                     Behavior on color { ColorAnimation { duration: 100 } }
                     Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
@@ -1107,7 +1107,7 @@ Item {
                         anchors.margins: 2
                         radius: 28
                         color: "transparent"
-                        border.color: "#40ffffff"
+                        border.color: Theme.withAlpha(Theme.text, 0.25)
                         border.width: 1
                         opacity: btn_apply_mouse.containsMouse ? 0.5 : 0
                         Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -1120,15 +1120,15 @@ Item {
 
                     Text {
                         text: "\u25B6"
-                        color: "#000000"
+                        color: Theme.textOnAccent
                         font.pixelSize: 18
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
                     Text {
                         text: gameWriteState.busy ? qsTranslate("Application", "Working...") : qsTranslate("Application", "Apply Mods")
-                        color: "#000000"
-                        font.family: "Alatsi"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 22
                         font.bold: false
                         horizontalAlignment: Text.AlignHCenter

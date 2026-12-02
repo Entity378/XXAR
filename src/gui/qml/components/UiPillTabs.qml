@@ -1,11 +1,9 @@
 import QtQuick 2.15
 import "../app"
 
-// Pill tabs: one of several views, each tab with an optional count.
 Rectangle {
     id: tabs
 
-    // Each tab is { key, text, count, warn, tip }.
     property var items: []
     property string current: ""
     property int fontSize: 12
@@ -16,7 +14,7 @@ Rectangle {
     implicitWidth: row.implicitWidth + 6
     implicitHeight: tabHeight + 6
     radius: height / 2
-    color: Theme.raisedColor
+    color: Theme.editorPanel
 
     Row {
         id: row
@@ -32,7 +30,7 @@ Rectangle {
                 width: label.implicitWidth + tabs.tabPadding * 2 + (countBadge.visible ? countBadge.width + 5 : 0)
                 height: tabs.tabHeight
                 radius: height / 2
-                color: selected ? Theme.primaryAccent : "transparent"
+                color: selected ? Theme.accent : "transparent"
 
                 Row {
                     anchors.centerIn: parent
@@ -40,7 +38,7 @@ Rectangle {
                     Text {
                         id: label
                         text: modelData.text
-                        color: tab.selected ? Theme.textOnAccent : tabMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                        color: tab.selected ? Theme.textOnAccent : tabMouse.containsMouse ? Theme.text : Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: tabs.fontSize
                         anchors.verticalCenter: parent.verticalCenter
@@ -51,7 +49,7 @@ Rectangle {
                         width: countText.implicitWidth + 12
                         height: 15
                         radius: 7.5
-                        color: modelData.warn ? Theme.warningAccent : Qt.rgba(0, 0, 0, 0.3)
+                        color: modelData.warn ? Theme.warning : Theme.withAlpha(Theme.shadow, 0.3)
                         anchors.verticalCenter: parent.verticalCenter
                         Text {
                             id: countText

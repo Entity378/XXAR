@@ -12,7 +12,9 @@ Button {
 
     Keys.onPressed: (event) => { event.accepted = control.writeLocked }
 
-    property color buttonColor: Theme.primaryAccent
+    property color buttonColor: Theme.accent
+    property color hoverColor: Theme.accentLight
+    property color pressedColor: Theme.accentDark
     property color textColor: Theme.textOnAccent
     property int buttonRadius: Theme.radiusMedium
     property int fontSize: Theme.fontSizeMedium
@@ -23,8 +25,8 @@ Button {
     implicitWidth: contentItem.implicitWidth + Theme.spacingMedium * 2
 
     background: Rectangle {
-        color: control.down ? Qt.darker(buttonColor, 1.1) :
-               control.hovered ? Qt.lighter(buttonColor, 1.1) : buttonColor
+        color: control.down ? pressedColor :
+               control.hovered ? hoverColor : buttonColor
         radius: buttonRadius
 
         Behavior on color {

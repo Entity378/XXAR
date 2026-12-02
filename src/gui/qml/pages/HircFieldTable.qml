@@ -3,8 +3,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// A table of a card: the column names, one row per item with a box per cell, a remove button per row and an add button under it.
-// A changed row has the accent bar, a row that names an object can open it, and a row can give a cell its own kind and options.
 ColumnLayout {
     id: fieldTable
 
@@ -13,7 +11,6 @@ ColumnLayout {
     readonly property var rows: entry.rows || []
     readonly property int rowHeight: 30
     readonly property int rowStep: rowHeight + spacing
-    // The pane the table scrolls in: only the rows near its view are made, and a table outside any pane makes them all.
     readonly property Item scroller: {
         for (var item = fieldTable.parent; item; item = item.parent) {
             if (item.flickableDirection !== undefined)
@@ -21,28 +18,22 @@ ColumnLayout {
         }
         return null
     }
-    // The rows from windowFirst up to windowEnd are made: those in view and half a view more on each side.
     property int windowFirst: 0
     property int windowEnd: 0
     // Counts the publishes of the table, so a box can tell whether the table changed while it was being typed in.
     // An entry read twice can be two objects, since it comes from Python as a map, so the count stands in for comparing them.
     property int entryVersion: 0
-    // A column with a width keeps it while the columns without one still get flexibleMinimum each; past that the widths shrink in proportion.
     readonly property int flexibleMinimum: 150
     readonly property real fixedTotal: columns.reduce(function(total, column) { return total + (column.width > 0 ? column.width : 0) }, 0)
     readonly property int flexibleCount: columns.filter(function(column) { return !(column.width > 0) }).length
-    // The open arrow keeps its place only in a table with a row to open, so a remove button sits right after its row's last box.
     readonly property bool anyLink: rows.some(function(row) { return !!row.link })
     readonly property real actionsWidth: (anyLink ? 24 : 0) + (anyLink && entry.remove === true ? 4 : 0) + (entry.remove === true ? 24 : 0)
-    // A table whose rows can change place starts each row with a grip to drag it by.
     readonly property real gripWidth: entry.move === true ? 14 : 0
     readonly property real fixedScale: {
-        // The row's left margin, the grip, the buttons and the spacings between the row's items take their part first.
         var items = columns.length + (gripWidth > 0 ? 1 : 0) + (actionsWidth > 0 ? 1 : 0)
         var room = width - 8 - gripWidth - actionsWidth - 8 * (items - 1) - flexibleCount * flexibleMinimum
         return fixedTotal > 0 ? Math.max(0.4, Math.min(1, room / fixedTotal)) : 1
     }
-    // The row being dragged, and the row and the side of it where it would land.
     property int dragRow: -1
     property int dropRow: -1
     property string dropSide: ""
@@ -51,7 +42,6 @@ ColumnLayout {
         return column.width > 0 ? Math.floor(column.width * fixedScale) : 0
     }
 
-    // The place the dragged row takes when it lands on a side of a row, counted without the dragged row itself.
     function landing(row, side) {
         var place = side === "before" ? row : row + 1
         return place > dragRow ? place - 1 : place
@@ -66,7 +56,6 @@ ColumnLayout {
         if (row < 0 || row >= rows.length || y - row * rowStep >= rowHeight)
             return
         var side = (y - row * rowStep) / rowHeight < 0.5 ? "before" : "after"
-        // A place next to the dragged row's own changes nothing, so it shows no line.
         if (landing(row, side) !== dragRow) {
             dropRow = row
             dropSide = side
@@ -83,7 +72,6 @@ ColumnLayout {
             Qt.callLater(function() { hircEditorBackend.moveRow(target, row, delta) })
     }
 
-    // The window follows the pane's view, measured where the rows' area sits in the pane's content.
     function updateWindow() {
         if (scroller === null) {
             windowFirst = 0
@@ -94,11 +82,7 @@ ColumnLayout {
             windowFirst = Math.max(0, Math.floor((viewTop - margin) / rowStep))
             windowEnd = Math.min(rows.length, Math.ceil((viewTop + scroller.height + margin) / rowStep))
         }
-        syncMadeRows()
-    }
-
-    // A row that left the window goes and one that came into it is made; the others stay, and a new publish only gives them new values.
-    function syncMadeRows() {
+        // A row that left the window goes and one that came into it is made; the others stay, and a new publish only gives them new values.
         while (madeRows.count > 0 && madeRows.get(0).row < windowFirst)
             madeRows.remove(0)
         while (madeRows.count > 0 && madeRows.get(madeRows.count - 1).row >= windowEnd)
@@ -135,7 +119,7 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: (fieldTable.entry.title || "") !== ""
         text: fieldTable.entry.title || ""
-        color: Theme.textPrimary
+        color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: 13
         elide: Text.ElideRight
@@ -162,7 +146,6 @@ ColumnLayout {
         Item { visible: fieldTable.actionsWidth > 0; Layout.preferredWidth: fieldTable.actionsWidth }
     }
 
-    // As tall as all the rows, so the pane scrolls over the whole table while only the rows of the window exist.
     Item {
         id: rowsArea
         Layout.fillWidth: true
@@ -181,7 +164,7 @@ ColumnLayout {
                 width: rowsArea.width
                 height: fieldTable.rowHeight
                 radius: 6
-                color: rowMouse.containsMouse ? "#1f2124" : "transparent"
+                color: rowMouse.containsMouse ? Theme.editorRowHover : "transparent"
 
                 Rectangle {
                     visible: tableRow.rowData.edited === true
@@ -189,16 +172,15 @@ ColumnLayout {
                     height: parent.height - 6
                     anchors.verticalCenter: parent.verticalCenter
                     radius: 1.5
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                 }
-                // Where a dragged row would land, as in the tree of a playlist.
                 Rectangle {
                     visible: fieldTable.dropRow === tableRow.rowIndex
                     anchors.left: parent.left
                     anchors.right: parent.right
                     y: fieldTable.dropSide === "before" ? 0 : parent.height - 2
                     height: 2
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                 }
                 UiMouseArea {
                     id: rowMouse
@@ -221,7 +203,7 @@ ColumnLayout {
                         Text {
                             anchors.centerIn: parent
                             text: "⠿"
-                            color: gripMouse.containsMouse || gripMouse.pressed ? Theme.textPrimary : Theme.textFaint
+                            color: gripMouse.containsMouse || gripMouse.pressed ? Theme.text : Theme.textFaint
                             font.family: Theme.fontFamilySymbols
                             font.pixelSize: 12
                         }
@@ -253,7 +235,6 @@ ColumnLayout {
                             Layout.preferredWidth: fieldTable.cellWidth(column) || 80
                             Layout.preferredHeight: 26
 
-                            // A cell makes only the box its kind needs.
                             Loader {
                                 anchors.fill: parent
                                 sourceComponent: cellHolder.kind === "select" ? selectCell : cellHolder.kind === "value" ? valueCell
@@ -263,7 +244,6 @@ ColumnLayout {
                                 id: textCell
                                 UiTextBox {
                                     id: textBox
-                                    // The publish of the table and the cell the typing began in.
                                     property int typingVersion: -1
                                     property var typingCell: null
                                     numeric: cellHolder.kind === "number"
@@ -304,7 +284,6 @@ ColumnLayout {
                                     onPicked: function(value) { hircEditorBackend.setCell(fieldTable.entry.target, tableRow.rowIndex, cellHolder.column.key, value) }
                                 }
                             }
-                            // A read-only value has the size of the text in the boxes beside it, so the two share a line.
                             Component {
                                 id: valueCell
                                 Item {
@@ -312,7 +291,7 @@ ColumnLayout {
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: parent.width
                                         text: cellHolder.valueText
-                                        color: Theme.textPrimary
+                                        color: Theme.text
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                         elide: Text.ElideRight
@@ -334,7 +313,7 @@ ColumnLayout {
                             text: "↗"
                             width: 24
                             horizontalAlignment: Text.AlignHCenter
-                            color: openMouse.containsMouse ? Theme.primaryAccent : Theme.textMuted
+                            color: openMouse.containsMouse ? Theme.accent : Theme.textMuted
                             font.family: Theme.fontFamilySymbols
                             font.pixelSize: 13
                             UiMouseArea {
@@ -354,7 +333,7 @@ ColumnLayout {
                             text: "✕"
                             width: 24
                             horizontalAlignment: Text.AlignHCenter
-                            color: removeMouse.containsMouse ? Theme.primaryAccent : Theme.textMuted
+                            color: removeMouse.containsMouse ? Theme.accent : Theme.textMuted
                             font.family: Theme.fontFamilySymbols
                             font.pixelSize: 12
                             UiMouseArea {

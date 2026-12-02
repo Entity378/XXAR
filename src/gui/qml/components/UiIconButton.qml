@@ -1,7 +1,6 @@
 import QtQuick 2.15
 import "../app"
 
-// The toolbar's square buttons: an icon, a pressed state for toggles, the accent fill for Play.
 Rectangle {
     id: button
 
@@ -18,9 +17,9 @@ Rectangle {
     width: big ? (compact ? 28 : 32) : (compact ? 26 : 28)
     height: big ? (compact ? 28 : 30) : (compact ? 26 : 28)
     radius: big ? 11 : 9
-    color: primary ? (mouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
-         : checked ? Theme.primaryAccent
-         : mouse.containsMouse && enabled ? "#2f3238" : Theme.raisedColorLight
+    color: primary ? (mouse.containsMouse ? Theme.accentLight : Theme.accent)
+         : checked ? Theme.accent
+         : mouse.containsMouse && enabled ? Theme.editorButtonHover : Theme.editorButton
     opacity: enabled ? 1 : 0.35
 
     UiSvgIcon {
@@ -28,7 +27,7 @@ Rectangle {
         width: button.big ? 18 : 16
         height: width
         name: button.icon
-        color: button.primary || button.checked ? Theme.textOnAccent : mouse.containsMouse && button.enabled ? Theme.accentLight : Theme.textPrimary
+        color: button.primary || button.checked ? Theme.textOnAccent : mouse.containsMouse && button.enabled ? Theme.accentLight : Theme.text
     }
 
     UiMouseArea {

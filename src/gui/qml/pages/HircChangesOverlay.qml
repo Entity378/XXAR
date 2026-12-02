@@ -4,7 +4,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// Current Changes: one row per staged object, like the draft, each with an arrow to where it is made and its own Revert.
 UiDialogFrame {
     id: overlay
 
@@ -35,8 +34,7 @@ UiDialogFrame {
         Layout.fillWidth: true
         Layout.preferredHeight: 30
         radius: 8
-        color: Theme.surfaceDark
-        // As in the Browser, the rows are as wide as the header, and Actions is centred over the arrows and the Revert buttons.
+        color: Theme.window
         RowLayout {
             anchors.fill: parent
             anchors.leftMargin: 12
@@ -63,7 +61,7 @@ UiDialogFrame {
             width: ListView.view.width
             height: changeRow.implicitHeight + 18
             radius: 8
-            color: Theme.surfaceDark
+            color: Theme.window
 
             RowLayout {
                 id: changeRow
@@ -78,18 +76,18 @@ UiDialogFrame {
                     Layout.preferredWidth: 84
                     Layout.preferredHeight: 22
                     radius: 4
-                    color: modelData.cls === "add" ? Theme.primaryAccent : Theme.cardBackground
+                    color: modelData.cls === "add" ? Theme.accent : Theme.card
                     Text {
                         anchors.centerIn: parent
                         text: modelData.kind
-                        color: modelData.cls === "add" ? Theme.textOnAccent : Theme.textPrimary
+                        color: modelData.cls === "add" ? Theme.textOnAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                     }
                 }
                 Column {
                     Layout.preferredWidth: 200
-                    Text { width: parent.width; text: modelData.target; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight }
+                    Text { width: parent.width; text: modelData.target; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight }
                     Text { width: parent.width; text: modelData.sub; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
                 }
                 Column {
@@ -97,14 +95,13 @@ UiDialogFrame {
                     spacing: 2
                     Repeater {
                         model: modelData.lines
-                        // A line that wraps goes on under its text, not under its bullet.
                         Row {
                             width: parent.width
-                            Text { id: lineBullet; text: "• "; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 12 }
+                            Text { id: lineBullet; text: "• "; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
                             Text {
                                 width: parent.width - lineBullet.width
                                 text: modelData
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 12
                                 wrapMode: Text.WordWrap
@@ -118,11 +115,11 @@ UiDialogFrame {
                     Layout.preferredHeight: 26
                     radius: 13
                     opacity: modelData.can_show === true ? 1 : 0
-                    color: showMouse.containsMouse ? Qt.lighter(Theme.cardBackground, 1.1) : Theme.cardBackground
+                    color: showMouse.containsMouse ? Theme.cardHover : Theme.card
                     Text {
                         anchors.centerIn: parent
                         text: "↗"
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamilySymbols
                         font.pixelSize: 13
                     }
@@ -166,15 +163,19 @@ UiDialogFrame {
         UiButton {
             allowDuringWrite: true
             text: qsTranslate("Application", "Close")
-            buttonColor: Theme.cardBackground
-            textColor: Theme.textPrimary
+            buttonColor: Theme.card
+            hoverColor: Theme.cardHover
+            pressedColor: Theme.cardPressed
+            textColor: Theme.text
             onClicked: overlay.close()
         }
         UiButton {
             text: qsTranslate("Application", "Remove from Game")
             visible: hircEditorBackend.changesInGame
-            buttonColor: Theme.cardBackground
-            textColor: Theme.textPrimary
+            buttonColor: Theme.card
+            hoverColor: Theme.cardHover
+            pressedColor: Theme.cardPressed
+            textColor: Theme.text
             onClicked: {
                 overlay.close()
                 hircEditorBackend.removeChangesFromGame()

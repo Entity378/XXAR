@@ -3,7 +3,6 @@ import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import "../app"
 
-// The overlays' chrome: a scrim with the accent wash and a card that pops in, like the Browser's dialogs.
 Popup {
     id: dialog
 
@@ -21,7 +20,7 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     Overlay.modal: Rectangle {
-        color: Qt.rgba(0, 0, 0, 0.62)
+        color: Theme.withAlpha(Theme.shadow, 0.62)
         Rectangle {
             anchors.fill: parent
             gradient: Gradient {
@@ -38,8 +37,8 @@ Popup {
     }
 
     background: Rectangle {
-        color: Theme.surfaceColor
-        border.color: Theme.cardBackground
+        color: Theme.page
+        border.color: Theme.card
         border.width: 1
         radius: 36
     }
@@ -49,7 +48,7 @@ Popup {
         Text {
             Layout.fillWidth: true
             text: dialog.title
-            color: Theme.primaryAccent
+            color: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: 16
         }

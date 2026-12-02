@@ -25,7 +25,7 @@ Menu {
             text: menuItem.text
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeSmall
-            color: menuItem.highlighted ? Theme.textOnAccent : Theme.textPrimary
+            color: menuItem.highlighted ? Theme.textOnAccent : Theme.text
             horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
 
@@ -37,7 +37,7 @@ Menu {
         background: Rectangle {
             implicitWidth: 200
             implicitHeight: 36
-            color: menuItem.highlighted ? Theme.primaryAccent : "transparent"
+            color: menuItem.highlighted ? Theme.accent : Theme.withAlpha(Theme.accent, 0)
             radius: Theme.radiusSmall
 
             Behavior on color {
@@ -55,8 +55,8 @@ Menu {
 
     background: Rectangle {
         implicitWidth: 200
-        color: Theme.surfaceColor
-        border.color: Theme.cardBackground
+        color: Theme.page
+        border.color: Theme.card
         border.width: 1
         radius: Theme.radiusSmall
 
@@ -66,7 +66,7 @@ Menu {
             shadowHorizontalOffset: 0
             shadowVerticalOffset: 4
             shadowBlur: 0.75
-            shadowColor: "#80000000"
+            shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
         }
     }
 
@@ -78,7 +78,7 @@ Menu {
                 item.bottomPadding = Theme.spacingSmall
                 item.contentItem.implicitHeight = 1
                 item.contentItem.implicitWidth = 200
-                item.contentItem.color = Theme.cardBackground
+                item.contentItem.color = Theme.card
             }
         }
     }

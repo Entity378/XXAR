@@ -4,13 +4,11 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// The Properties tab of the open page: the objects it can show as chips, then the picked one's cards.
 Item {
     id: view
 
     readonly property var props: hircEditorBackend.propertiesView
     readonly property bool hasObject: props && props.id !== undefined
-    // Another object, or another chip of the same page, shows its cards from the top.
     readonly property string shownObject: hasObject ? props.selected + ":" + props.id : ""
     onShownObjectChanged: cardsScroll.contentY = 0
 
@@ -43,8 +41,6 @@ Item {
         visible: view.hasObject
         spacing: 8
 
-        // A page that stands for one object only, like a switch, has nothing to pick, and its title already names it.
-        // The objects to pick look like the tabs of a playlist's pane, a second level under the page's tabs.
         UiPillTabs {
             Layout.alignment: Qt.AlignLeft
             visible: view.hasObject && view.props.chips.length > 1
@@ -57,7 +53,7 @@ Item {
             Layout.fillWidth: true
             visible: view.copiesNote() !== ""
             text: view.copiesNote()
-            color: view.hasObject && (view.props.override_pck !== "" || view.props.overridden_count > 0) ? Theme.warningAccent : Theme.textMuted
+            color: view.hasObject && (view.props.override_pck !== "" || view.props.overridden_count > 0) ? Theme.warning : Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 12
             wrapMode: Text.WordWrap

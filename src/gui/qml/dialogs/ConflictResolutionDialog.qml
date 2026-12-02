@@ -56,17 +56,11 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#80000000"
+        color: Theme.withAlpha(Theme.shadow, 0.5)
         opacity: (!closing && visible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: Theme.animationDuration } }
 
-        Image {
-            anchors.fill: parent
-            source: "../assets/" + assetsDir + "/gradient.png"
-            fillMode: Image.Stretch
-            mipmap: true
-            opacity: 0.6
-        }
+        UiBackdropGradient {}
 
         UiOverlayBackdropMouseArea {}
     }
@@ -76,9 +70,9 @@ Item {
         anchors.centerIn: parent
         width: Math.min(700, parent.width - 80)
         height: Math.min(650, parent.height - 80)
-        color: Theme.surfaceColor
+        color: Theme.page
         radius: Theme.radiusMedium
-        border.color: Theme.backgroundColor
+        border.color: Theme.frame
         border.width: 1
         scale: (!closing && visible) ? 1.0 : 0.9
         opacity: (!closing && visible) ? 1.0 : 0.0
@@ -102,14 +96,14 @@ Item {
 
                     Text {
                         text: qsTranslate("Application", "Mod Conflicts Detected")
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         font.family: Theme.fontFamilyTitle
                         font.pixelSize: 22
                     }
 
                     Text {
                         text: (root.conflicts.length !== 1 ? qsTranslate("Application", "%1 conflicts found") : qsTranslate("Application", "%1 conflict found")).replace("%1", root.conflicts.length)
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 15
                     }
@@ -128,9 +122,9 @@ Item {
             Rectangle {
                 width: parent.width
                 height: mainColumn.height - 170
-                color: Theme.surfaceDark
+                color: Theme.window
                 radius: 12
-                border.color: Theme.backgroundColor
+                border.color: Theme.frame
                 border.width: 1
 
                 ListView {
@@ -146,7 +140,7 @@ Item {
                         contentItem: Rectangle {
                             implicitWidth: 6
                             radius: 3
-                            color: parent.pressed ? Theme.primaryAccent : (parent.hovered ? Qt.darker(Theme.primaryAccent, 1.2) : Theme.textSecondary)
+                            color: parent.pressed ? Theme.accent : (parent.hovered ? Theme.accentDark : Theme.textSecondary)
                         }
                     }
 
@@ -154,9 +148,9 @@ Item {
                         id: conflictCard
                         width: conflictsList.width - 16
                         height: cardCol.implicitHeight + 24
-                        color: Theme.surfaceColor
+                        color: Theme.page
                         radius: 12
-                        border.color: Theme.backgroundColor
+                        border.color: Theme.frame
                         border.width: 1
 
                         property int conflictIndex: index
@@ -176,7 +170,7 @@ Item {
                                 Rectangle {
                                     width: 3
                                     height: 32
-                                    color: Theme.primaryAccent
+                                    color: Theme.accent
                                     radius: 2
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
@@ -187,7 +181,7 @@ Item {
 
                                     Text {
                                         text: modelData.sound_name || qsTranslate("Application", "File ID: ") + modelData.file_id
-                                        color: Theme.textPrimary
+                                        color: Theme.text
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 15
                                         font.bold: true
@@ -207,9 +201,9 @@ Item {
                             Rectangle {
                                 width: parent.width
                                 height: 40
-                                color: Qt.rgba(Theme.secondaryAccent.r, Theme.secondaryAccent.g, Theme.secondaryAccent.b, 0.1)
+                                color: Theme.withAlpha(Theme.accentDark, 0.1)
                                 radius: 8
-                                border.color: Theme.secondaryAccent
+                                border.color: Theme.accentDark
                                 border.width: 1
 
                                 Row {
@@ -220,14 +214,14 @@ Item {
 
                                     Text {
                                         text: "●"
-                                        color: Theme.secondaryAccent
+                                        color: Theme.accentDark
                                         font.pixelSize: 14
                                         anchors.verticalCenter: parent.verticalCenter
                                     }
 
                                     Text {
                                         text: modelData.winner_mod
-                                        color: Theme.textPrimary
+                                        color: Theme.text
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 14
                                         font.bold: true
@@ -245,9 +239,9 @@ Item {
                                 Rectangle {
                                     width: cardCol.width
                                     height: 38
-                                    color: altMouse.containsMouse ? Qt.rgba(Theme.primaryAccent.r, Theme.primaryAccent.g, Theme.primaryAccent.b, 0.08) : "transparent"
+                                    color: altMouse.containsMouse ? Theme.withAlpha(Theme.accent, 0.08) : Theme.withAlpha(Theme.accent, 0)
                                     radius: 8
-                                    border.color: altMouse.containsMouse ? Theme.primaryAccent : Theme.textSecondary
+                                    border.color: altMouse.containsMouse ? Theme.accent : Theme.textSecondary
                                     border.width: 1
 
                                     Behavior on color { ColorAnimation { duration: 150 } }
@@ -261,7 +255,7 @@ Item {
 
                                         Text {
                                             text: "○"
-                                            color: altMouse.containsMouse ? Theme.primaryAccent : Theme.textSecondary
+                                            color: altMouse.containsMouse ? Theme.accent : Theme.textSecondary
                                             font.pixelSize: 14
                                             anchors.verticalCenter: parent.verticalCenter
                                             Behavior on color { ColorAnimation { duration: 150 } }
@@ -269,7 +263,7 @@ Item {
 
                                         Text {
                                             text: modelData
-                                            color: altMouse.containsMouse ? Theme.textPrimary : Theme.textSecondary
+                                            color: altMouse.containsMouse ? Theme.text : Theme.textSecondary
                                             font.family: Theme.fontFamily
                                             font.pixelSize: 14
                                             anchors.verticalCenter: parent.verticalCenter
@@ -304,7 +298,7 @@ Item {
                     height: Theme.buttonHeightLarge
                     color: "transparent"
                     radius: Theme.radiusMedium
-                    border.color: Theme.primaryAccent
+                    border.color: Theme.accent
                     border.width: 1
                     scale: randomMouse.pressed ? 0.97 : (randomMouse.containsMouse ? 1.03 : 1.0)
                     Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -312,7 +306,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: qsTranslate("Application", "Randomize")
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeNormal
                         font.bold: true
@@ -338,7 +332,7 @@ Item {
                     Rectangle {
                         width: 160
                         height: Theme.buttonHeightLarge
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         radius: Theme.radiusMedium
                         scale: applyMouse.pressed ? 0.97 : (applyMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -385,7 +379,7 @@ Item {
                     Rectangle {
                         width: 120
                         height: Theme.buttonHeightLarge
-                        color: Theme.disabledAccent
+                        color: Theme.accentDisabled
                         radius: Theme.radiusMedium
                         scale: cancelMouse.pressed ? 0.97 : (cancelMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
@@ -393,7 +387,7 @@ Item {
                         Text {
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Cancel")
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }

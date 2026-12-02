@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import QApplication
 
 import src.games.app_config as app_config
 from src.games.app_config import APP_NAME
+from src.gui import themes
 from src.gui.bridges.update_manager_bridge import _get_real_exe_path, _is_managed_install, _prune_stale_update_artifacts
 from src.settings.config_manager import get_updates_dir
 from src.system.logger import get_logger
@@ -235,7 +236,7 @@ class UpdateConnector:
                     Qt.ConnectionType.QueuedConnection,
                     Q_ARG("QVariant", QCoreApplication.translate("Application", "Update Successful!")),
                     Q_ARG("QVariant", QCoreApplication.translate("Application", "XXAR has been updated to version %1.").replace("%1", new_version)),
-                    Q_ARG("QVariant", f"../assets/{app_config.ASSETS_DIR}/VivianHappy.png"),
+                    Q_ARG("QVariant", themes.asset_path("VivianHappy.png")),
                 )
         except Exception as e:
             logger.error(f"[{APP_NAME}]Error checking update success flag: {e}")

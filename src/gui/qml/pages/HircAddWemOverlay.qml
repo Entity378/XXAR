@@ -3,8 +3,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// Add WEM: an audio file, an id of your choice (a free one is proposed) and the music pck it goes into.
-// New music takes the same three for a new piece that a switch plays, with no clip to point at it.
 UiDialogFrame {
     id: overlay
 
@@ -57,7 +55,6 @@ UiDialogFrame {
         Layout.fillWidth: true
         spacing: 4
         Text { text: qsTranslate("Application", "Audio file"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-        // The file box and its Browse are built as the Export dialog's, Browse as tall as the box.
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
@@ -66,16 +63,16 @@ UiDialogFrame {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 34
                 radius: 10
-                color: Theme.surfaceDark
+                color: Theme.window
                 border.width: 1
-                border.color: Theme.lineColorLight
+                border.color: Theme.editorBorder
                 Text {
                     anchors.fill: parent
                     anchors.leftMargin: 9
                     anchors.rightMargin: 9
                     verticalAlignment: Text.AlignVCenter
                     text: overlay.filePath !== "" ? overlay.filePath.split(/[\\/]/).pop() : qsTranslate("Application", "No file chosen · wav, mp3, ogg or wem")
-                    color: overlay.filePath !== "" ? Theme.textPrimary : Theme.textFaint
+                    color: overlay.filePath !== "" ? Theme.text : Theme.textFaint
                     font.family: Theme.fontFamily
                     font.pixelSize: 13
                     elide: Text.ElideMiddle
@@ -85,8 +82,10 @@ UiDialogFrame {
                 Layout.preferredHeight: fileBox.height
                 allowDuringWrite: true
                 text: qsTranslate("Application", "Browse…")
-                buttonColor: Theme.cardBackground
-                textColor: Theme.textPrimary
+                buttonColor: Theme.card
+                hoverColor: Theme.cardHover
+                pressedColor: Theme.cardPressed
+                textColor: Theme.text
                 onClicked: {
                     var path = hircEditorBackend.browseAudioFile()
                     if (path !== "")
@@ -106,7 +105,7 @@ UiDialogFrame {
             boxHeight: 34
             fontSize: 13
             numeric: true
-            color: Theme.surfaceDark
+            color: Theme.window
             radius: 10
             // The field keeps the id once it is committed, since the box shows its value again after every edit.
             onCommitted: function(typed) {
@@ -120,7 +119,7 @@ UiDialogFrame {
         }
         Text {
             text: overlay.idState.note
-            color: overlay.idState.block ? Theme.warningAccent : Theme.textMuted
+            color: overlay.idState.block ? Theme.warning : Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 11
         }
@@ -140,7 +139,7 @@ UiDialogFrame {
             Layout.fillWidth: true
             boxHeight: 34
             fontSize: 13
-            boxColor: Theme.surfaceDark
+            boxColor: Theme.window
             options: hircEditorBackend.musicPcks.map(function(pck) { return { text: pck.name, value: pck.name } })
             onPicked: function(value) { pckSelect.value = value }
         }
@@ -162,8 +161,10 @@ UiDialogFrame {
         UiButton {
             allowDuringWrite: true
             text: qsTranslate("Application", "Cancel")
-            buttonColor: Theme.cardBackground
-            textColor: Theme.textPrimary
+            buttonColor: Theme.card
+            hoverColor: Theme.cardHover
+            pressedColor: Theme.cardPressed
+            textColor: Theme.text
             onClicked: overlay.close()
         }
         UiButton {

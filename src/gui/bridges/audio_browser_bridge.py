@@ -45,7 +45,7 @@ from src.games.game_registry import (
     get_game,
     normalize_game_mode,
 )
-from src.gui import alert_dialogs
+from src.gui import alert_dialogs, themes
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, refuse_if_writing
 from src.gui.bridges.update_manager_bridge import _urlopen
 from src.gui.native_dialogs import NativeDialogs
@@ -1767,7 +1767,6 @@ class AudioBrowserBridge(QObject):
         self.statusUpdate.emit(QCoreApplication.translate("Application", "Ready"))
 
     def _original_wem_bytes(self, meta):
-        # The game's own WEM a Browser item stands for: a streamed one from its pck, a bank's from the streamed copy when there is one.
         if meta["type"] == "wem":
             indexer = PCKIndexer(self._pristine_read_path(meta["pck_path"]))
             indexer.build_index()
@@ -1782,7 +1781,6 @@ class AudioBrowserBridge(QObject):
         return bnk_indexer.extract_wem(meta["wem_id"])
 
     def _replaced_format(self, meta):
-        # The format tag and the channels of the WEM a replacement takes the place of, or two Nones, which keep the app's own Vorbis stereo.
         try:
             return wem_format_tag_and_channels(self._original_wem_bytes(meta)) or (None, None)
         except Exception as e:
@@ -1948,7 +1946,6 @@ class AudioBrowserBridge(QObject):
         self.changesCountUpdated.emit(count)
 
     def _emit_changes_in_game(self):
-        # What the Browser has in the game changes only with its own writes and with the game.
         self.changesInGameUpdated.emit(has_changes(load_applied_changes(self._active_db_game_id)[BROWSER]))
 
     @pyqtSlot()
@@ -2028,13 +2025,11 @@ class AudioBrowserBridge(QObject):
         self.statusUpdate.emit(QCoreApplication.translate("Application", "Showing %1 replacement(s)").replace("%1", str(len(changes))))
 
     def _audio_roots(self):
-        # The StreamingAssets and Persistent audio roots of the Browser's game.
         game = self._active_game()
         streaming_root = Path(self._audio_root) if self._audio_root else Path(self.game_root_dir).joinpath(*game.game_audio_subpath)
         return streaming_root, Path(self.game_root_dir).joinpath(*game.persistent_audio_subpath)
 
     def _put_browser_changes_in_game(self, game_id, replacements, streaming_root, persistent_root):
-        # The Browser's part of the game becomes these replacements, and the game audio is rebuilt with every page's changes.
         summary = apply_page_changes(game_id, BROWSER, page_changes(replacements=replacements), streaming_root, persistent_root,
                                      lambda message, current, total: self.statusUpdate.emit(message))
         for pck_name in summary["skipped_missing_original"]:
@@ -2098,7 +2093,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def removeChangesFromGame(self):
-        # Take the Browser's changes out of the game and keep them staged, for a game with only the other pages' changes.
         if not self.game_root_dir or self._refuse_if_writing():
             return
         game_id = self._active_game().id
@@ -2353,7 +2347,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def resetAllChanges(self):
-        # Drop every staged change and take the Browser's changes out of the game; the other pages' changes stay.
         if self._refuse_if_writing():
             return
         mod_manager = self.mod_manager
@@ -3053,7 +3046,7 @@ class AudioBrowserBridge(QObject):
                             "or export as a new mod package.")
                             .replace("%1", mod_name).replace("%2", mod_author)
                             .replace("%3", mod_version).replace("%4", str(replacement_count)),
-                            f"../assets/{app_config.ASSETS_DIR}/YanagiSmug.png"
+                            themes.asset_path("YanagiSmug.png")
                         )
 
                     except Exception:

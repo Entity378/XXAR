@@ -11,7 +11,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#1A1A1A"
+        color: Theme.field
         visible: root.isVideoMedia
 
         Text {

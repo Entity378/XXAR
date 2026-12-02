@@ -3,14 +3,12 @@ import "../app"
 import "../components"
 import HircTimeline 1.0
 
-// The lane of one track: the painted clips under their bars and handles, a drag in empty space selects a range.
 Item {
     id: lane
 
     property var timelineView: null
     property var track: ({})
     property bool muted: false
-    // The subtrack row that plays, lit while the others stay dim: -1 lights every row, -2 none.
     property int audibleSub: -1
     property int dragIndex: -1
     property var dragClip: null
@@ -50,7 +48,6 @@ Item {
         if (dragIndex < 0)
             return
         var free = (mouse.modifiers & Qt.AltModifier) !== 0
-        var segment = timelineView.segment
         var start = dragStartClip
         var clip = Object.assign({}, start)
         var x = item.mapToItem(lane, mouse.x, mouse.y).x
@@ -110,13 +107,12 @@ Item {
         pixelsPerSecond: lane.timelineView ? lane.timelineView.pps : 6
         subCount: lane.subCount
         audibleSub: lane.audibleSub
-        accent: Theme.primaryAccent
+        colors: uiTheme.colors
         muted: lane.muted
         revision: hircEditorBackend.waveRevision
     }
 
     UiMouseArea {
-        id: selectArea
         anchors.fill: parent
         allowDuringWrite: true
         dimParentWhileLocked: false
@@ -170,13 +166,12 @@ Item {
                 color: "transparent"
                 radius: 6
                 border.width: modelData.selected ? 2 : modelData.replaced ? 1 : 0
-                border.color: modelData.selected ? Theme.accentLight : Theme.primaryAccent
+                border.color: modelData.selected ? Theme.accentLight : Theme.accent
                 z: 3
             }
 
             Rectangle {
                 id: bar
-                // A bar too low for its text shows none, rather than a slice of it.
                 readonly property bool roomForText: height >= 14
                 x: overlay.audibleLeft
                 width: Math.max(4, overlay.audibleRight - overlay.audibleLeft)
@@ -186,7 +181,6 @@ Item {
                 clip: true
                 topLeftRadius: overlay.audibleLeft < 1 ? 6 : 0
                 topRightRadius: overlay.width - overlay.audibleRight < 1 ? 6 : 0
-                // The name takes what the length on the right leaves and ends in an ellipsis, so the two never overlap.
                 Row {
                     id: clipName
                     visible: bar.roomForText
@@ -234,7 +228,6 @@ Item {
             FadeHandle { x: lane.timelineView.msToX(overlay.clip.begin_trim + overlay.clip.fade_in) - 5; opacity: overlay.fade; kind: "fade-in"; clipIndex: index }
             FadeHandle { x: lane.timelineView.msToX(overlay.clip.src_dur + overlay.clip.end_trim - overlay.clip.fade_out) - 5; opacity: overlay.fade; kind: "fade-out"; clipIndex: index }
 
-            // The label needs the room under the bar, so a row too low for both leaves it out.
             Rectangle {
                 visible: lane.subCount > 1 && overlay.height >= bar.height + 18
                 anchors.right: parent.right
@@ -244,7 +237,7 @@ Item {
                 width: subText.implicitWidth + 8
                 height: 13
                 radius: 3
-                color: Theme.surfaceDark
+                color: Theme.window
                 z: 2
                 Text {
                     id: subText
@@ -265,7 +258,7 @@ Item {
         y: 18
         width: 9
         height: Math.max(0, parent.height - 18)
-        color: trimMouse.containsMouse || trimMouse.pressed ? Qt.rgba(1, 1, 1, 0.1) : "transparent"
+        color: trimMouse.containsMouse || trimMouse.pressed ? Theme.withAlpha(Theme.text, 0.1) : "transparent"
         z: 4
         Rectangle {
             visible: trimMouse.containsMouse || trimMouse.pressed
@@ -295,7 +288,7 @@ Item {
         width: 10
         height: 10
         radius: 2
-        color: fadeMouse.containsMouse || fadeMouse.pressed ? Theme.accentLight : "#ffffff"
+        color: fadeMouse.containsMouse || fadeMouse.pressed ? Theme.accentLight : Theme.marker
         border.width: 2
         border.color: Theme.accentDark
         z: 5

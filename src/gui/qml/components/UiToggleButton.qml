@@ -1,13 +1,12 @@
 import QtQuick 2.15
 import "../app"
 
-// The small pill toggles of the timeline (tog): Mute, Solo, Replace, the time format and the clip picker.
 Rectangle {
     id: toggle
 
     property string text: ""
     property bool checked: false
-    property color checkedColor: Theme.primaryAccent
+    property color checkedColor: Theme.accent
     property color checkedTextColor: Theme.textOnAccent
     property int fontSize: 11
     property int boxHeight: 22
@@ -20,13 +19,13 @@ Rectangle {
     implicitWidth: label.implicitWidth + sidePadding * 2
     implicitHeight: boxHeight
     radius: boxHeight / 2
-    color: checked ? checkedColor : mouse.containsMouse ? "#30333a" : Theme.raisedColorLight
+    color: checked ? checkedColor : mouse.containsMouse ? Theme.editorButtonHover : Theme.editorButton
 
     Text {
         id: label
         anchors.centerIn: parent
         text: toggle.text
-        color: toggle.checked ? toggle.checkedTextColor : Theme.textPrimary
+        color: toggle.checked ? toggle.checkedTextColor : Theme.text
         font.family: toggle.symbol ? Theme.fontFamilySymbols : Theme.fontFamily
         font.pixelSize: toggle.fontSize
     }

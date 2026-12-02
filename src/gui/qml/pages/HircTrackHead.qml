@@ -4,7 +4,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// The head of a track: its name and type, then the lines that fit its height (source, buttons, subtrack, volume).
 Rectangle {
     id: head
 
@@ -14,11 +13,9 @@ Rectangle {
     property bool soloed: false
     property int subtrackChoice: 0
     readonly property bool hasSubtracks: (track.nsub || 1) > 1
-    // The subtrack picker is a line of its own, so a track with subtracks needs that much more height at every size.
     readonly property real pickerHeight: hasSubtracks ? picker.implicitHeight + 4 : 0
     readonly property string sizeLevel: height >= 102 + pickerHeight ? "full" : height >= 82 + pickerHeight ? "medium" : height >= 60 + pickerHeight ? "compact" : "tiny"
     readonly property bool pickerShown: picker.visible
-    // Each subtrack button takes one share of the row and Game two, so up to six subtracks fit.
     readonly property real subtrackUnit: hasSubtracks ? (width - 20 - 4 * track.nsub) / (track.nsub + 2) : 0
     signal subtrackPicked(int choice)
     signal muteToggled()
@@ -28,7 +25,7 @@ Rectangle {
     signal volumeMoved(real value)
     signal volumeCommitted(real value)
 
-    color: Theme.surfaceDark
+    color: Theme.window
     clip: true
 
     ColumnLayout {
@@ -44,11 +41,10 @@ Rectangle {
             Layout.alignment: head.sizeLevel === "tiny" ? Qt.AlignVCenter : Qt.AlignTop
             spacing: 6
             Text {
-                id: nameText
                 Layout.fillWidth: true
-                text: qsTranslate("Application", "Track %1").arg(String(head.track.id)) + (head.track.type ? "  <font color='#ffd166' size='1'>" + head.track.type_name + (head.hasSubtracks ? " ×" + head.track.nsub : "") + "</font>" : "")
+                text: qsTranslate("Application", "Track %1").arg(String(head.track.id)) + (head.track.type ? "  <font color='" + Theme.warning + "' size='1'>" + head.track.type_name + (head.hasSubtracks ? " ×" + head.track.nsub : "") + "</font>" : "")
                 textFormat: Text.StyledText
-                color: Theme.textPrimary
+                color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 13
                 elide: Text.ElideRight
@@ -58,11 +54,11 @@ Rectangle {
                 Layout.preferredWidth: 22
                 Layout.preferredHeight: 22
                 radius: 8
-                color: moreMouse.containsMouse ? Theme.raisedColorLight : "transparent"
+                color: moreMouse.containsMouse ? Theme.editorButton : "transparent"
                 Text {
                     anchors.centerIn: parent
                     text: "⋯"
-                    color: moreMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                    color: moreMouse.containsMouse ? Theme.text : Theme.textMuted
                     font.family: Theme.fontFamilySymbols
                     font.pixelSize: 15
                 }
@@ -89,7 +85,6 @@ Rectangle {
             UiTipArea { text: sourceText.truncated ? sourceText.text : "" }
         }
 
-        // As in Audacity's track panel, each row of buttons shares out the whole width of the head.
         RowLayout {
             visible: head.sizeLevel !== "tiny"
             Layout.fillWidth: true
@@ -97,7 +92,7 @@ Rectangle {
             PanelButton {
                 text: qsTranslate("Application", "Mute")
                 checked: head.muted
-                checkedColor: Theme.warningAccent
+                checkedColor: Theme.warning
                 checkedTextColor: Theme.textOnAccent
                 onClicked: head.muteToggled()
             }
@@ -114,7 +109,6 @@ Rectangle {
             }
         }
 
-        // The subtrack the player plays on every pass, or Game for a pick at every pass as the game makes it.
         RowLayout {
             id: picker
             visible: head.hasSubtracks && head.sizeLevel !== "tiny"
@@ -172,12 +166,12 @@ Rectangle {
                     width: volume.availableWidth
                     height: 4
                     radius: 2
-                    color: Theme.lineColorLight
+                    color: Theme.editorBorder
                     Rectangle {
                         width: volume.visualPosition * parent.width
                         height: parent.height
                         radius: 2
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                     }
                 }
                 handle: Rectangle {
@@ -186,16 +180,15 @@ Rectangle {
                     width: 12
                     height: 12
                     radius: 6
-                    color: volume.pressed ? Theme.accentLight : Theme.primaryAccent
+                    color: volume.pressed ? Theme.accentLight : Theme.accent
                 }
             }
             Text {
                 Layout.preferredWidth: 52
                 horizontalAlignment: Text.AlignRight
-                // A track the game gives no Volume says so, as its Properties do, until the slider moves.
                 text: !volume.pressed && (head.track.vol === null || head.track.vol === undefined) ? qsTranslate("Application", "none")
                       : (volume.value > 0 ? "+" : "") + Number(volume.value).toFixed(1) + " dB"
-                color: Theme.textPrimary
+                color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
             }

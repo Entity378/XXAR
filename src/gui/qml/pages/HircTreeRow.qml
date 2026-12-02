@@ -3,7 +3,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// One item of the playlist tree: a group with its play type or a segment, its loop count, its chance inside a random group.
 Rectangle {
     id: row
 
@@ -12,7 +11,6 @@ Rectangle {
     property string dropSide: ""
     property bool playing: false
     property real wasWidth: 0
-    // On a narrow page the controls take a line of their own under the name, so none of them runs past the row.
     property bool stacked: false
     signal picked()
     signal menuRequested(Item anchor)
@@ -22,9 +20,9 @@ Rectangle {
 
     implicitHeight: content.implicitHeight + 10
     radius: 10
-    color: dropSide === "into" ? Theme.accentWash : rowHover.hovered ? "#202226" : Theme.raisedColor
+    color: dropSide === "into" ? Theme.accentWash : rowHover.hovered ? Theme.editorRowHover : Theme.editorPanel
     border.width: dropSide === "into" ? 2 : item.selected ? 1 : 0
-    border.color: Theme.primaryAccent
+    border.color: Theme.accent
 
     HoverHandler { id: rowHover }
 
@@ -34,7 +32,7 @@ Rectangle {
         anchors.right: parent.right
         y: row.dropSide === "before" ? 0 : parent.height - 2
         height: 2
-        color: Theme.primaryAccent
+        color: Theme.accent
     }
 
     ColumnLayout {
@@ -58,7 +56,7 @@ Rectangle {
                     anchors.centerIn: parent
                     visible: !row.item.is_root
                     text: "⠿"
-                    color: gripMouse.containsMouse || gripMouse.pressed ? Theme.textPrimary : Theme.textFaint
+                    color: gripMouse.containsMouse || gripMouse.pressed ? Theme.text : Theme.textFaint
                     font.family: Theme.fontFamilySymbols
                     font.pixelSize: 12
                 }
@@ -78,7 +76,6 @@ Rectangle {
 
             Item {
                 Layout.fillWidth: true
-                // A group's label is short, so it keeps only the width it needs and leaves the rest to the play type.
                 Layout.minimumWidth: (row.item.kind === "g" ? Math.min(104, groupText.implicitWidth + 12 + nameLabel.implicitWidth + 2 * labelRow.spacing) : 104) + row.item.depth * 16
                 Layout.preferredHeight: 22
                 clip: true
@@ -97,12 +94,12 @@ Rectangle {
                         radius: 5
                         color: "transparent"
                         border.width: 1
-                        border.color: Theme.primaryAccent
+                        border.color: Theme.accent
                         Text {
                             id: groupText
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "GROUP")
-                            color: Theme.primaryAccent
+                            color: Theme.accent
                             font.family: Theme.fontFamily
                             font.pixelSize: 10
                             font.letterSpacing: 0.6
@@ -120,12 +117,11 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.maximumWidth: implicitWidth
                         text: row.item.label || ""
-                        color: row.item.missing ? Theme.warningAccent : row.playing ? Theme.accentLight : Theme.textPrimary
+                        color: row.item.missing ? Theme.warning : row.playing ? Theme.textAccent : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
                         elide: Text.ElideRight
                     }
-                    // The segment's id gives way to the name on a short row, and moves to the tooltip.
                     Text {
                         id: segLabel
                         readonly property bool wanted: row.item.kind === "s" && (row.item.seg_text || "") !== ""
@@ -156,9 +152,8 @@ Rectangle {
                 Layout.maximumWidth: 146
                 Layout.preferredWidth: 146
                 boxHeight: 26
-                boxColor: Theme.cardBackground
-                // On the grey of the loop buttons beside it the arrow is as light as their signs.
-                arrowColor: Theme.textPrimary
+                boxColor: Theme.card
+                arrowColor: Theme.text
                 options: row.rsOptions
                 value: row.item.rs
                 onPicked: function(value) { hircEditorBackend.setPlayType(row.item.id, Number(value)) }
@@ -192,7 +187,7 @@ Rectangle {
                     boxHeight: 24
                     centered: true
                     numeric: true
-                    color: Theme.cardBackground
+                    color: Theme.card
                     value: String(row.item.avoid)
                     onCommitted: function(text) { hircEditorBackend.setAvoid(row.item.id, text) }
                 }
@@ -207,7 +202,6 @@ Rectangle {
         }
     }
 
-    // The chance, the loop count, the game's loop count before the edit and the item menu.
     component ItemControls: RowLayout {
         spacing: 8
 
@@ -222,7 +216,7 @@ Rectangle {
                 value: String(row.item.chance)
                 enabled: row.item.chance_enabled === true
                 opacity: enabled ? 1 : 0.5
-                color: Theme.cardBackground
+                color: Theme.card
                 onCommitted: function(text) { hircEditorBackend.setChance(row.item.id, text) }
             }
             Text {
@@ -244,7 +238,7 @@ Rectangle {
             visible: row.wasWidth > 0 || (row.item.was || "") !== ""
             Layout.preferredWidth: row.wasWidth > 0 ? row.wasWidth : implicitWidth
             text: row.item.was || ""
-            color: Theme.primaryAccent
+            color: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: 10
         }
@@ -254,11 +248,11 @@ Rectangle {
             Layout.preferredWidth: 26
             Layout.preferredHeight: 26
             radius: 8
-            color: moreMouse.containsMouse ? Theme.raisedColorLight : "transparent"
+            color: moreMouse.containsMouse ? Theme.editorButton : "transparent"
             Text {
                 anchors.centerIn: parent
                 text: "⋯"
-                color: moreMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                color: moreMouse.containsMouse ? Theme.text : Theme.textMuted
                 font.family: Theme.fontFamilySymbols
                 font.pixelSize: 15
             }

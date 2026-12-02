@@ -1,12 +1,11 @@
 import QtQuick 2.15
 import QtQuick.Shapes 1.15
 
-// The page's icons drawn as shapes: up to two paths, each filled or stroked.
 Item {
     id: icon
 
     property string name: ""
-    property color color: "white"
+    property color color: Theme.text
     readonly property var spec: icons[name] || { box: 16, paths: [] }
     readonly property var icons: ({
         "play": { box: 16, paths: [{ d: "M4 2.5v11l9-5.5z", fill: true }] },

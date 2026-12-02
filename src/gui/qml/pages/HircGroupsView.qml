@@ -4,7 +4,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// The playlist's sequence groups next to its transition rules and timing checks, both at full height.
 RowLayout {
     id: view
 
@@ -20,23 +19,15 @@ RowLayout {
     property string dropPosition: ""
     // The first line of a timing check is as tall as its Show button, so the icon, the title and the button share one centre.
     readonly property real checkLineHeight: 26
-    // Every row keeps room for the longest "was" note of the tree, so the loop steppers and the menus stay in columns.
     readonly property real wasWidth: (playlist.tree_rows || []).reduce(function(widest, row) { return Math.max(widest, row.was ? Math.ceil(wasMetrics.advanceWidth(row.was)) : 0) }, 0)
     signal showCheck(var segmentId, real ms)
     signal openMenu(Item anchor, var entries, var handler)
 
-    // Another playlist shows its tree and its pane from the top, and the two tabs of the pane do not share a place.
     onPlaylistIdChanged: {
         treeScroll.contentY = 0
         paneScroll.contentY = 0
     }
     onPaneChanged: paneScroll.contentY = 0
-
-    // A wide tree keeps a row of a random group with its "was" note on one line; a narrow one gives its rows two lines.
-    function treeWidth() {
-        var width = viewportWidth
-        return narrow ? Math.max(320, Math.min(380, width * 0.32)) : Math.max(440, Math.min(560, width * 0.35))
-    }
 
     FontMetrics {
         id: wasMetrics
@@ -88,7 +79,6 @@ RowLayout {
                 if (rowItem.id === dragItemId || insideDragged(i))
                     return
                 var fraction = (sceneY - top) / row.height
-                // The middle of a group's row drops the item inside the group, and the root group takes it only that way.
                 if (rowItem.kind === "g" && (rowItem.is_root || (fraction > 0.25 && fraction < 0.75)))
                     dropPosition = "into"
                 else
@@ -102,10 +92,13 @@ RowLayout {
     spacing: 10
 
     Rectangle {
-        Layout.preferredWidth: view.treeWidth()
+        Layout.preferredWidth: {
+            var width = view.viewportWidth
+            return view.narrow ? Math.max(320, Math.min(380, width * 0.32)) : Math.max(440, Math.min(560, width * 0.35))
+        }
         Layout.fillHeight: true
         radius: 20
-        color: Theme.surfaceDark
+        color: Theme.window
 
         ColumnLayout {
             anchors.fill: parent
@@ -114,7 +107,6 @@ RowLayout {
             anchors.rightMargin: 12
             spacing: 6
 
-            // As tall as the tabs of the panel beside it, so the tree and the first card start at the same height.
             RowLayout {
                 Layout.fillWidth: true
                 Layout.preferredHeight: paneTabs.height
@@ -212,7 +204,7 @@ RowLayout {
         Layout.fillWidth: true
         Layout.fillHeight: true
         radius: 20
-        color: Theme.surfaceDark
+        color: Theme.window
 
         ColumnLayout {
             anchors.fill: parent
@@ -271,7 +263,7 @@ RowLayout {
                             Layout.fillWidth: true
                             implicitHeight: checkRow.implicitHeight + 16
                             radius: 10
-                            color: Theme.raisedColor
+                            color: Theme.editorPanel
 
                             RowLayout {
                                 id: checkRow
@@ -289,11 +281,11 @@ RowLayout {
                                     Layout.preferredWidth: 20
                                     Layout.preferredHeight: 20
                                     radius: 6
-                                    color: modelData.sev === "warn" ? Qt.rgba(1, 0.82, 0.4, 0.16) : Theme.accentWash
+                                    color: modelData.sev === "warn" ? Theme.withAlpha(Theme.warning, 0.16) : Theme.accentWash
                                     Text {
                                         anchors.centerIn: parent
                                         text: modelData.sev === "warn" ? "!" : "i"
-                                        color: modelData.sev === "warn" ? Theme.warningAccent : Theme.primaryAccent
+                                        color: modelData.sev === "warn" ? Theme.warning : Theme.accent
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 11
                                     }
@@ -305,7 +297,7 @@ RowLayout {
                                         Layout.fillWidth: true
                                         topPadding: (view.checkLineHeight - checkTitleMetrics.height) / 2
                                         text: modelData.title
-                                        color: Theme.textPrimary
+                                        color: Theme.text
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                         wrapMode: Text.WordWrap

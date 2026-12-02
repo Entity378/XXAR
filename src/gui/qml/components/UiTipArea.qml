@@ -2,13 +2,11 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import "../app"
 
-// Hover help: a short popup on the item it fills, shown after the pointer rests on it.
 // Over a MouseArea or a control it follows their hover, because a hover handler of its own would take the hover away from them.
 Item {
     id: area
 
     property string text: ""
-    // Each shortcut is a list of keys pressed together, drawn as key caps under the text.
     property var shortcuts: []
     property var hoverSource: null
     readonly property bool pointerInside: hoverSource === null ? hover.hovered
@@ -22,7 +20,6 @@ Item {
     }
 
     ToolTip {
-        id: tip
         visible: area.pointerInside && area.text !== ""
         delay: 450
         timeout: 20000
@@ -30,8 +27,8 @@ Item {
         y: area.height + 8
         x: 0
         background: Rectangle {
-            color: "#2a2c31"
-            border.color: Theme.lineColorLight
+            color: Theme.tooltip
+            border.color: Theme.editorBorder
             border.width: 1
             radius: 10
         }
@@ -44,7 +41,7 @@ Item {
 
             Text {
                 text: area.text
-                color: Theme.textPrimary
+                color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 12
                 lineHeight: 1.2
@@ -88,15 +85,15 @@ Item {
                                         width: keyText.implicitWidth + 12
                                         height: 19
                                         radius: 5
-                                        color: Theme.raisedColor
-                                        border.color: Theme.lineColorLight
+                                        color: Theme.editorPanel
+                                        border.color: Theme.editorBorder
                                         border.width: 1
                                         anchors.verticalCenter: parent.verticalCenter
                                         Text {
                                             id: keyText
                                             anchors.centerIn: parent
                                             text: modelData
-                                            color: Theme.textPrimary
+                                            color: Theme.text
                                             font.family: Theme.fontFamilySymbols
                                             font.pixelSize: 11
                                         }

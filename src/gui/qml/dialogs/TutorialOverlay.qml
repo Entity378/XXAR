@@ -112,7 +112,7 @@ Item {
         chatListModel.clear()
         visible = true
         showingIntro = true
-        var sndUrl = Qt.resolvedUrl("../assets/" + assetsDir + "/Knock-Knock-audio.wav").toString()
+        var sndUrl = Qt.resolvedUrl(Theme.asset("Knock-Knock-audio.wav")).toString()
         console.log("[Tutorial] playSound:", sndUrl, "backend:", modManagerBackend)
         if (modManagerBackend) modManagerBackend.playSound(sndUrl)
         knockLoopTimer.restart()
@@ -227,7 +227,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         height: hasSpotlight ? spotY : parent.height
-        color: "#CC000000"
+        color: Theme.withAlpha(Theme.shadow, 0.8)
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
         MouseArea { anchors.fill: parent; onClicked: {} }
@@ -239,7 +239,7 @@ Item {
         anchors.top: topDark.bottom
         width: hasSpotlight ? spotX : 0
         height: hasSpotlight ? spotH : 0
-        color: "#CC000000"
+        color: Theme.withAlpha(Theme.shadow, 0.8)
         Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
@@ -252,7 +252,7 @@ Item {
         anchors.top: topDark.bottom
         width: hasSpotlight ? (parent.width - spotX - spotW) : 0
         height: hasSpotlight ? spotH : 0
-        color: "#CC000000"
+        color: Theme.withAlpha(Theme.shadow, 0.8)
         Behavior on width { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
@@ -265,7 +265,7 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: hasSpotlight ? (parent.height - spotY - spotH) : 0
-        color: "#CC000000"
+        color: Theme.withAlpha(Theme.shadow, 0.8)
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
         MouseArea { anchors.fill: parent; onClicked: {} }
@@ -277,7 +277,7 @@ Item {
         width: spotW
         height: spotH
         color: "transparent"
-        border.color: Theme.primaryAccent
+        border.color: Theme.accent
         border.width: 2
         radius: 8
         visible: hasSpotlight
@@ -306,14 +306,13 @@ Item {
         interval: 2345
         repeat: true
         running: showingIntro
-        onTriggered: if (modManagerBackend) modManagerBackend.playSound(Qt.resolvedUrl("../assets/" + assetsDir + "/Knock-Knock-audio.wav").toString())
+        onTriggered: if (modManagerBackend) modManagerBackend.playSound(Qt.resolvedUrl(Theme.asset("Knock-Knock-audio.wav")).toString())
     }
 
-    // Intro screen, shown before tutorial starts
     Rectangle {
         id: introOverlay
         anchors.fill: parent
-        color: "#CC000000"
+        color: Theme.withAlpha(Theme.shadow, 0.8)
         visible: showingIntro
         z: 100
 
@@ -336,7 +335,7 @@ Item {
                     anchors.verticalCenterOffset: bobOffset
                     width: 120
                     height: 120
-                    source: "../assets/" + assetsDir + "/Knock-Knock.png"
+                    source: Theme.asset("Knock-Knock.png")
                     fillMode: Image.PreserveAspectFit
                     mipmap: true
                     transformOrigin: Item.Bottom
@@ -379,25 +378,21 @@ Item {
                     id: srarIntroAnim
                     running: showingIntro && appName !== "ZZAR"
                     loops: 1
-                    // bob up: quick burst
                     NumberAnimation { target: phoneImage; property: "bobOffset"; to: -14; duration: 220; easing.type: Easing.OutQuad }
-                    // fall back with gravity + small squash overshoot
                     NumberAnimation { target: phoneImage; property: "bobOffset"; to: 3;   duration: 360; easing.type: Easing.InQuad }
                     NumberAnimation { target: phoneImage; property: "bobOffset"; to: 0;   duration: 160; easing.type: Easing.OutQuad }
-                    // brief pause, then badge pops in
                     PauseAnimation { duration: 100 }
                     NumberAnimation { target: notifBadge; property: "badgeScale"; from: 0; to: 1.3; duration: 150; easing.type: Easing.OutBack }
                     NumberAnimation { target: notifBadge; property: "badgeScale"; to: 1.0; duration: 120; easing.type: Easing.InQuad }
                 }
 
-                // Notification badge (SRAR only), positioned relative to Item, outside clip
                 Rectangle {
                     id: notifBadge
                     visible: appName !== "ZZAR"
                     width: 30
                     height: 30
                     radius: 13
-                    color: "#e8365d"
+                    color: Theme.badge
                     x: parent.width - 26
                     y: 4
 
@@ -412,7 +407,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: "1"
-                        color: "#ffffff"
+                        color: Theme.textOnColor
                         font.pixelSize: 13
                         font.bold: true
                     }
@@ -422,8 +417,8 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: "Hoshimi Miyabi"
-                color: Theme.primaryAccent
-                font.family: "inpin hongmengti"
+                color: Theme.accent
+                font.family: Theme.fontFamilyChat
                 font.pixelSize: 18
             }
 
@@ -441,8 +436,8 @@ Item {
 
                 Text {
                     text: appName !== "ZZAR" ? qsTranslate("Application", "new message") : qsTranslate("Application", "incoming call")
-                    color: "#888888"
-                    font.family: "inpin hongmengti"
+                    color: Theme.textDescription
+                    font.family: Theme.fontFamilyChat
                     font.pixelSize: 14
                 }
 
@@ -455,15 +450,15 @@ Item {
                         id: callDotRef
                         visible: false
                         text: "..."
-                        font.family: "inpin hongmengti"
+                        font.family: Theme.fontFamilyChat
                         font.pixelSize: 14
                     }
 
                     Text {
                         anchors.left: parent.left
                         text: ".".repeat(parent.parent.dotCount + 1)
-                        color: "#888888"
-                        font.family: "inpin hongmengti"
+                        color: Theme.textDescription
+                        font.family: Theme.fontFamilyChat
                         font.pixelSize: 14
                     }
                 }
@@ -474,7 +469,7 @@ Item {
                 width: 160
                 height: 50
                 radius: 25
-                color: answerMouse.pressed ? Theme.accentDark : (answerMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
+                color: answerMouse.pressed ? Theme.accentDark : (answerMouse.containsMouse ? Theme.accentLight : Theme.accent)
                 scale: answerMouse.pressed ? 0.95 : 1.0
                 Behavior on color { ColorAnimation { duration: 100 } }
                 Behavior on scale { NumberAnimation { duration: 100 } }
@@ -482,8 +477,8 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     text: appName !== "ZZAR" ? qsTranslate("Application", "Open") : qsTranslate("Application", "Answer")
-                    color: "#000000"
-                    font.family: "inpin hongmengti"
+                    color: Theme.textOnAccent
+                    font.family: Theme.fontFamilyChat
                     font.pixelSize: 18
                     font.bold: false
                 }
@@ -515,11 +510,11 @@ Item {
         y: Math.max(40, (tutorialRoot.height - height) / 2)
 
         gradient: Gradient {
-            GradientStop { position: 0.0; color: "#000000" }
-            GradientStop { position: 1.0; color: "#201f20" }
+            GradientStop { position: 0.0; color: Theme.chatPanelTop }
+            GradientStop { position: 1.0; color: Theme.chatPanelBottom }
         }
         radius: 20
-        border.color: "#3c3d3f"
+        border.color: Theme.border
         border.width: 1
 
         visible: !showingIntro
@@ -554,7 +549,7 @@ Item {
                 Image {
                     width: 38
                     height: 38
-                    source: "../assets/" + assetsDir + "/IconMessageRoleCircle07.png"
+                    source: Theme.asset("IconMessageRoleCircle07.png")
                     fillMode: Image.PreserveAspectFit
                     mipmap: true
                 }
@@ -566,16 +561,16 @@ Item {
 
                     Text {
                         text: "Hoshimi Miyabi"
-                        color: Theme.primaryAccent
-                        font.family: "inpin hongmengti"
+                        color: Theme.accent
+                        font.family: Theme.fontFamilyChat
                         font.pixelSize: 16
                         font.bold: false
                     }
 
                     Text {
                         text: qsTranslate("Application", "%1 Expert - Chief of Hollow Special Operations Section 6").replace("%1", appName)
-                        color: "#888888"
-                        font.family: "inpin hongmengti"
+                        color: Theme.textDescription
+                        font.family: Theme.fontFamilyChat
                         font.pixelSize: 12
                         width: parent.width
                         wrapMode: Text.WordWrap
@@ -593,7 +588,7 @@ Item {
                         width: index === currentSection ? 24 : 8
                         height: 8
                         radius: 4
-                        color: index <= currentSection ? Theme.primaryAccent : "#555555"
+                        color: index <= currentSection ? Theme.accent : Theme.controlOff
                         Behavior on width { NumberAnimation { duration: 200 } }
                         Behavior on color { ColorAnimation { duration: 200 } }
                     }
@@ -603,7 +598,7 @@ Item {
             Rectangle {
                 width: parent.width
                 height: 1
-                color: "#3c3d3f"
+                color: Theme.border
             }
 
             ListView {
@@ -623,7 +618,7 @@ Item {
                     Image {
                         width: 40
                         height: 40
-                        source: "../assets/" + assetsDir + "/IconMessageRoleCircle07.png"
+                        source: Theme.asset("IconMessageRoleCircle07.png")
                         fillMode: Image.PreserveAspectFit
                         mipmap: true
                         anchors.top: parent.top
@@ -639,7 +634,7 @@ Item {
                             y: 0
                             width: 14
                             height: 16
-                            source: "../assets/" + assetsDir + "/chat_message_arrow_left_.png"
+                            source: Theme.asset("chat_message_arrow_left_.png")
                             fillMode: Image.PreserveAspectFit
                         }
 
@@ -647,7 +642,7 @@ Item {
                             id: bubbleRect
                             width: model.stickerSource !== "" ? (stickerImage.width + 20) : Math.min(bubbleText.implicitWidth + 24, parent.maxBubbleWidth)
                             height: model.stickerSource !== "" ? (stickerImage.height + 20) : (bubbleText.height + 20)
-                            color: "#ffffff"
+                            color: Theme.bubble
                             radius: 15
 
                             Text {
@@ -657,8 +652,8 @@ Item {
                                 anchors.margins: 10
                                 width: parent.parent.maxBubbleWidth - 24
                                 text: model.messageText
-                                color: "#4d4d4d"
-                                font.family: "inpin hongmengti"
+                                color: Theme.bubbleText
+                                font.family: Theme.fontFamilyChat
                                 font.pixelSize: 14
                                 wrapMode: Text.WordWrap
                                 visible: model.stickerSource === ""
@@ -669,7 +664,8 @@ Item {
                                 anchors.centerIn: parent
                                 width: 120
                                 height: 120
-                                source: model.stickerSource !== "" ? ("../assets/ZZAR/" + model.stickerSource) : ""
+                                // Miyabi tells the tutorial in every game and theme, so her stickers are always ZZZ's.
+                                source: model.stickerSource !== "" ? Theme.gameAsset("zzz", model.stickerSource) : ""
                                 fillMode: Image.PreserveAspectFit
                                 mipmap: true
                                 visible: model.stickerSource !== ""
@@ -693,7 +689,7 @@ Item {
                     width: parent.width
                     height: 44
                     radius: 22
-                    color: nextBtnMouse.pressed ? Theme.accentDark : (nextBtnMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
+                    color: nextBtnMouse.pressed ? Theme.accentDark : (nextBtnMouse.containsMouse ? Theme.accentLight : Theme.accent)
                     scale: nextBtnMouse.pressed ? 0.97 : 1.0
                     Behavior on color { ColorAnimation { duration: 100 } }
                     Behavior on scale { NumberAnimation { duration: 100 } }
@@ -713,8 +709,8 @@ Item {
                                 return qsTranslate("Application", "Got it!")
                             }
                         }
-                        color: "#000000"
-                        font.family: "inpin hongmengti"
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamilyChat
                         font.pixelSize: 16
                     }
 
@@ -729,8 +725,8 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Skip tutorial")
-                    color: "#888888"
-                    font.family: "inpin hongmengti"
+                    color: Theme.textDescription
+                    font.family: Theme.fontFamilyChat
                     font.pixelSize: 12
                     topPadding: 12
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -739,8 +735,8 @@ Item {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
-                        onEntered: parent.color = Theme.primaryAccent
-                        onExited: parent.color = "#888888"
+                        onEntered: parent.color = Theme.accent
+                        onExited: parent.color = Theme.textDescription
                         onClicked: finish()
                     }
                 }

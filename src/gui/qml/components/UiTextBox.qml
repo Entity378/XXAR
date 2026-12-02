@@ -1,7 +1,6 @@
 import QtQuick 2.15
 import "../app"
 
-// A one-line field that commits on Enter or when it loses focus, and takes the model value back afterwards.
 Rectangle {
     id: box
 
@@ -16,15 +15,14 @@ Rectangle {
     property alias text: field.text
     property bool editing: false
     signal committed(string text)
-    // Esc takes the model value back and drops the focus; a popup the field sits in can close on it too.
     signal escaped()
 
     implicitHeight: boxHeight
     implicitWidth: 92
     radius: boxHeight > 28 ? 9 : 8
-    color: Theme.raisedColor
+    color: Theme.editorPanel
     border.width: 1
-    border.color: field.activeFocus ? Theme.primaryAccent : Theme.lineColorLight
+    border.color: field.activeFocus ? Theme.accent : Theme.editorBorder
     clip: true
 
     // Setting the text puts the cursor at its end, so a field narrower than its text would show the end; out of editing it shows the start.
@@ -44,9 +42,9 @@ Rectangle {
         anchors.rightMargin: box.boxHeight > 28 ? 9 : 7
         verticalAlignment: TextInput.AlignVCenter
         horizontalAlignment: box.centered ? TextInput.AlignHCenter : TextInput.AlignLeft
-        color: Theme.textPrimary
+        color: Theme.text
         selectionColor: Theme.accentDark
-        selectedTextColor: Theme.textPrimary
+        selectedTextColor: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: box.fontSize
         selectByMouse: true

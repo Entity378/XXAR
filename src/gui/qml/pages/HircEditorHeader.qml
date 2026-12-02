@@ -3,8 +3,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// The open playlist's, switch's or segment's name, then where it lives in the order of the music list, each step revealing its row there.
-// The name reveals its own row too, and the last step shows only when the name isn't that same id.
 Item {
     id: head
 
@@ -22,16 +20,6 @@ Item {
         return qsTranslate("Application", "Playlist %1").arg(id)
     }
 
-    function revertText() {
-        if (head.narrow)
-            return qsTranslate("Application", "Revert")
-        if (head.kind === "switch")
-            return qsTranslate("Application", "Revert this switch")
-        if (head.kind === "segment")
-            return qsTranslate("Application", "Revert this segment")
-        return qsTranslate("Application", "Revert this playlist")
-    }
-
     signal reveal(string kind)
     signal siblingsMenu(Item anchor)
 
@@ -47,7 +35,7 @@ Item {
             Layout.fillWidth: true
             Layout.minimumWidth: 60
             text: head.openPage.name || ""
-            color: Theme.textPrimary
+            color: Theme.text
             font.family: Theme.fontFamilyTitle
             font.pixelSize: 19
             font.underline: titleMouse.containsMouse
@@ -65,7 +53,6 @@ Item {
         }
 
         Row {
-            id: crumbs
             Layout.fillWidth: true
             Layout.preferredWidth: implicitWidth
             Layout.maximumWidth: implicitWidth
@@ -94,12 +81,12 @@ Item {
                     width: siblingsText.implicitWidth + 14
                     height: 18
                     radius: 9
-                    color: siblingsMouse.containsMouse ? Theme.cardBackground : Theme.raisedColorLight
+                    color: siblingsMouse.containsMouse ? Theme.card : Theme.editorButton
                     Text {
                         id: siblingsText
                         anchors.centerIn: parent
                         text: head.playlist.switch ? head.playlist.switch.kids + " ▾" : ""
-                        color: siblingsMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                        color: siblingsMouse.containsMouse ? Theme.text : Theme.textMuted
                         font.family: Theme.fontFamilySymbols
                         font.pixelSize: 11
                     }
@@ -121,7 +108,6 @@ Item {
                 Separator {}
                 Crumb { text: qsTranslate("Application", "bnk %1").arg(String(head.openPage.bnk)); onActivated: head.reveal("bank") }
                 Text {
-                    id: copiesText
                     visible: (head.openPage.bank_copies || []).length > 0
                     text: " +" + (head.openPage.bank_copies || []).length
                     color: Theme.textMuted
@@ -136,13 +122,12 @@ Item {
 
         Item { Layout.fillWidth: true }
 
-        // The badge takes the Revert button's height and text size, so the two read as a pair.
         Rectangle {
             visible: head.openPage.edited === true
             Layout.preferredWidth: editedText.implicitWidth + 24
             Layout.preferredHeight: revertButton.implicitHeight
             radius: height / 2
-            color: Theme.primaryAccent
+            color: Theme.accent
             Text {
                 id: editedText
                 anchors.centerIn: parent
@@ -155,7 +140,15 @@ Item {
 
         UiSmallButton {
             id: revertButton
-            text: head.revertText()
+            text: {
+                if (head.narrow)
+                    return qsTranslate("Application", "Revert")
+                if (head.kind === "switch")
+                    return qsTranslate("Application", "Revert this switch")
+                if (head.kind === "segment")
+                    return qsTranslate("Application", "Revert this segment")
+                return qsTranslate("Application", "Revert this playlist")
+            }
             enabled: head.openPage.edited === true
             onClicked: hircEditorBackend.revertPage()
         }
@@ -175,7 +168,7 @@ Item {
     component Crumb: Text {
         id: crumb
         signal activated()
-        color: crumbMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+        color: crumbMouse.containsMouse ? Theme.text : Theme.textMuted
         font.family: Theme.fontFamily
         font.pixelSize: 12
         font.underline: crumbMouse.containsMouse

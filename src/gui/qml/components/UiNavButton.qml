@@ -13,7 +13,7 @@ Rectangle {
     implicitWidth: 68
     implicitHeight: 68
 
-    color: Theme.surfaceDark
+    color: Theme.window
     radius: 18
 
     Item {
@@ -41,7 +41,7 @@ Rectangle {
     Rectangle {
         anchors.fill: parent
         color: "transparent"
-        border.color: Theme.primaryAccent
+        border.color: Theme.accent
         border.width: isActive ? 3 : 0
         radius: parent.radius
     }

@@ -3,8 +3,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// One field of a card: its label, the box that edits it, the game's value once it differs with a button back to it, and a note.
-// The edit goes back to hircEditorBackend with the target the field names, so the cell knows nothing of the field itself.
 ColumnLayout {
     id: cell
 
@@ -16,7 +14,6 @@ ColumnLayout {
     Layout.minimumWidth: 0
 
     // A check cell keeps this line empty, so its box sits on the line of the boxes beside it.
-    // The button that takes the property off this object ends the line, so every box of a column keeps its width.
     RowLayout {
         Layout.fillWidth: true
         spacing: 6
@@ -34,7 +31,7 @@ ColumnLayout {
             Layout.preferredHeight: labelText.implicitHeight
             verticalAlignment: Text.AlignVCenter
             text: "✕"
-            color: clearMouse.containsMouse ? Theme.primaryAccent : Theme.textMuted
+            color: clearMouse.containsMouse ? Theme.accent : Theme.textMuted
             font.family: Theme.fontFamilySymbols
             font.pixelSize: 11
             UiMouseArea {
@@ -83,7 +80,7 @@ ColumnLayout {
             text: cell.entry.value !== undefined ? String(cell.entry.value) : ""
             readOnly: true
             selectByMouse: true
-            color: Theme.textPrimary
+            color: Theme.text
             font.family: Theme.fontFamily
             font.pixelSize: 13
             wrapMode: TextEdit.Wrap
@@ -98,14 +95,14 @@ ColumnLayout {
             Layout.fillWidth: true
             Layout.maximumWidth: implicitWidth
             text: cell.entry.was || ""
-            color: Theme.primaryAccent
+            color: Theme.accent
             font.family: Theme.fontFamily
             font.pixelSize: 11
             elide: Text.ElideRight
         }
         Text {
             text: "↺"
-            color: resetMouse.containsMouse ? Theme.primaryAccent : Theme.textMuted
+            color: resetMouse.containsMouse ? Theme.accent : Theme.textMuted
             font.family: Theme.fontFamilySymbols
             font.pixelSize: 13
             UiMouseArea {

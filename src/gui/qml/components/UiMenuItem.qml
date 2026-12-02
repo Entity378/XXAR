@@ -18,7 +18,7 @@ MenuItem {
         text: control.text
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeSmall
-        color: control.highlighted ? Theme.textOnAccent : Theme.textPrimary
+        color: control.highlighted ? Theme.textOnAccent : Theme.text
         horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -31,7 +31,7 @@ MenuItem {
     background: Rectangle {
         implicitWidth: 200
         implicitHeight: 36
-        color: control.highlighted ? Theme.primaryAccent : "transparent"
+        color: control.highlighted ? Theme.accent : Theme.withAlpha(Theme.accent, 0)
         radius: Theme.radiusSmall
 
         Behavior on color {

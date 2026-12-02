@@ -6,7 +6,6 @@ import "../app"
 import "../components"
 import HircTimeline 1.0
 
-// The open segment across the full width, Audacity style, with its properties under it.
 ColumnLayout {
     id: timeline
 
@@ -30,7 +29,6 @@ ColumnLayout {
     property var muted: ({})
     property var soloed: ({})
     property string playMode: "segment"
-    // A segment no playlist holds plays on its own.
     readonly property bool inPlaylist: hircEditorBackend.page.kind === "playlist"
     readonly property string effectiveMode: inPlaylist ? playMode : "segment"
     property bool loopOn: true
@@ -50,12 +48,10 @@ ColumnLayout {
     readonly property real entryMs: liveEntry !== null ? liveEntry : (segment.entry || 0)
     readonly property real exitMs: liveExit !== null ? liveExit : (segment.exit || 0)
     readonly property bool hasSelection: selA !== null && selB !== null && selA !== selB
-    // Off, a selection is for editing only and Play plays the segment; on, Play plays the selection.
     property bool playSelectionOnly: false
     readonly property bool playsSelection: playSelectionOnly && hasSelection
     // A solo counts within the segment shown, as the player counts it within each segment it plays.
     readonly property bool anySolo: tracks.some(function(track) { return soloed[track.id] === true })
-    // The flags of the cue lane in the order they are drawn: Entry, Exit, then the custom cues.
     readonly property var flags: [{ ms: entryMs, text: qsTranslate("Application", "Entry") }, { ms: exitMs, text: qsTranslate("Application", "Exit") }]
         .concat((segment.cues || []).map(function(cue, index) { return { ms: index === liveCueIndex && liveCueMs !== null ? liveCueMs : cue.ms, text: cue.name || qsTranslate("Application", "(unnamed)") } }))
 
@@ -80,19 +76,9 @@ ColumnLayout {
         return order
     }
 
-    function flagsLedBy(order) {
-        var names = []
-        for (var i = order + 1; i < flags.length; i++) {
-            if (flagLead(i) === order)
-                names.push(flags[i].text)
-        }
-        return names
-    }
-
     function msToX(ms) { return ms / 1000 * pps }
-    function xToMs(x) { return x / pps * 1000 }
     function posX(ms) { return msToX(ms - view0) }
-    function posMs(x) { return xToMs(x) + view0 }
+    function posMs(x) { return x / pps * 1000 + view0 }
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)) }
     // Cues, trims, clips and selections snap to the chosen step, counted from the Entry as the ruler counts its bars.
     // The grid offset moves only the grid of the transitions that leave at Next grid.
@@ -117,7 +103,6 @@ ColumnLayout {
         flick.contentX = 0
     }
 
-    // The time under anchorX, a point of the view, stays where it is; without one the zoom keeps the middle of the view.
     function zoomBy(factor, anchorX) {
         fitted = false
         var anchor = anchorX === undefined ? flick.width / 2 : anchorX
@@ -145,7 +130,6 @@ ColumnLayout {
             hircEditorBackend.seek(ms)
     }
 
-    // Start and end are those of what Play plays: the selection when it plays, else the segment from 0 to its Exit.
     function skipToStart() {
         var start = playsSelection ? Math.min(selA, selB) : 0
         setCursor(start)
@@ -167,7 +151,6 @@ ColumnLayout {
         flick.contentX = clamp(posX(end) - flick.width + 40, 0, Math.max(0, laneWidth - flick.width))
     }
 
-    // A selection finished or dropped, or the selection button switched, while the segment plays sets what plays from then on.
     function commitSelection() {
         hircEditorBackend.setSelection(playsSelection ? Math.min(selA, selB) : -1, playsSelection ? Math.max(selA, selB) : -1)
     }
@@ -203,7 +186,6 @@ ColumnLayout {
 
     onMutedChanged: pushTrackGains()
     onSoloedChanged: pushTrackGains()
-    // The page follows the playing segment, and the cursor stays where the music stopped.
     onShownCursorChanged: {
         if (!playingHere)
             return
@@ -225,28 +207,9 @@ ColumnLayout {
         Qt.callLater(function() { flick.contentX = timeline.clamp(posX(ms) - flick.width / 3, 0, Math.max(0, laneWidth - flick.width)) })
     }
 
-    function trackAudible(trackId) {
-        return !muted[trackId] && (!anySolo || soloed[trackId])
-    }
-
-    // The subtrack the player plays for a track, the first one unless picked otherwise, or -1 for the game's own pick at every pass.
     function subtrackChoice(track) {
         var choice = hircEditorBackend.subtrackChoices[String(track.id)]
         return choice === undefined ? 0 : Math.min(choice, Math.max(1, track.nsub || 1) - 1)
-    }
-
-    // The subtrack row a lane lights: the fixed one, or with the game's pick the one of the pass playing or paused here.
-    // -1 lights every row before anything here plays, and -2 none, when the game's pick has no subtrack.
-    function audibleSubtrack(track) {
-        if ((track.nsub || 1) < 2)
-            return -1
-        var choice = subtrackChoice(track)
-        if (choice >= 0)
-            return choice
-        var picked = hircEditorBackend.playSubtracks[String(track.id)]
-        if (!heldHere || picked === undefined)
-            return -1
-        return picked >= 0 ? picked : -2
     }
 
     function toggleIn(map, key) {
@@ -268,21 +231,18 @@ ColumnLayout {
     spacing: 10
 
     Rectangle {
-        id: box
         Layout.fillWidth: true
         Layout.fillHeight: true
         Layout.minimumHeight: 200
         radius: 20
-        color: Theme.surfaceDark
+        color: Theme.window
         clip: true
 
         ColumnLayout {
             anchors.fill: parent
             spacing: 0
 
-            // Every control of the toolbar is as tall as the transport buttons, in both widths.
             RowLayout {
-                id: toolbar
                 Layout.fillWidth: true
                 Layout.leftMargin: timeline.narrow ? 8 : 12
                 Layout.rightMargin: timeline.narrow ? 8 : 12
@@ -331,7 +291,7 @@ ColumnLayout {
                     Layout.preferredHeight: timeline.narrow ? 28 : 30
                     Layout.preferredWidth: timeText.implicitWidth + (timeline.narrow ? 12 : 16)
                     radius: 10
-                    color: "#0b0c0d"
+                    color: Theme.lane
                     Text {
                         id: timeText
                         anchors.centerIn: parent
@@ -348,14 +308,14 @@ ColumnLayout {
                             return String(Math.floor(ms / 60000)).padStart(2, "0") + small + " m </font>" + String(Math.floor(ms / 1000) % 60).padStart(2, "0")
                                    + "." + String(ms % 1000).padStart(3, "0") + small + " s</font>"
                         }
-                        color: Theme.accentLight
+                        color: Theme.textAccent
                         font.family: Theme.fontFamilyTitle
                         font.pixelSize: timeline.narrow ? 13 : 15
                     }
                 }
             }
 
-            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.lineColor }
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.divider }
 
             Item {
                 id: area
@@ -363,7 +323,7 @@ ColumnLayout {
                 Layout.fillHeight: true
                 clip: true
 
-                Rectangle { anchors.fill: parent; color: Theme.laneColor }
+                Rectangle { anchors.fill: parent; color: Theme.lane }
 
                 Column {
                     id: heads
@@ -374,7 +334,7 @@ ColumnLayout {
                     Rectangle {
                         width: parent.width
                         height: 30
-                        color: Theme.surfaceDark
+                        color: Theme.window
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -386,7 +346,6 @@ ColumnLayout {
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 11
                             }
-                            // Rectangular like the buttons of the track heads under it.
                             UiToggleButton {
                                 radius: 5
                                 text: timeline.timeFormat === "time" ? qsTranslate("Application", "Show bars") : qsTranslate("Application", "Show time")
@@ -398,7 +357,7 @@ ColumnLayout {
                         model: timeline.tracks
                         Column {
                             width: heads.width
-                            Rectangle { width: parent.width; height: 1; color: Theme.lineColor }
+                            Rectangle { width: parent.width; height: 1; color: Theme.divider }
                             HircTrackHead {
                                 width: parent.width
                                 height: timeline.trackHeight
@@ -423,11 +382,11 @@ ColumnLayout {
                             }
                         }
                     }
-                    Rectangle { width: parent.width; height: 1; color: Theme.lineColor }
+                    Rectangle { width: parent.width; height: 1; color: Theme.divider }
                     Rectangle {
                         width: parent.width
                         height: 50
-                        color: Theme.surfaceDark
+                        color: Theme.window
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 12
@@ -436,7 +395,7 @@ ColumnLayout {
                         }
                     }
                 }
-                Rectangle { x: heads.width; width: 1; height: parent.height; color: Theme.lineColor; z: 5 }
+                Rectangle { x: heads.width; width: 1; height: parent.height; color: Theme.divider; z: 5 }
 
                 Flickable {
                     id: flick
@@ -453,8 +412,8 @@ ColumnLayout {
                     ScrollBar.horizontal: ScrollBar {
                         policy: timeline.sideways ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
                         height: 10
-                        contentItem: Rectangle { radius: 5; color: parent.pressed ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(1, 1, 1, 0.22) }
-                        background: Rectangle { color: Qt.rgba(1, 1, 1, 0.04) }
+                        contentItem: Rectangle { radius: 5; color: parent.pressed ? Theme.withAlpha(Theme.text, 0.34) : Theme.withAlpha(Theme.text, 0.22) }
+                        background: Rectangle { color: Theme.withAlpha(Theme.text, 0.04) }
                     }
 
                     WheelHandler {
@@ -490,9 +449,9 @@ ColumnLayout {
                             exitMs: timeline.exitMs
                             beatMs: timeline.segment.tempo ? timeline.segment.beat_ms : 500
                             beatsPerBar: Math.max(1, timeline.segment.sig_n || 4)
-                            accent: Theme.primaryAccent
+                            colors: uiTheme.colors
                         }
-                        Rectangle { x: flick.contentX; width: flick.width; height: 30; color: Theme.surfaceDark; z: -1 }
+                        Rectangle { x: flick.contentX; width: flick.width; height: 30; color: Theme.window; z: -1 }
                         UiMouseArea {
                             width: parent.width
                             height: 30
@@ -511,15 +470,26 @@ ColumnLayout {
                                 y: 30 + index * (timeline.trackHeight + 1)
                                 width: lanes.width
                                 height: timeline.trackHeight + 1
-                                Rectangle { width: parent.width; height: 1; color: Theme.lineColor }
+                                Rectangle { width: parent.width; height: 1; color: Theme.divider }
                                 HircTrackLane {
                                     y: 1
                                     width: parent.width
                                     height: timeline.trackHeight
                                     timelineView: timeline
                                     track: modelData
-                                    muted: !timeline.trackAudible(modelData.id)
-                                    audibleSub: timeline.audibleSubtrack(modelData)
+                                    muted: timeline.muted[modelData.id] === true || (timeline.anySolo && timeline.soloed[modelData.id] !== true)
+                                    // -1 lights every row before anything here plays, and -2 none, when the game's pick has no subtrack.
+                                    audibleSub: {
+                                        if ((modelData.nsub || 1) < 2)
+                                            return -1
+                                        var choice = timeline.subtrackChoice(modelData)
+                                        if (choice >= 0)
+                                            return choice
+                                        var picked = hircEditorBackend.playSubtracks[String(modelData.id)]
+                                        if (!timeline.heldHere || picked === undefined)
+                                            return -1
+                                        return picked >= 0 ? picked : -2
+                                    }
                                 }
                             }
                         }
@@ -529,8 +499,8 @@ ColumnLayout {
                             y: 30 + timeline.tracks.length * (timeline.trackHeight + 1)
                             width: lanes.width
                             height: 51
-                            Rectangle { width: parent.width; height: 1; color: Theme.lineColor }
-                            Rectangle { y: 1; width: parent.width; height: 50; color: Theme.surfaceDark }
+                            Rectangle { width: parent.width; height: 1; color: Theme.divider }
+                            Rectangle { y: 1; width: parent.width; height: 50; color: Theme.window }
 
                             Rectangle {
                                 x: timeline.posX(timeline.entryMs)
@@ -540,13 +510,13 @@ ColumnLayout {
                                 radius: 4
                                 color: Theme.accentWash
                                 border.width: 1
-                                border.color: Theme.primaryAccent
+                                border.color: Theme.accent
                                 clip: true
                                 Text {
                                     x: 6
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: qsTranslate("Application", "Loop body · %1").arg(hircEditorBackend.formatShort(timeline.exitMs - timeline.entryMs))
-                                    color: Theme.accentLight
+                                    color: Theme.textAccent
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 10
                                 }
@@ -579,7 +549,7 @@ ColumnLayout {
                                 y: 30
                                 width: overlay.zeroX
                                 height: overlay.height - 30
-                                color: Qt.rgba(0, 0, 0, 0.3)
+                                color: Theme.withAlpha(Theme.shadow, 0.3)
                                 Text {
                                     visible: overlay.zeroX >= 130
                                     anchors.right: parent.right
@@ -592,7 +562,7 @@ ColumnLayout {
                                     font.pixelSize: 10
                                 }
                             }
-                            Rectangle { visible: timeline.view0 < 0; x: overlay.zeroX; width: 1; height: overlay.height; color: "#9a9ca3" }
+                            Rectangle { visible: timeline.view0 < 0; x: overlay.zeroX; width: 1; height: overlay.height; color: Theme.timelineZero }
                             HatchShade {
                                 x: overlay.zeroX
                                 y: 30
@@ -615,9 +585,9 @@ ColumnLayout {
                                 y: 30
                                 width: timeline.msToX(Math.abs((timeline.selB || 0) - (timeline.selA || 0)))
                                 height: overlay.lanesBottom - 30
-                                color: Qt.rgba(1, 1, 1, 0.09)
-                                Rectangle { width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.45) }
-                                Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: Qt.rgba(1, 1, 1, 0.45) }
+                                color: Theme.withAlpha(Theme.text, 0.09)
+                                Rectangle { width: 1; height: parent.height; color: Theme.withAlpha(Theme.text, 0.45) }
+                                Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: Theme.withAlpha(Theme.text, 0.45) }
                             }
                             Item {
                                 x: timeline.posX(timeline.shownCursor) - 1
@@ -630,15 +600,15 @@ ColumnLayout {
                                     width: 8
                                     height: parent.height
                                     radius: 4
-                                    color: Qt.rgba(Theme.primaryAccent.r, Theme.primaryAccent.g, Theme.primaryAccent.b, 0.25)
+                                    color: Theme.withAlpha(Theme.accent, 0.25)
                                 }
-                                Rectangle { anchors.fill: parent; color: timeline.playingHere ? Theme.accentLight : "#ffffff" }
+                                Rectangle { anchors.fill: parent; color: timeline.playingHere ? Theme.accentLight : Theme.marker }
                                 Shape {
                                     x: -5
                                     y: 0
                                     preferredRendererType: Shape.CurveRenderer
                                     ShapePath {
-                                        fillColor: timeline.playingHere ? Theme.accentLight : "#ffffff"
+                                        fillColor: timeline.playingHere ? Theme.accentLight : Theme.marker
                                         strokeColor: "transparent"
                                         PathSvg { path: "M0 0 L12 0 L6 6 Z" }
                                     }
@@ -649,7 +619,7 @@ ColumnLayout {
                 }
             }
 
-            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.lineColor }
+            Rectangle { Layout.fillWidth: true; Layout.preferredHeight: 1; color: Theme.divider }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -713,7 +683,7 @@ ColumnLayout {
                         fontSize: 12
                         enabled: timeline.hasSelection
                         text: qsTranslate("Application", "Set cues to selection")
-                        buttonColor: enabled ? Theme.primaryAccent : Theme.disabledAccent
+                        buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                         onClicked: hircEditorBackend.setCuesToSelection(Math.min(timeline.selA, timeline.selB), Math.max(timeline.selA, timeline.selB))
                     }
                 }
@@ -723,7 +693,7 @@ ColumnLayout {
                     textFormat: Text.StyledText
                     text: timeline.statusOverride !== "" ? timeline.statusOverride : hircEditorBackend.playStatus
                     color: Theme.textMuted
-                    linkColor: Theme.textPrimary
+                    linkColor: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
                     elide: Text.ElideRight
@@ -740,8 +710,6 @@ ColumnLayout {
         onSourcePickerRequested: function(anchor, target) { sourcePicker.openForTarget(anchor, target) }
     }
 
-    // A typed start or end selects up to the segment's other cue when nothing is selected, and an emptied field drops the selection.
-    // Text that is no time leaves the selection as it was.
     function setSelectionText(startText, endText) {
         var typed = (startText !== null ? startText : endText).trim()
         if (typed === "") {
@@ -789,18 +757,14 @@ ColumnLayout {
                 timeline.soloed = timeline.toggleIn(timeline.soloed, trackId)
             else if (action.indexOf("sub:") === 0)
                 hircEditorBackend.setSubtrackChoice(trackId, Number(action.slice(4)))
-            else if (action === "addwem")
-                addWemOverlay.openFor({ tid: trackId, ci: timeline.selectedClipOf(trackId), new_sub: false })
-            else if (action === "addsub")
+            else if (action === "addwem") {
+                var props = hircEditorBackend.props
+                addWemOverlay.openFor({ tid: trackId, ci: props.track_id === trackId && props.clip_index !== undefined ? props.clip_index : 0, new_sub: false })
+            } else if (action === "addsub")
                 sourcePicker.openForTarget(anchor, { tid: trackId, ci: 0, new_sub: true })
             else
                 hircEditorBackend.trackAction(trackId, action)
         })
-    }
-
-    function selectedClipOf(trackId) {
-        var props = hircEditorBackend.props
-        return props.track_id === trackId && props.clip_index !== undefined ? props.clip_index : 0
     }
 
     Shortcut { sequences: ["Ctrl++", "Ctrl+="]; enabled: timeline.active; onActivated: timeline.zoomBy(2) }
@@ -813,14 +777,14 @@ ColumnLayout {
     component ToolRule: Rectangle {
         Layout.preferredWidth: 1
         Layout.preferredHeight: 24
-        color: Theme.lineColor
+        color: Theme.divider
     }
 
     component HatchShade: Item {
         id: shade
         property string label: ""
         clip: true
-        Rectangle { anchors.fill: parent; color: Qt.rgba(0, 0, 0, 0.28) }
+        Rectangle { anchors.fill: parent; color: Theme.withAlpha(Theme.shadow, 0.28) }
         Repeater {
             model: Math.ceil((shade.width + shade.height) / 12) + 1
             Rectangle {
@@ -830,7 +794,7 @@ ColumnLayout {
                 height: shade.height * Math.SQRT2 + 12
                 rotation: 45
                 transformOrigin: Item.TopLeft
-                color: Qt.rgba(0, 0, 0, 0.16)
+                color: Theme.withAlpha(Theme.shadow, 0.16)
             }
         }
         Text {
@@ -849,7 +813,7 @@ ColumnLayout {
         width: 1
         Repeater {
             model: Math.ceil(parent.height / 7)
-            Rectangle { width: 1; height: 4; color: Theme.primaryAccent }
+            Rectangle { width: 1; height: 4; color: Theme.accent }
         }
     }
 
@@ -861,7 +825,8 @@ ColumnLayout {
         property string text: ""
         property real ms: 0
         readonly property int order: which === "entry" ? 0 : which === "exit" ? 1 : 2 + cueIndex
-        readonly property var led: timeline.flagsLedBy(order)
+        readonly property var led: timeline.flags.filter(function(other, otherOrder) { return otherOrder > order && timeline.flagLead(otherOrder) === order })
+            .map(function(other) { return other.text })
         visible: timeline.flagLead(order) === order
         x: timeline.posX(ms) - 1
         y: 5
@@ -872,7 +837,7 @@ ColumnLayout {
             id: flagRect
             width: Math.max(timeline.flagMinWidth, Math.min(flagText.implicitWidth + 13, timeline.nextFlagX(flag.ms) - flag.x - 3))
             height: 18
-            color: flag.custom ? "#3a3d44" : (flagMouse.pressed ? Theme.accentLight : Theme.primaryAccent)
+            color: flag.custom ? Theme.flagCustom : (flagMouse.pressed ? Theme.accentLight : Theme.accent)
             topRightRadius: 6
             bottomRightRadius: 6
             Rectangle { width: 2; height: parent.height; color: flag.custom ? Theme.textMuted : Theme.accentLight }
@@ -882,7 +847,7 @@ ColumnLayout {
                 width: flagRect.width - 9
                 anchors.verticalCenter: parent.verticalCenter
                 text: flag.text
-                color: flag.custom ? Theme.textPrimary : Theme.textOnAccent
+                color: flag.custom ? Theme.text : Theme.textOnAccent
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
                 elide: Text.ElideRight

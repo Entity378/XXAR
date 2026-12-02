@@ -178,13 +178,6 @@ def extract_media_from_html(html_text):
     clean = re.sub(r'<iframe[^>]*>.*?</iframe>', '', clean, flags=re.IGNORECASE | re.DOTALL)
     clean = re.sub(r'<iframe[^>]*/?>', '', clean, flags=re.IGNORECASE)
 
-    clean = re.sub(
-        r'<a\s',
-        '<a style="color:#d8fa00;text-decoration:underline;" ',
-        clean,
-        flags=re.IGNORECASE
-    )
-
     return clean, images, videos
 
 
@@ -265,7 +258,6 @@ class RequestPoolWorker(BaseWorker):
         return self.cancel_requested.is_set()
 
     def completed_until_cancelled(self, task, items, concurrent_requests):
-        # Yields each item with its finished future; after a cancel no task starts.
         # Daemon threads rather than a ThreadPoolExecutor, whose threads Python waits for at exit: a stalled request would keep the closed app alive.
         queued = queue.SimpleQueue()
         futures = {}
@@ -294,7 +286,6 @@ class RequestPoolWorker(BaseWorker):
                 yield futures[future], future
 
     def result_until_cancelled(self, call):
-        # What call() returns, or None once cancelled; a failed call raises as it would on this thread.
         for _, future in self.completed_until_cancelled(lambda run: run(), [call], 1):
             return future.result()
         return None
@@ -1069,7 +1060,6 @@ class DownloadModWorker(RequestPoolWorker):
             self.finished.emit(False, str(e))
 
     def _download(self):
-        # False when a cancel stopped it partway.
         req = urllib.request.Request(self.download_url)
         req.add_header('User-Agent', GAMEBANANA_USER_AGENT)
 

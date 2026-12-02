@@ -120,7 +120,7 @@ and labels for game audio.</source>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="986" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2746" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2740" />
             <location filename="../pages/HircChangesOverlay.qml" line="45" />
             <source>Type</source>
             <translation type="unfinished"></translation>
@@ -180,17 +180,17 @@ Select a game directory to browse.</source>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1685" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3478" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3472" />
             <source>Hash: </source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="385" />
-            <location filename="../dialogs/ModInfoDialog.qml" line="280" />
-            <location filename="../dialogs/ModInfoDialog.qml" line="469" />
-            <location filename="../dialogs/ModInfoDialog.qml" line="470" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="384" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="274" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="463" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="464" />
             <location filename="../pages/AudioBrowserPage.qml" line="1685" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3168" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3162" />
             <location filename="../pages/GameBananaPage.qml" line="778" />
             <location filename="../pages/ModManagerPage.qml" line="1157" />
             <location filename="../pages/ModManagerPage.qml" line="1159" />
@@ -199,7 +199,7 @@ Select a game directory to browse.</source>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1749" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2719" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2713" />
             <source>Current Changes</source>
             <translation type="unfinished"></translation>
         </message>
@@ -226,7 +226,7 @@ Select a game directory to browse.</source>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1292" />
             <location filename="../pages/AudioBrowserPage.qml" line="2145" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3198" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3192" />
             <source>Play</source>
             <translation type="unfinished"></translation>
         </message>
@@ -266,11 +266,11 @@ Select a game directory to browse.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/DiscordDialog.qml" line="111" />
-            <location filename="../dialogs/ModInfoDialog.qml" line="396" />
+            <location filename="../dialogs/DiscordDialog.qml" line="105" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="390" />
             <location filename="../pages/AudioBrowserPage.qml" line="2385" />
             <location filename="../pages/AudioBrowserPage.qml" line="2623" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3296" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3290" />
             <location filename="../pages/HircChangesOverlay.qml" line="168" />
             <source>Close</source>
             <translation type="unfinished"></translation>
@@ -292,7 +292,7 @@ Select a game directory to browse.</source>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="2480" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2743" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2737" />
             <source>File ID</source>
             <translation type="unfinished"></translation>
         </message>
@@ -307,141 +307,141 @@ Select a game directory to browse.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2744" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2738" />
             <source>Tagged Name</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2745" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2739" />
             <source>Replaced By</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2747" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2741" />
             <source>Loop</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2748" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2742" />
             <source>Vol (dB)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2749" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2743" />
             <source>Modified</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2750" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2760" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2744" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2754" />
             <location filename="../pages/HircChangesOverlay.qml" line="48" />
             <source>Actions</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2848" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2842" />
             <source>Automatic</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2849" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2843" />
             <source>Manual</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3174" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3168" />
             <source>Just now</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3175" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3169" />
             <source>%1m ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3176" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3170" />
             <source>%1h ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3177" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3171" />
             <source>%1d ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3210" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3204" />
             <source>Orig</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3222" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3216" />
             <source>Remove</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3256" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3250" />
             <source>No changes yet.
 Replace some audio files to see them here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3272" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3266" />
             <location filename="../pages/HircChangesOverlay.qml" line="174" />
             <source>Remove from Game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3284" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3278" />
             <location filename="../pages/HircChangesOverlay.qml" line="184" />
             <source>Apply Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3362" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3356" />
             <source>Tag Sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3371" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3365" />
             <source>Name:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3400" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3394" />
             <source>e.g., Astra Ultimate Voice</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3407" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3401" />
             <source>Tags (comma-separated):</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3436" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3430" />
             <source>e.g., astra, ultimate, voice</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3443" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3437" />
             <source>Notes:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3470" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3464" />
             <source>Additional notes...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="102" />
+            <location filename="../app/MainWindow.qml" line="88" />
             <location filename="../dialogs/AudioMatchDialog.qml" line="303" />
-            <location filename="../dialogs/ConflictResolutionDialog.qml" line="395" />
+            <location filename="../dialogs/ConflictResolutionDialog.qml" line="389" />
             <location filename="../dialogs/CustomDialog.qml" line="16" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="1112" />
-            <location filename="../dialogs/ImportWizard.qml" line="977" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="351" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3495" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3802" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3955" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="1105" />
+            <location filename="../dialogs/ImportWizard.qml" line="971" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="345" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3489" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3790" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3937" />
             <location filename="../pages/HircAddWemOverlay.qml" line="164" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/HircImportOverlay.qml" line="29" />
@@ -451,72 +451,72 @@ Replace some audio files to see them here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3505" />
-            <location filename="../pages/SettingsPage.qml" line="1955" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3499" />
+            <location filename="../pages/SettingsPage.qml" line="1931" />
             <source>Save</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3603" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3591" />
             <source>Mod Package Metadata</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3612" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3600" />
             <source>Name*:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="622" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3641" />
+            <location filename="../dialogs/ImportWizard.qml" line="616" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3629" />
             <source>My Awesome Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3648" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3636" />
             <source>Author*:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="665" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3677" />
+            <location filename="../dialogs/ImportWizard.qml" line="659" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3665" />
             <source>Your Name</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="680" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3684" />
-            <location filename="../pages/SettingsPage.qml" line="2017" />
+            <location filename="../dialogs/ImportWizard.qml" line="674" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3672" />
+            <location filename="../pages/SettingsPage.qml" line="1993" />
             <source>Version:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="715" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3711" />
+            <location filename="../dialogs/ImportWizard.qml" line="709" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3699" />
             <source>Description:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3738" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3726" />
             <source>Describe what your mod does...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="757" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3745" />
+            <location filename="../dialogs/ImportWizard.qml" line="751" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3733" />
             <source>Thumbnail:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3779" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3767" />
             <source>Optional: Select thumbnail image</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="445" />
-            <location filename="../dialogs/ImportWizard.qml" line="794" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="562" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3787" />
+            <location filename="../dialogs/ImportWizard.qml" line="439" />
+            <location filename="../dialogs/ImportWizard.qml" line="788" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="437" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3775" />
             <location filename="../pages/AudioConversionPage.qml" line="402" />
             <location filename="../pages/SettingsPage.qml" line="730" />
             <location filename="../pages/SettingsPage.qml" line="1082" />
@@ -524,72 +524,72 @@ Replace some audio files to see them here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3811" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3799" />
             <location filename="../pages/HircExportOverlay.qml" line="76" />
             <source>Create Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3908" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3890" />
             <source>Official Tag Database</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3918" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3900" />
             <source>Downloaded %1 tag entries.
 
 How would you like to apply them?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3929" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3911" />
             <source>Merge adds new entries and updates existing ones.
 Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3983" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3965" />
             <source>Replace</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="4012" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3994" />
             <source>Merge</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="4111" />
+            <location filename="../pages/AudioBrowserPage.qml" line="4087" />
             <source>New Official Tags Available!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="4121" />
+            <location filename="../pages/AudioBrowserPage.qml" line="4097" />
             <source>%1 tag entries are available for download.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="4132" />
+            <location filename="../pages/AudioBrowserPage.qml" line="4108" />
             <source>You can always download them later from the Options menu on this page.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="4180" />
+            <location filename="../pages/AudioBrowserPage.qml" line="4156" />
             <location filename="../pages/SettingsPage.qml" line="71" />
             <source>Don't show this again</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="4210" />
+            <location filename="../pages/AudioBrowserPage.qml" line="4186" />
             <source>Dismiss</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="4240" />
+            <location filename="../pages/AudioBrowserPage.qml" line="4216" />
             <source>Download Now</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="879" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="878" />
             <source>Download</source>
             <translation type="unfinished"></translation>
         </message>
@@ -729,40 +729,40 @@ Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictResolutionDialog.qml" line="104" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="85" />
+            <location filename="../dialogs/ConflictResolutionDialog.qml" line="98" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="79" />
             <source>Mod Conflicts Detected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictResolutionDialog.qml" line="111" />
+            <location filename="../dialogs/ConflictResolutionDialog.qml" line="105" />
             <source>%1 conflicts found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictResolutionDialog.qml" line="111" />
+            <location filename="../dialogs/ConflictResolutionDialog.qml" line="105" />
             <source>%1 conflict found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictResolutionDialog.qml" line="118" />
+            <location filename="../dialogs/ConflictResolutionDialog.qml" line="112" />
             <source>Select which mod should be used for each sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictResolutionDialog.qml" line="189" />
+            <location filename="../dialogs/ConflictResolutionDialog.qml" line="183" />
             <source>File ID: </source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictResolutionDialog.qml" line="314" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="267" />
+            <location filename="../dialogs/ConflictResolutionDialog.qml" line="308" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="261" />
             <source>Randomize</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictResolutionDialog.qml" line="348" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="301" />
+            <location filename="../dialogs/ConflictResolutionDialog.qml" line="342" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="295" />
             <source>Apply &amp; Save</source>
             <translation type="unfinished"></translation>
         </message>
@@ -777,476 +777,466 @@ Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="112" />
+            <location filename="../app/MainWindow.qml" line="98" />
             <location filename="../dialogs/CustomDialog.qml" line="15" />
-            <location filename="../dialogs/SuccessDialog.qml" line="127" />
+            <location filename="../dialogs/SuccessDialog.qml" line="121" />
             <source>OK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="90" />
+            <location filename="../dialogs/ImportWizard.qml" line="84" />
             <source>Import Existing Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="101" />
+            <location filename="../dialogs/ImportWizard.qml" line="95" />
             <source>Convert PCK or WEM files to %1 mod package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="140" />
+            <location filename="../dialogs/ImportWizard.qml" line="134" />
             <source>Step 1: Select Import Mode</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="148" />
+            <location filename="../dialogs/ImportWizard.qml" line="142" />
             <source>What type of mod files do you have?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="191" />
+            <location filename="../dialogs/ImportWizard.qml" line="185" />
             <source>Single PCK file (modded game archive)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="239" />
+            <location filename="../dialogs/ImportWizard.qml" line="233" />
             <source>Folder containing PCK files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="287" />
+            <location filename="../dialogs/ImportWizard.qml" line="281" />
             <source>Single WEM file (audio replacement)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="335" />
+            <location filename="../dialogs/ImportWizard.qml" line="329" />
             <source>Folder containing WEM files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="366" />
+            <location filename="../dialogs/ImportWizard.qml" line="360" />
             <location filename="../pages/SettingsPage.qml" line="406" />
             <location filename="../pages/SettingsPage.qml" line="571" />
             <source>Warning</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="374" />
+            <location filename="../dialogs/ImportWizard.qml" line="368" />
             <source>PCK files must match the current game version. Using PCK files from a different game version will cause issues, if you dont know what your doing use the WEM file option.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="393" />
+            <location filename="../dialogs/ImportWizard.qml" line="387" />
             <source>Step 2: Select Files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="405" />
+            <location filename="../dialogs/ImportWizard.qml" line="399" />
             <source>Folder:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="405" />
+            <location filename="../dialogs/ImportWizard.qml" line="399" />
             <source>File(s):</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="425" />
+            <location filename="../dialogs/ImportWizard.qml" line="419" />
             <source>No folder selected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="426" />
+            <location filename="../dialogs/ImportWizard.qml" line="420" />
             <source>%1 file(s) selected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="426" />
-            <location filename="../dialogs/ImportWizard.qml" line="500" />
+            <location filename="../dialogs/ImportWizard.qml" line="420" />
+            <location filename="../dialogs/ImportWizard.qml" line="494" />
             <source>No files selected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="468" />
+            <location filename="../dialogs/ImportWizard.qml" line="462" />
             <source>Selected files:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="516" />
+            <location filename="../dialogs/ImportWizard.qml" line="510" />
             <source>Step 3: Review Detected Files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="524" />
+            <location filename="../dialogs/ImportWizard.qml" line="518" />
             <source>The following files will be included in the mod:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="564" />
+            <location filename="../dialogs/ImportWizard.qml" line="558" />
             <source>Step 4: Mod Information</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="572" />
+            <location filename="../dialogs/ImportWizard.qml" line="566" />
             <source>Enter information about this mod:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="594" />
+            <location filename="../dialogs/ImportWizard.qml" line="588" />
             <source>Name:*</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="637" />
+            <location filename="../dialogs/ImportWizard.qml" line="631" />
             <source>Author:*</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="742" />
+            <location filename="../dialogs/ImportWizard.qml" line="736" />
             <source>Describe what this mod does...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="775" />
+            <location filename="../dialogs/ImportWizard.qml" line="769" />
             <source>Optional - Browse for image</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="813" />
+            <location filename="../dialogs/ImportWizard.qml" line="807" />
             <source>* Required fields</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="828" />
+            <location filename="../dialogs/ImportWizard.qml" line="822" />
             <source>Importing Mod...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="900" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="903" />
+            <location filename="../dialogs/ImportWizard.qml" line="894" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="778" />
             <source>&lt; Back</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="926" />
+            <location filename="../dialogs/ImportWizard.qml" line="920" />
             <source>Next &gt;</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="952" />
+            <location filename="../dialogs/ImportWizard.qml" line="946" />
             <source>Create Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="1040" />
+            <location filename="../dialogs/ImportWizard.qml" line="1034" />
             <source>Files to be included in the mod:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="1044" />
+            <location filename="../dialogs/ImportWizard.qml" line="1038" />
             <source>Total: %1 file(s)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="1103" />
+            <location filename="../dialogs/ImportWizard.qml" line="1097" />
             <source>Starting...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="101" />
+            <location filename="../app/MainWindow.qml" line="87" />
             <source>Confirm</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="167" />
-            <location filename="../app/MainWindow.qml" line="1236" />
+            <location filename="../app/MainWindow.qml" line="153" />
+            <location filename="../app/MainWindow.qml" line="1136" />
             <source>Processing...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="341" />
+            <location filename="../app/MainWindow.qml" line="245" />
+            <source>Swap to %1</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../app/MainWindow.qml" line="260" />
             <location filename="../dialogs/TutorialOverlay.qml" line="41" />
             <source>GameBanana</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="342" />
+            <location filename="../app/MainWindow.qml" line="261" />
             <location filename="../dialogs/TutorialOverlay.qml" line="24" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="373" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="248" />
             <source>Mod Manager</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="343" />
+            <location filename="../app/MainWindow.qml" line="262" />
             <source>Browser</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="344" />
+            <location filename="../app/MainWindow.qml" line="263" />
             <source>Converter</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="346" />
+            <location filename="../app/MainWindow.qml" line="265" />
             <source>Settings</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="359" />
+            <location filename="../app/MainWindow.qml" line="278" />
             <source>Browse and download mods from GameBanana</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="360" />
+            <location filename="../app/MainWindow.qml" line="279" />
             <source>Install and manage %1 mods</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="1453" />
+            <location filename="../app/MainWindow.qml" line="1353" />
             <source>Drop %1 mod(s) here to install</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="361" />
+            <location filename="../app/MainWindow.qml" line="280" />
             <source>Browse and manage audio files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="48" />
+            <location filename="../app/MainWindow.qml" line="43" />
             <source>%1 will close as soon as it finishes writing the game files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="255" />
-            <source>Swap to Genshin Impact</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="291" />
-            <source>Swap to Honkai Star Rail</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="327" />
-            <source>Swap to Zenless Zone Zero</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../app/MainWindow.qml" line="345" />
-            <location filename="../pages/SettingsPage.qml" line="1308" />
+            <location filename="../app/MainWindow.qml" line="264" />
+            <location filename="../pages/SettingsPage.qml" line="1221" />
             <source>HIRC Editor</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="362" />
+            <location filename="../app/MainWindow.qml" line="281" />
             <source>Convert audio files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="363" />
+            <location filename="../app/MainWindow.qml" line="282" />
             <source>Inspect and edit Wwise music HIRC sections directly</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="364" />
+            <location filename="../app/MainWindow.qml" line="283" />
             <source>Configure application settings</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="1021" />
+            <location filename="../app/MainWindow.qml" line="921" />
             <source>Select active game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="92" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="86" />
             <source>%1 conflicts between mods</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="92" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="86" />
             <source>%1 conflict between mods</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="99" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="93" />
             <source>Select which mod should take priority for each conflict</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="179" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="173" />
             <source>conflicting files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="179" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="173" />
             <source>conflicting file</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="167" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="161" />
             <source>By %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="174" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="168" />
             <source>Version %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="128" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="127" />
             <source>Mod Details</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="146" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="145" />
             <location filename="../pages/GameBananaPage.qml" line="730" />
             <source>%1 Native</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="230" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="229" />
             <source>No Preview Available</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="391" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="390" />
             <source>Mod Author</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="475" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="474" />
             <source>View on GameBanana ↗</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="499" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="498" />
             <source>Downloads</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="500" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="499" />
             <source>Likes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="501" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="500" />
             <source>Views</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="541" />
-            <location filename="../dialogs/ModInfoDialog.qml" line="193" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="540" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="187" />
             <location filename="../pages/HircExportOverlay.qml" line="19" />
             <source>Description</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="559" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="558" />
             <source>No description available</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="582" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="581" />
             <source>Available Files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="593" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="592" />
             <source>%1 Files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="618" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="737" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="617" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="736" />
             <source>%1/%2 installed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="698" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="838" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="697" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="837" />
             <source>%1 downloads</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="771" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="770" />
             <source>Other Files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="916" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="915" />
             <source>No downloadable files available</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="1009" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="1002" />
             <source>Multiple %1 files found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="736" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="735" />
             <location filename="../pages/GameBananaPage.qml" line="750" />
             <source>Installed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="738" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="1143" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="1144" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="737" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="1136" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="1137" />
             <source>Install</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="1019" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="1012" />
             <source>Select the files you want to install, then press Install.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="214" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="208" />
             <source>No description provided.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="233" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="227" />
             <source>Details</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="254" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="248" />
             <source>UUID:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="273" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="267" />
             <source>Created:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="290" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="284" />
             <source>Audio Files:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="297" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="291" />
             <source>%1 replacement(s)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="314" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="308" />
             <source>%1 PCK file(s)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="307" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="301" />
             <source>Target PCKs:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="332" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="326" />
             <source>Open mod page</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ModInfoDialog.qml" line="371" />
+            <location filename="../dialogs/ModInfoDialog.qml" line="365" />
             <source>Export to %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1420,7 +1410,7 @@ Click 'Install %1 Mod' to get started.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2850" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2844" />
             <location filename="../pages/ModManagerPage.qml" line="749" />
             <location filename="../pages/ModManagerPage.qml" line="992" />
             <source>Disabled</source>
@@ -1468,20 +1458,20 @@ Click 'Install %1 Mod' to get started.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="494" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="495" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="369" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="370" />
             <location filename="../pages/SettingsPage.qml" line="609" />
             <source>Game Directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="632" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="507" />
             <location filename="../pages/SettingsPage.qml" line="801" />
             <source>Searching...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="632" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="507" />
             <location filename="../pages/SettingsPage.qml" line="801" />
             <source>Auto-Detect</source>
             <translation type="unfinished"></translation>
@@ -1548,68 +1538,68 @@ Click 'Install %1 Mod' to get started.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1229" />
+            <location filename="../pages/SettingsPage.qml" line="1288" />
             <source>Tutorial</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1258" />
+            <location filename="../pages/SettingsPage.qml" line="1317" />
             <source>Redo Tutorial</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="718" />
-            <location filename="../pages/SettingsPage.qml" line="1395" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="593" />
+            <location filename="../pages/SettingsPage.qml" line="1371" />
             <source>Status:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1402" />
+            <location filename="../pages/SettingsPage.qml" line="1378" />
             <source>INSTALLED</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="725" />
-            <location filename="../pages/SettingsPage.qml" line="1402" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="600" />
+            <location filename="../pages/SettingsPage.qml" line="1378" />
             <source>NOT INSTALLED</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="744" />
-            <location filename="../pages/SettingsPage.qml" line="1424" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="619" />
+            <location filename="../pages/SettingsPage.qml" line="1400" />
             <source>Check</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1539" />
+            <location filename="../pages/SettingsPage.qml" line="1515" />
             <source>Check for new versions of %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1990" />
+            <location filename="../pages/SettingsPage.qml" line="1966" />
             <source>About %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2005" />
+            <location filename="../pages/SettingsPage.qml" line="1981" />
             <source>A tool for managing, making and applying audio mods to %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2035" />
+            <location filename="../pages/SettingsPage.qml" line="2011" />
             <source>Authors:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2135" />
+            <location filename="../pages/SettingsPage.qml" line="2111" />
             <source>For making HAMM and for making the Wwise project file.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="710" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="735" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="808" />
-            <location filename="../pages/SettingsPage.qml" line="1491" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="709" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="734" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="683" />
+            <location filename="../pages/SettingsPage.qml" line="1467" />
             <source>Installing...</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1669,13 +1659,13 @@ I only speak English and Italian.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="502" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="377" />
             <location filename="../pages/SettingsPage.qml" line="667" />
             <source>Select the %1 folder from your game installation.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="541" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="416" />
             <location filename="../pages/SettingsPage.qml" line="706" />
             <source>Path to %1 folder...</source>
             <translation type="unfinished"></translation>
@@ -1691,40 +1681,40 @@ I only speak English and Italian.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1237" />
+            <location filename="../pages/SettingsPage.qml" line="1296" />
             <source>Walk through the main features of %1 with a guided tutorial.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="698" />
-            <location filename="../pages/SettingsPage.qml" line="1375" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="573" />
+            <location filename="../pages/SettingsPage.qml" line="1351" />
             <source>Windows Audio Tools</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="705" />
-            <location filename="../pages/SettingsPage.qml" line="1383" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="580" />
+            <location filename="../pages/SettingsPage.qml" line="1359" />
             <source>FFmpeg and vgmstream are required to convert audio files.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="808" />
-            <location filename="../pages/SettingsPage.qml" line="1491" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="683" />
+            <location filename="../pages/SettingsPage.qml" line="1467" />
             <source>Install Audio Tools</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1531" />
+            <location filename="../pages/SettingsPage.qml" line="1507" />
             <source>Updates</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2176" />
+            <location filename="../pages/SettingsPage.qml" line="2152" />
             <source>For making the first %1 logo design.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1551" />
+            <location filename="../pages/SettingsPage.qml" line="1527" />
             <source>Current Version:</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1739,138 +1729,138 @@ I only speak English and Italian.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1315" />
+            <location filename="../pages/SettingsPage.qml" line="1228" />
             <source>Show the HIRC Editor tab in the navigation bar. Lets you inspect and edit Wwise music HIRC sections directly.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1580" />
+            <location filename="../pages/SettingsPage.qml" line="1556" />
             <source>Check for Updates</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1645" />
+            <location filename="../pages/SettingsPage.qml" line="1621" />
             <source>Checking...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1667" />
+            <location filename="../pages/SettingsPage.qml" line="1643" />
             <source>Test Dialog</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1692" />
+            <location filename="../pages/SettingsPage.qml" line="1668" />
             <source>Check Automatically at Startup</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1699" />
+            <location filename="../pages/SettingsPage.qml" line="1675" />
             <source>Contact GitHub on launch to look for a new version. Turn this off to keep %1 fully offline.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1752" />
+            <location filename="../pages/SettingsPage.qml" line="1728" />
             <source>Version %1 is available!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/UpdateDialog.qml" line="181" />
-            <location filename="../pages/SettingsPage.qml" line="1808" />
+            <location filename="../dialogs/UpdateDialog.qml" line="175" />
+            <location filename="../pages/SettingsPage.qml" line="1784" />
             <source>Downloading... %1%</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1808" />
+            <location filename="../pages/SettingsPage.qml" line="1784" />
             <source>Download &amp; Install</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1808" />
+            <location filename="../pages/SettingsPage.qml" line="1784" />
             <source>Open Download Page</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1846" />
+            <location filename="../pages/SettingsPage.qml" line="1822" />
             <source>Update downloaded! Restart to apply.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1865" />
+            <location filename="../pages/SettingsPage.qml" line="1841" />
             <source>Restart Now</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1889" />
+            <location filename="../pages/SettingsPage.qml" line="1865" />
             <source>GitHub Token (Dev Mode)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1896" />
+            <location filename="../pages/SettingsPage.qml" line="1872" />
             <source>Required for private repos. Leave empty for public repos.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2067" />
+            <location filename="../pages/SettingsPage.qml" line="2043" />
             <source>Credits</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2075" />
+            <location filename="../pages/SettingsPage.qml" line="2051" />
             <source>Some of the awsesome people who made this posible</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2093" />
+            <location filename="../pages/SettingsPage.qml" line="2069" />
             <source>For making the original audio modding scripts</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2114" />
+            <location filename="../pages/SettingsPage.qml" line="2090" />
             <source>For making PCK extraction and packing scripts which have been used as refrence.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2156" />
+            <location filename="../pages/SettingsPage.qml" line="2132" />
             <source>For making a free concept ZZZ design which this programs design is based on.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2197" />
+            <location filename="../pages/SettingsPage.qml" line="2173" />
             <source>Maker of Zenless Tools, for making the Chat generator which assets of it where used.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2207" />
+            <location filename="../pages/SettingsPage.qml" line="2183" />
             <source>Testers</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2226" />
+            <location filename="../pages/SettingsPage.qml" line="2202" />
             <source>For helping me out the most during development.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2247" />
+            <location filename="../pages/SettingsPage.qml" line="2223" />
             <source>For helping me to do some testing and providing feedback.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2268" />
+            <location filename="../pages/SettingsPage.qml" line="2244" />
             <source>For helping me test the linux build.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2278" />
+            <location filename="../pages/SettingsPage.qml" line="2254" />
             <source>Translators</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2297" />
+            <location filename="../pages/SettingsPage.qml" line="2273" />
             <source>Spanish translation.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="2393" />
+            <location filename="../pages/SettingsPage.qml" line="2534" />
             <source>Save Settings</source>
             <translation type="unfinished"></translation>
         </message>
@@ -2095,183 +2085,182 @@ I only speak English and Italian.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="706" />
-            <location filename="../dialogs/TutorialOverlay.qml" line="713" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="707" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="714" />
             <source>Got it!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="709" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="710" />
             <source>Next</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="711" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="712" />
             <source>Next Page</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="731" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="1027" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="732" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="902" />
             <source>Skip tutorial</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/UpdateDialog.qml" line="90" />
+            <location filename="../dialogs/UpdateDialog.qml" line="84" />
             <source>Update Available!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/UpdateDialog.qml" line="99" />
+            <location filename="../dialogs/UpdateDialog.qml" line="93" />
             <source>Version %1 is ready to download.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/UpdateDialog.qml" line="113" />
+            <location filename="../dialogs/UpdateDialog.qml" line="107" />
             <source>What's New</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/UpdateDialog.qml" line="206" />
+            <location filename="../dialogs/UpdateDialog.qml" line="200" />
             <source>Later</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/UpdateDialog.qml" line="273" />
+            <location filename="../dialogs/UpdateDialog.qml" line="267" />
             <source>Updating...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/UpdateDialog.qml" line="273" />
+            <location filename="../dialogs/UpdateDialog.qml" line="267" />
             <source>Update Now</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="98" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="91" />
             <source>Let's set up your game directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="99" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="92" />
             <source>Install audio conversion tools</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="100" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="93" />
             <source>Everything looks good!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="434" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="309" />
             <source>Mod Creator</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="85" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="78" />
             <source>Welcome to %1!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="96" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="89" />
             <source>Which game do you want to mod?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="97" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="90" />
             <source>Choose how you want to use %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="384" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="259" />
             <source>Download and install
 %1 mod packages</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="445" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="320" />
             <source>Create and export your
 own %1 mod packages</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="655" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="530" />
             <source>✓ Game directory set</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="655" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="530" />
             <source>⚠ No game directory configured</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="664" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="539" />
             <source>You can configure this later from the Settings page</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="725" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="600" />
             <source>INSTALLED ✓</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="834" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="709" />
             <source>Audio tools are installed! You can now convert audio files.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="835" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="710" />
             <source>You can install these tools later from the Settings page</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="863" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="738" />
             <source>You're all set!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="872" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="747" />
             <source>%1 is configured for mod creation. Go make something!!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="873" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="748" />
             <source>%1 is ready to manage some mods. Install something!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="963" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="838" />
             <source>Start Tutorial</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="963" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="838" />
             <source>Continue &gt;</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="1054" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="929" />
             <source>You can always change this later in settings</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/DiscordDialog.qml" line="73" />
+            <location filename="../dialogs/DiscordDialog.qml" line="67" />
             <source>Need Help?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/DiscordDialog.qml" line="84" />
+            <location filename="../dialogs/DiscordDialog.qml" line="78" />
             <source>Join our Discord server for support, mod sharing, and updates!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/DiscordDialog.qml" line="139" />
+            <location filename="../dialogs/DiscordDialog.qml" line="133" />
             <source>Join Discord</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../components/UiDisclosure.qml" line="37" />
             <location filename="../pages/HircPropsBox.qml" line="479" />
-            <location filename="../pages/SettingsPage.qml" line="1292" />
             <source>Advanced</source>
             <translation type="unfinished"></translation>
         </message>
@@ -3741,71 +3730,71 @@ Please install vgmstream-cli and ffmpeg:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="77" />
+            <location filename="../../../games/game_registry.py" line="74" />
             <source>SFX/Music</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="71" />
+            <location filename="../../../games/game_registry.py" line="68" />
             <source>English</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="72" />
+            <location filename="../../../games/game_registry.py" line="69" />
             <source>Japanese</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="74" />
+            <location filename="../../../games/game_registry.py" line="71" />
             <source>Korean</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="75" />
+            <location filename="../../../games/game_registry.py" line="72" />
             <source>Chinese</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="24" />
+            <location filename="../../alert_dialogs.py" line="25" />
             <source>Permission Denied</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="32" />
+            <location filename="../../alert_dialogs.py" line="33" />
             <source>Game Files In Use</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="43" />
+            <location filename="../../alert_dialogs.py" line="44" />
             <source>Original Audio Missing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="54" />
+            <location filename="../../alert_dialogs.py" line="55" />
             <source>No Changes found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="55" />
+            <location filename="../../alert_dialogs.py" line="56" />
             <source>No audio replacements found.
 
 Did you even replace anything?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="63" />
+            <location filename="../../alert_dialogs.py" line="64" />
             <source>No manual audio replacements found.
 
 Changes from installed mods are managed in the Mod Manager.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="70" />
+            <location filename="../../alert_dialogs.py" line="71" />
             <source>Missing Streaming Audio Files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="71" />
+            <location filename="../../alert_dialogs.py" line="72" />
             <source>No streamed PCK files were found in the game's audio folder.
 
 This means your game installation is incomplete or corrupted. Audio mods may not work correctly without these files.
@@ -3814,19 +3803,19 @@ Please repair your game files through the game launcher.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="92" />
+            <location filename="../../alert_dialogs.py" line="93" />
             <source>Operation In Progress</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="83" />
+            <location filename="../../alert_dialogs.py" line="84" />
             <source>Your game installation may be incomplete or corrupted. Some audio mods may not work correctly without these files.
 
 Please repair your game files through the game launcher.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="25" />
+            <location filename="../../alert_dialogs.py" line="26" />
             <source>%1 does not have permission to write to the game folder.
 
 Try one of the following:
@@ -3835,14 +3824,14 @@ Try one of the following:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="33" />
+            <location filename="../../alert_dialogs.py" line="34" />
             <source>%1 is holding its audio files open, so they cannot be written.
 
 Close the game completely, then try again.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="44" />
+            <location filename="../../alert_dialogs.py" line="45" />
             <source>These mod targets do not exist in your game installation:
 %1
 
@@ -3851,7 +3840,7 @@ The game downloads content on demand, so this audio may simply not be downloaded
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="93" />
+            <location filename="../../alert_dialogs.py" line="94" />
             <source>%1 is still writing game files.
 
 Wait for the current operation to finish, then try again.</source>
@@ -3895,7 +3884,7 @@ This will be added in a future update. (i hope)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="246" />
+            <location filename="../../application.py" line="249" />
             <source>Something went wrong; the details are in the log.</source>
             <translation type="unfinished"></translation>
         </message>
@@ -4746,178 +4735,178 @@ You can view them in 'Show Changes', add more replacements, or export as a new m
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1310" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1303" />
             <source>Failed to Load Mods</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1348" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1341" />
             <source>Failed to Load Mod Details</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1355" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1348" />
             <source>Download in Progress</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1355" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1348" />
             <source>Please wait for the current download to complete</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1374" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1367" />
             <source>Save Mod File</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1375" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1368" />
             <source>All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1396" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1389" />
             <source>Download Failed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1438" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1431" />
             <source>Install Failed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="359" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="352" />
             <source>HTTP Error %1: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="361" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="354" />
             <source>Network Error: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="977" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="970" />
             <source>Unsupported archive format: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1002" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="995" />
             <source>No %1 files found in the downloaded archive</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1025" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1018" />
             <source>A newer version of this mod is already installed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1334" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1327" />
             <source>Received empty response from GameBanana</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1040" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1033" />
             <source>Updated: %1 v%2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1042" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1035" />
             <source>Installed: %1 v%2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="960" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="953" />
             <source>Cannot extract .rar files: UnRAR not found.
 Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="372" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="379" />
             <source>Scanning the game's music banks…</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="418" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="425" />
             <source>Loaded %1 playlists in %2 banks.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1100" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1107" />
             <source>%1 could not be converted to WEM: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1176" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1183" />
             <source>Change reverted.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="425" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="432" />
             <source>The music scan failed: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="880" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="887" />
             <source>Reverted to the game's values.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="982" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="989" />
             <source>Replace audio</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1447" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1454" />
             <source>Applying the draft to the game…</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1448" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1455" />
             <source>Apply failed; nothing in the draft was lost. See the log for details.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1453" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1460" />
             <source>Removing the changes from the game…</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1454" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1461" />
             <source>Remove from Game failed; nothing in the draft was lost. See the log for details.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1509" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1516" />
             <source>Import Mod for Editing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1625" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1632" />
             <source>&lt;b&gt;Paused.&lt;/b&gt; Press Play to go on.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1627" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1634" />
             <source>&lt;b&gt;Stopped.&lt;/b&gt;</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1629" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1636" />
             <source> · pre-entry</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1636" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1643" />
             <source> · next pass already sounding (pre-entry)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1638" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1645" />
             <source> · previous pass still sounding (post-exit)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1640" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1647" />
             <source> · loading audio…</source>
             <translation type="unfinished"></translation>
         </message>
@@ -4987,67 +4976,67 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="562" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="569" />
             <source>WEM %1 could not be decoded, so it plays as silence; the log has the reason.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="699" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="706" />
             <source>States and triggers changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="982" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="989" />
             <source>Audio files (%1);;All files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1096" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1103" />
             <source>Converting %1 to WEM…</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1403" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1410" />
             <source>The game's audio folders are not set. Set the game folder in Settings.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1473" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1480" />
             <source>A staged WEM is missing on disk: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1523" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1530" />
             <source>This is an audio-replacement mod, not a HIRC edit: import it from the Browser.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1629" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1636" />
             <source> · post-exit</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1630" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1637" />
             <source>&lt;b&gt;Playing the loop seam&lt;/b&gt;</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1630" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1637" />
             <source>&lt;b&gt;Playing&lt;/b&gt;</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1631" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1638" />
             <source>transition segment %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1631" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1638" />
             <source>segment %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1633" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1640" />
             <source>pass %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -5067,67 +5056,67 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="702" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="709" />
             <source>%1 changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="993" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1000" />
             <source>Replaced with %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1067" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1074" />
             <source>Added %1 as WEM %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1084" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1091" />
             <source>Added %1 as new music of switch %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1435" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1442" />
             <source>Nothing staged to apply.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1499" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1506" />
             <source>Export failed. See the log for details.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1520" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1527" />
             <source>Not a valid mod package: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1722" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1729" />
             <source>This playlist has nothing to play.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="627" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="634" />
             <source>Object %1 is not in this bank.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="690" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="697" />
             <source>That value can't be set here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1560" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1567" />
             <source>Import failed. See the log for details.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1573" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1580" />
             <source>Imported '%1' for editing, with 1 change.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1574" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1581" />
             <source>Imported '%1' for editing, with %2 changes.</source>
             <translation type="unfinished"></translation>
         </message>
@@ -5927,17 +5916,17 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="653" />
+            <location filename="../../bridges/hirc_editor_session.py" line="655" />
             <source>Each pass picks one of the %1 subtracks. Replace every one of them, or the original still plays on some passes.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1222" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1224" />
             <source>Subtrack %1 added to track %2 with WEM %3%4.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1385" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1387" />
             <source>Draft cleared.</source>
             <translation type="unfinished"></translation>
         </message>
@@ -5952,677 +5941,677 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="306" />
+            <location filename="../../bridges/hirc_editor_session.py" line="308" />
             <source>Undone.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="309" />
+            <location filename="../../bridges/hirc_editor_session.py" line="311" />
             <source>Redone.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="476" />
+            <location filename="../../bridges/hirc_editor_session.py" line="478" />
             <source>new</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="489" />
+            <location filename="../../bridges/hirc_editor_session.py" line="491" />
             <source>was %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="648" />
+            <location filename="../../bridges/hirc_editor_session.py" line="650" />
             <source>A track can hold alternative versions of itself, its subtracks: add one from the track menu (…). With Random step or Sequence step each pass plays one of them.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="650" />
+            <location filename="../../bridges/hirc_editor_session.py" line="652" />
             <source>Normal is meant for one subtrack, so this page plays only the first. Random step or Sequence step alternate them.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="652" />
+            <location filename="../../bridges/hirc_editor_session.py" line="654" />
             <source>A game state picks one of the %1 subtracks. Replace every one of them, or the original still plays on some passes.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="689" />
+            <location filename="../../bridges/hirc_editor_session.py" line="691" />
             <source>Group set to %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="696" />
+            <location filename="../../bridges/hirc_editor_session.py" line="698" />
             <source>Chance changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="703" />
+            <location filename="../../bridges/hirc_editor_session.py" line="705" />
             <source>Avoid-repeat count changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="792" />
+            <location filename="../../bridges/hirc_editor_session.py" line="794" />
             <source>Added segment %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="804" />
+            <location filename="../../bridges/hirc_editor_session.py" line="806" />
             <source>Added an empty group.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="844" />
+            <location filename="../../bridges/hirc_editor_session.py" line="846" />
             <source>Item %1: %2 set.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="927" />
+            <location filename="../../bridges/hirc_editor_session.py" line="929" />
             <source>Rule %1: %2 changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="949" />
+            <location filename="../../bridges/hirc_editor_session.py" line="951" />
             <source>Rule added.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1002" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1004" />
             <source>%1 set.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1040" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1042" />
             <source>Entry %1 and Exit %2 set from the selection.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1060" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1062" />
             <source>Custom cue added at %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1085" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1087" />
             <source>Cue %1 renamed to %2; a transition rule still filters on %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1086" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1088" />
             <source>Cue %1 renamed to %2.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1101" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1103" />
             <source>Cue %1 removed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1114" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1116" />
             <source> (a Volume property is inserted on apply)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1116" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1118" />
             <source>Track %1 volume %2%3.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1122" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1124" />
             <source>Track %1 is now %2.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1138" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1140" />
             <source>Track %1: source %2 set to WEM %3.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1185" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1187" />
             <source>Clip %1 of track %2 now plays WEM %3.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1197" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1199" />
             <source>Clip %1 of track %2: source id %3.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1261" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1263" />
             <source>Subtrack %1 removed from track %2.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1294" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1296" />
             <source>Segment %1 is back to the game's audio, timing and cues; Undo brings the edits back.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1300" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1302" />
             <source>Volume reset.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1417" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1419" />
             <source>Free id.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1453" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1455" />
             <source>New music %1 added under switch %2.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1474" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1476" />
             <source>Added WEM %1 to %2.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1512" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1514" />
             <source> The clips after it moved with the chain.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1512" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1514" />
             <source> Exit moves only when the segment ended with this clip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1513" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1515" />
             <source>Staged %1 as WEM %2 on track %3 (%4).</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1766" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1768" />
             <source>Keep playing on a change: %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1780" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1782" />
             <source>Path removed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1813" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1815" />
             <source>Group added; every path takes any of its values.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1877" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1879" />
             <source>Curve of clip %1 changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1891" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1893" />
             <source>Curve added to clip %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="486" />
+            <location filename="../../bridges/hirc_editor_session.py" line="488" />
             <source>options</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="488" />
+            <location filename="../../bridges/hirc_editor_session.py" line="490" />
             <source>moved</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="667" />
+            <location filename="../../bridges/hirc_editor_session.py" line="669" />
             <source>Loop count %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="677" />
+            <location filename="../../bridges/hirc_editor_session.py" line="679" />
             <source>Plays once now.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="677" />
+            <location filename="../../bridges/hirc_editor_session.py" line="679" />
             <source>Loops forever now.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="709" />
+            <location filename="../../bridges/hirc_editor_session.py" line="711" />
             <source>Shuffle on.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="709" />
+            <location filename="../../bridges/hirc_editor_session.py" line="711" />
             <source>Shuffle off.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="720" />
+            <location filename="../../bridges/hirc_editor_session.py" line="722" />
             <source>Move up</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="721" />
+            <location filename="../../bridges/hirc_editor_session.py" line="723" />
             <source>Move down</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="722" />
+            <location filename="../../bridges/hirc_editor_session.py" line="724" />
             <source>Duplicate</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="723" />
+            <location filename="../../bridges/hirc_editor_session.py" line="725" />
             <source>Wrap in a new group</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="764" />
+            <location filename="../../bridges/hirc_editor_session.py" line="766" />
             <source>Moved up.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="766" />
+            <location filename="../../bridges/hirc_editor_session.py" line="768" />
             <source>Moved down.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="768" />
+            <location filename="../../bridges/hirc_editor_session.py" line="770" />
             <source>Duplicated.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="770" />
+            <location filename="../../bridges/hirc_editor_session.py" line="772" />
             <source>Wrapped in a new group.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="772" />
+            <location filename="../../bridges/hirc_editor_session.py" line="774" />
             <source>Ungrouped.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="774" />
+            <location filename="../../bridges/hirc_editor_session.py" line="776" />
             <source>Removed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="827" />
+            <location filename="../../bridges/hirc_editor_session.py" line="829" />
             <source>Moved into group %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="827" />
+            <location filename="../../bridges/hirc_editor_session.py" line="829" />
             <source>Moved.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="936" />
+            <location filename="../../bridges/hirc_editor_session.py" line="938" />
             <source>Rule removed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="938" />
+            <location filename="../../bridges/hirc_editor_session.py" line="940" />
             <source>Rule moved up.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="940" />
+            <location filename="../../bridges/hirc_editor_session.py" line="942" />
             <source>Rule moved down.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="987" />
+            <location filename="../../bridges/hirc_editor_session.py" line="989" />
             <source>Tempo of segment %1 changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1022" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1024" />
             <source>Custom cue %1 moved to %2.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1027" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1029" />
             <source>Entry moved to %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1027" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1029" />
             <source>Exit moved to %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1079" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1081" />
             <source>Another cue of this segment is called %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1223" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1225" />
             <source>; the track is now Random step</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1279" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1281" />
             <source>Replace audio…</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1281" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1283" />
             <source>Add subtrack…</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1282" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1284" />
             <source>Remove subtrack %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1283" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1285" />
             <source>Restore the segment</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1284" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1286" />
             <source>Reset volume</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1293" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1295" />
             <source>Original audio restored.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1409" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1411" />
             <source>A WEM id is a whole number from 0 to 4294967295.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1416" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1418" />
             <source>WEM %1 is used by this draft, or by an add Undo can bring back. Pick another id.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1476" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1478" />
             <source>Added WEM %1 to %2 in a new subtrack of track %3.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1478" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1480" />
             <source>Added WEM %1 to %2; clip %3 of track %4 plays it.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1678" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1680" />
             <source>State group %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1679" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1681" />
             <source>Switch group %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1715" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1717" />
             <source>Switch group</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1715" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1717" />
             <source>State group</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1718" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1720" />
             <source>Plays</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1733" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1735" />
             <source>Picks the path by</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1735" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1737" />
             <source>Keep playing on a change</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1749" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1751" />
             <source>Groups that pick the path</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1762" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1764" />
             <source>The switch now picks by weight.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1762" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1764" />
             <source>The switch now picks the best match.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1773" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1775" />
             <source>This switch's decision tree has an unusual shape, so it stays as the game has it.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1789" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1791" />
             <source>Path added.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1798" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1800" />
             <source>Path %1 changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1800" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1802" />
             <source>Another path has the same values.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1825" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1827" />
             <source>Group removed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="382" />
+            <location filename="../../bridges/hirc_editor_session.py" line="384" />
             <source>%1 playlist</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="382" />
+            <location filename="../../bridges/hirc_editor_session.py" line="384" />
             <source>%1 playlists</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="383" />
+            <location filename="../../bridges/hirc_editor_session.py" line="385" />
             <source>%1 switch</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="383" />
+            <location filename="../../bridges/hirc_editor_session.py" line="385" />
             <source>%1 switches</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="634" />
+            <location filename="../../bridges/hirc_editor_session.py" line="636" />
             <source>Source list edited</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="718" />
+            <location filename="../../bridges/hirc_editor_session.py" line="720" />
             <source>The root group can't be moved or removed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="725" />
+            <location filename="../../bridges/hirc_editor_session.py" line="727" />
             <source>Ungroup (keep its items)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="969" />
+            <location filename="../../bridges/hirc_editor_session.py" line="971" />
             <source>Own tempo on.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="969" />
+            <location filename="../../bridges/hirc_editor_session.py" line="971" />
             <source>Own tempo off.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="987" />
+            <location filename="../../bridges/hirc_editor_session.py" line="989" />
             <source>Time signature changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1287" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1289" />
             <source>Subtracks follow the group</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1357" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1359" />
             <source>BANK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1413" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1415" />
             <source>WEM %1 is already in the game files (%2). Pick another id.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1414" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1416" />
             <source>WEM %1 is already in the game files. Pick another id.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1569" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1571" />
             <source>Use this id</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1569" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1571" />
             <source>not in this bank or draft</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1573" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1575" />
             <source>Added in this draft</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1576" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1578" />
             <source>In this bank</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1713" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1715" />
             <source>nothing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1720" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1722" />
             <source>Probability</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1831" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1833" />
             <source>Group %1 moved to place %2.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="385" />
+            <location filename="../../bridges/hirc_editor_session.py" line="387" />
             <source>1 more copy</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="385" />
+            <location filename="../../bridges/hirc_editor_session.py" line="387" />
             <source>%1 more copies</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="403" />
+            <location filename="../../bridges/hirc_editor_session.py" line="405" />
             <source>No music here matches this filter.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="408" />
+            <location filename="../../bridges/hirc_editor_session.py" line="410" />
             <source>No music matches this search.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="408" />
+            <location filename="../../bridges/hirc_editor_session.py" line="410" />
             <source>No music is edited yet.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="538" />
+            <location filename="../../bridges/hirc_editor_session.py" line="540" />
             <source>set: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="607" />
+            <location filename="../../bridges/hirc_editor_session.py" line="609" />
             <source>No clips</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="643" />
+            <location filename="../../bridges/hirc_editor_session.py" line="645" />
             <source>not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1358" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1360" />
             <source>The game has no such bank right now, so its edits wait in the draft until it comes back.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1743" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1745" />
             <source>Name</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1746" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1748" />
             <source>Add a path</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1750" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1752" />
             <source>Kind</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1750" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1752" />
             <source>Group</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1751" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1753" />
             <source>Add a group</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1783" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1785" />
             <source>A switch without groups plays one object: add a group first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1835" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1837" />
             <source>Group %1 changed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="504" />
+            <location filename="../../bridges/hirc_editor_session.py" line="506" />
             <source>%1 item</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="504" />
+            <location filename="../../bridges/hirc_editor_session.py" line="506" />
             <source>%1 items</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="509" />
+            <location filename="../../bridges/hirc_editor_session.py" line="511" />
             <source>seg %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="580" />
+            <location filename="../../bridges/hirc_editor_session.py" line="582" />
             <source>item %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8353,145 +8342,145 @@ Open containing folder?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="607" />
+            <location filename="../../connectors/settings_connector.py" line="600" />
             <source>Select Mods Directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="661" />
+            <location filename="../../connectors/settings_connector.py" line="654" />
             <source>Not Found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="1013" />
+            <location filename="../../connectors/settings_connector.py" line="1006" />
             <source>Found game directory!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="198" />
+            <location filename="../../connectors/settings_connector.py" line="190" />
             <source>Active game: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="202" />
+            <location filename="../../connectors/settings_connector.py" line="194" />
             <source>No folder configured for this game yet. Set it in Settings.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="526" />
+            <location filename="../../connectors/settings_connector.py" line="515" />
             <source>UI scale saved. Restart to apply.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="579" />
+            <location filename="../../connectors/settings_connector.py" line="572" />
             <source>Select %1 Folder</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="754" />
+            <location filename="../../connectors/settings_connector.py" line="747" />
             <source>Settings have been saved successfully!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="903" />
+            <location filename="../../connectors/settings_connector.py" line="896" />
             <source>Welcome setup complete! Settings have been saved.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="148" />
+            <location filename="../../connectors/settings_connector.py" line="140" />
             <source>No game directory configured. Set it in Settings.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="646" />
+            <location filename="../../connectors/settings_connector.py" line="639" />
             <source>Found game directory:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="664" />
+            <location filename="../../connectors/settings_connector.py" line="657" />
             <source>Could not auto-detect game directory.
 
 Please select the %1 folder manually using the Browse button.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="221" />
+            <location filename="../../connectors/settings_connector.py" line="213" />
             <source>Failed to swap game: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="592" />
+            <location filename="../../connectors/settings_connector.py" line="585" />
             <source>Please select the %1 folder.
 
 This folder should contain 'StreamingAssets' and other game data folders.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="785" />
+            <location filename="../../connectors/settings_connector.py" line="778" />
             <source>Failed to save settings:
 
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="912" />
+            <location filename="../../connectors/settings_connector.py" line="905" />
             <source>Error saving settings: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="729" />
+            <location filename="../../connectors/settings_connector.py" line="722" />
             <source>The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="173" />
+            <location filename="../../connectors/update_connector.py" line="174" />
             <source>GitHub token saved</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="130" />
+            <location filename="../../connectors/update_connector.py" line="131" />
             <source>You're running the latest version!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="72" />
+            <location filename="../../connectors/update_connector.py" line="73" />
             <source>A new version of XXAR is available!
 
 Download the new .flatpak bundle from:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="236" />
+            <location filename="../../connectors/update_connector.py" line="237" />
             <source>Update Successful!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="86" />
+            <location filename="../../connectors/update_connector.py" line="87" />
             <source>A new version of XXAR is available!
 
 The portable build does not auto-update. Download the latest XXAR-windows-x64.zip from:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="164" />
+            <location filename="../../connectors/update_connector.py" line="165" />
             <source>Update error: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="70" />
+            <location filename="../../connectors/update_connector.py" line="71" />
             <source>Update Available -- v%1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="102" />
+            <location filename="../../connectors/update_connector.py" line="103" />
             <source>A new version of XXAR is available!
 
 This version cannot install it automatically. Download the new installer from:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="237" />
+            <location filename="../../connectors/update_connector.py" line="238" />
             <source>XXAR has been updated to version %1.</source>
             <translation type="unfinished"></translation>
         </message>

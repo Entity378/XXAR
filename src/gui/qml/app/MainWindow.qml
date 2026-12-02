@@ -22,23 +22,15 @@ ApplicationWindow {
     property int currentTab: 1
     property bool modCreationEnabled: false
     property bool hircEditorTabEnabled: false
-    // The HIRC Editor is a tool for making mods, so its tab shows only in mod creation mode.
     readonly property bool hircEditorTabShown: modCreationEnabled && hircEditorTabEnabled
     property bool horizontalGameSwapEnabled: false
     property bool gameSwitchInProgress: false
     readonly property bool gameSwapBlocked: audioBrowserPage.changesDialogOpen || gameSwitchInProgress
     property string activeGameShort: gameShort
     property string activeGameName: gameName
-    property string activeAssetsDir: assetsDir
-    property string activeLogoPng: logoPng
-    property string activeLogo256: logo256
-    // Set in one assignment on a game switch, so the logo never loads a half-switched dir/file pair.
-    property string activeLogo256Source: ""
     property string activeModFileExt: modFileExt
     property string activeModFileExtUpper: modFileExtUpper
     property string activeAppFullName: appFullName
-
-    Component.onCompleted: activeLogo256Source = "../assets/" + activeAssetsDir + "/" + activeLogo256
 
     // Closing mid-write would hide the window while the write goes on, so the window stays until it ends.
     property bool closeWhenWriteEnds: false
@@ -67,9 +59,9 @@ ApplicationWindow {
 
     function showToast(message, isSuccess) {
         toastText.text = message
-        toastBackground.color = isSuccess ? Theme.primaryAccent : "#e91a1a"
-        toastText.color = isSuccess ? "#000000" : "#ffffff"
-        toastIcon.color = isSuccess ? "#000000" : "#ffffff"
+        toastBackground.color = isSuccess ? Theme.accent : Theme.danger
+        toastText.color = isSuccess ? Theme.textOnAccent : Theme.textOnColor
+        toastIcon.color = isSuccess ? Theme.textOnAccent : Theme.textOnColor
         toastAnimation.start()
     }
 
@@ -79,15 +71,6 @@ ApplicationWindow {
 
     function showErrorToast(message) {
         showToast(message, false)
-    }
-
-    // Each swap tile is tinted with its own game's accent, not the active theme's.
-    function gameAccent(gameId) {
-        for (var i = 0; i < supportedGames.length; ++i) {
-            if (supportedGames[i].id === gameId)
-                return supportedGames[i].accent
-        }
-        return "transparent"
     }
 
     signal dialogConfirmed(string actionId)
@@ -191,7 +174,7 @@ ApplicationWindow {
     Rectangle {
         id: mainContent
         anchors.fill: parent
-        color: "#131416"
+        color: Theme.window
 
         Column {
             anchors.fill: parent
@@ -211,7 +194,7 @@ ApplicationWindow {
                     Image {
                         width: 75
                         height: 75
-                        source: activeLogo256Source
+                        source: Theme.asset("logo-256.png")
                         sourceSize.width: width * Screen.devicePixelRatio
                         sourceSize.height: height * Screen.devicePixelRatio
                         fillMode: Image.PreserveAspectFit
@@ -220,113 +203,45 @@ ApplicationWindow {
                         visible: !horizontalGameSwapEnabled
                     }
 
-                    Rectangle{
-                        width: 75
-                        height: 75
-                        readonly property color chipAccent: mainWindow.gameAccent("genshin")
-                        readonly property bool chipActive: activeGameShort == "GI"
-                        color: chipActive ? Qt.rgba(chipAccent.r, chipAccent.g, chipAccent.b, 0.5) : Qt.rgba(1, 1, 1, 0.08)
-                        Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
-                        radius: 15
-                        border.color: chipActive ? Theme.primaryAccent : "transparent"
-                        border.width: 2
-                        visible: horizontalGameSwapEnabled
-                        Image {
-                            anchors.centerIn: parent
-                            width: parent.width - 17
-                            height: parent.height - 17
-                            source: "../assets/GIAR/GIAR-Logo2-256.png"
-                            // Decoding at the drawn size avoids the GPU minifying a 256px logo down to 58.
-                            sourceSize.width: width * Screen.devicePixelRatio
-                            sourceSize.height: height * Screen.devicePixelRatio
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            mipmap: true
-                        }
-                        UiMouseArea {
-                            id: swapGameMouseGI
-                            anchors.fill: parent
-                            cursorShape: gameSwapBlocked || activeGameShort == "GI" ? Qt.ArrowCursor : Qt.PointingHandCursor
-                            hoverEnabled: true
-                            onClicked: {
-                                if (!gameSwapBlocked && activeGameShort != "GI")
-                                    mainWindow.selectGameRequested('genshin')
-                            }
-                        }
-                        ToolTip.visible: swapGameMouseGI.containsMouse && activeGameShort != "GI"
-                        ToolTip.text: qsTranslate("Application", "Swap to Genshin Impact")
-                    }
+                    Repeater {
+                        model: supportedGames
 
-                    Rectangle{
-                        width: 75
-                        height: 75
-                        readonly property color chipAccent: mainWindow.gameAccent("hsr")
-                        readonly property bool chipActive: activeGameShort == "HSR"
-                        color: chipActive ? Qt.rgba(chipAccent.r, chipAccent.g, chipAccent.b, 0.5) : Qt.rgba(1, 1, 1, 0.08)
-                        Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
-                        radius: 15
-                        border.color: chipActive ? Theme.primaryAccent : "transparent"
-                        border.width: 2
-                        visible: horizontalGameSwapEnabled
-                        Image {
-                            anchors.centerIn: parent
-                            width: parent.width - 17
-                            height: parent.height - 17
-                            source: "../assets/SRAR/SRAR-Logo2-256.png"
-                            sourceSize.width: width * Screen.devicePixelRatio
-                            sourceSize.height: height * Screen.devicePixelRatio
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            mipmap: true
-                        }
-                        UiMouseArea {
-                            id: swapGameMouseHSR
-                            anchors.fill: parent
-                            cursorShape: gameSwapBlocked || activeGameShort == "HSR" ? Qt.ArrowCursor : Qt.PointingHandCursor
-                            hoverEnabled: true
-                            onClicked: {
-                                if (!gameSwapBlocked && activeGameShort != "HSR")
-                                    mainWindow.selectGameRequested('hsr')
+                        Rectangle {
+                            id: swapTile
+                            readonly property bool chipActive: modelData.shortLabel === activeGameShort
+                            width: 75
+                            height: 75
+                            color: chipActive ? Theme.withAlpha(Theme.accent, 0.5) : Theme.withAlpha(Theme.text, 0.08)
+                            Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
+                            radius: 15
+                            border.color: chipActive ? Theme.accent : "transparent"
+                            border.width: 2
+                            visible: horizontalGameSwapEnabled
+                            Image {
+                                anchors.centerIn: parent
+                                width: parent.width - 17
+                                height: parent.height - 17
+                                source: modelData.logo
+                                // Decoding at the drawn size avoids the GPU minifying a 256px logo down to 58.
+                                sourceSize.width: width * Screen.devicePixelRatio
+                                sourceSize.height: height * Screen.devicePixelRatio
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                mipmap: true
                             }
-                        }
-                        ToolTip.visible: swapGameMouseHSR.containsMouse && activeGameShort != "HSR"
-                        ToolTip.text: qsTranslate("Application", "Swap to Honkai Star Rail")
-                    }
-
-                    Rectangle{
-                        width: 75
-                        height: 75
-                        readonly property color chipAccent: mainWindow.gameAccent("zzz")
-                        readonly property bool chipActive: activeGameShort == "ZZZ"
-                        color: chipActive ? Qt.rgba(chipAccent.r, chipAccent.g, chipAccent.b, 0.5) : Qt.rgba(1, 1, 1, 0.08)
-                        Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
-                        radius: 15
-                        border.color: chipActive ? Theme.primaryAccent : "transparent"
-                        border.width: 2
-                        visible: horizontalGameSwapEnabled
-                        Image {
-                            anchors.centerIn: parent
-                            width: parent.width - 17
-                            height: parent.height - 17
-                            source: "../assets/ZZAR/ZZAR-Logo2-256.png"
-                            sourceSize.width: width * Screen.devicePixelRatio
-                            sourceSize.height: height * Screen.devicePixelRatio
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            mipmap: true
-                        }
-                        UiMouseArea {
-                            id: swapGameMouseZZZ
-                            anchors.fill: parent
-                            cursorShape: gameSwapBlocked || activeGameShort == "ZZZ" ? Qt.ArrowCursor : Qt.PointingHandCursor
-                            hoverEnabled: true
-                            onClicked: {
-                                if (!gameSwapBlocked && activeGameShort != "ZZZ")
-                                    mainWindow.selectGameRequested('zzz')
+                            UiMouseArea {
+                                id: swapTileMouse
+                                anchors.fill: parent
+                                cursorShape: gameSwapBlocked || swapTile.chipActive ? Qt.ArrowCursor : Qt.PointingHandCursor
+                                hoverEnabled: true
+                                onClicked: {
+                                    if (!gameSwapBlocked && !swapTile.chipActive)
+                                        mainWindow.selectGameRequested(modelData.id)
+                                }
                             }
+                            ToolTip.visible: swapTileMouse.containsMouse && !chipActive
+                            ToolTip.text: qsTranslate("Application", "Swap to %1").replace("%1", modelData.displayName)
                         }
-                        ToolTip.visible: swapGameMouseZZZ.containsMouse && activeGameShort != "ZZZ"
-                        ToolTip.text: qsTranslate("Application", "Swap to Zenless Zone Zero")
                     }
                 }
 
@@ -346,8 +261,8 @@ ApplicationWindow {
                               currentTab === 3 ? qsTranslate("Application", "Converter") :
                               currentTab === 5 ? qsTranslate("Application", "HIRC Editor") :
                               qsTranslate("Application", "Settings")
-                        color: "#ffffff"
-                        font.family: "Audiowide"
+                        color: Theme.text
+                        font.family: Theme.fontFamilyTitle
                         font.letterSpacing: 4
                         font.pixelSize: 40
                         horizontalAlignment: Text.AlignHCenter
@@ -364,8 +279,8 @@ ApplicationWindow {
                               currentTab === 3 ? qsTranslate("Application", "Convert audio files") :
                               currentTab === 5 ? qsTranslate("Application", "Inspect and edit Wwise music HIRC sections directly") :
                               qsTranslate("Application", "Configure application settings")
-                        color: "#666666"
-                        font.family: "Audiowide"
+                        color: Theme.textSecondary
+                        font.family: Theme.fontFamilyTitle
                         font.letterSpacing: 1.60
                         font.pixelSize: 16
                         horizontalAlignment: Text.AlignHCenter
@@ -391,7 +306,7 @@ ApplicationWindow {
                         anchors.centerIn: parent
                         width: 52
                         height: 52
-                        source: "../assets/" + activeAssetsDir + "/Knock-Knock.png"
+                        source: Theme.asset("Knock-Knock.png")
                         fillMode: Image.PreserveAspectFit
                         mipmap: true
                         transformOrigin: Item.Bottom
@@ -443,7 +358,7 @@ ApplicationWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     height: 70
                     width: (modCreationEnabled ? 400 : 250) + (horizontalGameSwapEnabled ? 0 : 75) + (hircEditorTabShown ? 75 : 0)
-                    color: "#3c3d3f"
+                    color: Theme.frame
                     radius: 20
 
                     property bool ready: false
@@ -468,7 +383,7 @@ ApplicationWindow {
                         height: 50
                         width: 60
                         radius: 12
-                        color: "#5a5b5d"
+                        color: Theme.navPill
                         x: {
                             // visible tabs in on-screen order; slot = currentTab's position
                             var order = [0, 1]                          // gamebanana, mod-manager
@@ -510,7 +425,7 @@ ApplicationWindow {
                                 Image {
                                     id: gamebananaImage
                                     anchors.fill: parent
-                                    source: "../assets/" + activeAssetsDir + "/Gamebanana.png"
+                                    source: Theme.asset("Gamebanana.png")
                                     fillMode: Image.PreserveAspectFit
                                     visible: false
                                 }
@@ -519,7 +434,7 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     source: gamebananaImage
                                     colorization: 1.0
-                                    colorizationColor: currentTab === 0 ? Theme.primaryAccent : (gamebanana.hovered ? Theme.primaryAccent : "#ffffff")
+                                    colorizationColor: currentTab === 0 ? Theme.accent : (gamebanana.hovered ? Theme.accent : Theme.text)
 
                                     Behavior on colorizationColor {
                                         ColorAnimation {
@@ -572,10 +487,10 @@ ApplicationWindow {
 
                                         ShapePath {
                                             id: stadia_controller_1_ShapePath0
-                                            fillColor: currentTab === 1 ? Theme.primaryAccent : (home.hovered ? Theme.primaryAccent : "#ffffff")
+                                            fillColor: currentTab === 1 ? Theme.accent : (home.hovered ? Theme.accent : Theme.text)
                                             fillRule: ShapePath.WindingFill
                                             joinStyle: ShapePath.MiterJoin
-                                            strokeColor: "#00000000"
+                                            strokeColor: "transparent"
                                             strokeStyle: ShapePath.SolidLine
                                             strokeWidth: 0.03
 
@@ -635,10 +550,10 @@ ApplicationWindow {
 
                                     ShapePath {
                                         id: audio_file_1_ShapePath0
-                                        fillColor: currentTab === 2 ? Theme.primaryAccent : (news.hovered ? Theme.primaryAccent : "#ffffff")
+                                        fillColor: currentTab === 2 ? Theme.accent : (news.hovered ? Theme.accent : Theme.text)
                                         fillRule: ShapePath.WindingFill
                                         joinStyle: ShapePath.MiterJoin
-                                        strokeColor: "#00000000"
+                                        strokeColor: "transparent"
                                         strokeStyle: ShapePath.SolidLine
                                         strokeWidth: 0.03
 
@@ -695,10 +610,10 @@ ApplicationWindow {
 
                                     ShapePath {
                                         id: hircEditorWrenchPath
-                                        fillColor: currentTab === 5 ? Theme.primaryAccent : (hircEditorBtn.hovered ? Theme.primaryAccent : "#ffffff")
+                                        fillColor: currentTab === 5 ? Theme.accent : (hircEditorBtn.hovered ? Theme.accent : Theme.text)
                                         fillRule: ShapePath.WindingFill
                                         joinStyle: ShapePath.MiterJoin
-                                        strokeColor: "#00000000"
+                                        strokeColor: "transparent"
                                         strokeStyle: ShapePath.SolidLine
                                         strokeWidth: 0.03
 
@@ -751,7 +666,7 @@ ApplicationWindow {
                                 Image {
                                     id: conversion_image
                                     anchors.fill: parent
-                                    source: "../assets/" + activeAssetsDir + "/ConversionPageIcon.png"
+                                    source: Theme.asset("ConversionPageIcon.png")
                                     fillMode: Image.PreserveAspectFit
                                     visible: false
                                 }
@@ -760,7 +675,7 @@ ApplicationWindow {
                                     anchors.fill: parent
                                     source: conversion_image
                                     colorization: 1.0
-                                    colorizationColor: currentTab === 3 ? Theme.primaryAccent : (conversion.hovered ? Theme.primaryAccent : "#ffffff")
+                                    colorizationColor: currentTab === 3 ? Theme.accent : (conversion.hovered ? Theme.accent : Theme.text)
 
                                     Behavior on colorizationColor {
                                         ColorAnimation {
@@ -813,10 +728,10 @@ ApplicationWindow {
 
                                         ShapePath {
                                             id: _vector_ShapePath0
-                                            fillColor: currentTab === 4 ? Theme.primaryAccent : (others.hovered ? Theme.primaryAccent : "#ffffff")
+                                            fillColor: currentTab === 4 ? Theme.accent : (others.hovered ? Theme.accent : Theme.text)
                                             fillRule: ShapePath.WindingFill
                                             joinStyle: ShapePath.MiterJoin
-                                            strokeColor: "#00000000"
+                                            strokeColor: "transparent"
                                             strokeStyle: ShapePath.SolidLine
                                             strokeWidth: 1
 
@@ -856,9 +771,9 @@ ApplicationWindow {
 
                             Rectangle {
                                 anchors.fill: parent
-                                color: swapGame.hovered ? "#5a5b5d" : "transparent"
+                                color: swapGame.hovered ? Theme.navPill : Theme.withAlpha(Theme.navPill, 0)
                                 radius: 15
-                                border.color: Theme.primaryAccent
+                                border.color: Theme.accent
                                 border.width: 1
 
                                 Behavior on color {
@@ -874,36 +789,25 @@ ApplicationWindow {
                                 width: 40
                                 height: 40
                                 radius: 20
-                                // Same tint as the menu chips and the swap tiles.
-                                color: Qt.rgba(Theme.primaryAccent.r, Theme.primaryAccent.g, Theme.primaryAccent.b, 0.5)
+                                color: Theme.withAlpha(Theme.accent, 0.5)
                                 clip: true
 
                                 Image {
                                     anchors.centerIn: parent
                                     width: 32
                                     height: 32
-                                    source: activeLogo256Source
+                                    source: Theme.asset("logo-256.png")
                                     sourceSize.width: width * Screen.devicePixelRatio
                                     sourceSize.height: height * Screen.devicePixelRatio
                                     fillMode: Image.PreserveAspectFit
                                     smooth: true
                                     mipmap: true
-                                    visible: activeLogo256 !== ""
-                                }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: activeGameShort
-                                    visible: activeLogo256 === ""
-                                    color: Theme.textPrimary
-                                    font.family: "Stretch Pro"
-                                    font.pixelSize: 13
                                 }
                             }
 
                             Text {
                                 text: "▾"
-                                color: Theme.primaryAccent
+                                color: Theme.accent
                                 font.pixelSize: 11
                                 font.bold: true
                                 anchors.right: parent.right
@@ -933,8 +837,8 @@ ApplicationWindow {
                                                 width: 36
                                                 height: 36
                                                 radius: 18
-                                                // Same tint as the horizontal swap tiles, so a dark logo stays readable.
-                                                color: Qt.rgba(gameItem.itemAccent.r, gameItem.itemAccent.g, gameItem.itemAccent.b, 0.5)
+                                                // Each game's own tint behind its logo, so a dark logo stays readable.
+                                                color: Theme.withAlpha(gameItem.itemAccent, 0.5)
                                                 border.color: gameItem.isActiveGame ? gameItem.itemAccent : "transparent"
                                                 border.width: 2
                                                 clip: true
@@ -949,15 +853,6 @@ ApplicationWindow {
                                                     fillMode: Image.PreserveAspectFit
                                                     smooth: true
                                                     mipmap: true
-                                                    visible: modelData.logo !== ""
-                                                }
-                                                Text {
-                                                    anchors.centerIn: parent
-                                                    text: modelData.shortLabel
-                                                    visible: modelData.logo === ""
-                                                    color: Theme.textPrimary
-                                                    font.family: "Stretch Pro"
-                                                    font.pixelSize: 12
                                                 }
                                             }
 
@@ -981,13 +876,13 @@ ApplicationWindow {
                                                 elide: Text.ElideRight
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: Theme.fontSizeSmall
-                                                color: Theme.textPrimary
+                                                color: Theme.text
                                             }
                                         }
 
                                         background: Rectangle {
                                             // Neutral hover: tinting with the theme accent painted every row in the active game's colour.
-                                            color: gameItem.highlighted ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+                                            color: gameItem.highlighted ? Theme.withAlpha(Theme.text, 0.10) : Theme.withAlpha(Theme.text, 0)
                                             radius: Theme.radiusSmall
                                             Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
                                         }
@@ -1168,13 +1063,13 @@ ApplicationWindow {
                 id: toastBackground
                 anchors.fill: parent
                 radius: 35
-                color: Theme.primaryAccent
+                color: Theme.accent
 
                 Rectangle {
                     anchors.fill: parent
                     anchors.topMargin: 4
                     radius: 35
-                    color: "#60000000"
+                    color: Theme.withAlpha(Theme.shadow, 0.38)
                     z: -1
                 }
             }
@@ -1186,8 +1081,8 @@ ApplicationWindow {
 
                 Text {
                     id: toastIcon
-                    color: "#000000"
-                    font.family: "Alatsi"
+                    color: Theme.textOnAccent
+                    font.family: Theme.fontFamily
                     font.pixelSize: 28
                     font.bold: false
                     anchors.verticalCenter: parent.verticalCenter
@@ -1196,8 +1091,8 @@ ApplicationWindow {
                 Text {
                     id: toastText
                     text: ""
-                    color: "#000000"
-                    font.family: "Alatsi"
+                    color: Theme.textOnAccent
+                    font.family: Theme.fontFamily
                     font.pixelSize: 22
                     font.bold: false
                     anchors.verticalCenter: parent.verticalCenter
@@ -1249,7 +1144,7 @@ ApplicationWindow {
 
             Rectangle {
                 anchors.fill: parent
-                color: "#80000000"
+                color: Theme.withAlpha(Theme.shadow, 0.5)
                 opacity: (!loadingPopup.closing && loadingPopup.visible) ? 1.0 : 0.0
                 Behavior on opacity { NumberAnimation { duration: 200 } }
 
@@ -1260,9 +1155,9 @@ ApplicationWindow {
                 width: Math.min(340, parent.width - 40)
                 height: loadingCol.height + 50
                 anchors.centerIn: parent
-                color: "#252525"
+                color: Theme.page
                 radius: 20
-                border.color: "#3c3d3f"
+                border.color: Theme.border
                 border.width: 1
                 scale: (!loadingPopup.closing && loadingPopup.visible) ? 1.0 : 0.9
                 opacity: (!loadingPopup.closing && loadingPopup.visible) ? 1.0 : 0.0
@@ -1286,7 +1181,7 @@ ApplicationWindow {
                             height: 40
                             radius: 20
                             color: "transparent"
-                            border.color: "#3c3d3f"
+                            border.color: Theme.border
                             border.width: 4
 
                             Rectangle {
@@ -1294,7 +1189,7 @@ ApplicationWindow {
                                 height: 40
                                 radius: 20
                                 color: "transparent"
-                                border.color: Theme.primaryAccent
+                                border.color: Theme.accent
                                 border.width: 4
 
                                 visible: false
@@ -1312,7 +1207,7 @@ ApplicationWindow {
                                     ctx.reset()
                                     ctx.beginPath()
                                     ctx.arc(width / 2, height / 2, 18, angle, angle + Math.PI * 0.75)
-                                    ctx.strokeStyle = Theme.primaryAccent
+                                    ctx.strokeStyle = Theme.accent
                                     ctx.lineWidth = 4
                                     ctx.lineCap = "round"
                                     ctx.stroke()
@@ -1337,8 +1232,8 @@ ApplicationWindow {
 
                     Text {
                         text: loadingPopup.message
-                        color: "#ffffff"
-                        font.family: "Alatsi"
+                        color: Theme.text
+                        font.family: Theme.fontFamily
                         font.pixelSize: 17
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
@@ -1402,7 +1297,7 @@ ApplicationWindow {
             z: 901
             visible: false
             opacity: 0
-            color: "#CC131416"
+            color: Theme.withAlpha(Theme.window, 0.8)
 
             property bool showOverlay: mainWindow.isDraggingMod
 
@@ -1437,7 +1332,7 @@ ApplicationWindow {
                 anchors.margins: 30
                 color: "transparent"
                 radius: 20
-                border.color: Theme.primaryAccent
+                border.color: Theme.accent
                 border.width: 3
 
                 Column {
@@ -1446,15 +1341,15 @@ ApplicationWindow {
 
                     Text {
                         text: "\u2B07"
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         font.pixelSize: 64
                         anchors.horizontalCenter: parent.horizontalCenter
                     }
 
                     Text {
                         text: qsTranslate("Application", "Drop %1 mod(s) here to install").replace("%1", activeModFileExt)
-                        color: Theme.primaryAccent
-                        font.family: "Alatsi"
+                        color: Theme.accent
+                        font.family: Theme.fontFamily
                         font.pixelSize: 28
                         anchors.horizontalCenter: parent.horizontalCenter
                     }

@@ -2,7 +2,6 @@ import QtQuick 2.15
 import QtQuick.Layouts 1.15
 import "../app"
 
-// A card with a title and an optional note; what it holds goes in a column under them.
 Rectangle {
     id: card
 
@@ -11,7 +10,7 @@ Rectangle {
     default property alias content: column.data
 
     radius: 16
-    color: Theme.surfaceDark
+    color: Theme.window
     implicitHeight: column.implicitHeight + 28
 
     ColumnLayout {

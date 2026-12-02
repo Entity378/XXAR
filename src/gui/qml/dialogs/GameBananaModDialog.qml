@@ -74,17 +74,11 @@ Rectangle {
 
     Rectangle {
         anchors.fill: parent
-        color: "#80000000"
+        color: Theme.withAlpha(Theme.shadow, 0.5)
         opacity: (!closing && visible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 200 } }
 
-        Image {
-            anchors.fill: parent
-            source: "../assets/" + assetsDir + "/gradient.png"
-            fillMode: Image.Stretch
-            mipmap: true
-            opacity: 0.6
-        }
+        UiBackdropGradient {}
 
         UiOverlayBackdropMouseArea {
             dialog: dialogPanel
@@ -109,9 +103,9 @@ Rectangle {
         Rectangle {
             id: dialogInner
             anchors.fill: parent
-            color: "#252525"
+            color: Theme.page
             radius: 20
-            border.color: "#3c3d3f"
+            border.color: Theme.border
             border.width: 1
 
             ColumnLayout {
@@ -126,7 +120,7 @@ Rectangle {
                         Text {
                             Layout.fillWidth: true
                             text: modData ? modData.name : qsTranslate("Application", "Mod Details")
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamilyTitle
                             font.pixelSize: 22
                             elide: Text.ElideRight
@@ -137,7 +131,7 @@ Rectangle {
                             height: 24
                             width: modDialogBadgeText.implicitWidth + 16
                             radius: Theme.radiusMedium
-                            color: Theme.primaryAccent
+                            color: Theme.accent
                             visible: modData && modData.mod_supported === true
 
                             Text {
@@ -170,7 +164,7 @@ Rectangle {
                                 implicitWidth: 8
                                 radius: 4
                                 HoverHandler { id: gbDialogScrollHover }
-                                color: parent.pressed ? Theme.primaryAccent : (gbDialogScrollHover.hovered ? Theme.accentLight : "#555555")
+                                color: parent.pressed ? Theme.accent : (gbDialogScrollHover.hovered ? Theme.accentLight : Theme.scrollHandle)
                                 opacity: parent.active ? 1.0 : 0.5
 
                                 Behavior on color { ColorAnimation { duration: 150 } }
@@ -180,7 +174,7 @@ Rectangle {
                             background: Rectangle {
                                 implicitWidth: 8
                                 radius: 4
-                                color: "#2a2a2a"
+                                color: Theme.track
                                 opacity: 0.3
                             }
                         }
@@ -194,7 +188,7 @@ Rectangle {
                                 id: previewContainer
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 260
-                                color: Theme.cardBackground
+                                color: Theme.card
                                 radius: Theme.radiusMedium
                                 clip: true
 
@@ -228,7 +222,7 @@ Rectangle {
                                     Text {
                                         anchors.centerIn: parent
                                         text: qsTranslate("Application", "No Preview Available")
-                                        color: Theme.textTertiary
+                                        color: Theme.textOnCardMuted
                                         font.family: Theme.fontFamily
                                         font.pixelSize: Theme.fontSizeNormal
                                         visible: parent.status !== Image.Ready && previewContainer.mediaList.length === 0
@@ -261,14 +255,14 @@ Rectangle {
                                     anchors.leftMargin: 8
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 32; height: 32; radius: 16
-                                    color: prevMouse.containsMouse ? "#cc000000" : "#99000000"
+                                    color: prevMouse.containsMouse ? Theme.withAlpha(Theme.shadow, 0.8) : Theme.withAlpha(Theme.shadow, 0.6)
                                     visible: previewContainer.mediaList.length > 1
                                     Behavior on color { ColorAnimation { duration: 100 } }
 
                                     Text {
                                         anchors.centerIn: parent
                                         text: "<"
-                                        color: Theme.textPrimary
+                                        color: Theme.text
                                         font.pixelSize: 18
                                         width: parent.width
                                         height: parent.height
@@ -292,14 +286,14 @@ Rectangle {
                                     anchors.rightMargin: 8
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 32; height: 32; radius: 16
-                                    color: nextMouse.containsMouse ? "#cc000000" : "#99000000"
+                                    color: nextMouse.containsMouse ? Theme.withAlpha(Theme.shadow, 0.8) : Theme.withAlpha(Theme.shadow, 0.6)
                                     visible: previewContainer.mediaList.length > 1
                                     Behavior on color { ColorAnimation { duration: 100 } }
 
                                     Text {
                                         anchors.centerIn: parent
                                         text: ">"
-                                        color: Theme.textPrimary
+                                        color: Theme.text
                                         font.pixelSize: 18
                                         width: parent.width
                                         height: parent.height
@@ -329,7 +323,7 @@ Rectangle {
 
                                         Rectangle {
                                             width: 8; height: 8; radius: 4
-                                            color: index === modDialog.previewIndex ? Theme.primaryAccent : "#80ffffff"
+                                            color: index === modDialog.previewIndex ? Theme.accent : Theme.withAlpha(Theme.textOnColor, 0.5)
                                             Behavior on color { ColorAnimation { duration: 150 } }
                                         }
                                     }
@@ -347,7 +341,7 @@ Rectangle {
                                         width: 44
                                         height: 44
                                         radius: 22
-                                        color: Theme.backgroundColor
+                                        color: Theme.frame
 
                                         Rectangle {
                                             id: authorAvatarMask
@@ -371,7 +365,7 @@ Rectangle {
                                             Text {
                                                 anchors.centerIn: parent
                                                 text: modData && modData.author ? modData.author.charAt(0).toUpperCase() : "?"
-                                                color: Theme.textPrimary
+                                                color: Theme.text
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: 18
                                                 visible: parent.status !== Image.Ready
@@ -383,13 +377,13 @@ Rectangle {
                                         spacing: 2
                                         Text {
                                             text: modData ? modData.author : qsTranslate("Application", "Unknown")
-                                            color: Theme.textPrimary
+                                            color: Theme.text
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeNormal
                                         }
                                         Text {
                                             text: qsTranslate("Application", "Mod Author")
-                                            color: "#888888"
+                                            color: Theme.textDescription
                                             font.family: Theme.fontFamily
                                             font.pixelSize: 12
                                         }
@@ -407,13 +401,13 @@ Rectangle {
                                 Rectangle {
                                     visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
                                     width: 32; height: 32; radius: 16
-                                    color: previewAudioMouse.containsMouse ? Qt.lighter(Theme.primaryAccent, 1.15) : Theme.primaryAccent
+                                    color: previewAudioMouse.containsMouse ? Theme.accentLight : Theme.accent
                                     Behavior on color { ColorAnimation { duration: 100 } }
 
                                     Text {
                                         anchors.centerIn: parent
                                         text: modDialog.audioPreviewPlaying ? "\u25A0" : "\u25B6"
-                                        color: "black"
+                                        color: Theme.textOnAccent
                                         font.pixelSize: modDialog.audioPreviewPlaying ? 13 : 11
                                     }
 
@@ -446,18 +440,18 @@ Rectangle {
                                         y: previewVolumeSlider.bottomPadding + previewVolumeSlider.availableHeight / 2 - height / 2
                                         width: previewVolumeSlider.availableWidth
                                         height: 4; radius: 2
-                                        color: Theme.cardBackground
+                                        color: Theme.card
                                         Rectangle {
                                             width: previewVolumeSlider.visualPosition * parent.width
                                             height: parent.height; radius: 2
-                                            color: Theme.primaryAccent
+                                            color: Theme.accent
                                         }
                                     }
                                     handle: Rectangle {
                                         x: previewVolumeSlider.leftPadding + previewVolumeSlider.visualPosition * (previewVolumeSlider.availableWidth - width)
                                         y: previewVolumeSlider.bottomPadding + previewVolumeSlider.availableHeight / 2 - height / 2
                                         width: 12; height: 12; radius: 6
-                                        color: previewVolumeSlider.pressed ? Qt.darker(Theme.primaryAccent, 1.1) : Theme.primaryAccent
+                                        color: previewVolumeSlider.pressed ? Theme.accentDark : Theme.accent
                                     }
                                 }
 
@@ -473,7 +467,7 @@ Rectangle {
 
                                 Text {
                                     text: qsTranslate("Application", "View on GameBanana ↗")
-                                    color: gbLinkHover.hovered ? Theme.primaryAccent : Theme.textSecondary
+                                    color: gbLinkHover.hovered ? Theme.accent : Theme.textSecondary
                                     font.family: Theme.fontFamilyTitle
                                     font.pixelSize: 12
                                     font.underline: gbLinkHover.hovered
@@ -504,7 +498,7 @@ Rectangle {
                                         Rectangle {
                                             height: 50
                                             width: Math.max(statValText.implicitWidth + 28, 70)
-                                            color: Theme.backgroundColor
+                                            color: Theme.frame
                                             radius: Theme.radiusMedium
 
                                             Column {
@@ -515,7 +509,7 @@ Rectangle {
                                                     id: statValText
                                                     anchors.horizontalCenter: parent.horizontalCenter
                                                     text: modelData.value
-                                                    color: Theme.primaryAccent
+                                                    color: Theme.accent
                                                     font.family: Theme.fontFamilyTitle
                                                     font.pixelSize: 16
                                                 }
@@ -523,7 +517,7 @@ Rectangle {
                                                 Text {
                                                     anchors.horizontalCenter: parent.horizontalCenter
                                                     text: modelData.label
-                                                    color: "#888888"
+                                                    color: Theme.textDescription
                                                     font.family: Theme.fontFamily
                                                     font.pixelSize: 11
                                                 }
@@ -539,7 +533,7 @@ Rectangle {
 
                                 Text {
                                     text: qsTranslate("Application", "Description")
-                                    color: Theme.primaryAccent
+                                    color: Theme.accent
                                     font.family: Theme.fontFamilyTitle
                                     font.pixelSize: 15
                                 }
@@ -547,7 +541,7 @@ Rectangle {
                                 Rectangle {
                                     width: parent.width
                                     height: descText.height + 24
-                                    color: Theme.backgroundColor
+                                    color: Theme.frame
                                     radius: Theme.radiusMedium
 
                                     TextEdit {
@@ -556,8 +550,10 @@ Rectangle {
                                         anchors.right: parent.right
                                         anchors.top: parent.top
                                         anchors.margins: 12
-                                        text: modData ? modData.description : qsTranslate("Application", "No description available")
-                                        color: Theme.textPrimary
+                                        // The links of a description take the accent, as rich text ignores an item's own link color.
+                                        text: modData ? modData.description.replace(/<a\s/gi, '<a style="color:' + Theme.accent + ';text-decoration:underline;" ')
+                                                      : qsTranslate("Application", "No description available")
+                                        color: Theme.text
                                         font.family: Theme.fontFamily
                                         font.pixelSize: Theme.fontSizeSmall
                                         wrapMode: TextEdit.WordWrap
@@ -580,7 +576,7 @@ Rectangle {
 
                                 Text {
                                     text: qsTranslate("Application", "Available Files")
-                                    color: Theme.primaryAccent
+                                    color: Theme.accent
                                     font.family: Theme.fontFamilyTitle
                                     font.pixelSize: 15
                                 }
@@ -591,7 +587,7 @@ Rectangle {
 
                                     Text {
                                         text: qsTranslate("Application", "%1 Files").replace("%1", appName)
-                                        color: Theme.primaryAccent
+                                        color: Theme.accent
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                         opacity: 0.7
@@ -617,7 +613,7 @@ Rectangle {
                                             }).length
                                             return "(" + qsTranslate("Application", "%1/%2 installed").replace("%1", installedCount).replace("%2", modFiles.length) + ")"
                                         }
-                                        color: "#aaaaaa"
+                                        color: Theme.textLabel
                                         font.family: Theme.fontFamily
                                         font.pixelSize: 12
                                         anchors.verticalCenter: parent.verticalCenter
@@ -630,7 +626,7 @@ Rectangle {
                                     Rectangle {
                                         width: parent.width
                                         height: 72
-                                        color: fileRowMouse.containsMouse ? Qt.lighter(Theme.cardBackground, 1.1) : Theme.cardBackground
+                                        color: fileRowMouse.containsMouse ? Theme.cardHover : Theme.card
                                         radius: Theme.radiusMedium
                                         Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -685,18 +681,18 @@ Rectangle {
 
                                                     Text {
                                                         text: (modelData.size / 1024 / 1024).toFixed(2) + " MB"
-                                                        color: Theme.textTertiary
+                                                        color: Theme.textOnCardMuted
                                                         font.family: Theme.fontFamily
                                                         font.pixelSize: 12
                                                     }
                                                     Text {
                                                         text: "\u2022"
-                                                        color: Theme.textTertiary
+                                                        color: Theme.textOnCardMuted
                                                         font.pixelSize: 12
                                                     }
                                                     Text {
                                                         text: qsTranslate("Application", "%1 downloads").replace("%1", modelData.downloads)
-                                                        color: Theme.textTertiary
+                                                        color: Theme.textOnCardMuted
                                                         font.family: Theme.fontFamily
                                                         font.pixelSize: 12
                                                     }
@@ -716,8 +712,8 @@ Rectangle {
                                                 Rectangle {
                                                     id: dlBtnBg
                                                     anchors.fill: parent
-                                                    color: parent.installed ? "#555555"
-                                                        : dlMouse.pressed ? Theme.accentDark : dlMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                                                    color: parent.installed ? Theme.button
+                                                        : dlMouse.pressed ? Theme.accentDark : dlMouse.containsMouse ? Theme.accentLight : Theme.accent
                                                     radius: Theme.radiusMedium
                                                     scale: dlMouse.pressed && !parent.installed ? 0.95 : 1.0
                                                     opacity: parent.installed ? 0.5 : 1.0
@@ -769,7 +765,7 @@ Rectangle {
                                 Text {
                                     visible: modData && modData.files && modData.files.some(function(f) { return f.has_mod_file }) && modData.files.some(function(f) { return !f.has_mod_file })
                                     text: qsTranslate("Application", "Other Files")
-                                    color: "#888888"
+                                    color: Theme.textDescription
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 12
                                     opacity: 0.7
@@ -781,7 +777,7 @@ Rectangle {
                                     Rectangle {
                                         width: parent.width
                                         height: 72
-                                        color: fileRowMouse2.containsMouse ? Qt.lighter(Theme.cardBackground, 1.1) : Theme.cardBackground
+                                        color: fileRowMouse2.containsMouse ? Theme.cardHover : Theme.card
                                         radius: Theme.radiusMedium
                                         Behavior on color { ColorAnimation { duration: 100 } }
 
@@ -825,18 +821,18 @@ Rectangle {
                                                     spacing: 8
                                                     Text {
                                                         text: (modelData.size / 1024 / 1024).toFixed(2) + " MB"
-                                                        color: Theme.textTertiary
+                                                        color: Theme.textOnCardMuted
                                                         font.family: Theme.fontFamily
                                                         font.pixelSize: 12
                                                     }
                                                     Text {
                                                         text: "\u2022"
-                                                        color: Theme.textTertiary
+                                                        color: Theme.textOnCardMuted
                                                         font.pixelSize: 12
                                                     }
                                                     Text {
                                                         text: qsTranslate("Application", "%1 downloads").replace("%1", modelData.downloads)
-                                                        color: Theme.textTertiary
+                                                        color: Theme.textOnCardMuted
                                                         font.family: Theme.fontFamily
                                                         font.pixelSize: 12
                                                     }
@@ -852,8 +848,8 @@ Rectangle {
 
                                                 Rectangle {
                                                     anchors.fill: parent
-                                                    color: parent.installed ? "#555555"
-                                                        : dlMouse2.pressed ? Theme.accentDark : dlMouse2.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                                                    color: parent.installed ? Theme.button
+                                                        : dlMouse2.pressed ? Theme.accentDark : dlMouse2.containsMouse ? Theme.accentLight : Theme.accent
                                                     radius: Theme.radiusMedium
                                                     scale: dlMouse2.pressed && !parent.installed ? 0.95 : 1.0
                                                     opacity: parent.installed ? 0.5 : parent.busy ? 0.7 : 1.0
@@ -867,7 +863,7 @@ Rectangle {
                                                         anchors.bottom: parent.bottom
                                                         width: parent.width * (downloadProgress / 100)
                                                         radius: Theme.radiusMedium
-                                                        color: Theme.secondaryAccent
+                                                        color: Theme.accentDark
                                                         Behavior on width { NumberAnimation { duration: 100 } }
                                                     }
                                                 }
@@ -907,14 +903,14 @@ Rectangle {
                                 Rectangle {
                                     width: parent.width
                                     height: 60
-                                    color: Theme.backgroundColor
+                                    color: Theme.frame
                                     radius: Theme.radiusMedium
                                     visible: modData && (!modData.files || modData.files.length === 0)
 
                                     Text {
                                         anchors.centerIn: parent
                                         text: qsTranslate("Application", "No downloadable files available")
-                                        color: "#888888"
+                                        color: Theme.textDescription
                                         font.family: Theme.fontFamily
                                         font.pixelSize: Theme.fontSizeSmall
                                     }
@@ -933,7 +929,7 @@ Rectangle {
             shadowHorizontalOffset: 0
             shadowVerticalOffset: 8
             shadowBlur: 1.00
-            shadowColor: "#a0000000"
+            shadowColor: Theme.withAlpha(Theme.shadow, 0.63)
         }
     }
 
@@ -959,17 +955,11 @@ Rectangle {
 
         Rectangle {
             anchors.fill: parent
-            color: "#80000000"
+            color: Theme.withAlpha(Theme.shadow, 0.5)
             opacity: (!modChooser.closing && modChooser.visible) ? 1.0 : 0.0
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
-            Image {
-                anchors.fill: parent
-                source: "../assets/" + assetsDir + "/gradient.png"
-                fillMode: Image.Stretch
-                mipmap: true
-                opacity: 0.6
-            }
+            UiBackdropGradient {}
 
             UiOverlayBackdropMouseArea {}
         }
@@ -979,9 +969,9 @@ Rectangle {
             width: Math.min(500, parent.width - 40)
             height: chooserCol.height + 60
             anchors.centerIn: parent
-            color: "#252525"
+            color: Theme.page
             radius: 20
-            border.color: "#3c3d3f"
+            border.color: Theme.border
             border.width: 1
             scale: (!modChooser.closing && modChooser.visible) ? 1.0 : 0.9
             opacity: (!modChooser.closing && modChooser.visible) ? 1.0 : 0.0
@@ -997,7 +987,7 @@ Rectangle {
                 Item { height: 10; width: 1 }
 
                 Image {
-                    source: "../assets/" + assetsDir + "/YuFufuEat.png"
+                    source: Theme.asset("YuFufuEat.png")
                     width: 160
                     height: 160
                     fillMode: Image.PreserveAspectFit
@@ -1007,8 +997,8 @@ Rectangle {
 
                 Text {
                     text: qsTranslate("Application", "Multiple %1 files found").replace("%1", modFileExt)
-                    color: Theme.primaryAccent
-                    font.family: "Alatsi"
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
                     font.pixelSize: 24
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
@@ -1017,8 +1007,8 @@ Rectangle {
 
                 Text {
                     text: qsTranslate("Application", "Select the files you want to install, then press Install.")
-                    color: "#ffffff"
-                    font.family: "Alatsi"
+                    color: Theme.text
+                    font.family: Theme.fontFamily
                     font.pixelSize: 16
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
@@ -1041,9 +1031,9 @@ Rectangle {
 
                             Rectangle {
                                 anchors.fill: parent
-                                color: rowHover.containsMouse ? "#3a3a3a" : "#2e2e2e"
+                                color: rowHover.containsMouse ? Theme.chooserRowHover : Theme.chooserRow
                                 radius: 10
-                                border.color: checked ? Theme.primaryAccent : "transparent"
+                                border.color: checked ? Theme.accent : Theme.withAlpha(Theme.accent, 0)
                                 border.width: 2
                                 Behavior on color        { ColorAnimation { duration: 100 } }
                                 Behavior on border.color { ColorAnimation { duration: 100 } }
@@ -1058,8 +1048,8 @@ Rectangle {
                                 Rectangle {
                                     width: 20; height: 20; radius: 10
                                     anchors.verticalCenter: parent.verticalCenter
-                                    color: checked ? Theme.primaryAccent : "transparent"
-                                    border.color: checked ? Theme.primaryAccent : "#888888"
+                                    color: checked ? Theme.accent : Theme.withAlpha(Theme.accent, 0)
+                                    border.color: checked ? Theme.accent : Theme.checkboxBorder
                                     border.width: 2
                                     Behavior on color        { ColorAnimation { duration: 100 } }
                                     Behavior on border.color { ColorAnimation { duration: 100 } }
@@ -1068,8 +1058,8 @@ Rectangle {
                                 Text {
                                     width: parent.width - 46
                                     text: modelData
-                                    color: "#ffffff"
-                                    font.family: "Alatsi"
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
                                     font.pixelSize: 13
                                     elide: Text.ElideMiddle
                                     anchors.verticalCenter: parent.verticalCenter
@@ -1102,7 +1092,7 @@ Rectangle {
                     Rectangle {
                         width: 120
                         height: 45
-                        color: "#3c3d3f"
+                        color: Theme.secondaryButton
                         radius: Theme.radiusMedium
                         scale: closeBtnMouse.pressed ? 0.97 : (closeBtnMouse.containsMouse ? 1.03 : 1.0)
                         Behavior on scale { NumberAnimation { duration: 150 } }
@@ -1110,8 +1100,8 @@ Rectangle {
                         Text {
                             anchors.centerIn: parent
                             text: qsTranslate("Application", "Cancel")
-                            color: "#ffffff"
-                            font.family: "Alatsi"
+                            color: Theme.text
+                            font.family: Theme.fontFamily
                             font.pixelSize: 16
                         }
 
@@ -1130,7 +1120,7 @@ Rectangle {
                     Rectangle {
                         width: 120
                         height: 45
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         radius: Theme.radiusMedium
                         opacity: modChooser.checkedNames.length === 0 ? 0.4 : 1.0
                         scale: installSelMouse.pressed ? 0.97 : (installSelMouse.containsMouse ? 1.03 : 1.0)
@@ -1142,8 +1132,8 @@ Rectangle {
                             text: modChooser.checkedNames.length > 1
                                   ? qsTranslate("Application", "Install") + " (" + modChooser.checkedNames.length + ")"
                                   : qsTranslate("Application", "Install")
-                            color: "#000000"
-                            font.family: "Alatsi"
+                            color: Theme.textOnAccent
+                            font.family: Theme.fontFamily
                             font.pixelSize: 16
                         }
 

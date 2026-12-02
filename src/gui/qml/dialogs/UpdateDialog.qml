@@ -40,17 +40,11 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: "#80000000"
+        color: Theme.withAlpha(Theme.shadow, 0.5)
         opacity: (!closing && visible) ? 1.0 : 0.0
         Behavior on opacity { NumberAnimation { duration: 200 } }
 
-        Image {
-            anchors.fill: parent
-            source: "../assets/" + assetsDir + "/gradient.png"
-            fillMode: Image.Stretch
-            mipmap: true
-            opacity: 0.6
-        }
+        UiBackdropGradient {}
 
         UiOverlayBackdropMouseArea {}
     }
@@ -60,9 +54,9 @@ Item {
         width: Math.min(550, parent.width - 40)
         height: Math.min(contentCol.height + 60, parent.height - 80)
         anchors.centerIn: parent
-        color: "#252525"
+        color: Theme.page
         radius: 20
-        border.color: "#3c3d3f"
+        border.color: Theme.border
         border.width: 1
         scale: (!closing && visible) ? 1.0 : 0.9
         opacity: (!closing && visible) ? 1.0 : 0.0
@@ -78,7 +72,7 @@ Item {
             spacing: 20
 
             Image {
-                source: "../assets/" + assetsDir + "/VivianScribble.png"
+                source: Theme.asset("VivianScribble.png")
                 width: 120
                 height: 120
                 fillMode: Image.PreserveAspectFit
@@ -88,8 +82,8 @@ Item {
 
             Text {
                 text: qsTranslate("Application", "Update Available!")
-                color: Theme.primaryAccent
-                font.family: "Alatsi"
+                color: Theme.accent
+                font.family: Theme.fontFamily
                 font.pixelSize: 24
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
@@ -97,8 +91,8 @@ Item {
 
             Text {
                 text: qsTranslate("Application", "Version %1 is ready to download.").arg(root.version)
-                color: "#ffffff"
-                font.family: "Alatsi"
+                color: Theme.text
+                font.family: Theme.fontFamily
                 font.pixelSize: 16
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
@@ -111,17 +105,17 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "What's New")
-                    color: Theme.primaryAccent
-                    font.family: "Alatsi"
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
                     font.pixelSize: 16
                 }
 
                 Rectangle {
                     width: parent.width
                     height: Math.min(changelogText.contentHeight + 20, 200)
-                    color: "#1a1a1a"
+                    color: Theme.field
                     radius: 10
-                    border.color: "#3c3d3f"
+                    border.color: Theme.border
                     border.width: 1
 
                     Flickable {
@@ -139,7 +133,7 @@ Item {
                             contentItem: Rectangle {
                                 implicitWidth: 4
                                 radius: 2
-                                color: "#555555"
+                                color: Theme.scrollHandle
                             }
                         }
 
@@ -147,8 +141,8 @@ Item {
                             id: changelogText
                             width: changelogFlickable.width - 10
                             text: root.changelog
-                            color: "#cccccc"
-                            font.family: "Alatsi"
+                            color: Theme.textBody
+                            font.family: Theme.fontFamily
                             font.pixelSize: 13
                             wrapMode: Text.WordWrap
                             lineHeight: 1.4
@@ -166,21 +160,21 @@ Item {
                     width: parent.width
                     height: 6
                     radius: 3
-                    color: "#1a1a1a"
+                    color: Theme.field
 
                     Rectangle {
                         width: parent.width * (root.downloadPercent / 100)
                         height: parent.height
                         radius: 3
-                        color: Theme.primaryAccent
+                        color: Theme.accent
                         Behavior on width { NumberAnimation { duration: 150 } }
                     }
                 }
 
                 Text {
                     text: qsTranslate("Application", "Downloading... %1%").arg(root.downloadPercent)
-                    color: "#888888"
-                    font.family: "Alatsi"
+                    color: Theme.textDescription
+                    font.family: Theme.fontFamily
                     font.pixelSize: 13
                     anchors.horizontalCenter: parent.horizontalCenter
                 }
@@ -195,7 +189,7 @@ Item {
                 Rectangle {
                     width: 120
                     height: 45
-                    color: Theme.disabledAccent
+                    color: Theme.accentDisabled
                     radius: Theme.radiusMedium
                     visible: !root.isDownloading
                     scale: laterMouse.pressed ? 0.97 : (laterMouse.containsMouse ? 1.03 : 1.0)
@@ -204,7 +198,7 @@ Item {
                     Text {
                         anchors.centerIn: parent
                         text: qsTranslate("Application", "Later")
-                        color: Theme.textPrimary
+                        color: Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeNormal
                     }
@@ -225,7 +219,7 @@ Item {
                 Rectangle {
                     width: 140
                     height: 45
-                    color: root.isDownloading ? "#3c3d3f" : (updateMouse.pressed ? Theme.accentDark : updateMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent)
+                    color: root.isDownloading ? Theme.buttonDisabled : (updateMouse.pressed ? Theme.accentDark : updateMouse.containsMouse ? Theme.accentLight : Theme.accent)
                     radius: Theme.radiusMedium
                     opacity: root.isDownloading ? 0.7 : 1.0
                     scale: (!root.isDownloading && updateMouse.pressed) ? 0.97 : ((!root.isDownloading && updateMouse.containsMouse) ? 1.03 : 1.0)

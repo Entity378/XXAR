@@ -25,8 +25,10 @@ UiDialogFrame {
         UiButton {
             allowDuringWrite: true
             text: qsTranslate("Application", "Cancel")
-            buttonColor: Theme.cardBackground
-            textColor: Theme.textPrimary
+            buttonColor: Theme.card
+            hoverColor: Theme.cardHover
+            pressedColor: Theme.cardPressed
+            textColor: Theme.text
             onClicked: overlay.close()
         }
         UiButton {

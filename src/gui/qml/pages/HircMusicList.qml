@@ -4,7 +4,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// The music list beside the editor: the banks, the switches as the game nests them, and the playlists and segments under each.
 Rectangle {
     id: panel
 
@@ -12,7 +11,7 @@ Rectangle {
     signal requestSearchReset()
 
     radius: 20
-    color: Theme.surfaceDark
+    color: Theme.window
 
     Connections {
         target: hircEditorBackend
@@ -51,7 +50,6 @@ Rectangle {
                     { key: "edited", text: qsTranslate("Application", "Edited") }
                 ]
 
-                // The filters are as tall as Refresh at the other end of the row.
                 UiToggleButton {
                     text: modelData.text
                     fontSize: 12
@@ -103,11 +101,11 @@ Rectangle {
                 readonly property bool isBank: model.kind === "bank"
                 readonly property bool selectable: model.kind === "playlist" || model.kind === "switch" || model.kind === "segment"
                 readonly property int indent: Math.min(model.depth || 0, 10) * 12
-                color: model.on ? Theme.raisedColorLight
-                     : row.isBank ? (rowMouse.containsMouse ? "#2a2a2a" : Theme.surfaceColor)
-                     : rowMouse.containsMouse && model.kind !== "empty" ? "#1f2124" : "transparent"
+                color: model.on ? Theme.editorButton
+                     : row.isBank ? (rowMouse.containsMouse ? Theme.fieldHover : Theme.page)
+                     : rowMouse.containsMouse && model.kind !== "empty" ? Theme.editorRowHover : "transparent"
                 border.width: list.flashIndex === index ? 2 : 0
-                border.color: Theme.primaryAccent
+                border.color: Theme.accent
 
                 function toggle() {
                     if (model.kind === "bank")
@@ -116,24 +114,14 @@ Rectangle {
                         hircEditorBackend.toggleSwitch(model.key, model.rowId)
                 }
 
-                function pick() {
-                    if (model.kind === "playlist")
-                        hircEditorBackend.selectPlaylist(model.key, model.rowId)
-                    else if (model.kind === "switch")
-                        hircEditorBackend.selectSwitch(model.key, model.rowId)
-                    else if (model.kind === "segment")
-                        hircEditorBackend.selectSegment(model.key, model.rowId)
-                }
-
                 Rectangle {
                     visible: model.on
                     width: 3
                     height: parent.height
                     radius: 1.5
-                    color: Theme.primaryAccent
+                    color: Theme.accent
                 }
 
-                // A message goes on as many lines as it needs, since a sentence cut short says nothing.
                 Text {
                     id: emptyText
                     visible: model.kind === "empty"
@@ -161,7 +149,7 @@ Rectangle {
                             anchors.centerIn: parent
                             visible: model.expandable === true
                             text: model.open ? "▼" : "▶"
-                            color: Theme.primaryAccent
+                            color: Theme.accent
                             font.family: Theme.fontFamilySymbols
                             font.pixelSize: 9
                         }
@@ -172,7 +160,7 @@ Rectangle {
                         Layout.preferredWidth: 13
                         Layout.preferredHeight: 13
                         name: model.icon ? model.icon : model.kind === "switch" ? "switch" : "note"
-                        color: model.on ? Theme.primaryAccent : Theme.textMuted
+                        color: model.on ? Theme.accent : Theme.textMuted
                     }
 
                     Column {
@@ -185,7 +173,7 @@ Rectangle {
                                 id: nameText
                                 width: Math.min(implicitWidth, parent.width - (editDot.visible ? 11 : 0))
                                 text: model.label
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 13
                                 elide: Text.ElideRight
@@ -196,7 +184,7 @@ Rectangle {
                                 width: 7
                                 height: 7
                                 radius: 3.5
-                                color: Theme.primaryAccent
+                                color: Theme.accent
                                 anchors.verticalCenter: nameText.verticalCenter
                             }
                         }
@@ -230,10 +218,16 @@ Rectangle {
                     // The arrow opens a node; the rest of a row that can be picked picks it.
                     onClicked: function(mouse) {
                         var onArrow = mouse.x < 8 + row.indent + 18
-                        if (row.selectable && !(onArrow && model.expandable))
-                            row.pick()
-                        else if (model.expandable)
+                        if (row.selectable && !(onArrow && model.expandable)) {
+                            if (model.kind === "playlist")
+                                hircEditorBackend.selectPlaylist(model.key, model.rowId)
+                            else if (model.kind === "switch")
+                                hircEditorBackend.selectSwitch(model.key, model.rowId)
+                            else if (model.kind === "segment")
+                                hircEditorBackend.selectSegment(model.key, model.rowId)
+                        } else if (model.expandable) {
                             row.toggle()
+                        }
                     }
                     onDoubleClicked: {
                         if (row.selectable && model.expandable)

@@ -177,14 +177,14 @@ Item {
         id: outerFrame
         anchors.fill: parent
         anchors.margins: 15
-        color: Theme.backgroundColor
+        color: Theme.frame
         radius: 36.44
 
         Rectangle {
             id: innerFrame
             anchors.fill: parent
             anchors.margins: 15
-            color: Theme.surfaceColor
+            color: Theme.page
             radius: 36.44
 
             ColumnLayout {
@@ -208,7 +208,7 @@ Item {
 
                         Rectangle {
                             anchors.fill: parent
-                            color: Theme.cardBackground
+                            color: Theme.card
                             radius: Theme.radiusMedium
 
                             RowLayout {
@@ -219,7 +219,7 @@ Item {
 
                                 Text {
                                     text: "\uf002"
-                                    color: Theme.textTertiary
+                                    color: Theme.textOnCardMuted
                                     font.pixelSize: 14
                                 }
 
@@ -227,7 +227,7 @@ Item {
                                     id: searchInput
                                     objectName: "tutorialGbSearch"
                                     Layout.fillWidth: true
-                                    color: Theme.textOnAccent
+                                    color: Theme.textOnCard
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeNormal
                                     verticalAlignment: TextInput.AlignVCenter
@@ -238,7 +238,7 @@ Item {
                                     Text {
                                         anchors.fill: parent
                                         text: qsTranslate("Application", "Search mods...")
-                                        color: Theme.textTertiary
+                                        color: Theme.textOnCardMuted
                                         font: searchInput.font
                                         verticalAlignment: Text.AlignVCenter
                                         visible: !searchInput.text && !searchInput.activeFocus
@@ -264,9 +264,9 @@ Item {
 
                         background: Rectangle {
                             HoverHandler { id: gbSortBgHover }
-                            color: sortComboBox.pressed ? Qt.darker(Theme.cardBackground, 1.2)
-                                 : gbSortBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1)
-                                 : Theme.cardBackground
+                            color: sortComboBox.pressed ? Theme.cardPressed
+                                 : gbSortBgHover.hovered ? Theme.cardHover
+                                 : Theme.card
                             radius: Theme.radiusMedium
                             border.color: "transparent"
                             border.width: 0
@@ -275,7 +275,7 @@ Item {
 
                         contentItem: Text {
                             text: qsTranslate("Application", "Sort: ") + sortComboBox.displayText
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             verticalAlignment: Text.AlignVCenter
@@ -291,7 +291,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: "\u25BC"
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.pixelSize: 10
                             }
                         }
@@ -306,9 +306,9 @@ Item {
 
                             background: Rectangle {
                                 color: {
-                                    if (gbSortDelegate.highlighted) return Theme.primaryAccent
-                                    if (gbSortDelegateHover.hovered) return Qt.lighter(Theme.surfaceDark, 1.3)
-                                    return Theme.surfaceDark
+                                    if (gbSortDelegate.highlighted) return Theme.accent
+                                    if (gbSortDelegateHover.hovered) return Theme.windowHover
+                                    return Theme.window
                                 }
                                 radius: Theme.radiusSmall
                                 Behavior on color { ColorAnimation { duration: 100 } }
@@ -316,7 +316,7 @@ Item {
 
                             contentItem: Text {
                                 text: modelData
-                                color: gbSortDelegate.highlighted ? Theme.textOnAccent : Theme.textPrimary
+                                color: gbSortDelegate.highlighted ? Theme.textOnAccent : Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Theme.fontSizeSmall
                                 verticalAlignment: Text.AlignVCenter
@@ -330,9 +330,9 @@ Item {
                             padding: 4
 
                             background: Rectangle {
-                                color: Theme.surfaceDark
+                                color: Theme.window
                                 radius: Theme.radiusMedium
-                                border.color: Qt.rgba(1, 1, 1, 0.1)
+                                border.color: Theme.withAlpha(Theme.text, 0.1)
                                 border.width: 1
 
                                 layer.enabled: true
@@ -341,7 +341,7 @@ Item {
                                     shadowHorizontalOffset: 0
                                     shadowVerticalOffset: 4
                                     shadowBlur: 0.50
-                                    shadowColor: "#80000000"
+                                    shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
                                 }
                             }
 
@@ -363,7 +363,7 @@ Item {
 
                         Rectangle {
                             anchors.fill: parent
-                            color: refreshMouse.pressed ? Theme.accentDark : refreshMouse.containsMouse ? Theme.accentLight : Theme.primaryAccent
+                            color: refreshMouse.pressed ? Theme.accentDark : refreshMouse.containsMouse ? Theme.accentLight : Theme.accent
                             radius: Theme.radiusMedium
                             scale: refreshMouse.pressed ? 0.95 : 1.0
                             Behavior on color { ColorAnimation { duration: 100 } }
@@ -411,7 +411,7 @@ Item {
 
                             Rectangle {
                                 anchors.fill: parent
-                                color: prevBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1) : Theme.cardBackground
+                                color: prevBgHover.hovered ? Theme.cardHover : Theme.card
                                 radius: Theme.radiusMedium
                                 Behavior on color { ColorAnimation { duration: 100 } }
                             }
@@ -419,7 +419,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: "\u2039"
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.pixelSize: 18
                             }
 
@@ -454,9 +454,9 @@ Item {
                                 Rectangle {
                                     anchors.fill: parent
                                     color: modelData === currentPage
-                                         ? Theme.primaryAccent
-                                         : pageNumBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1)
-                                         : Theme.cardBackground
+                                         ? Theme.accent
+                                         : pageNumBgHover.hovered ? Theme.cardHover
+                                         : Theme.card
                                     radius: Theme.radiusMedium
                                     Behavior on color { ColorAnimation { duration: 100 } }
                                 }
@@ -464,7 +464,7 @@ Item {
                                 Text {
                                     anchors.centerIn: parent
                                     text: modelData
-                                    color: modelData === currentPage ? Theme.textOnAccent : Theme.textPrimary
+                                    color: modelData === currentPage ? Theme.textOnAccent : Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.bold: modelData === currentPage
@@ -493,7 +493,7 @@ Item {
 
                             Rectangle {
                                 anchors.fill: parent
-                                color: nextBgHover.hovered ? Qt.lighter(Theme.cardBackground, 1.1) : Theme.cardBackground
+                                color: nextBgHover.hovered ? Theme.cardHover : Theme.card
                                 radius: Theme.radiusMedium
                                 Behavior on color { ColorAnimation { duration: 100 } }
                             }
@@ -501,7 +501,7 @@ Item {
                             Text {
                                 anchors.centerIn: parent
                                 text: "\u203a"
-                                color: Theme.textPrimary
+                                color: Theme.text
                                 font.pixelSize: 18
                             }
 
@@ -537,14 +537,12 @@ Item {
                                 var ctx = getContext("2d")
                                 ctx.reset()
                                 var cx = width / 2, cy = height / 2, r = (width - 8) / 2
-                                // background track
-                                ctx.strokeStyle = "#2a2a2a"
+                                ctx.strokeStyle = Theme.track
                                 ctx.lineWidth = 5
                                 ctx.beginPath()
                                 ctx.arc(cx, cy, r, 0, Math.PI * 2)
                                 ctx.stroke()
-                                // accent arc (~270 degrees)
-                                ctx.strokeStyle = Theme.primaryAccent
+                                ctx.strokeStyle = Theme.accent
                                 ctx.lineWidth = 5
                                 ctx.lineCap = "round"
                                 ctx.beginPath()
@@ -568,7 +566,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: qsTranslate("Application", "Loading mods...")
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeNormal
                         }
@@ -582,7 +580,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: qsTranslate("Application", "No mods found")
-                            color: Theme.textPrimary
+                            color: Theme.text
                             font.family: Theme.fontFamilyTitle
                             font.pixelSize: Theme.fontSizeMedium
                         }
@@ -590,7 +588,7 @@ Item {
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: qsTranslate("Application", "Try refreshing or check your connection")
-                            color: "#888888"
+                            color: Theme.textDescription
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                         }
@@ -615,7 +613,7 @@ Item {
                                 implicitWidth: 8
                                 radius: 4
                                 HoverHandler { id: gbGridScrollHover }
-                                color: parent.pressed ? Theme.primaryAccent : (gbGridScrollHover.hovered ? Qt.lighter(Theme.primaryAccent, 1.3) : "#555555")
+                                color: parent.pressed ? Theme.accent : (gbGridScrollHover.hovered ? Theme.accentLight : Theme.scrollHandle)
                                 opacity: parent.active ? 1.0 : 0.5
                                 Behavior on color { ColorAnimation { duration: 150 } }
                                 Behavior on opacity { NumberAnimation { duration: 150 } }
@@ -624,7 +622,7 @@ Item {
                             background: Rectangle {
                                 implicitWidth: 8
                                 radius: 4
-                                color: "#2a2a2a"
+                                color: Theme.track
                                 opacity: 0.3
                             }
                         }
@@ -676,7 +674,7 @@ Item {
                                     Rectangle {
                                         id: cardBg
                                         anchors.fill: parent
-                                        color: cardMouse.containsMouse ? Qt.lighter(Theme.cardBackground, 1.1) : Theme.cardBackground
+                                        color: cardMouse.containsMouse ? Theme.cardHover : Theme.card
                                         radius: Theme.radiusMedium
                                         scale: cardMouse.pressed ? 0.97 : 1.0
 
@@ -696,7 +694,7 @@ Item {
                                             Rectangle {
                                                 Layout.fillWidth: true
                                                 Layout.preferredHeight: 160
-                                                color: "#444444"
+                                                color: Theme.thumbnail
 
                                                 Image {
                                                     anchors.fill: parent
@@ -707,7 +705,7 @@ Item {
                                                     Text {
                                                         anchors.centerIn: parent
                                                         text: modelData.name ? modelData.name.charAt(0).toUpperCase() : "?"
-                                                        color: "#888888"
+                                                        color: Theme.textDescription
                                                         font.family: Theme.fontFamily
                                                         font.pixelSize: 48
                                                         visible: parent.status !== Image.Ready
@@ -721,7 +719,7 @@ Item {
                                                     height: 22
                                                     width: modBadgeLabel.implicitWidth + 14
                                                     radius: Theme.radiusMedium
-                                                    color: Theme.primaryAccent
+                                                    color: Theme.accent
                                                     visible: modelData.mod_supported === true
 
                                                     Text {
@@ -741,7 +739,7 @@ Item {
                                                     height: 22
                                                     width: installedCardBadgeLabel.implicitWidth + 14
                                                     radius: Theme.radiusMedium
-                                                    color: Theme.primaryAccent
+                                                    color: Theme.accent
                                                     visible: gameBananaPage.installedModIds.indexOf(modelData.id) !== -1
 
                                                     Text {
@@ -765,7 +763,7 @@ Item {
                                                 Text {
                                                     Layout.fillWidth: true
                                                     text: modelData.name || qsTranslate("Application", "Unknown Mod")
-                                                    color: Theme.textOnAccent
+                                                    color: Theme.textOnCard
                                                     font.family: Theme.fontFamily
                                                     font.pixelSize: Theme.fontSizeNormal
                                                     elide: Text.ElideRight
@@ -776,7 +774,7 @@ Item {
                                                 Text {
                                                     Layout.fillWidth: true
                                                     text: qsTranslate("Application", "by %1").replace("%1", modelData.author || qsTranslate("Application", "Unknown"))
-                                                    color: Theme.textTertiary
+                                                    color: Theme.textOnCardMuted
                                                     font.family: Theme.fontFamily
                                                     font.pixelSize: 13
                                                     elide: Text.ElideRight
@@ -790,7 +788,7 @@ Item {
 
                                                     Text {
                                                         text: "\u2665 " + (modelData.likes || "0")
-                                                        color: Theme.textTertiary
+                                                        color: Theme.textOnCardMuted
                                                         font.family: Theme.fontFamily
                                                         font.pixelSize: 12
                                                     }
@@ -800,7 +798,7 @@ Item {
                                                     Rectangle {
                                                         height: 20
                                                         width: catLabel.implicitWidth + 14
-                                                        color: Theme.primaryAccent
+                                                        color: Theme.accent
                                                         radius: 10
 
                                                         Text {
@@ -820,7 +818,7 @@ Item {
                                             anchors.fill: parent
                                             radius: Theme.radiusMedium
                                             color: "transparent"
-                                            border.color: Theme.primaryAccent
+                                            border.color: Theme.accent
                                             border.width: 2
                                             opacity: cardMouse.containsMouse ? 1 : 0
                                             Behavior on opacity { NumberAnimation { duration: 150 } }

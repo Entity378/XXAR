@@ -5,34 +5,27 @@ from PyQt6.QtCore import QCoreApplication
 
 import src.games.app_config as app_config
 from src.games.app_config import APP_NAME
+from src.gui import themes
 from src.system.filesystem_errors import is_file_locked_error, is_permission_error
 
 _MAX_LISTED_PCKS = 8
 
 
 def write_failure(error):
-    # A file held open by the game needs the game closed, not admin rights; any other error gets the caller's own message, so this returns None.
+    # A file held open by the game needs the game closed, not admin rights.
     if is_file_locked_error(error):
-        return game_files_in_use()
+        return (
+            QCoreApplication.translate("Application", "Game Files In Use"),
+            QCoreApplication.translate("Application", "%1 is holding its audio files open, so they cannot be written.\n\nClose the game completely, then try again.").replace("%1", app_config.GAME_NAME),
+            "",
+        )
     if is_permission_error(error):
-        return permission_denied()
+        return (
+            QCoreApplication.translate("Application", "Permission Denied"),
+            QCoreApplication.translate("Application", "%1 does not have permission to write to the game folder.\n\nTry one of the following:\n* Run %1 as Administrator\n* Repair your game files in the launcher").replace("%1", APP_NAME),
+            "",
+        )
     return None
-
-
-def permission_denied():
-    return (
-        QCoreApplication.translate("Application", "Permission Denied"),
-        QCoreApplication.translate("Application", "%1 does not have permission to write to the game folder.\n\nTry one of the following:\n* Run %1 as Administrator\n* Repair your game files in the launcher").replace("%1", APP_NAME),
-        "",
-    )
-
-
-def game_files_in_use():
-    return (
-        QCoreApplication.translate("Application", "Game Files In Use"),
-        QCoreApplication.translate("Application", "%1 is holding its audio files open, so they cannot be written.\n\nClose the game completely, then try again.").replace("%1", app_config.GAME_NAME),
-        "",
-    )
 
 
 def original_audio_missing(pck_names):
@@ -53,7 +46,7 @@ def no_changes_to_show():
     return (
         QCoreApplication.translate("Application", "No Changes found"),
         QCoreApplication.translate("Application", "No audio replacements found.\n\nDid you even replace anything?"),
-        f"../assets/{app_config.ASSETS_DIR}/EllenSleep.png",
+        themes.asset_path("EllenSleep.png"),
     )
 
 
@@ -61,7 +54,7 @@ def no_manual_changes_to_show():
     return (
         QCoreApplication.translate("Application", "No Changes found"),
         QCoreApplication.translate("Application", "No manual audio replacements found.\n\nChanges from installed mods are managed in the Mod Manager."),
-        f"../assets/{app_config.ASSETS_DIR}/EllenSleep.png",
+        themes.asset_path("EllenSleep.png"),
     )
 
 

@@ -3,7 +3,6 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// Segment, track and the selected clip side by side; each title switches its section between Fields and Advanced in the same space.
 Rectangle {
     id: box
 
@@ -14,7 +13,6 @@ Rectangle {
     readonly property int contentTop: 12
     readonly property int sectionHeaderHeight: 21
     readonly property var segment: hircEditorBackend.segment
-    // On a segment's own page the path above names its id, so the section title leaves it out.
     readonly property bool onSegmentPage: (hircEditorBackend.page || {}).kind === "segment"
     readonly property var props: hircEditorBackend.props
     readonly property var options: hircEditorBackend.options
@@ -31,7 +29,7 @@ Rectangle {
     }
 
     radius: 20
-    color: Theme.surfaceDark
+    color: Theme.window
 
     UiPillTabs {
         id: narrowTabs
@@ -39,7 +37,6 @@ Rectangle {
         z: 2
         anchors.right: parent.right
         anchors.rightMargin: 12
-        // A section's header row grows to the height of these tabs, so taller tabs start at its top.
         y: box.contentTop + Math.max(0, box.sectionHeaderHeight - height) / 2
         tabHeight: 20
         current: box.tab
@@ -51,7 +48,6 @@ Rectangle {
         onPicked: function(key) { box.tab = key }
     }
 
-    // The same 12 px at the sides as the timeline above and the panels of the other tabs.
     RowLayout {
         anchors.fill: parent
         anchors.leftMargin: 12
@@ -62,10 +58,8 @@ Rectangle {
 
         // The three preferred widths are the sections' shares of the row, which grows them in that ratio.
         Section {
-            id: segmentSection
             key: "seg"
             Layout.preferredWidth: 250
-            // The segment's name is in the page's title or in the tab above, so the section shows its id and its colour only.
             titleItem: Row {
                 spacing: 10
                 Text {
@@ -98,7 +92,7 @@ Rectangle {
                         width: parent.width
                         spacing: 4
                         UiTextBox { Layout.fillWidth: true; boxHeight: 31; fontSize: 13; numeric: true; value: String(box.segment.sig_n || 4); onCommitted: function(text) { hircEditorBackend.setSegmentField("sig_n", text) } }
-                        Text { text: "/"; color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                        Text { text: "/"; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
                         UiSelectBox {
                             Layout.fillWidth: true
                             boxHeight: 31
@@ -223,7 +217,6 @@ Rectangle {
 
             UiFieldGrid {
                 Layout.fillWidth: true
-                // Two fields side by side, as wide as the fields of the sections beside it.
                 fixedColumns: box.narrow ? 3 : 2
                 columnSpacing: 12
                 rowSpacing: 10
@@ -264,7 +257,6 @@ Rectangle {
             }
             UiFieldGrid {
                 Layout.fillWidth: true
-                // Two fields side by side, as wide as the fields of the sections beside it.
                 fixedColumns: box.narrow ? 3 : 2
                 columnSpacing: 12
                 rowSpacing: 10
@@ -274,7 +266,6 @@ Rectangle {
                     tip: qsTranslate("Application", "The WEMs the track loads. A clip plays only a WEM that is in this list; picking a source keeps the list in step.")
                     UiSelectBox {
                         width: parent.width; boxHeight: 31; fontSize: 13
-                        // The entry's WEM id is in the field beside it, so the choice names the entry only.
                         options: (box.props.src_list || []).map(function(id, index, list) { return { text: qsTranslate("Application", "Entry %1 of %2").replace("%1", index + 1).replace("%2", list.length), value: index } })
                         value: box.props.source_index || 0
                         onPicked: function(value) { hircEditorBackend.selectSourceEntry(Number(value)) }
@@ -323,7 +314,6 @@ Rectangle {
                         }
                     }
                 }
-                // The Source field under it names the clip's WEM; a lone clip needs no number and no count.
                 Text {
                     visible: box.props.has_track === true && ((box.props.clip_count || 0) > 1 || !box.props.has_clip)
                     text: box.props.has_clip ? qsTranslate("Application", "OF %1").arg(box.props.clip_count) : qsTranslate("Application", "NONE ON THIS TRACK")
@@ -349,15 +339,15 @@ Rectangle {
                         width: parent.width
                         height: 31
                         radius: 9
-                        color: Theme.raisedColor
+                        color: Theme.editorPanel
                         border.width: 1
-                        border.color: sourceMouse.containsMouse ? Theme.primaryAccent : Theme.lineColorLight
+                        border.color: sourceMouse.containsMouse ? Theme.accent : Theme.editorBorder
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 9
                             anchors.rightMargin: 9
                             spacing: 6
-                            Text { text: String(box.clip.src || ""); color: Theme.textPrimary; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                            Text { text: String(box.clip.src || ""); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
                             Text { Layout.fillWidth: true; text: box.props.src_name || ""; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13; elide: Text.ElideRight }
                             Text { text: "▾"; color: Theme.textFaint; font.family: Theme.fontFamilySymbols; font.pixelSize: 10 }
                         }
@@ -427,7 +417,7 @@ Rectangle {
         Layout.preferredWidth: 1
         Layout.leftMargin: 16
         Layout.rightMargin: 16
-        color: Theme.lineColor
+        color: Theme.divider
     }
 
     component Section: ColumnLayout {
@@ -461,20 +451,17 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                 }
             }
-            // A section with nothing in it has no fields to switch between.
-            // In the narrow layout it shares its row with the section tabs, so it takes their height.
             Rectangle {
                 visible: section.hasContent
                 Layout.preferredWidth: modeRow.implicitWidth + 4
                 Layout.preferredHeight: box.narrow ? narrowTabs.height : modeRow.implicitHeight + 4
                 radius: height / 2
-                color: Theme.raisedColor
+                color: Theme.editorPanel
                 Row {
                     id: modeRow
                     anchors.centerIn: parent
                     spacing: 0
                     ModeButton { text: qsTranslate("Application", "Fields"); selected: !box.advanced(section.key); onClicked: box.setMode(section.key, "fields") }
-                    // The dot marks an edit made in Advanced, as an edited row of the music list has one.
                     ModeButton {
                         text: qsTranslate("Application", "Advanced")
                         selected: box.advanced(section.key)
@@ -497,14 +484,14 @@ Rectangle {
         width: modeLabel.implicitWidth + 12 + (dot ? 10 : 0)
         height: box.narrow ? narrowTabs.height - 4 : 16
         radius: height / 2
-        color: selected ? Theme.primaryAccent : "transparent"
+        color: selected ? Theme.accent : "transparent"
         Row {
             anchors.centerIn: parent
             spacing: 5
             Text {
                 id: modeLabel
                 text: mode.text
-                color: mode.selected ? Theme.textOnAccent : modeMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                color: mode.selected ? Theme.textOnAccent : modeMouse.containsMouse ? Theme.text : Theme.textMuted
                 font.family: Theme.fontFamily
                 font.pixelSize: box.narrow ? 12 : 10
                 anchors.verticalCenter: parent.verticalCenter
@@ -514,7 +501,7 @@ Rectangle {
                 width: 5
                 height: 5
                 radius: 2.5
-                color: Theme.primaryAccent
+                color: Theme.accent
                 anchors.verticalCenter: parent.verticalCenter
             }
         }
@@ -540,7 +527,7 @@ Rectangle {
         width: parent ? parent.width : 100
         height: 31
         verticalAlignment: Text.AlignVCenter
-        color: Theme.textPrimary
+        color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: 13
         elide: Text.ElideRight
