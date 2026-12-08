@@ -1,9 +1,10 @@
 import copy
 from collections import defaultdict
 
+from src.gui.bridges.hirc_editor_model import change_rev, split_bank_key, split_change_rev
 from src.gui.bridges.hirc_music_cards import column, table
 from src.system.localization import localized
-from src.wwise.music_bank import fnv1_hash
+from src.wwise.hirc_music_bank import fnv1_hash
 
 STATE_EDITS_KEY = "states"
 GROUP_TARGET = "stgroups"
@@ -18,7 +19,7 @@ def parse_name_or_id(text) -> tuple:
     text = str(text if text is not None else "").strip()
     if not text:
         return 0, ""
-    if text.isdigit():
+    if text.isdecimal():
         if int(text) > MAX_ID:
             raise ValueError(localized("An id is a whole number from 0 to 4294967295."))
         return int(text), ""
@@ -26,12 +27,16 @@ def parse_name_or_id(text) -> tuple:
 
 
 def banks_text(keys: list) -> str:
-    pck_name, _, bnk_id = keys[0].rpartition(":")
+    pck_name, bnk_id = split_bank_key(keys[0])
     return localized("%1 · bnk %2", pck_name, bnk_id) + (localized(" and %1 more", len(keys) - 1) if len(keys) > 1 else "")
 
 
 def pcks_text(keys: list) -> str:
-    pck_names = list(dict.fromkeys(key.rpartition(":")[0] for key in keys))
+    pck_names = []
+    for key in keys:
+        pck_name, _ = split_bank_key(key)
+        if pck_name not in pck_names:
+            pck_names.append(pck_name)
     return pck_names[0] + (localized(" +%1", len(pck_names) - 1) if len(pck_names) > 1 else "")
 
 
@@ -97,12 +102,14 @@ class StateTriggers:
         return next((group for group in self.groups if group["name"].lower() == name.strip().lower()), None)
 
     def resolve_group(self, text) -> int:
-        group = self.group_by_name(str(text)) if not str(text).strip().isdigit() else None
+        group = self.group_by_name(str(text)) if not str(text).strip().isdecimal() else None
         return group["id"] if group else self.remember(text)
 
     def resolve_state(self, group_id: int, text) -> int:
         group = self.group_by_id(group_id)
-        state = next((state for state in group["states"] if state["name"].lower() == str(text).strip().lower()), None) if group else None
+        state = None
+        if group:
+            state = next((state for state in group["states"] if state["name"].lower() == str(text).strip().lower()), None)
         return state["id"] if state else self.remember(text)
 
     def group_label(self, group_id: int) -> str:
@@ -125,7 +132,9 @@ class StateTriggers:
         keys = self.event_banks.get(self.event_id(trigger)) or [] if trigger["event"].strip() else []
         if keys:
             return pcks_text(keys)
-        host_keys = self.event_banks.get(parse_name_or_id(trigger["next_to"])[0]) or [] if trigger["next_to"].strip() else []
+        host_keys = []
+        if trigger["next_to"].strip():
+            host_keys = self.event_banks.get(parse_name_or_id(trigger["next_to"])[0]) or []
         return localized("New in %1", pcks_text(host_keys)) if host_keys else localized("Not in the game")
 
     def where_text(self, trigger: dict) -> str:
@@ -155,9 +164,12 @@ class StateTriggers:
             if str(trigger["group_id"]) not in {option["value"] for option in options}:
                 options.append({"text": self.group_label(trigger["group_id"]), "value": str(trigger["group_id"])})
             found = bool(self.event_banks.get(self.event_id(trigger)))
+            if group:
+                state_text = str(trigger["state_id"])
+            else:
+                state_text = self.state_label(trigger["group_id"], trigger["state_id"], trigger["state_name"])
             cells = {"event": trigger["event"], "where": self.where_short(trigger), "next_to": "" if found else trigger["next_to"],
-                     "group": str(trigger["group_id"]),
-                     "state": str(trigger["state_id"]) if group else self.state_label(trigger["group_id"], trigger["state_id"], trigger["state_name"])}
+                     "group": str(trigger["group_id"]), "state": state_text}
             trigger_rows.append({"cells": cells, "edited": True, "link": 0,
                                  "kinds": {"next_to": "value" if found else "text", "state": "select" if group else "text"},
                                  "options": {"group": options, "state": [{"text": state["name"], "value": str(state["id"])} for state in group["states"]]
@@ -236,7 +248,7 @@ class StateTriggers:
             return True
         if column_key == "name":
             name = str(value).strip()
-            if not name or name.isdigit():
+            if not name or name.isdecimal():
                 raise ValueError(localized("A group needs a name; the game's own groups are picked by id in the switch's groups."))
             other = self.group_by_name(name)
             if other is not None and other is not group:
@@ -261,7 +273,12 @@ class StateTriggers:
     def edit_trigger(self, value, row: int, column_key: str, action: str, read_group_ids: list) -> bool:
         if action == "add":
             group = self.groups[0] if self.groups else None
-            group_id = group["id"] if group else (read_group_ids[0] if read_group_ids else 0)
+            if group:
+                group_id = group["id"]
+            elif read_group_ids:
+                group_id = read_group_ids[0]
+            else:
+                group_id = 0
             self.triggers.append({"event": "", "next_to": "", "group_id": group_id, "group_name": group["name"] if group else "",
                                   "state_id": group["states"][0]["id"] if group else 0, "state_name": ""})
             return True
@@ -288,7 +305,9 @@ class StateTriggers:
                 trigger.update(state_id=0, state_name="")
         elif column_key == "state":
             state_id = self.resolve_state(trigger["group_id"], value)
-            typed = "" if str(value).strip().isdigit() or self.group_by_id(trigger["group_id"]) else str(value).strip()
+            typed = str(value).strip()
+            if typed.isdecimal() or self.group_by_id(trigger["group_id"]):
+                typed = ""
             trigger.update(state_id=state_id, state_name=typed)
         else:
             return False
@@ -304,16 +323,15 @@ class StateTriggers:
         rows = []
         for index, group in enumerate(self.groups):
             rows.append({"kind": localized("STATE GROUP"), "cls": "", "target": group["name"], "sub": localized("id %1 · added to the Init bank", group["id"]),
-                         "lines": [localized("States: %1", ", ".join(state["name"] for state in group["states"]))], "rev": f"stg|{index}"})
+                         "lines": [localized("States: %1", ", ".join(state["name"] for state in group["states"]))], "rev": change_rev("", "stg", index)})
         for index, trigger in enumerate(self.triggers):
             rows.append({"kind": localized("TRIGGER"), "cls": "", "target": trigger["event"] or localized("(no event yet)"), "sub": self.where_text(trigger),
                          "lines": [localized("Sets %1 to %2", self.group_label(trigger["group_id"]),
-                                             self.state_label(trigger["group_id"], trigger["state_id"], trigger["state_name"]))], "rev": f"stt|{index}"})
+                                             self.state_label(trigger["group_id"], trigger["state_id"], trigger["state_name"]))], "rev": change_rev("", "stt", index)})
         return rows
 
     def revert(self, rev: str, path_states_by_group: dict) -> bool:
-        kind, _, index_text = rev.partition("|")
-        index = int(index_text)
+        _, kind, index = split_change_rev(rev)
         if kind == "stg" and 0 <= index < len(self.groups):
             self.check_group_free(self.groups[index], path_states_by_group)
             del self.groups[index]
@@ -337,7 +355,11 @@ class StateTriggers:
                 keys, create = self.event_banks.get(parse_name_or_id(trigger["next_to"])[0]) or [], True
             for key in keys:
                 edits[key]["event_actions"].append({"event_id": event_id, "group_id": trigger["group_id"], "state_id": trigger["state_id"], "create": create})
-        return [dict(edit, pck_name=key.rpartition(":")[0], bnk_id=int(key.rpartition(":")[2])) for key, edit in edits.items()]
+        bank_edits = []
+        for key, edit in edits.items():
+            pck_name, bnk_id = split_bank_key(key)
+            bank_edits.append(dict(edit, pck_name=pck_name, bnk_id=bnk_id))
+        return bank_edits
 
     def skipped_triggers(self) -> int:
         return sum(1 for trigger in self.triggers if not self.event_id(trigger) or not trigger["group_id"]

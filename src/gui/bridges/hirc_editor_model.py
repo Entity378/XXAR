@@ -5,23 +5,23 @@ import random
 import re
 import struct
 import sys
+from collections import deque
 from pathlib import Path
 
 import numpy as np
 
 from src.gui.bridges.hirc_switch_model import SWITCH_FIELDS, switch_draft_patch, switch_patch
 from src.system.localization import localized
-from src.wwise.hirc_fields import HircCodec
-from src.wwise.hirc_objects import HIRC_OBJECT_LAYOUTS
-from src.wwise.music_bank import (
+from src.wwise.hirc_codec import HircCodec
+from src.wwise.hirc_objects import HIRC_OBJECT_LAYOUTS, TRACK_TYPE_SWITCH
+from src.wwise.hirc_music_bank import (
     ANY_OBJECT_ID,
     CURVE_CONSTANT,
     CURVE_LINEAR,
+    PATCH_FIELDS,
     RS_TYPE_CONTINUOUS_RANDOM,
     RS_TYPE_CONTINUOUS_SEQUENCE,
     RS_TYPE_STEP_SEQUENCE,
-    PATCH_FIELDS,
-    TRACK_TYPE_SWITCH,
     apply_patches_to_model,
     clip_span,
     fnv1_hash,
@@ -30,7 +30,7 @@ from src.wwise.music_bank import (
     parse_music_bank,
     tree_leaves,
 )
-from src.wwise.music_pieces import PIECE_KIND, piece_object_ids, with_music_pieces
+from src.wwise.hirc_music_pieces import PIECE_KIND, piece_object_ids, with_music_pieces
 
 SEG_COLORS = ["#7aa2ff", "#ff8fa3", "#ffd166", "#5ed6c4", "#c792ea", "#f78c6c", "#9bd772", "#f2a9e0"]
 RS_SHORT = ["SEQ", "STEP", "RAND", "PICK"]
@@ -97,7 +97,7 @@ def item_field_labels() -> dict:
     return {"weight": localized("Weight"), "use_weight": localized("Use weight"), "loop_min": localized("Loop min"), "loop_max": localized("Loop max")}
 
 
-def js_round(value: float) -> int:
+def round_half_up(value: float) -> int:
     return math.floor(value + 0.5)
 
 
@@ -162,19 +162,19 @@ class RangeCheckCodec(HircCodec):
         super().write_value(kind, value)
 
 
-def check_fields_fit(obj_type: int, version: int, fields: dict):
+def check_fields_fit(object_type: int, version: int, fields: dict):
     # An edited object is written once on the page too, so a value its field can't hold is refused there and not at apply.
-    HIRC_OBJECT_LAYOUTS[obj_type][1](RangeCheckCodec(version, tree=fields))
+    HIRC_OBJECT_LAYOUTS[object_type][1](RangeCheckCodec(version, tree=fields))
 
 
 def fmt_time(ms: float) -> str:
     negative = ms < 0
-    whole = js_round(abs(ms))
+    whole = round_half_up(abs(ms))
     return f"{'−' if negative else ''}{whole // 60000}:{(whole // 1000) % 60:02d}.{whole % 1000:03d}"
 
 
 def fmt_short(ms: float) -> str:
-    seconds = js_round(ms / 100) / 10
+    seconds = round_half_up(ms / 100) / 10
     if abs(seconds) < 60:
         return f"{seconds:.1f} s"
     return f"{math.floor(seconds / 60)}:{math.floor(seconds % 60):02d}"
@@ -189,7 +189,7 @@ def parse_time(text) -> float:
             number = float(raw)
         except ValueError:
             return None
-        return float(js_round(number)) if math.isfinite(number) else None
+        return float(round_half_up(number)) if math.isfinite(number) else None
     negative = raw.startswith("-")
     minutes_text, rest = raw.replace("-", "").split(":", 1)
     seconds_text, _, millis_text = rest.partition(".")
@@ -212,7 +212,7 @@ def typed_time(value) -> float:
 
 def parse_wem_id(text):
     raw = str(text).strip()
-    if not raw.isdigit() or len(raw) > 10 or int(raw) > MAX_WEM_ID:
+    if not raw.isdecimal() or len(raw) > 10 or int(raw) > MAX_WEM_ID:
         return None
     return int(raw)
 
@@ -270,8 +270,8 @@ def sub_count(track: dict) -> int:
 def iter_tree(node: dict, parent=None, depth=0):
     yield node, parent, depth
     if node["kind"] == "g":
-        for kid in node["kids"]:
-            yield from iter_tree(kid, node, depth + 1)
+        for child in node["kids"]:
+            yield from iter_tree(child, node, depth + 1)
 
 
 def find_item(tree: dict, item_id: int):
@@ -287,8 +287,8 @@ def loops_forever(node: dict) -> bool:
     if node["kind"] == "s" or not node["kids"]:
         return False
     if node["rs"] == RS_TYPE_CONTINUOUS_SEQUENCE:
-        return any(loops_forever(kid) for kid in node["kids"])
-    return all(loops_forever(kid) for kid in node["kids"])
+        return any(loops_forever(child) for child in node["kids"])
+    return all(loops_forever(child) for child in node["kids"])
 
 
 def rule_for(playlist: dict, from_segment, to_segment) -> dict:
@@ -312,19 +312,14 @@ def new_rule(rule_id: int, **fields) -> dict:
     return rule
 
 
-def chance_percent(group: dict, kid: dict) -> int:
-    total = sum(k["weight"] or 0 for k in group["kids"]) or 1
-    return js_round((kid["weight"] or 0) / total * 100)
+def chance_percent(group: dict, child: dict) -> int:
+    total = sum(member["weight"] or 0 for member in group["kids"]) or 1
+    return round_half_up((child["weight"] or 0) / total * 100)
 
 
 def weighted_pick(candidates: list, rng: random.Random) -> dict:
-    total = sum(candidate["weight"] or 1 for candidate in candidates)
-    remaining = rng.random() * total
-    for candidate in candidates:
-        remaining -= candidate["weight"] or 1
-        if remaining <= 0:
-            return candidate
-    return candidates[-1]
+    weights = [candidate["weight"] or 1 for candidate in candidates]
+    return rng.choices(candidates, weights=weights)[0]
 
 
 class PlaylistWalker:
@@ -336,22 +331,20 @@ class PlaylistWalker:
         self.history_by_group = {}
 
     def pick(self, group: dict) -> dict:
-        history = self.history_by_group.setdefault(group["id"], [])
-        recent = history[-group["avoid"]:] if group["avoid"] else []
-        candidates = [kid for kid in group["kids"] if kid["id"] not in recent] or group["kids"]
-        kid = weighted_pick(candidates, self.rng)
-        history.append(kid["id"])
-        if len(history) > 16:
-            history.pop(0)
-        return kid
+        history = self.history_by_group.setdefault(group["id"], deque(maxlen=16))
+        recent = list(history)[-group["avoid"]:] if group["avoid"] else []
+        candidates = [child for child in group["kids"] if child["id"] not in recent] or group["kids"]
+        child = weighted_pick(candidates, self.rng)
+        history.append(child["id"])
+        return child
 
     def play_group_once(self, group: dict):
         kids = group["kids"]
         if not kids:
             return
         if group["rs"] == RS_TYPE_CONTINUOUS_SEQUENCE:
-            for kid in kids:
-                yield from self.play_node(kid)
+            for child in kids:
+                yield from self.play_node(child)
         elif group["rs"] == RS_TYPE_STEP_SEQUENCE:
             index = (self.step_by_group.get(group["id"], -1) + 1) % len(kids)
             self.step_by_group[group["id"]] = index
@@ -360,13 +353,13 @@ class PlaylistWalker:
             if group["shuffle"]:
                 remaining, order = list(kids), []
                 while remaining:
-                    kid = weighted_pick(remaining, self.rng)
-                    order.append(kid)
-                    remaining.remove(kid)
+                    child = weighted_pick(remaining, self.rng)
+                    order.append(child)
+                    remaining.remove(child)
             else:
                 order = [self.pick(group) for _ in kids]
-            for kid in order:
-                yield from self.play_node(kid)
+            for child in order:
+                yield from self.play_node(child)
         else:
             yield from self.play_node(self.pick(group))
 
@@ -406,15 +399,35 @@ def music_sources(model: dict) -> dict:
     return sources
 
 
-def created_piece_objects(bank_bytes: bytes, piece: dict):
-    content, created = with_music_pieces(bank_bytes, [piece])
+def created_piece_objects(bnk_bytes: bytes, piece: dict):
+    bnk_bytes_with_piece, created = with_music_pieces(bnk_bytes, [piece])
     if not created:
         return None
-    model, layouts = parse_music_bank(content)
+    model, layouts = parse_music_bank(bnk_bytes_with_piece)
     playlist_id, segment_id, track_id = piece_object_ids(piece)
     objects = {"playlists": {playlist_id: model["playlists"][playlist_id]}, "segments": {segment_id: model["segments"][segment_id]},
                "tracks": {track_id: model["tracks"][track_id]}}
-    return objects, {obj_id: layouts[obj_id] for obj_id in (playlist_id, segment_id, track_id)}
+    return objects, {object_id: layouts[object_id] for object_id in (playlist_id, segment_id, track_id)}
+
+
+def bank_key(pck_name: str, bnk_id: int) -> str:
+    # The same bnk id sits in several pcks, so a bank of the library is keyed by both.
+    return f"{pck_name}:{bnk_id}"
+
+
+def split_bank_key(key: str) -> tuple:
+    pck_name, _, bnk_id = key.rpartition(":")
+    return pck_name, int(bnk_id)
+
+
+def change_rev(owner: str, kind: str, number: int) -> str:
+    # What a row of the Changes list takes back: its bank key, empty for objects, state groups and triggers, then its kind and id.
+    return f"{owner}|{kind}|{number}"
+
+
+def split_change_rev(rev: str) -> tuple:
+    owner, kind, number = rev.split("|")
+    return owner, kind, int(number)
 
 
 class BankDraft:
@@ -447,10 +460,10 @@ class BankDraft:
         piece_patches = []
         for playlist_id, piece in self.pieces().items():
             piece_patches.append({"kind": PIECE_KIND, "id": playlist_id, "fields": copy.deepcopy(piece)})
-            for kind, obj_id in (("playlist", playlist_id), ("segment", piece["segment"]), ("track", piece["track"])):
-                music_object = model_object(self.cur, kind, obj_id)
+            for kind, object_id in (("playlist", playlist_id), ("segment", piece["segment"]), ("track", piece["track"])):
+                music_object = model_object(self.cur, kind, object_id)
                 if music_object is not None:
-                    piece_patches.append({"kind": kind, "id": obj_id, "fields": {field: copy.deepcopy(music_object[field]) for field in PATCH_FIELDS[kind]}})
+                    piece_patches.append({"kind": kind, "id": object_id, "fields": {field: copy.deepcopy(music_object[field]) for field in PATCH_FIELDS[kind]}})
         switch_patches = [switch_draft_patch(switch_id, self.orig["switches"][switch_id], switch)
                           for switch_id, switch in self.cur["switches"].items() if "rules" in switch]
         return (object_patches(self.orig, self.cur) + piece_patches + [patch for patch in switch_patches if patch]
@@ -716,14 +729,14 @@ class BankDraft:
             for ref in refs:
                 clip = ref["clip"]
                 if clip["play_at"] < 0 and clip["begin_trim"] > 0 and abs(ref["a"]) <= 1:
-                    add("info", segment_id, 0, localized("Lead-in of %1 ms trimmed off before 0", js_round(clip["begin_trim"])),
+                    add("info", segment_id, 0, localized("Lead-in of %1 ms trimmed off before 0", round_half_up(clip["begin_trim"])),
                         localized("WEM %1 plays at %2 with a begin trim of %3 ms, so it is heard from 0. A replacement starts at 0 too: XXAR moves it by the trim and clears the trims.",
-                                  clip["src"], fmt_time(clip["play_at"]), js_round(clip["begin_trim"])))
+                                  clip["src"], fmt_time(clip["play_at"]), round_half_up(clip["begin_trim"])))
                 elif ref["a"] < -1:
                     add("warn", segment_id, 0, localized("%1 of audio before the segment start", fmt_short(-ref["a"])),
                         localized("WEM %1 is audible from %2: that part never plays. Move the clip or trim its start.", clip["src"], fmt_time(ref["a"])))
             if segment["entry"] > max(0.0, start) + 1:
-                into = [rule_for(playlist, a, b) for a, b in pairs if b == segment_id]
+                into = [rule_for(playlist, from_segment, to_segment) for from_segment, to_segment in pairs if to_segment == segment_id]
                 muted = [rule for rule in into if not rule["pre_entry"]]
                 length, intro = fmt_short(segment["entry"] - max(0.0, start)), self.intro_once(playlist)
                 if intro and intro["segment"]["id"] == segment_id:
@@ -749,18 +762,25 @@ class BankDraft:
                         add("info", segment_id, segment["entry"], localized("Pickup of %1 before Entry", length), localized("Pre-entry is on, so the pickup plays over the end of the previous pass."))
             # A segment with no clip at all is silence the game means, like a pause between songs.
             if refs and segment["exit"] > end + 2:
+                if chain:
+                    replacement_note = localized(" In a chain a replacement keeps this gap.")
+                else:
+                    replacement_note = localized(" With a single clip a replacement keeps Exit where it is.")
                 add("warn" if segment["exit"] - end > 50 else "info", segment_id, end, localized("%1 of silence before Exit", fmt_short(segment["exit"] - end)),
-                    localized("The audio ends at %1 and Exit is at %2: a gap at every loop.", fmt_time(end), fmt_time(segment["exit"]))
-                    + (localized(" In a chain a replacement keeps this gap.") if chain else localized(" With a single clip a replacement keeps Exit where it is.")))
+                    localized("The audio ends at %1 and Exit is at %2: a gap at every loop.", fmt_time(end), fmt_time(segment["exit"])) + replacement_note)
             tail_end = max(end, segment["dur"])
             if tail_end > segment["exit"] + 2:
-                cut = [rule_for(playlist, a, b) for a, b in pairs if a == segment_id]
+                cut = [rule_for(playlist, from_segment, to_segment) for from_segment, to_segment in pairs if from_segment == segment_id]
                 cut = [rule for rule in cut if not rule["post_exit"]]
-                how = (localized("Rule %1 has Play post-exit off, so it is cut at Exit.", ", ".join(str(i) for i in sorted({rule["id"] for rule in cut})))
-                       if cut else localized("It rings over the next pass while Play post-exit is on."))
-                xxar = (localized(" The segment ends %1 after the Exit cue. When XXAR re-times this segment after a replacement it moves the Exit to the new end, so this post-exit goes away.",
-                                  fmt_short(segment["dur"] - segment["exit"]))
-                        if segment["dur"] >= end - 2 else localized(" The audio runs past the end of the segment (a loop with a tail), so a replacement keeps the end and the Exit."))
+                if cut:
+                    how = localized("Rule %1 has Play post-exit off, so it is cut at Exit.", ", ".join(str(i) for i in sorted({rule["id"] for rule in cut})))
+                else:
+                    how = localized("It rings over the next pass while Play post-exit is on.")
+                if segment["dur"] >= end - 2:
+                    xxar = localized(" The segment ends %1 after the Exit cue. When XXAR re-times this segment after a replacement it moves the Exit to the new end, so this post-exit goes away.",
+                                     fmt_short(segment["dur"] - segment["exit"]))
+                else:
+                    xxar = localized(" The audio runs past the end of the segment (a loop with a tail), so a replacement keeps the end and the Exit.")
                 add("info", segment_id, segment["exit"], localized("Post-exit of %1 after Exit", fmt_short(tail_end - segment["exit"])), how + xxar)
             if segment["dur"] < segment["exit"] - 1:
                 add("warn", segment_id, segment["dur"], localized("Duration %1 ends before Exit %2", fmt_time(segment["dur"]), fmt_time(segment["exit"])),
@@ -770,7 +790,7 @@ class BankDraft:
                 for previous, following in zip(chain, chain[1:]):
                     overlap = previous["b"] - following["a"]
                     if overlap > 0:
-                        add("info", segment_id, following["a"], localized("Crossfade of %1 ms between WEM %2 and WEM %3", js_round(overlap), previous["clip"]["src"], following["clip"]["src"]),
+                        add("info", segment_id, following["a"], localized("Crossfade of %1 ms between WEM %2 and WEM %3", round_half_up(overlap), previous["clip"]["src"], following["clip"]["src"]),
                             localized("Up to half of the shorter clip still counts as a chain."))
             else:
                 for track_id in segment["tracks"]:
@@ -781,7 +801,7 @@ class BankDraft:
                     overlap = max((previous[1] - following[0] for previous, following in zip(spans, spans[1:])), default=0)
                     if overlap > 0:
                         add("warn", segment_id, 0, localized("Clips overlap on track %1", track_id),
-                            localized("They overlap by up to %1 ms and are not a chain XXAR re-times, so replacing one does not move the other.", js_round(overlap)))
+                            localized("They overlap by up to %1 ms and are not a chain XXAR re-times, so replacing one does not move the other.", round_half_up(overlap)))
             for track_id in segment["tracks"]:
                 track = self.cur["tracks"].get(track_id)
                 if track is not None and sub_count(track) > 1:
@@ -807,7 +827,7 @@ class BankDraft:
             if not node["kids"]:
                 add("warn", 0, 0, localized("Group %1 is empty", node["id"]), localized("It plays nothing; add a segment or remove it."))
             if node["rs"] == RS_TYPE_CONTINUOUS_SEQUENCE:
-                stuck = next((index for index, kid in enumerate(node["kids"]) if loops_forever(kid)), -1)
+                stuck = next((index for index, child in enumerate(node["kids"]) if loops_forever(child)), -1)
                 if 0 <= stuck < len(node["kids"]) - 1:
                     add("warn", 0, 0, localized("Items after a forever loop never play"),
                         localized("In group %1, item %2 loops forever, so the %3 after it are unreachable.", node["id"], node["kids"][stuck]["id"], len(node["kids"]) - 1 - stuck))
@@ -820,7 +840,9 @@ class BankDraft:
                 listed = track["src_list"]
 
                 def who(clip_index):
-                    return localized("Clip %1 of track %2", clip_index + 1, track_id) if len(track["clips"]) > 1 else localized("Track %1", track_id)
+                    if len(track["clips"]) > 1:
+                        return localized("Clip %1 of track %2", clip_index + 1, track_id)
+                    return localized("Track %1", track_id)
 
                 for clip_index, clip in enumerate(track["clips"]):
                     wem = self.cur["sources"].get(clip["src"])
@@ -845,8 +867,10 @@ class BankDraft:
                     if any(clip["sub"] == sub for clip in track["clips"]):
                         continue
                     # A Switch track keeps one subtrack per value of its group, so the menu can't remove one.
-                    remedy = (localized("On the values of its group that pick it, the track plays nothing. Move a clip there.") if track["type"] == TRACK_TYPE_SWITCH
-                              else localized("On the passes that pick it, the track plays nothing. Move a clip there or remove the subtrack from the track menu."))
+                    if track["type"] == TRACK_TYPE_SWITCH:
+                        remedy = localized("On the values of its group that pick it, the track plays nothing. Move a clip there.")
+                    else:
+                        remedy = localized("On the passes that pick it, the track plays nothing. Move a clip there or remove the subtrack from the track menu.")
                     add("warn", segment_id, 0, localized("Subtrack %1 of track %2 has no clips", sub + 1, track_id), remedy)
         return sorted(checks, key=lambda check: 0 if check["sev"] == "warn" else 1)
 
@@ -860,7 +884,7 @@ class BankDraft:
             short = {"segment": "seg", "track": "trk", "playlist": "pl", "switch": "sw"}.get(patch.get("kind"), "id")
             rows.append({"kind": kind_labels.get(patch.get("kind"), localized("OBJECT")), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · {short} {patch.get('id')}",
                          "lines": [localized("The game's update took this object out of the bank, so its edit waits in the draft until it comes back.")],
-                         "rev": f"{self.key}|waiting|{index}"})
+                         "rev": change_rev(self.key, "waiting", index)})
         # The WEM of a piece of music shows on the piece's row, which takes it out with the piece.
         piece_wems = {piece["wem"] for piece in self.pieces().values()}
         for source_id, source in self.cur["sources"].items():
@@ -869,13 +893,13 @@ class BankDraft:
                 if not self.source_used(source_id):
                     lines.append(localized("Not used by any clip yet"))
                 rows.append({"kind": localized("ADD"), "cls": "add", "target": source.get("pck", ""), "sub": localized("new WEM %1", source_id), "lines": lines,
-                             "rev": f"{self.key}|src|{source_id}"})
+                             "rev": change_rev(self.key, "src", source_id)})
         for playlist_id, piece in self.pieces().items():
             source = self.cur["sources"].get(piece["wem"]) or {}
             lines = [localized("%1 (%2), WEM %3 in %4", piece["name"], fmt_short(piece["ms"]), piece["wem"], source.get("pck", "")),
                      localized("A child of switch %1", piece["switch"])]
             rows.append({"kind": localized("NEW MUSIC"), "cls": "add", "target": self.pck, "sub": f"bnk {self.bnk} · pl {playlist_id}", "lines": lines,
-                         "rev": f"{self.key}|piece|{playlist_id}"})
+                         "rev": change_rev(self.key, "piece", playlist_id)})
         for switch_id in self.cur["switches"]:
             if not self.switch_edited(switch_id):
                 continue
@@ -902,10 +926,12 @@ class BankDraft:
                 removed = len({tuple(path["keys"]) for path in original["paths"]} - {tuple(path["keys"]) for path in switch["paths"]})
                 lines.append(localized("Paths: %1 changed or added, %2 removed", len(changed), removed))
             if switch["rules"] != original["rules"]:
-                lines.append(localized("Transition rules %1 → %2", len(original["rules"]), len(switch["rules"])) if len(switch["rules"]) != len(original["rules"])
-                             else localized("Transition rules changed"))
+                if len(switch["rules"]) != len(original["rules"]):
+                    lines.append(localized("Transition rules %1 → %2", len(original["rules"]), len(switch["rules"])))
+                else:
+                    lines.append(localized("Transition rules changed"))
             rows.append({"kind": localized("SWITCH"), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · sw {switch_id}", "lines": lines,
-                         "rev": f"{self.key}|sw|{switch_id}"})
+                         "rev": change_rev(self.key, "sw", switch_id)})
         for playlist in self.cur["playlists"].values():
             if not self.playlist_edited(playlist["id"]):
                 continue
@@ -926,8 +952,10 @@ class BankDraft:
                 if old["loop"] != node["loop"]:
                     lines.append(f"{name}: {loop_text(old['loop'])} → {loop_text(node['loop'])}")
                 if old["weight"] != node["weight"]:
-                    lines.append(localized("%1: chance %2% → %3%", name, chance_percent(old_parent, old), chance_percent(parent, node)) if old_parent and parent
-                                 else localized("%1: weight %2 → %3", name, old["weight"], node["weight"]))
+                    if old_parent and parent:
+                        lines.append(localized("%1: chance %2% → %3%", name, chance_percent(old_parent, old), chance_percent(parent, node)))
+                    else:
+                        lines.append(localized("%1: weight %2 → %3", name, old["weight"], node["weight"]))
                 if node["kind"] == "g" and old["avoid"] != node["avoid"]:
                     lines.append(localized("%1: avoid repeat %2 → %3", name, old["avoid"], node["avoid"]))
                 if node["kind"] == "g" and old["shuffle"] != node["shuffle"]:
@@ -940,7 +968,7 @@ class BankDraft:
                 if (old_parent or {}).get("id") != (parent or {}).get("id"):
                     lines.append(localized("%1: moved to Group %2", name, parent["id"] if parent else "?"))
                 if node["kind"] == "g":
-                    old_ids, new_ids = [k["id"] for k in old["kids"]], [k["id"] for k in node["kids"]]
+                    old_ids, new_ids = [child["id"] for child in old["kids"]], [child["id"] for child in node["kids"]]
                     if sorted(old_ids) == sorted(new_ids) and old_ids != new_ids:
                         lines.append(localized("%1: items reordered", name))
             original_playlist = self.orig_playlist(playlist["id"])
@@ -978,7 +1006,7 @@ class BankDraft:
             if kept != [rule["id"] for rule in playlist["rules"] if rule["id"] in rules_before]:
                 lines.append(localized("Rule order changed"))
             rows.append({"kind": localized("PLAYLIST"), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · pl {playlist['id']}", "lines": lines,
-                         "rev": f"{self.key}|pl|{playlist['id']}"})
+                         "rev": change_rev(self.key, "pl", playlist["id"])})
         for segment in self.cur["segments"].values():
             if not self.segment_edited(segment["id"]):
                 continue
@@ -993,15 +1021,18 @@ class BankDraft:
             if old["dur"] != segment["dur"] and (segment["dur"] != segment["exit"] or old["exit"] == segment["exit"]):
                 lines.append(localized("Duration %1 → %2", fmt_time(old["dur"]), fmt_time(segment["dur"])))
             if (old["grid_period"], old["grid_offset"]) != (segment["grid_period"], segment["grid_offset"]):
-                lines.append(localized("Grid %1 / %2 ms → %3 / %4 ms", js_round(old["grid_period"] or bar_ms(old)), js_round(old["grid_offset"]),
-                                       js_round(segment["grid_period"] or bar_ms(segment)), js_round(segment["grid_offset"])))
+                lines.append(localized("Grid %1 / %2 ms → %3 / %4 ms", round_half_up(old["grid_period"] or bar_ms(old)), round_half_up(old["grid_offset"]),
+                                       round_half_up(segment["grid_period"] or bar_ms(segment)), round_half_up(segment["grid_offset"])))
             if old["meter_override"] != segment["meter_override"]:
                 lines.append(localized("Own tempo %1", on_off(segment["meter_override"])))
             if old["cues"] != segment["cues"]:
-                cue_text = ", ".join(f"{cue['name']} {fmt_time(cue['ms'])}" for cue in segment["cues"]) if segment["cues"] else localized("none")
+                if segment["cues"]:
+                    cue_text = ", ".join(f"{cue['name']} {fmt_time(cue['ms'])}" for cue in segment["cues"])
+                else:
+                    cue_text = localized("none")
                 lines.append(localized("Custom cues: %1", cue_text))
             rows.append({"kind": localized("SEGMENT"), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · seg {segment['id']}", "lines": lines,
-                         "rev": f"{self.key}|seg|{segment['id']}"})
+                         "rev": change_rev(self.key, "seg", segment["id"])})
         for track in self.cur["tracks"].values():
             if not self.track_edited(track["id"]):
                 continue
@@ -1033,7 +1064,7 @@ class BankDraft:
                     lines.append(tag + localized("subtrack %1 → %2", old_clip["sub"] + 1, clip["sub"] + 1))
 
                 def fade_text(ms, curve):
-                    return f"{js_round(ms)} ms {curve_name(curve)}" if ms else localized("none")
+                    return f"{round_half_up(ms)} ms {curve_name(curve)}" if ms else localized("none")
 
                 if (clip["fade_in"], clip["curve_in"]) != (old_clip["fade_in"], old_clip["curve_in"]):
                     lines.append(tag + localized("fade in %1 → %2", fade_text(old_clip["fade_in"], old_clip["curve_in"]), fade_text(clip["fade_in"], clip["curve_in"])))
@@ -1047,7 +1078,7 @@ class BankDraft:
             if sub_count(track) != sub_count(old):
                 lines.append(localized("Subtracks %1 → %2", sub_count(old), sub_count(track)))
             rows.append({"kind": localized("TRACK"), "cls": "", "target": self.pck, "sub": f"bnk {self.bnk} · trk {track['id']}", "lines": lines,
-                         "rev": f"{self.key}|trk|{track['id']}"})
+                         "rev": change_rev(self.key, "trk", track["id"])})
         return rows
 
     def revert_change(self, kind: str, object_id: int):

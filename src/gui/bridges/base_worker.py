@@ -47,11 +47,11 @@ class BaseWorker(QThread):
     def cancel(self):
         # Cooperative cancel: request interruption and terminate any registered child process.
         self.requestInterruption()
-        proc = self._process
-        if proc is not None:
+        process = self._process
+        if process is not None:
             try:
-                if proc.poll() is None:
-                    proc.terminate()
+                if process.poll() is None:
+                    process.terminate()
             except Exception:
                 logger.exception("[%s] failed to terminate child process", type(self).__name__)
 
@@ -59,9 +59,9 @@ class BaseWorker(QThread):
 class FunctionWorker(BaseWorker):
     # Runs an arbitrary callable off the GUI thread; the callable reports its own results/signals.
     # An optional threading.Event is set by cancel() so a function that polls it stops on shutdown too.
-    def __init__(self, fn, cancel_event=None, parent=None):
+    def __init__(self, function, cancel_event=None, parent=None):
         super().__init__(parent)
-        self._fn = fn
+        self._fn = function
         self._cancel_event = cancel_event
 
     def work(self):

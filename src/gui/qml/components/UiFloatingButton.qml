@@ -1,0 +1,76 @@
+import QtQuick 2.15
+import "../app"
+
+// The big pill over the bottom right corner of a page, with its shadow and a thin ring under the mouse.
+// Only the pill shrinks while pressed: the shadow and the text stay as they are.
+Item {
+    id: button
+
+    property string text: ""
+    property string glyph: ""
+    property bool allowDuringWrite: false
+    signal clicked()
+
+    height: 60
+    width: Math.max(220, content.implicitWidth + 48)
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.topMargin: 4
+        radius: 30
+        color: mouse.containsMouse ? Theme.withAlpha(Theme.accent, 0.25) : Theme.withAlpha(Theme.shadow, 0.19)
+        Behavior on color { ColorAnimation { duration: 150 } }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: 30
+        color: mouse.pressed ? Theme.accentDark : mouse.containsMouse ? Theme.accentLight : Theme.accent
+        scale: mouse.pressed ? 0.97 : 1.0
+        Behavior on color { ColorAnimation { duration: 100 } }
+        Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: 2
+            radius: 28
+            color: "transparent"
+            border.color: Theme.withAlpha(Theme.text, 0.25)
+            border.width: 1
+            opacity: mouse.containsMouse ? 0.5 : 0
+            Behavior on opacity { NumberAnimation { duration: 150 } }
+        }
+    }
+
+    Row {
+        id: content
+        anchors.centerIn: parent
+        spacing: 10
+
+        Text {
+            visible: button.glyph !== ""
+            anchors.verticalCenter: parent.verticalCenter
+            text: button.glyph
+            color: Theme.textOnAccent
+            font.pixelSize: 18
+        }
+
+        Text {
+            text: button.text
+            color: Theme.textOnAccent
+            font.family: Theme.fontFamily
+            font.pixelSize: 22
+            horizontalAlignment: Text.AlignHCenter
+            verticalAlignment: Text.AlignVCenter
+        }
+    }
+
+    UiMouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        allowDuringWrite: button.allowDuringWrite
+        cursorShape: Qt.PointingHandCursor
+        onClicked: button.clicked()
+    }
+}

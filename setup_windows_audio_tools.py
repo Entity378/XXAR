@@ -3,20 +3,20 @@
 import os
 import sys
 import zipfile
+import shutil
 import subprocess
 from pathlib import Path
-import urllib.request
 import platform
-import ssl
-import socket
 
 from src.system.logger import get_logger
+from src.system.network import open_url
 from src.system.subprocess_utils import IS_WINDOWS
 from src.games.app_config import CONFIG_DIR_NAME
 logger = get_logger(__name__)
 
 FFMPEG_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
 VGMSTREAM_URL = "https://github.com/vgmstream/vgmstream/releases/latest/download/vgmstream-win64.zip"
+DOWNLOAD_TIMEOUT_SECONDS = 1800
 
 if IS_WINDOWS:
     _TOOLS_ROOT = Path(
@@ -109,24 +109,13 @@ class WindowsAudioToolsSetup:
         destination.parent.mkdir(parents=True, exist_ok=True)
 
         try:
-            old_timeout = socket.getdefaulttimeout()
-            socket.setdefaulttimeout(1800)  # 30 minutes; large downloads need a long ceiling.
-
-            # Windows PyInstaller builds ship without CA certs; fall back to unverified SSL.
-            ssl_context = ssl._create_unverified_context()
-
-            opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ssl_context))
-            urllib.request.install_opener(opener)
-
-            urllib.request.urlretrieve(url, destination)
+            with open_url(url, DOWNLOAD_TIMEOUT_SECONDS) as response, open(destination, "wb") as file:
+                shutil.copyfileobj(response, file)
             logger.info("[OK] Download complete!")
-
-            socket.setdefaulttimeout(old_timeout)
             return True
 
         except Exception as e:
             logger.error(f"[ERROR] Download failed: {e}")
-            socket.setdefaulttimeout(old_timeout)
             return False
 
     def extract_zip(self, zip_path, extract_dir, tool_name):

@@ -13,8 +13,13 @@ Item {
     readonly property var statesView: hircEditorBackend.statesView
     readonly property string switchId: String(switchView.id)
     // The ends a rule can name, made once per publish for every rule card instead of once per card.
-    readonly property var ruleEndChoices: [{ text: switchView.any_label || qsTranslate("Application", "Any segment"), value: "any" }]
-        .concat((switchView.segments || []).map(function(segment) { return { text: segment.label, value: String(segment.id) } }))
+    readonly property var ruleEndChoices: {
+        var choices = [{ text: switchView.any_label || qsTranslate("Application", "Any segment"), value: "any" }]
+        var segments = switchView.segments || []
+        for (var i = 0; i < segments.length; i++)
+            choices.push({ text: segments[i].label, value: String(segments[i].id) })
+        return choices
+    }
     property real ruleHeightGuess: 150
 
     onSwitchIdChanged: {
@@ -23,25 +28,9 @@ Item {
         statesPane.contentY = 0
     }
 
-    component PaneScroll: Flickable {
-        id: paneScroll
-        default property alias content: paneColumn.data
-        anchors.fill: parent
-        clip: true
-        contentWidth: width
-        contentHeight: paneColumn.implicitHeight
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
-
-        ColumnLayout {
-            id: paneColumn
-            width: paneScroll.width
-            spacing: 10
-        }
-    }
-
-    PaneScroll {
+    UiScrollColumn {
         id: pathsPane
+        anchors.fill: parent
         visible: view.pane === "paths"
 
         Text {
@@ -76,8 +65,9 @@ Item {
         }
     }
 
-    PaneScroll {
+    UiScrollColumn {
         id: rulesPane
+        anchors.fill: parent
         visible: view.pane === "trans"
 
         UiCard {
@@ -90,7 +80,7 @@ Item {
             Repeater {
                 model: view.pane === "trans" ? (view.switchView.rules || []).length : 0
 
-                Item {
+                FocusScope {
                     id: ruleSlot
                     readonly property var rule: (view.switchView.rules || [])[index] || ({})
                     readonly property var ruleId: rule.id
@@ -108,13 +98,9 @@ Item {
                         var viewTop = rulesPane.contentY, viewBottom = rulesPane.contentY + rulesPane.height
                         if (!made) {
                             made = top + height > viewTop - rulesPane.height / 2 && top < viewBottom + rulesPane.height / 2
-                        } else if (top + height < viewTop - 2 * rulesPane.height || top > viewBottom + 2 * rulesPane.height) {
+                        } else if (!activeFocus && (top + height < viewTop - 2 * rulesPane.height || top > viewBottom + 2 * rulesPane.height)) {
                             // The card being typed in stays, so what is typed is never dropped by a scroll.
-                            var item = Window.activeFocusItem
-                            while (item && item !== ruleSlot)
-                                item = item.parent
-                            if (!item)
-                                made = false
+                            made = false
                         }
                     }
 
@@ -162,8 +148,9 @@ Item {
         }
     }
 
-    PaneScroll {
+    UiScrollColumn {
         id: statesPane
+        anchors.fill: parent
         visible: view.pane === "states"
 
         HircFieldCard {

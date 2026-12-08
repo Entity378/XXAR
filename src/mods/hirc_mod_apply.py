@@ -10,8 +10,8 @@ from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.hirc_bank_edits import apply_bank_edits
 from src.wwise.hirc_node_props import apply_node_prop_patches
-from src.wwise.music_bank import apply_object_patches
-from src.wwise.music_pieces import PIECE_KIND, with_music_pieces
+from src.wwise.hirc_music_bank import apply_object_patches
+from src.wwise.hirc_music_pieces import PIECE_KIND, with_music_pieces
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
 from src.wwise.wem_format import CODEC_PLUGIN_IDS, riff_format, streamed_media_size
@@ -28,11 +28,11 @@ def _patchable_pck(pck_path, streaming_root, game) -> bool:
 
 def bank_pcks(streaming_root, named_pcks, game):
     # GI keeps many music banks outside the soundbank glob (Minimum, BeyondUGC, MusicGame), and the protected overrides are never written.
-    candidates = [locate_source_pck(streaming_root, pck_name) for pck_name in dict.fromkeys(named_pcks) if pck_name]
+    candidates = [locate_source_pck(streaming_root, pck_name) for pck_name in named_pcks if pck_name]
     candidates += sorted(streaming_root.rglob(game.soundbank_pck_glob)) + sorted(streaming_root.rglob("*.pck"))
     seen = set()
     for pck_path in candidates:
-        if _patchable_pck(pck_path, streaming_root, game) and pck_path not in seen:
+        if pck_path not in seen and _patchable_pck(pck_path, streaming_root, game):
             seen.add(pck_path)
             yield pck_path
 
@@ -89,7 +89,7 @@ class _WemHeads:
             return pck_file.read(_WEM_HEAD_SIZE)
 
 
-def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_patches=None, node_prop_patches=None, bank_edits=None,
+def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, object_patches=None, node_prop_patches=None, bank_edits=None,
                        replaced_wem_paths=None):
     # Object patches rewrite whole objects and run first, so property patches and bank edits stack on them.
     apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": []}
@@ -196,13 +196,12 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
                         packer.load_original_pck()
                         for bnk_id, (lang_id, new_bytes) in modified.items():
                             packer.replace_bnk_raw(bnk_id, new_bytes, lang_id)
-                        packer.pack(use_patching=False)
+                        packer.pack()
                     finally:
                         packer.close()
                 else:
-                    shutil.copy2(source_pck, partial_pck)
-                    # Some pcks such as Minimum.pck come read-only, and copy2 keeps that.
-                    partial_pck.chmod(0o644)
+                    # Some pcks such as Minimum.pck come read-only, and copyfile, unlike copy2, leaves that flag out.
+                    shutil.copyfile(source_pck, partial_pck)
                     with open(partial_pck, "r+b") as overlay_file:
                         for bnk_id, (_, new_bytes) in modified.items():
                             overlay_file.seek(bank_info_by_id[bnk_id]["offset"])
@@ -221,6 +220,6 @@ def apply_hirc_patches(streaming_root, persistent_root, status_cb=None, object_p
     missing_bnk_ids |= unresolved_bnk_ids | {bnk_id for patches_by_pck in (node_patches_by_pck, bank_edits_by_pck)
                                              for pck_name in unresolved_named_pcks for bnk_id in patches_by_pck.get(pck_name, {})}
     apply_summary["missing_bnk_ids"] = sorted(missing_bnk_ids)
-    if status_cb and apply_summary["patched_files"]:
-        status_cb(localized("HIRC patches applied in %1 bank file(s).", apply_summary['patched_files']))
+    if status_callback and apply_summary["patched_files"]:
+        status_callback(localized("HIRC patches applied in %1 bank file(s).", apply_summary['patched_files']))
     return apply_summary

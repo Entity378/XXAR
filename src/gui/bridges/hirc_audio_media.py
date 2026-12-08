@@ -9,9 +9,8 @@ from pathlib import Path
 import numpy as np
 
 from src.audio.converter import AudioConverter
-from src.settings.config_manager import get_cache_dir
+from src.settings.config_manager import get_cache_dir, get_temp_dir
 from src.system.logger import get_logger
-from src.system.paths import get_temp_dir
 from src.system.subprocess_utils import SUBPROCESS_KWARGS
 
 logger = get_logger(__name__)
@@ -156,8 +155,7 @@ class MediaStore:
             samples = samples[:, :2]
         if sample_rate != OUTPUT_RATE:
             from scipy.signal import resample_poly
-            divisor = math.gcd(OUTPUT_RATE, sample_rate)
-            resampled = resample_poly(samples.astype(np.float32), OUTPUT_RATE // divisor, sample_rate // divisor, axis=0)
+            resampled = resample_poly(samples.astype(np.float32), OUTPUT_RATE, sample_rate, axis=0)
             samples = np.clip(resampled, -32768, 32767).astype(np.int16)
             sample_rate = OUTPUT_RATE
         return DecodedAudio(np.ascontiguousarray(samples), sample_rate)
@@ -172,7 +170,7 @@ class MediaStore:
             self.failed.add(wem_id)
             return False
         step = max(1, round(audio.sample_rate * PEAK_STEP_MS / 1000))
-        count = -(-len(audio.frames) // step)
+        count = math.ceil(len(audio.frames) / step)
         padded = np.zeros((count * step, 2), dtype=np.int16)
         padded[:len(audio.frames)] = audio.frames
         blocks = np.abs(padded.reshape(count, step, 2).astype(np.int32)).max(axis=1)

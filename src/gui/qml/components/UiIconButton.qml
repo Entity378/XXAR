@@ -7,24 +7,23 @@ Rectangle {
     property string icon: ""
     property bool checked: false
     property bool primary: false
-    property bool big: false
     property bool compact: false
     property string tip: ""
     property var shortcuts: []
-    property bool allowDuringWrite: true
+    property bool allowDuringWrite: false
     signal clicked()
 
-    width: big ? (compact ? 28 : 32) : (compact ? 26 : 28)
-    height: big ? (compact ? 28 : 30) : (compact ? 26 : 28)
-    radius: big ? 11 : 9
+    width: compact ? 28 : 32
+    height: compact ? 28 : 30
+    radius: 11
     color: primary ? (mouse.containsMouse ? Theme.accentLight : Theme.accent)
          : checked ? Theme.accent
          : mouse.containsMouse && enabled ? Theme.editorButtonHover : Theme.editorButton
-    opacity: enabled ? 1 : 0.35
+    opacity: !enabled ? 0.35 : mouse.writeLocked ? 0.55 : 1
 
     UiSvgIcon {
         anchors.centerIn: parent
-        width: button.big ? 18 : 16
+        width: 18
         height: width
         name: button.icon
         color: button.primary || button.checked ? Theme.textOnAccent : mouse.containsMouse && button.enabled ? Theme.accentLight : Theme.text

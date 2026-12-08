@@ -16,7 +16,7 @@ logger = get_logger(__name__)
 BACKUP_SUFFIX = ".xxar_backup"
 
 
-def _backup_root(game_id):
+def backup_root(game_id):
     return get_game_state_dir(game_id) / "patch_backups"
 
 
@@ -30,17 +30,17 @@ def _rel(live_pck, persistent_root: Path):
 
 def backup_path(live_pck, persistent_root, game_id):
     # Mirror the live override's subpath into the backup dir, keeping the .xxar_backup suffix.
-    rel = _rel(live_pck, persistent_root)
-    if rel is None:
+    relative_path = _rel(live_pck, persistent_root)
+    if relative_path is None:
         return None
-    return _backup_root(game_id) / rel.with_name(rel.name + BACKUP_SUFFIX)
+    return backup_root(game_id) / relative_path.with_name(relative_path.name + BACKUP_SUFFIX)
 
 
 def _ledger_path(game_id):
-    return _backup_root(game_id) / "backup_index.json"
+    return backup_root(game_id) / "backup_index.json"
 
 
-def _load_ledger(game_id):
+def load_ledger(game_id):
     path = _ledger_path(game_id)
     if not path.exists():
         return {}
@@ -50,7 +50,7 @@ def _load_ledger(game_id):
         return {}
 
 
-def _save_ledger(game_id, ledger):
+def save_ledger(game_id, ledger):
     path = _ledger_path(game_id)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -104,7 +104,10 @@ def _capture_backup(live_pck, bpath, tag):
     try:
         h = xxhash.xxh64()
         with open(live_pck, "rb") as src, open(partial_backup, "wb") as dst:
-            for chunk in iter(lambda: src.read(1 << 20), b""):
+            while True:
+                chunk = src.read(1 << 20)
+                if not chunk:
+                    break
                 h.update(chunk)
                 dst.write(chunk)
         if str(tag).isdigit() and h.intdigest() != int(tag):
@@ -124,7 +127,7 @@ def _drop_backup(bpath, rel_key, game_id, ledger):
         logger.error(f"[Patch Backup] Failed to drop invalid backup {bpath.name}: {e}")
         return
     ledger.pop(rel_key, None)
-    _save_ledger(game_id, ledger)
+    save_ledger(game_id, ledger)
 
 
 def store_backup_copy(source, live_pck, persistent_root, game) -> bool:
@@ -133,9 +136,9 @@ def store_backup_copy(source, live_pck, persistent_root, game) -> bool:
         return False
     bpath.parent.mkdir(parents=True, exist_ok=True)
     copy_file_atomically(source, bpath)
-    ledger = _load_ledger(game.id)
+    ledger = load_ledger(game.id)
     ledger[_rel(live_pck, persistent_root).as_posix()] = _current_tag(live_pck, persistent_root, game)
-    _save_ledger(game.id, ledger)
+    save_ledger(game.id, ledger)
     return True
 
 
@@ -152,10 +155,10 @@ def pristine_path(live_pck, persistent_root, game):
     bpath = backup_path(live_pck, persistent_root, game.id)
     if bpath is None:
         return live_pck
-    rel = _rel(live_pck, persistent_root)
-    rel_key = rel.as_posix()
+    relative_path = _rel(live_pck, persistent_root)
+    rel_key = relative_path.as_posix()
     if (bpath.exists()
-            and not _is_stale(rel_key, _current_tag(live_pck, persistent_root, game), _load_ledger(game.id))
+            and not _is_stale(rel_key, _current_tag(live_pck, persistent_root, game), load_ledger(game.id))
             and _size_matches(bpath, _expected_size(live_pck, persistent_root, game))):
         return str(bpath)
     return live_pck
@@ -170,7 +173,7 @@ def ensure_backup(live_pck: Path, persistent_root, game):
     rel_key = _rel(live_pck, persistent_root).as_posix()
     current_tag = _current_tag(live_pck, persistent_root, game)
     expected_size = _expected_size(live_pck, persistent_root, game)
-    ledger = _load_ledger(game.id)
+    ledger = load_ledger(game.id)
     if bpath.exists() and not _is_stale(rel_key, current_tag, ledger):
         if _size_matches(bpath, expected_size):
             return bpath
@@ -185,7 +188,7 @@ def ensure_backup(live_pck: Path, persistent_root, game):
             logger.error(f"[Patch Backup] Live {live_pck.name} does not match the manifest tag; refusing capture")
             return None
         ledger[rel_key] = current_tag
-        _save_ledger(game.id, ledger)
+        save_ledger(game.id, ledger)
         logger.info(f"[Patch Backup] Captured pristine {live_pck.name} (tag={current_tag})")
     except Exception as e:
         # The capture goes through a partial file, so bpath is never left half-written; a stale backup stays and is never restored.
@@ -196,14 +199,14 @@ def ensure_backup(live_pck: Path, persistent_root, game):
 
 def restore_backups(persistent_root: Path, game):
     # Copy every backup back over its live override in Persistent, then drop the backup and its ledger entry.
-    root = _backup_root(game.id)
+    root = backup_root(game.id)
     if not root.exists():
         return 0
-    ledger = _load_ledger(game.id)
+    ledger = load_ledger(game.id)
     restored = 0
     for bfile in root.rglob(f"*{BACKUP_SUFFIX}"):
-        rel = bfile.relative_to(root)
-        live_rel = rel.with_name(rel.name[:-len(BACKUP_SUFFIX)])
+        relative_path = bfile.relative_to(root)
+        live_rel = relative_path.with_name(relative_path.name[:-len(BACKUP_SUFFIX)])
         target = persistent_root / live_rel
         if _is_stale(live_rel.as_posix(), _current_tag(target, persistent_root, game), ledger):
             logger.info(f"[Patch Backup] Backup of {live_rel.as_posix()} predates the game's update; dropping it without restore")
@@ -223,11 +226,11 @@ def restore_backups(persistent_root: Path, game):
             logger.info(f"[Patch Backup] Restored original {live_rel.as_posix()}")
         except Exception as e:
             logger.error(f"[Patch Backup] Failed to restore {live_rel.as_posix()}: {e}")
-    _save_ledger(game.id, ledger)
+    save_ledger(game.id, ledger)
     return restored
 
 
-def _listed_override_tags(persistent_root: Path, game):
+def listed_override_tags(persistent_root: Path, game):
     # {path under persistent_root: current tag} of every protected override the game's manifest lists.
     top = top_folder(persistent_root, game.persistent_audio_subpath[0])
     listed = {}
@@ -242,67 +245,27 @@ def _listed_override_tags(persistent_root: Path, game):
     return listed
 
 
-def _adopt_pristine_copy(copy_path, listed, persistent_root, game, ledger):
-    # Moves a copy into the empty backup slot of the override whose current tag its content hashes to.
-    tag = xxh64_tag(copy_path)
-    for rel_key, current_tag in listed.items():
-        slot = backup_path(persistent_root / rel_key, persistent_root, game.id)
-        if current_tag != tag or slot.exists():
-            continue
-        # The stray copy goes only once the slot holds all of it, like a legacy backup.
-        slot.parent.mkdir(parents=True, exist_ok=True)
-        copy_path.chmod(0o644)
-        copy_file_atomically(copy_path, slot)
-        copy_path.unlink()
-        ledger[rel_key] = tag
-        return rel_key
-    return None
-
-
 def repair_backups(persistent_root: Path, game):
     # Keeps only backups of the game's current originals, so a backup from an older game version is never restored.
-    # Backups and stray copies an older audio root left behind fill the empty slot of the override they match, or are removed.
-    listed = _listed_override_tags(persistent_root, game)
+    listed = listed_override_tags(persistent_root, game)
     if not listed:
-        return 0
-    root = _backup_root(game.id)
-    ledger = _load_ledger(game.id)
+        return
+    root = backup_root(game.id)
+    ledger = load_ledger(game.id)
     loaded_ledger = dict(ledger)
-    strays = []
     for bfile in list(root.rglob(f"*{BACKUP_SUFFIX}")) if root.exists() else []:
-        rel = bfile.relative_to(root)
-        rel_key = rel.with_name(rel.name[:-len(BACKUP_SUFFIX)]).as_posix()
-        if rel_key not in listed:
-            ledger.pop(rel_key, None)
-            strays.append(bfile)
-            continue
+        relative_path = bfile.relative_to(root)
+        rel_key = relative_path.with_name(relative_path.name[:-len(BACKUP_SUFFIX)]).as_posix()
         try:
             # Captures taken while the manifest was unreadable carry no tag, so their content is hashed once.
-            if ledger.get(rel_key) is None:
+            if rel_key in listed and ledger.get(rel_key) is None:
                 ledger[rel_key] = xxh64_tag(bfile)
-            if ledger[rel_key] != listed[rel_key]:
+            if rel_key not in listed or ledger[rel_key] != listed[rel_key]:
                 bfile.chmod(0o644)
                 bfile.unlink()
-                ledger.pop(rel_key)
+                ledger.pop(rel_key, None)
                 logger.info(f"[Patch Backup] Backup of {rel_key} is not the game's current original; dropped it")
         except OSError as e:
             logger.error(f"[Patch Backup] Failed to check the backup of {rel_key}: {e}")
-    for pck in persistent_root.rglob("*.pck"):
-        if game.is_protected_pck(pck.name) and pck.relative_to(persistent_root).as_posix() not in listed:
-            strays.append(pck)
-    adopted = 0
-    for stray in strays:
-        try:
-            owner_rel = _adopt_pristine_copy(stray, listed, persistent_root, game, ledger)
-            if owner_rel:
-                adopted += 1
-                logger.info(f"[Patch Backup] Kept the stray copy {stray} as the original of {owner_rel}")
-                continue
-            stray.chmod(0o644)
-            stray.unlink()
-            logger.info(f"[Patch Backup] Removed the stray copy {stray}")
-        except OSError as e:
-            logger.error(f"[Patch Backup] Failed to sort out the stray copy {stray}: {e}")
     if ledger != loaded_ledger:
-        _save_ledger(game.id, ledger)
-    return adopted
+        save_ledger(game.id, ledger)

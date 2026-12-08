@@ -13,23 +13,15 @@ UiComboBox {
     property color arrowColor: Theme.textFaint
     signal picked(var value)
 
-    function indexOfValue(wanted) {
-        for (var i = 0; i < options.length; i++) {
-            if (String(options[i].value) === String(wanted))
-                return i
-        }
-        return -1
-    }
-
     implicitHeight: boxHeight
     implicitWidth: 120
     model: options
     textRole: "text"
-    currentIndex: indexOfValue(value)
-    displayText: currentIndex >= 0 ? options[currentIndex].text : ""
+    valueRole: "value"
+    currentValue: value
     onActivated: function(index) {
-        var chosen = options[index].value
-        currentIndex = Qt.binding(function() { return select.indexOfValue(select.value) })
+        var chosen = valueAt(index)
+        currentValue = Qt.binding(function() { return select.value })
         if (String(chosen) !== String(value))
             picked(chosen)
     }

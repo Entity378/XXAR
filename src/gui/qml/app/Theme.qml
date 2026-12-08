@@ -54,9 +54,6 @@ QtObject {
     readonly property color modEnabledPressed: uiTheme.colors.modEnabledPressed
     readonly property color modDisabledHover: uiTheme.colors.modDisabledHover
     readonly property color modDisabledPressed: uiTheme.colors.modDisabledPressed
-    readonly property color debugButton: uiTheme.colors.debugButton
-    readonly property color debugButtonHover: uiTheme.colors.debugButtonHover
-    readonly property color debugButtonPressed: uiTheme.colors.debugButtonPressed
     readonly property color badge: uiTheme.colors.badge
 
     readonly property color accent: uiTheme.colors.accent
@@ -136,7 +133,6 @@ QtObject {
 
     readonly property int buttonHeight: 31
     readonly property int buttonHeightLarge: 47
-    readonly property int buttonHeightHuge: 69
 
     readonly property int navbarIconSize: 35
     readonly property int navbarButtonSize: 68

@@ -3,7 +3,8 @@
 from pathlib import Path
 
 from src.mods import patch_backup
-from src.mods.patch_target_resolver import find_patch_pck_sources, plain_wem_id
+from src.mods.patch_target_resolver import find_patch_pck_sources
+from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
@@ -131,16 +132,16 @@ class GameAudioIndex:
             for entry in data["sounds"] + data["externals"]:
                 self._direct_index.setdefault(entry["id"], []).append(pck.relative_to(self.game_audio_dir).as_posix())
 
-    def _build_embedded_index(self, progress_callback=None):
+    def _build_embedded_index(self, status_callback=None):
         if self._embedded_index is not None:
             return
         self._embedded_index = {}
         soundbank_pcks = sorted(self.game_audio_dir.rglob(f"{self.game.soundbank_pck_filter_prefix}*.pck"))
-        for idx, pck in enumerate(soundbank_pcks):
+        for index, pck in enumerate(soundbank_pcks):
             if self.game.is_protected_pck(pck.name):
                 continue
-            if progress_callback:
-                progress_callback(localized("Scanning %1 for relocated sounds...", pck.name))
+            if status_callback:
+                status_callback(localized("Scanning %1 for relocated sounds...", pck.name))
             try:
                 indexer = self._indexer(pck)
                 for bank in indexer.index_data["banks"]:
@@ -179,7 +180,7 @@ class GameAudioIndex:
                     return match
         return names[0]
 
-    def locate(self, wem_id, progress_callback=None, near_pck=None):
+    def locate(self, wem_id, status_callback=None, near_pck=None):
         # Returns {'pck_name','file_type','bnk_id'} for the id's current home, or None.
         # Priority Patch.pck > SoundBank > Streamed: a Patch-embedded copy is what the game plays, so it wins.
         # The target stays Patch.pck/bnk; the apply remaps it (add whole BNK to a host SoundBank + null).
@@ -193,7 +194,7 @@ class GameAudioIndex:
         if direct:
             return {"pck_name": self._prefer_pck(direct, near_pck), "file_type": "wem", "bnk_id": None}
 
-        self._build_embedded_index(progress_callback)
+        self._build_embedded_index(status_callback)
         embedded = self._embedded_index.get(wem_id)
         if embedded:
             pck_name = self._prefer_pck([p for p, _ in embedded], near_pck)
@@ -203,53 +204,53 @@ class GameAudioIndex:
         return None
 
 
-def relink_replacements(replacements, game_audio_dir, game, progress_callback=None, index=None):
-    # Relink a flat {pck: {key: info}} dict in place (tracker / export-staging shape).
-    # Each info keeps its wem_path, so the physical audio follows the moved reference.
+def relink_replacements(replacements, game_audio_dir, game, status_callback=None, index=None):
+    # Relink a flat {pck: {key: replacement}} dict in place (Browser draft / export-staging shape).
+    # Each replacement keeps its wem_path, so the physical audio follows the moved reference.
     index = index or GameAudioIndex(game_audio_dir, game)
     broken = []
 
     for pck_name, entries in list(replacements.items()):
         if index.game.is_protected_pck(pck_name):
             continue
-        for key, info in list(entries.items()):
-            if info.get("is_add"):
+        for key, replacement in list(entries.items()):
+            if replacement.get("is_add"):
                 continue
-            wem_id = plain_wem_id(info, key)
+            wem_id = replacement_wem_id(key, replacement)
             if wem_id is None:
                 continue
-            file_type = str(info.get("file_type", "wem")).lower()
-            bnk_id = info.get("bnk_id")
+            file_type = str(replacement.get("file_type", "wem")).lower()
+            bnk_id = replacement.get("bnk_id")
             if _is_broken(index, pck_name, file_type, bnk_id, wem_id):
                 broken.append((pck_name, key, wem_id, file_type, bnk_id))
 
     if not broken:
         return {"relinked": 0, "unresolved": []}
 
-    if progress_callback:
-        progress_callback(localized("Repairing %1 mod target(s) for the current game version...", len(broken)))
+    if status_callback:
+        status_callback(localized("Repairing %1 mod target(s) for the current game version...", len(broken)))
 
     relinked = 0
     unresolved = []
 
     for old_pck, key, wem_id, file_type, old_bnk_id in broken:
-        loc = index.locate(wem_id, progress_callback, near_pck=old_pck)
-        if not loc:
+        location = index.locate(wem_id, status_callback, near_pck=old_pck)
+        if not location:
             unresolved.append((old_pck, wem_id))
             logger.debug(f"[Relink] WEM {wem_id} not found in any PCK, leaving unchanged")
             continue
 
-        info = replacements[old_pck].pop(key)
+        replacement = replacements[old_pck].pop(key)
         if not replacements[old_pck]:
             del replacements[old_pck]
-        info["file_type"] = loc["file_type"]
-        info["bnk_id"] = loc["bnk_id"]
-        new_key = f"{loc['bnk_id']}|{wem_id}" if loc["bnk_id"] is not None else str(wem_id)
-        replacements.setdefault(loc["pck_name"], {})[new_key] = info
+        replacement["file_type"] = location["file_type"]
+        replacement["bnk_id"] = location["bnk_id"]
+        new_key = replacement_key(location["bnk_id"], wem_id)
+        replacements.setdefault(location["pck_name"], {})[new_key] = replacement
         relinked += 1
         logger.info(
             f"[Relink] WEM {wem_id}: {old_pck} ({file_type}/{old_bnk_id}) -> "
-            f"{loc['pck_name']} ({loc['file_type']}/{loc['bnk_id']})"
+            f"{location['pck_name']} ({location['file_type']}/{location['bnk_id']})"
         )
 
     if unresolved:
@@ -258,13 +259,13 @@ def relink_replacements(replacements, game_audio_dir, game, progress_callback=No
     return {"relinked": relinked, "unresolved": unresolved}
 
 
-def relink_tracker(mod_manager, game_audio_dir, game, progress_callback=None):
+def relink_browser_draft(draft, game_audio_dir, game, status_callback=None):
     # Repair staged replacements after a game update so a re-export carries the fix.
     result = relink_replacements(
-        mod_manager.get_all_replacements(), game_audio_dir, game, progress_callback,
+        draft.get_all_replacements(), game_audio_dir, game, status_callback,
     )
     if result["relinked"]:
-        mod_manager.save_tracker()
+        draft.save()
     return result
 
 
@@ -276,7 +277,7 @@ def _bnk_key_id(bnk_key):
 
 
 def _metadata_entries(metadata):
-    # (pck, bnk_id, file_key, info) for each replacement, regardless of format version.
+    # (pck, bnk_id, key, replacement) for each one, regardless of format version.
     replacements = metadata.get("replacements", {})
     nested = metadata.get("format_version", "1.0") in ("2.0", "3.0")
     entries = []
@@ -284,27 +285,27 @@ def _metadata_entries(metadata):
         if nested:
             for bnk_key, files in bucket.items():
                 bnk_id = None if bnk_key == "direct" else _bnk_key_id(bnk_key)
-                for file_key, info in files.items():
-                    entries.append((pck, bnk_id, file_key, info))
+                for key, replacement in files.items():
+                    entries.append((pck, bnk_id, key, replacement))
         else:
-            for file_key, info in bucket.items():
-                entries.append((pck, info.get("bnk_id"), file_key, info))
+            for key, replacement in bucket.items():
+                entries.append((pck, replacement.get("bnk_id"), key, replacement))
     return entries
 
 
-def _relocate_metadata_entry(metadata, old_pck, old_bnk_id, file_key, new_pck, new_bnk_id, new_file_type):
+def _relocate_metadata_entry(metadata, old_pck, old_bnk_id, key, new_pck, new_bnk_id, new_file_type):
     replacements = metadata["replacements"]
     nested = metadata.get("format_version", "1.0") in ("2.0", "3.0")
 
     if nested:
         old_bnk_key = "direct" if old_bnk_id is None else f"{old_bnk_id}.bnk"
         bucket = replacements.get(old_pck, {}).get(old_bnk_key, {})
-        if file_key not in bucket:
+        if key not in bucket:
             return
-        info = bucket.pop(file_key)
-        info["file_type"] = new_file_type
+        replacement = bucket.pop(key)
+        replacement["file_type"] = new_file_type
         new_bnk_key = "direct" if new_bnk_id is None else f"{new_bnk_id}.bnk"
-        replacements.setdefault(new_pck, {}).setdefault(new_bnk_key, {})[file_key] = info
+        replacements.setdefault(new_pck, {}).setdefault(new_bnk_key, {})[key] = replacement
         if not bucket:
             replacements[old_pck].pop(old_bnk_key, None)
         if not replacements.get(old_pck):
@@ -312,56 +313,56 @@ def _relocate_metadata_entry(metadata, old_pck, old_bnk_id, file_key, new_pck, n
         return
 
     bucket = replacements.get(old_pck, {})
-    if file_key not in bucket:
+    if key not in bucket:
         return
-    info = bucket.pop(file_key)
-    info["file_type"] = new_file_type
-    info["bnk_id"] = new_bnk_id
-    replacements.setdefault(new_pck, {})[file_key] = info
+    replacement = bucket.pop(key)
+    replacement["file_type"] = new_file_type
+    replacement["bnk_id"] = new_bnk_id
+    replacements.setdefault(new_pck, {})[key] = replacement
     if not bucket:
         replacements.pop(old_pck, None)
 
 
-def relink_metadata(metadata, game_audio_dir, game, progress_callback=None, index=None):
+def relink_metadata(metadata, game_audio_dir, game, status_callback=None, index=None):
     # Repair one installed mod's stored references against the current game version.
     # Mutates metadata["replacements"] in place; caller persists it.
     index = index or GameAudioIndex(game_audio_dir, game)
     broken = []
 
-    for pck, bnk_id, file_key, info in _metadata_entries(metadata):
-        if index.game.is_protected_pck(pck) or info.get("is_add"):
+    for pck, bnk_id, key, replacement in _metadata_entries(metadata):
+        if index.game.is_protected_pck(pck) or replacement.get("is_add"):
             continue
-        wem_id = plain_wem_id(info, file_key)
+        wem_id = replacement_wem_id(key, replacement)
         if wem_id is None:
             continue
-        file_type = str(info.get("file_type", "wem")).lower()
+        file_type = str(replacement.get("file_type", "wem")).lower()
         if _is_broken(index, pck, file_type, bnk_id, wem_id):
-            broken.append((pck, bnk_id, file_key, wem_id, file_type))
+            broken.append((pck, bnk_id, key, wem_id, file_type))
 
     if not broken:
         return {"relinked": 0, "unresolved": []}
 
-    if progress_callback:
-        progress_callback(localized("Repairing %1 mod target(s) for the current game version...", len(broken)))
+    if status_callback:
+        status_callback(localized("Repairing %1 mod target(s) for the current game version...", len(broken)))
 
     relinked = 0
     unresolved = []
 
-    for old_pck, old_bnk_id, file_key, wem_id, file_type in broken:
-        loc = index.locate(wem_id, progress_callback, near_pck=old_pck)
-        if not loc:
+    for old_pck, old_bnk_id, key, wem_id, file_type in broken:
+        location = index.locate(wem_id, status_callback, near_pck=old_pck)
+        if not location:
             unresolved.append((old_pck, wem_id))
             logger.debug(f"[Relink] WEM {wem_id} not found in any PCK, leaving unchanged")
             continue
 
         _relocate_metadata_entry(
-            metadata, old_pck, old_bnk_id, file_key,
-            loc["pck_name"], loc["bnk_id"], loc["file_type"],
+            metadata, old_pck, old_bnk_id, key,
+            location["pck_name"], location["bnk_id"], location["file_type"],
         )
         relinked += 1
         logger.info(
             f"[Relink] WEM {wem_id}: {old_pck} ({file_type}/{old_bnk_id}) -> "
-            f"{loc['pck_name']} ({loc['file_type']}/{loc['bnk_id']})"
+            f"{location['pck_name']} ({location['file_type']}/{location['bnk_id']})"
         )
 
     if unresolved:

@@ -1,6 +1,7 @@
 import copy
 import random
 import re
+from collections import deque
 from pathlib import Path
 
 from src.gui.bridges.hirc_editor_model import (
@@ -10,6 +11,8 @@ from src.gui.bridges.hirc_editor_model import (
     RULE_DEFAULTS,
     UNDO_DEPTH,
     BankDraft,
+    bank_key,
+    change_rev,
     added_source,
     bar_ms,
     beat_ms,
@@ -24,7 +27,7 @@ from src.gui.bridges.hirc_editor_model import (
     fmt_time,
     item_field_labels,
     iter_tree,
-    js_round,
+    round_half_up,
     loop_text,
     new_rule,
     number_in_range,
@@ -37,6 +40,7 @@ from src.gui.bridges.hirc_editor_model import (
     rule_field_labels,
     rule_for,
     same_as_game,
+    split_change_rev,
     sub_count,
     switch_mode_names,
     sync_to_names,
@@ -58,20 +62,20 @@ from src.gui.bridges.hirc_switch_model import (
 from src.settings.config_manager import get_game_hirc_draft_wem_dir
 from src.system.localization import localized
 from src.system.logger import get_logger
-from src.wwise.music_bank import (
+from src.wwise.hirc_objects import TRACK_TYPE_SWITCH
+from src.wwise.hirc_music_bank import (
     ANY_OBJECT_ID,
     CURVE_LINEAR,
     MAX_LOOP_COUNT,
     RS_TYPE_CONTINUOUS_RANDOM,
     RS_TYPE_LEAF,
-    TRACK_TYPE_SWITCH,
     clip_span,
     fnv1_hash,
     iter_hirc_objects,
     patch_source_ids,
     tree_leaves,
 )
-from src.wwise.music_pieces import PIECE_KIND
+from src.wwise.hirc_music_pieces import PIECE_KIND
 
 logger = get_logger(__name__)
 
@@ -107,10 +111,10 @@ def clip_key_labels() -> dict:
             "fade_out": localized("Fade out"), "curve_in": localized("Fade-in curve"), "curve_out": localized("Fade-out curve"), "sub": localized("Subtrack")}
 
 
-def row_names(name: str, obj_id: int, fallback: str) -> tuple:
+def row_names(name: str, object_id: int, fallback: str) -> tuple:
     # A row's name and the line under it; a name that holds the object's own id is the scan's fallback, in whatever language it ran.
     # That one shows as this language's fallback, alone.
-    if re.search(rf"\b{obj_id}\b", name):
+    if re.search(rf"\b{object_id}\b", name):
         return fallback, ""
     return name, fallback
 
@@ -133,7 +137,7 @@ class EditorSession:
         self.object_banks = {}
         self.music_pcks = []
         self.names = {}
-        self.undo_stack = []
+        self.undo_stack = deque(maxlen=UNDO_DEPTH)
         self.redo_stack = []
         # Other parts of the page whose edits share this history, by a key that is never a bank's: each has snapshot, restore and reset_edits.
         self.history_parts = {WAITING_BANKS_KEY: self.waiting_banks}
@@ -141,7 +145,7 @@ class EditorSession:
         self.bank_key = None
         self.page = "playlist"
         self.switch_id = None
-        self.props_target = "container"
+        self.properties_target = "container"
         self.playlist_id = None
         self.segment_id = None
         self.item_id = None
@@ -198,7 +202,7 @@ class EditorSession:
         self.open_banks.add(key)
         self.page = "playlist"
         self.switch_id = None
-        self.props_target = "container"
+        self.properties_target = "container"
         self.playlist_id = playlist_id
         first = self.first_leaf(bank, playlist)
         self.item_id = first["id"] if first else playlist["tree"]["id"]
@@ -242,8 +246,6 @@ class EditorSession:
     def push_undo(self, snapshots: list):
         # One entry holds every bank a single operation changed, so a Reset All comes back with one Undo.
         self.undo_stack.append(snapshots)
-        if len(self.undo_stack) > UNDO_DEPTH:
-            self.undo_stack.pop(0)
         self.redo_stack = []
 
     def step_history(self, from_stack: list, to_stack: list, status: str) -> bool:
@@ -329,10 +331,19 @@ class EditorSession:
             if searching and not visible and not visible_segments and not matching_switches:
                 continue
             is_open = key in self.open_banks or searching
-            parts = [localized("%1 playlist", len(playlists)) if len(playlists) == 1 else localized("%1 playlists", len(playlists)),
-                     localized("%1 switch", len(switches)) if len(switches) == 1 else localized("%1 switches", len(switches))]
+            if len(playlists) == 1:
+                parts = [localized("%1 playlist", len(playlists))]
+            else:
+                parts = [localized("%1 playlists", len(playlists))]
+            if len(switches) == 1:
+                parts.append(localized("%1 switch", len(switches)))
+            else:
+                parts.append(localized("%1 switches", len(switches)))
             if summary.get("copies"):
-                parts.append(localized("1 more copy") if len(summary["copies"]) == 1 else localized("%1 more copies", len(summary["copies"])))
+                if len(summary["copies"]) == 1:
+                    parts.append(localized("1 more copy"))
+                else:
+                    parts.append(localized("%1 more copies", len(summary["copies"])))
             rows.append({"kind": "bank", "key": key, "id": 0, "label": f"{summary['pck']} › bnk {summary['bnk']}", "sub": " · ".join(parts),
                          "open": is_open, "on": False, "edited": bool(edited), "top": False, "depth": 0, "expandable": True})
             if not is_open:
@@ -353,8 +364,12 @@ class EditorSession:
                 rows.append({"kind": "empty", "key": key, "id": 0, "label": localized("No music here matches this filter."), "sub": "",
                              "open": False, "on": False, "edited": False, "top": False, "depth": 1})
         if searching and not rows:
+            if self.query.strip():
+                empty_label = localized("No music matches this search.")
+            else:
+                empty_label = localized("No music is edited yet.")
             rows.append({"kind": "empty", "key": "", "id": 0, "sub": "", "open": False, "on": False, "edited": False, "top": False, "depth": 0,
-                         "label": localized("No music matches this search.") if self.query.strip() else localized("No music is edited yet.")})
+                         "label": empty_label})
         return rows
 
     def add_switch_rows(self, rows: list, key: str, switch: dict, child_switches: dict, playlists_by_id: dict, segments_by_id: dict, shown: dict,
@@ -362,14 +377,16 @@ class EditorSession:
         if not self.switch_shows(key, switch, child_switches, shown):
             return
         switch_open = searching or (key, switch["id"]) not in self.closed_switches
-        kids = self.switch_kids(key, switch)
-        children_shown = len(kids) + len(switch.get("segments", [])) + len(child_switches.get(switch["id"], []))
-        children_total = switch["total"] + len(kids) - len(switch["kids"])
+        child_ids = self.switch_child_ids(key, switch)
+        children_shown = len(child_ids) + len(switch.get("segments", [])) + len(child_switches.get(switch["id"], []))
+        children_total = switch["total"] + len(child_ids) - len(switch["kids"])
         if children_shown == children_total:
             children_text = localized("1 child") if children_total == 1 else localized("%1 children", children_total)
         else:
-            children_text = (localized("%1 of its %2 child", children_shown, children_total) if children_total == 1
-                             else localized("%1 of its %2 children", children_shown, children_total))
+            if children_total == 1:
+                children_text = localized("%1 of its %2 child", children_shown, children_total)
+            else:
+                children_text = localized("%1 of its %2 children", children_shown, children_total)
         rows.append({"kind": "switch", "key": key, "id": switch["id"], "label": localized("Switch %1", switch["id"]), "sub": children_text,
                      "open": switch_open, "on": self.page == "switch" and key == self.bank_key and switch["id"] == self.switch_id,
                      "edited": self.switch_edited(key, switch["id"]), "top": False, "depth": depth, "expandable": True})
@@ -377,22 +394,27 @@ class EditorSession:
             return
         for child in child_switches.get(switch["id"], []):
             self.add_switch_rows(rows, key, child, child_switches, playlists_by_id, segments_by_id, shown, edited, searching, depth + 1)
-        rows.extend(self.playlist_row(key, playlists_by_id[kid], edited, False, depth + 1) for kid in kids if kid in shown["ids"] and kid in playlists_by_id)
+        rows.extend(self.playlist_row(key, playlists_by_id[child_id], edited, False, depth + 1) for child_id in child_ids if child_id in shown["ids"] and child_id in playlists_by_id)
         rows.extend(self.segment_row(key, segments_by_id[segment_id], depth + 1) for segment_id in switch.get("segments", [])
                     if segment_id in shown["segments"] and segment_id in segments_by_id)
 
-    def switch_kids(self, key: str, switch: dict) -> list:
+    def switch_child_ids(self, key: str, switch: dict) -> list:
         bank = self.banks.get(key)
-        pieces = [playlist_id for playlist_id, piece in bank.pieces().items() if piece["switch"] == switch["id"]] if bank else []
+        pieces = []
+        if bank:
+            pieces = [playlist_id for playlist_id, piece in bank.pieces().items() if piece["switch"] == switch["id"]]
         return list(switch["kids"]) + pieces
 
     def switch_shows(self, key: str, switch: dict, child_switches: dict, shown: dict) -> bool:
-        return (switch["id"] in shown["switches"] or any(kid in shown["ids"] for kid in self.switch_kids(key, switch))
+        return (switch["id"] in shown["switches"] or any(child_id in shown["ids"] for child_id in self.switch_child_ids(key, switch))
                 or any(segment_id in shown["segments"] for segment_id in switch.get("segments", []))
                 or any(self.switch_shows(key, child, child_switches, shown) for child in child_switches.get(switch["id"], [])))
 
     def toggle_switch(self, key: str, switch_id: int):
-        self.closed_switches ^= {(key, switch_id)}
+        if (key, switch_id) in self.closed_switches:
+            self.closed_switches.discard((key, switch_id))
+        else:
+            self.closed_switches.add((key, switch_id))
 
     def open_switch_chain(self, key: str, switch_id: int):
         summary = self.summary_by_key.get(key, {})
@@ -408,7 +430,10 @@ class EditorSession:
 
     def segment_row(self, key: str, segment: dict, depth: int) -> dict:
         bank = self.banks.get(key)
-        name = bank.seg_label(segment["id"]) if bank is not None and bank.segment(segment["id"]) is not None else segment["name"]
+        if bank is not None and bank.segment(segment["id"]) is not None:
+            name = bank.seg_label(segment["id"])
+        else:
+            name = segment["name"]
         label, sub = row_names(name, segment["id"], localized("Segment %1", segment["id"]))
         return {"kind": "segment", "key": key, "id": segment["id"], "label": label, "sub": sub,
                 "open": False, "on": self.page == "segment" and key == self.bank_key and segment["id"] == self.segment_id,
@@ -461,7 +486,9 @@ class EditorSession:
 
     def rule_views(self) -> list:
         bank, container = self.bank(), self.rule_container()
-        looping = rule_for(container, self.segment_id, self.segment_id) if self.page == "playlist" and container["rules"] else None
+        looping = None
+        if self.page == "playlist" and container["rules"]:
+            looping = rule_for(container, self.segment_id, self.segment_id)
         views = []
         count = len(container["rules"])
         for index, rule in enumerate(container["rules"]):
@@ -501,10 +528,10 @@ class EditorSession:
         switch = bank.switch(playlist["sw"]) if playlist["sw"] else None
         siblings = []
         if switch:
-            for kid in switch["kids"]:
-                sibling = bank.playlist(kid)
+            for child_id in switch["kids"]:
+                sibling = bank.playlist(child_id)
                 if sibling is not None:
-                    siblings.append({"id": kid, "label": self.labelled_id(bank.playlist_name(sibling), kid), "open": kid == playlist["id"]})
+                    siblings.append({"id": child_id, "label": self.labelled_id(bank.playlist_name(sibling), child_id), "open": child_id == playlist["id"]})
         checks = bank.timing_checks(playlist)
         for check in checks:
             check["seg_label"] = bank.segment_title(check["seg_id"]) if check["seg_id"] else ""
@@ -519,7 +546,7 @@ class EditorSession:
             "item": {"id": node["id"], "is_group": node["kind"] == "g", "loop_min": node["loop_min"], "loop_max": node["loop_max"], "weight": node["weight"],
                      "use_weight": node["use_weight"]},
             "rules": self.rule_views(), "checks": checks, "checks_warn": sum(1 for check in checks if check["sev"] == "warn"),
-            "segments": self.segment_choices([s for s in segment_ids if bank.segment(s) is not None]),
+            "segments": self.segment_choices([segment_id for segment_id in segment_ids if bank.segment(segment_id) is not None]),
             "all_segments": self.segment_choices(list(bank.cur["segments"].keys())),
             "leaves": [{"id": leaf["id"], "label": localized("item %1", leaf["id"]) + " · " + bank.seg_label(leaf["seg"])} for leaf in tree_leaves(playlist["tree"])],
             "seg_name": bank.seg_label(self.segment_id) if self.segment_id is not None else "",
@@ -543,10 +570,15 @@ class EditorSession:
                                   selected=selected_track is track and selected_clip == clip_index))
             first = track["clips"][0] if track["clips"] else None
             first_name = bank.known_source_name(first["src"]) if first else ""
+            if first is None:
+                src_label = localized("No clips")
+            elif first_name:
+                src_label = f"WEM {first['src']} · {first_name}"
+            else:
+                src_label = f"WEM {first['src']}"
             tracks.append({
                 "id": track_id, "type": track["type"], "type_name": track_type_names()[track["type"]], "nsub": sub_count(track),
-                "vol": track["vol"], "clips": clips,
-                "src_label": (f"WEM {first['src']} · {first_name}" if first_name else f"WEM {first['src']}") if first else localized("No clips"),
+                "vol": track["vol"], "clips": clips, "src_label": src_label,
             })
         return {
             "key": bank.key, "id": segment["id"], "label": bank.seg_label(segment["id"]), "label_is_id": bank.seg_label_is_id(segment["id"]),
@@ -557,7 +589,7 @@ class EditorSession:
             "view_start": bank.view_start(segment), "view_end": bank.view_end(segment), "tracks": tracks,
         }
 
-    def props_view(self) -> dict:
+    def timeline_fields_view(self) -> dict:
         bank, segment = self.bank(), self.segment()
         if bank is None or segment is None:
             return {}
@@ -635,14 +667,14 @@ class EditorSession:
 
         def change(bank):
             # Setting one item's chance rescales the others to share the rest, so the weights add up to 100.
-            group, kid = found["parent"], found["node"]
-            others = [other for other in group["kids"] if other is not kid]
+            group, child = found["parent"], found["node"]
+            others = [other for other in group["kids"] if other is not child]
             rest = sum(other["weight"] or 0 for other in others)
-            chance = clamp(js_round(percent) or 1, 1, 99)
-            kid["weight"] = float(chance)
+            chance = clamp(round_half_up(percent) or 1, 1, 99)
+            child["weight"] = float(chance)
             for other in others:
                 share = (other["weight"] or 0) / rest if rest else 1 / len(others)
-                other["weight"] = js_round(share * (100 - chance) * 1000) / 1000
+                other["weight"] = round_half_up(share * (100 - chance) * 1000) / 1000
             group["use_weight"] = True
 
         return self.edit(localized("Chance changed."), change)
@@ -652,7 +684,7 @@ class EditorSession:
         if found is None:
             return False
         node, count = found["node"], parse_number(value)
-        return self.edit(localized("Avoid-repeat count changed."), lambda bank: node.__setitem__("avoid", clamp(js_round(count), 0, max(0, len(node["kids"]) - 1))))
+        return self.edit(localized("Avoid-repeat count changed."), lambda bank: node.__setitem__("avoid", clamp(round_half_up(count), 0, max(0, len(node["kids"]) - 1))))
 
     def set_shuffle(self, item_id: int, on: bool) -> bool:
         found = self.node(item_id)
@@ -786,11 +818,11 @@ class EditorSession:
 
         def change(bank):
             if key == "weight":
-                node["weight"] = clamp(js_round(number * 1000) / 1000, 0, 100)
+                node["weight"] = clamp(round_half_up(number * 1000) / 1000, 0, 100)
             elif key == "use_weight":
                 node["use_weight"] = bool(value)
             else:
-                node[key] = clamp(js_round(number), 0, MAX_LOOP_COUNT)
+                node[key] = clamp(round_half_up(number), 0, MAX_LOOP_COUNT)
 
         return self.edit(localized("Item %1: %2 set.", node["id"], item_field_labels().get(key, key)), change)
 
@@ -848,8 +880,7 @@ class EditorSession:
             field = "from_ids" if key == "from" else "to_ids"
             new_value = [ANY_OBJECT_ID] if value == "any" else [int(value)]
         elif key == "cue_filter":
-            text = str(value).strip()
-            new_value = 0 if not text else int(text) if text.isdigit() else fnv1_hash(text)
+            new_value = parse_name_or_id(value)[0]
             field = key
         elif key in ("post_exit", "pre_entry", "trans_pre_entry", "trans_post_exit"):
             new_value, field = bool(value), key
@@ -871,7 +902,9 @@ class EditorSession:
 
     def rule_action(self, rule_id: int, action: str) -> bool:
         container = self.rule_container()
-        index = next((i for i, rule in enumerate(container["rules"]) if rule["id"] == rule_id), -1) if container else -1
+        index = -1
+        if container:
+            index = next((i for i, rule in enumerate(container["rules"]) if rule["id"] == rule_id), -1)
         if index < 0:
             return False
         rules = container["rules"]
@@ -892,13 +925,13 @@ class EditorSession:
         return self.edit(localized("Rule added."), lambda bank: container["rules"].append(rule))
 
     def set_entry(self, segment: dict, ms: float):
-        segment["entry"] = float(clamp(js_round(ms), 0, segment["exit"] - 100))
+        segment["entry"] = float(clamp(round_half_up(ms), 0, segment["exit"] - 100))
 
     def set_exit(self, segment: dict, ms: float):
         # The Exit goes up to 30 s past the audio, or to the game's own Exit when that one is later, as in a segment of silence.
         original = self.bank().orig["segments"].get(segment["id"])
         latest = max(self.bank().content_end(segment) + 30000, original["exit"] if original else 0)
-        segment["exit"] = float(clamp(js_round(ms), segment["entry"] + 100, latest))
+        segment["exit"] = float(clamp(round_half_up(ms), segment["entry"] + 100, latest))
         if segment["dur"] < segment["exit"]:
             segment["dur"] = segment["exit"]
 
@@ -917,16 +950,20 @@ class EditorSession:
                 if not segment["meter_override"]:
                     segment["meter_override"] = True
                 if key in ("sig_n", "sig_d"):
-                    segment[key] = int(round(number))
+                    segment[key] = round_half_up(number)
                 elif key == "grid_offset":
-                    segment[key] = float(js_round(number))
+                    segment[key] = float(round_half_up(number))
                 elif key == "grid_period":
                     segment[key] = number if number > 0 else 0.0
                 else:
                     segment[key] = number
 
-            label = (localized("Tempo of segment %1 changed.", segment["id"]) if key == "tempo" else localized("Time signature changed.") if key in ("sig_n", "sig_d")
-                     else localized("%1 set.", segment_key_labels()[key]))
+            if key == "tempo":
+                label = localized("Tempo of segment %1 changed.", segment["id"])
+            elif key in ("sig_n", "sig_d"):
+                label = localized("Time signature changed.")
+            else:
+                label = localized("%1 set.", segment_key_labels()[key])
             return self.edit(label, change)
         ms = value if isinstance(value, (int, float)) else None
         if ms is None:
@@ -938,7 +975,7 @@ class EditorSession:
             elif key == "exit":
                 self.set_exit(segment, ms)
             elif key == "dur":
-                segment["dur"] = float(max(1, js_round(ms)))
+                segment["dur"] = float(max(1, round_half_up(ms)))
 
         return self.edit(localized("%1 set.", segment_key_labels()[key]), change_time)
 
@@ -953,16 +990,19 @@ class EditorSession:
             end = self.bank().view_end(segment)
 
             def change(bank):
-                moved["ms"] = float(clamp(js_round(ms), 0, end))
+                moved["ms"] = float(clamp(round_half_up(ms), 0, end))
                 segment["cues"].sort(key=lambda cue: cue["ms"])
                 self.cue_index[segment["id"]] = segment["cues"].index(moved)
 
-            return self.edit(localized("Custom cue %1 moved to %2.", moved["name"] or localized("(unnamed)"), fmt_time(clamp(js_round(ms), 0, end))), change)
+            return self.edit(localized("Custom cue %1 moved to %2.", moved["name"] or localized("(unnamed)"), fmt_time(clamp(round_half_up(ms), 0, end))), change)
         # The status names where the cue landed, which the clamp of set_entry or set_exit decides.
         setter, field = (self.set_entry, "entry") if which == "entry" else (self.set_exit, "exit")
         changed = self.edit("", lambda bank: setter(segment, ms))
         if changed:
-            self.status = localized("Entry moved to %1.", fmt_time(segment[field])) if field == "entry" else localized("Exit moved to %1.", fmt_time(segment[field]))
+            if field == "entry":
+                self.status = localized("Entry moved to %1.", fmt_time(segment[field]))
+            else:
+                self.status = localized("Exit moved to %1.", fmt_time(segment[field]))
         return changed
 
     def set_cues_to_selection(self, start: float, end: float) -> bool:
@@ -981,7 +1021,7 @@ class EditorSession:
         segment = self.segment()
         if segment is None:
             return False
-        at = float(js_round(clamp(ms, 0, self.bank().view_end(segment))))
+        at = float(round_half_up(clamp(ms, 0, self.bank().view_end(segment))))
         # A cue's id is the hash of its name, so a new cue takes the first number no cue of the segment has.
         taken_names = {cue["name"].lower() for cue in segment["cues"]}
         number = 1
@@ -1020,8 +1060,10 @@ class EditorSession:
         bank = self.bank()
         rules = [rule for container in list(bank.cur["playlists"].values()) + list(bank.cur["switches"].values()) for rule in container.get("rules", [])]
         filtered = old_id and any(old_id in (rule.get("cue_filter"), rule.get("destination_cue_filter")) for rule in rules)
-        label = (localized("Cue %1 renamed to %2; a transition rule still filters on %1.", old_name, name) if filtered
-                 else localized("Cue %1 renamed to %2.", old_name, name))
+        if filtered:
+            label = localized("Cue %1 renamed to %2; a transition rule still filters on %1.", old_name, name)
+        else:
+            label = localized("Cue %1 renamed to %2.", old_name, name)
         return self.edit(label, lambda draft: cue.__setitem__("name", name))
 
     def set_cue_time(self, ms: float) -> bool:
@@ -1047,8 +1089,15 @@ class EditorSession:
         # The game's own volume typed back is the game's value, even when its 32-bit float reads a little off.
         if volume is not None and same_as_game(original, volume):
             volume = original
-        suffix = localized(" (a Volume property is inserted on apply)") if original is None and volume is not None else ""
-        text = localized("none") if volume is None else f"{'+' if volume > 0 else ''}{volume:.1f} dB"
+        suffix = ""
+        if original is None and volume is not None:
+            suffix = localized(" (a Volume property is inserted on apply)")
+        if volume is None:
+            text = localized("none")
+        elif volume > 0:
+            text = f"+{volume:.1f} dB"
+        else:
+            text = f"{volume:.1f} dB"
         return self.edit(localized("Track %1 volume %2%3.", track_id, text, suffix), lambda bank: track.__setitem__("vol", volume))
 
     def set_track_type(self, track_id: int, track_type: int) -> bool:
@@ -1086,7 +1135,9 @@ class EditorSession:
         # A new WEM goes into the media pck of the one it takes over, or into the game's first one when that WEM lives in a bank.
         names = [pck["name"] for pck in self.music_pcks]
         pck_name = bank.cur["sources"].get(source_id, {}).get("pck", "")
-        return pck_name if pck_name in names else (names[0] if names else "")
+        if pck_name in names:
+            return pck_name
+        return names[0] if names else ""
 
     def move_in_source_list(self, track: dict, old_id: int, new_id: int):
         listed = track["src_list"]
@@ -1134,7 +1185,12 @@ class EditorSession:
         # A new subtrack gets one clip with the chosen WEM, heard where the track's first clip is heard; a Normal track becomes Random step.
         first = track["clips"][0] if track["clips"] else None
         wem = bank.cur["sources"].get(source_id)
-        length = wem["ms"] if wem and wem.get("ms") else first["src_dur"] if first else 10000.0
+        if wem and wem.get("ms"):
+            length = wem["ms"]
+        elif first:
+            length = first["src_dur"]
+        else:
+            length = 10000.0
         sub = sub_count(track) if track["clips"] else 0
         track["clips"].append({"sub": sub, "src": source_id, "event_id": 0, "play_at": clip_span(first)[0] if first else 0.0,
                                "begin_trim": 0.0, "end_trim": 0.0, "src_dur": float(length), "fade_in": 0.0, "curve_in": CURVE_LINEAR,
@@ -1227,7 +1283,7 @@ class EditorSession:
     def reset_volume(self, track_id: int) -> bool:
         bank = self.bank()
         original = bank.orig["tracks"].get(track_id) or bank.track(track_id)
-        return self.edit(localized("Volume reset."), lambda b: b.cur["tracks"][track_id].__setitem__("vol", original["vol"]))
+        return self.edit(localized("Volume reset."), lambda bank: bank.cur["tracks"][track_id].__setitem__("vol", original["vol"]))
 
     def select_clip(self, track_id: int, clip_index: int):
         self.clip_ref = (track_id, clip_index)
@@ -1240,19 +1296,19 @@ class EditorSession:
 
         def change(bank):
             start, end = clip_span(clip)
-            length = js_round(end - start)
+            length = round_half_up(end - start)
             if key == "begin_trim":
                 clip["begin_trim"] = float(clamp(value, 0, clip["src_dur"] + clip["end_trim"] - 100))
             elif key == "end_trim":
                 clip["end_trim"] = float(clamp(value, -(clip["src_dur"] - clip["begin_trim"] - 100), 0))
             elif key == "fade_in":
-                clip["fade_in"] = float(clamp(js_round(value), 0, length - clip["fade_out"]))
+                clip["fade_in"] = float(clamp(round_half_up(value), 0, length - clip["fade_out"]))
             elif key == "fade_out":
-                clip["fade_out"] = float(clamp(js_round(value), 0, length - clip["fade_in"]))
+                clip["fade_out"] = float(clamp(round_half_up(value), 0, length - clip["fade_in"]))
             elif key in ("curve_in", "curve_out", "sub"):
                 clip[key] = int(value)
             else:
-                clip["play_at"] = float(js_round(value))
+                clip["play_at"] = float(round_half_up(value))
 
         return self.edit(localized("%1 set.", clip_key_labels()[key]), change)
 
@@ -1265,15 +1321,15 @@ class EditorSession:
         return self.edit(label, lambda bank: clip.update({key: float(value) for key, value in fields.items()}))
 
     def revert_change(self, rev: str) -> bool:
-        key, kind, raw_id = rev.split("|")
+        key, kind, number = split_change_rev(rev)
         if key == WAITING_BANKS_KEY:
             before = self.waiting_banks.snapshot()
-            del self.waiting_banks.entries[int(raw_id)]
+            del self.waiting_banks.entries[number]
             self.push_undo([(WAITING_BANKS_KEY, before)])
             self.status = localized("Change reverted.")
             return True
         bank = self.banks.get(key)
-        return bank is not None and self.edit(localized("Change reverted."), lambda draft: draft.revert_change(kind, int(raw_id)), bank)
+        return bank is not None and self.edit(localized("Change reverted."), lambda draft: draft.revert_change(kind, number), bank)
 
     def change_rows(self) -> list:
         rows = []
@@ -1282,7 +1338,7 @@ class EditorSession:
         for index, entry in enumerate(self.waiting_banks.entries):
             rows.append({"kind": localized("BANK"), "cls": "", "target": entry.get("pck") or "", "sub": localized("bnk %1", entry["bnk"]),
                          "lines": [localized("The game has no such bank right now, so its edits wait in the draft until it comes back.")],
-                         "rev": f"{WAITING_BANKS_KEY}|bank|{index}"})
+                         "rev": change_rev(WAITING_BANKS_KEY, "bank", index)})
         return rows
 
     def discard_draft(self):
@@ -1292,7 +1348,7 @@ class EditorSession:
                 bank.cur = copy_model(bank.orig)
         for part in self.history_parts.values():
             part.reset_edits()
-        self.undo_stack, self.redo_stack = [], []
+        self.undo_stack, self.redo_stack = deque(maxlen=UNDO_DEPTH), []
         self.after_model_change()
 
     def reset_all(self) -> bool:
@@ -1314,7 +1370,9 @@ class EditorSession:
     def taken_wem_ids(self) -> set:
         # A file stays until the next start even when its add is undone, so Undo can bring the add back with its own audio.
         wem_dir = get_game_hirc_draft_wem_dir(self.game_id)
-        on_disk = {int(path.stem) for path in wem_dir.glob("*.wem") if path.stem.isdigit()} if wem_dir.exists() else set()
+        on_disk = set()
+        if wem_dir.exists():
+            on_disk = {int(path.stem) for path in wem_dir.glob("*.wem") if path.stem.isdecimal()}
         in_banks = {source_id for bank in self.banks.values() for source_id in bank.cur["sources"]}
         unrestored = {int(source["id"]) for entry in self.waiting_banks.entries for source in entry.get("added") or []}
         return on_disk | in_banks | unrestored
@@ -1334,13 +1392,16 @@ class EditorSession:
         bank = self.bank()
         if wem_id in self.original_ids or (bank and wem_id in bank.orig["sources"]):
             name = bank.orig["sources"].get(wem_id, {}).get("name") if bank else ""
-            return {"block": True, "note": localized("WEM %1 is already in the game files (%2). Pick another id.", wem_id, name) if name
-                    else localized("WEM %1 is already in the game files. Pick another id.", wem_id)}
+            if name:
+                note = localized("WEM %1 is already in the game files (%2). Pick another id.", wem_id, name)
+            else:
+                note = localized("WEM %1 is already in the game files. Pick another id.", wem_id)
+            return {"block": True, "note": note}
         if wem_id in self.taken_wem_ids():
             return {"block": True, "note": localized("WEM %1 is used by this draft, or by an add Undo can bring back. Pick another id.", wem_id)}
         return {"block": False, "note": localized("Free id.")}
 
-    def bank_bytes(self, key: str) -> bytes:
+    def bnk_bytes(self, key: str) -> bytes:
         summary = self.summary_by_key[key]
         return read_bank_bytes(summary["pck_path"], summary["offset"], summary["size"])
 
@@ -1348,9 +1409,9 @@ class EditorSession:
         bank = self.banks.get(bank_key)
         if bank is None or bank.switch(switch_id) is None:
             return False
-        bank_bytes = self.bank_bytes(bank_key)
-        taken = {obj_id for _, obj_id, _, _ in iter_hirc_objects(bank_bytes)} | set(self.object_banks) | set(self.original_ids)
-        taken |= {obj_id for draft in self.banks.values() for playlist_id, piece in draft.pieces().items() for obj_id in (playlist_id, piece["segment"], piece["track"])}
+        bnk_bytes = self.bnk_bytes(bank_key)
+        taken = {object_id for _, object_id, _, _ in iter_hirc_objects(bnk_bytes)} | set(self.object_banks) | set(self.original_ids)
+        taken |= {object_id for draft in self.banks.values() for playlist_id, piece in draft.pieces().items() for object_id in (playlist_id, piece["segment"], piece["track"])}
         ids = []
         while len(ids) < 3:
             candidate = self.rng.randrange(1, 2 ** 32)
@@ -1361,7 +1422,7 @@ class EditorSession:
         name = Path(file_name).stem
         piece = {"kind": PIECE_KIND, "id": playlist_id, "fields": {"switch": switch_id, "segment": segment_id, "track": track_id, "wem": wem_id,
                                                                  "ms": float(length_ms), "name": name}}
-        created = created_piece_objects(bank_bytes, piece)
+        created = created_piece_objects(bnk_bytes, piece)
         if created is None:
             return False
 
@@ -1418,7 +1479,10 @@ class EditorSession:
             return False
         if bank is self.bank():
             self.segment_id = segment["id"]
-        tail = localized(" The clips after it moved with the chain.") if retimed.get("chain") else localized(" Exit moves only when the segment ended with this clip.")
+        if retimed.get("chain"):
+            tail = localized(" The clips after it moved with the chain.")
+        else:
+            tail = localized(" Exit moves only when the segment ended with this clip.")
         self.status = localized("Staged %1 as WEM %2 on track %3 (%4).", file_name, wem_id, track_id, fmt_short(length_ms)) + tail
         return True
 
@@ -1434,7 +1498,7 @@ class EditorSession:
 
     def find_bank_key(self, pck_name: str, bnk_id: int):
         # A game update can move a bank to another pck, so its id alone still finds it.
-        key = f"{pck_name}:{bnk_id}"
+        key = bank_key(pck_name, bnk_id)
         if key in self.summary_by_key:
             return key
         return next((summary["key"] for summary in self.summary_by_key.values() if summary["bnk"] == bnk_id), None)
@@ -1451,19 +1515,22 @@ class EditorSession:
             # A saved piece is made again on the bank the game ships now, and one whose switch is gone waits in the draft.
             for piece in [patch for patch in patches if patch.get("kind") == PIECE_KIND]:
                 try:
-                    created = created_piece_objects(self.bank_bytes(bank.key), piece)
+                    created = created_piece_objects(self.bnk_bytes(bank.key), piece)
                 except (OSError, ValueError) as e:
                     logger.warning(f"[HIRC Editor] Piece of music {piece.get('id')} could not be made again: {e}")
                     continue
                 if created is not None:
                     bank.add_piece(piece, *created)
             # An added WEM keeps the name it was saved with, as an imported song's own name, which its file named by id has lost.
-            added = {int(source["id"]): dict(added_source(source["file"], source["ms"], source["pck"]), **({"name": source["name"]} if source.get("name") else {}))
-                     for source in entry.get("added") or []}
+            added = {}
+            for source in entry.get("added") or []:
+                added[int(source["id"])] = added_source(source["file"], source["ms"], source["pck"])
+                if source.get("name"):
+                    added[int(source["id"])]["name"] = source["name"]
             bank.restore_edits(patches, added)
             for source_id in patch_source_ids(patches):
                 self.ensure_source(bank, source_id)
-        self.undo_stack, self.redo_stack = [], []
+        self.undo_stack, self.redo_stack = deque(maxlen=UNDO_DEPTH), []
 
     def picker_rows(self, query: str, target: dict) -> list:
         bank = self.bank()
@@ -1506,7 +1573,7 @@ class EditorSession:
         self.playlist_id = None
         self.segment_id = None
         self.clip_ref = None
-        self.props_target = "container"
+        self.properties_target = "container"
 
     def select_segment_page(self, key: str, segment_id: int):
         bank = self.ensure_bank(key)
@@ -1520,11 +1587,13 @@ class EditorSession:
         self.segment_id = segment_id
         self.item_id = None
         self.clip_ref = None
-        self.props_target = "segment"
+        self.properties_target = "segment"
 
     def switch(self):
         bank = self.bank()
-        return bank.switch(self.switch_id) if bank and self.page == "switch" and self.switch_id is not None else None
+        if bank and self.page == "switch" and self.switch_id is not None:
+            return bank.switch(self.switch_id)
+        return None
 
     def child_label(self, bank, child_id: int) -> str:
         if child_id in bank.cur["playlists"]:
@@ -1535,32 +1604,32 @@ class EditorSession:
             return localized("Switch %1", child_id)
         return localized("Object %1", child_id)
 
-    def labelled_id(self, label: str, obj_id: int) -> str:
+    def labelled_id(self, label: str, object_id: int) -> str:
         # A name that falls back to the id already shows it, as a whole number and not inside a longer one.
-        return label if re.search(rf"\b{obj_id}\b", label) else f"{label} · {obj_id}"
+        return label if re.search(rf"\b{object_id}\b", label) else f"{label} · {object_id}"
 
-    def object_label(self, obj_id: int) -> str:
+    def object_label(self, object_id: int) -> str:
         bank = self.bank()
         if bank is None:
-            return str(obj_id)
-        if obj_id in bank.cur["tracks"]:
-            return localized("Track %1", obj_id)
+            return str(object_id)
+        if object_id in bank.cur["tracks"]:
+            return localized("Track %1", object_id)
         # A segment is named after its audio, so its id tells it from the WEM it plays.
-        if obj_id in bank.cur["segments"]:
-            return bank.segment_title(obj_id)
-        return self.child_label(bank, obj_id)
+        if object_id in bank.cur["segments"]:
+            return bank.segment_title(object_id)
+        return self.child_label(bank, object_id)
 
     def page_view(self) -> dict:
         bank = self.bank()
         if bank is None:
             return {}
         if self.page == "switch" and self.switch() is not None:
-            obj_id, name, edited = self.switch_id, localized("Switch %1", self.switch_id), self.switch_edited(bank.key, self.switch_id)
+            object_id, name, edited = self.switch_id, localized("Switch %1", self.switch_id), self.switch_edited(bank.key, self.switch_id)
         elif self.page == "segment" and self.segment() is not None:
-            obj_id, name, edited = self.segment_id, bank.seg_label(self.segment_id), self.segment_edited(bank.key, self.segment_id)
+            object_id, name, edited = self.segment_id, bank.seg_label(self.segment_id), self.segment_edited(bank.key, self.segment_id)
         elif self.page == "playlist" and self.playlist() is not None:
             playlist = self.playlist()
-            obj_id, name = playlist["id"], bank.playlist_name(playlist)
+            object_id, name = playlist["id"], bank.playlist_name(playlist)
             edited = bank.playlist_touched(playlist) or playlist["id"] in self.object_edits()
         else:
             return {}
@@ -1568,17 +1637,17 @@ class EditorSession:
         # The state objects the page's own cards edited count as the page's edits, since its Revert takes them back.
         if not edited and objects is not None:
             edited = bool(objects.edits_owned_by(set(self.page_object_ids())))
-        copies = objects.copies_view(obj_id, bank.key) if objects else {}
+        copies = objects.copies_view(object_id, bank.key) if objects else {}
         summary = self.summary_by_key.get(self.bank_key, {})
         parent_switch_id = 0
         for switch in summary.get("switches", []):
-            if obj_id in switch["kids"] or obj_id in switch.get("segments", []):
+            if object_id in switch["kids"] or object_id in switch.get("segments", []):
                 parent_switch_id = switch["id"]
                 break
-            if self.page == "switch" and switch["id"] == obj_id and switch["path"]:
+            if self.page == "switch" and switch["id"] == object_id and switch["path"]:
                 parent_switch_id = switch["path"][0]
                 break
-        return dict(copies, kind=self.page, key=bank.key, pck=bank.pck, bnk=bank.bnk, id=obj_id, name=name, edited=edited,
+        return dict(copies, kind=self.page, key=bank.key, pck=bank.pck, bnk=bank.bnk, id=object_id, name=name, edited=edited,
                     switch_id=parent_switch_id, bank_copies=[key.replace(":", " › bnk ") for key in bank.copies])
 
     def known_name(self, name_id: int) -> str:
@@ -1591,23 +1660,39 @@ class EditorSession:
         if bank is None or switch is None or "rules" not in switch:
             return {}
         original = bank.orig["switches"][self.switch_id]
-        children = [{"id": child_id, "label": self.child_label(bank, child_id),
-                     "kind": "playlist" if child_id in bank.cur["playlists"] else "segment" if child_id in bank.cur["segments"]
-                     else "switch" if child_id in bank.cur["switches"] else ""} for child_id in switch["children"]]
+        children = []
+        for child_id in switch["children"]:
+            if child_id in bank.cur["playlists"]:
+                kind = "playlist"
+            elif child_id in bank.cur["segments"]:
+                kind = "segment"
+            elif child_id in bank.cur["switches"]:
+                kind = "switch"
+            else:
+                kind = ""
+            children.append({"id": child_id, "label": self.child_label(bank, child_id), "kind": kind})
         target_options = [{"text": localized("nothing"), "value": 0}] + [{"text": self.labelled_id(child["label"], child["id"]), "value": child["id"]}
                                                                         for child in children]
         group_kinds = [{"text": localized("Switch group"), "value": GROUP_TYPE_SWITCH}, {"text": localized("State group"), "value": GROUP_TYPE_STATE}]
         states = self.history_parts.get(STATE_EDITS_KEY)
-        own_groups = [states.group_by_id(argument["group_id"]) if states and argument["group_type"] == GROUP_TYPE_STATE else None
-                      for argument in switch["arguments"]]
+        own_groups = []
+        for argument in switch["arguments"]:
+            if states and argument["group_type"] == GROUP_TYPE_STATE:
+                own_groups.append(states.group_by_id(argument["group_id"]))
+            else:
+                own_groups.append(None)
         columns = []
         for index, (argument, own_group) in enumerate(zip(switch["arguments"], own_groups)):
             if own_group:
                 options = [{"text": localized("Anything"), "value": ANY_KEY}] + [{"text": state["name"], "value": state["id"]} for state in own_group["states"]]
                 columns.append(column(f"k{index}", own_group["name"], "select", options, width=170))
             else:
-                label = self.known_name(argument["group_id"]) or (localized("State group %1", argument["group_id"]) if argument["group_type"] == GROUP_TYPE_STATE
-                                                               else localized("Switch group %1", argument["group_id"]))
+                label = self.known_name(argument["group_id"])
+                if not label:
+                    if argument["group_type"] == GROUP_TYPE_STATE:
+                        label = localized("State group %1", argument["group_id"])
+                    else:
+                        label = localized("Switch group %1", argument["group_id"])
                 columns.append(column(f"k{index}", label, "text", width=170))
         columns.append(column("target", localized("Plays"), "select", target_options))
         if switch["mode"] == MODE_WEIGHTED:
@@ -1615,15 +1700,24 @@ class EditorSession:
         original_paths = {tuple(path["keys"]): path for path in original["paths"]}
         rows = []
         for path in switch["paths"]:
-            cells = {f"k{index}": key if own_groups[index] else localized("Anything") if key == ANY_KEY else self.known_name(key) or number_text(key)
-                     for index, key in enumerate(path["keys"])}
+            cells = {}
+            for index, key in enumerate(path["keys"]):
+                if own_groups[index]:
+                    cells[f"k{index}"] = key
+                elif key == ANY_KEY:
+                    cells[f"k{index}"] = localized("Anything")
+                else:
+                    cells[f"k{index}"] = self.known_name(key) or number_text(key)
             cells.update(target=path["target"], weight=number_text(path["weight"]), probability=number_text(path["probability"]))
             rows.append({"cells": cells, "edited": original_paths.get(tuple(path["keys"])) != path, "link": path["target"]})
-        argument_rows = [{"cells": {"group_type": argument["group_type"],
-                                    "group_id": own_groups[index]["name"] if own_groups[index]
-                                    else self.known_name(argument["group_id"]) or number_text(argument["group_id"])},
-                          "edited": index >= len(original["arguments"]) or argument != original["arguments"][index]}
-                         for index, argument in enumerate(switch["arguments"])]
+        argument_rows = []
+        for index, argument in enumerate(switch["arguments"]):
+            if own_groups[index]:
+                group_text = own_groups[index]["name"]
+            else:
+                group_text = self.known_name(argument["group_id"]) or number_text(argument["group_id"])
+            argument_rows.append({"cells": {"group_type": argument["group_type"], "group_id": group_text},
+                                  "edited": index >= len(original["arguments"]) or argument != original["arguments"][index]})
         settings = [
             field(localized("Picks the path by"), "select", f"sw|{bank.key}|{self.switch_id}|mode", switch["mode"], original["mode"],
                   options=[{"text": name, "value": index} for index, name in enumerate(switch_mode_names())]),
@@ -1653,7 +1747,10 @@ class EditorSession:
             return False
         if name == "mode":
             new_value = MODE_WEIGHTED if int(value) == MODE_WEIGHTED else MODE_BEST_MATCH
-            label = localized("The switch now picks by weight.") if new_value == MODE_WEIGHTED else localized("The switch now picks the best match.")
+            if new_value == MODE_WEIGHTED:
+                label = localized("The switch now picks by weight.")
+            else:
+                label = localized("The switch now picks the best match.")
         else:
             original = self.bank().orig["switches"][self.switch_id]["continue_playback"]
             new_value = (original or 1) if value else 0
@@ -1685,7 +1782,7 @@ class EditorSession:
             if column_key == "target":
                 path["target"] = int(value)
             elif column_key in ("weight", "probability"):
-                path[column_key] = max(0, min(int(round(parse_number(value))), 65535))
+                path[column_key] = clamp(round_half_up(parse_number(value)), 0, 65535)
             else:
                 argument = switch["arguments"][int(column_key[1:])]
                 states = self.history_parts.get(STATE_EDITS_KEY)
@@ -1736,7 +1833,7 @@ class EditorSession:
             arguments[row]["group_id"] = states.resolve_group(value) if states else parse_name_or_id(value)[0]
             label = localized("Group %1 changed.", row + 1)
         elif column_key == "group_type":
-            arguments[row]["group_type"] = int(round(parse_number(value)))
+            arguments[row]["group_type"] = round_half_up(parse_number(value))
             label = localized("Group %1 changed.", row + 1)
         else:
             return False
@@ -1792,22 +1889,22 @@ class EditorSession:
         return self.edit(localized("Curve added to clip %1.", clip_index + 1), lambda draft: clip.setdefault("automations", []).append(entry))
 
     def edit_draft_target(self, target: str, value, row: int = -1, column_key: str = "", action: str = "set") -> bool:
-        kind, key, obj_text, *rest = target.split("|")
+        kind, key, object_text, *rest = target.split("|")
         if key != self.bank_key:
             return False
-        obj_id = int(obj_text)
+        object_id = int(object_text)
         if kind == "trkvol":
             if action == "reset":
-                return self.reset_volume(obj_id)
+                return self.reset_volume(object_id)
             text = str(value).strip()
-            return self.set_track_volume(obj_id, parse_number(text) if text else None)
+            return self.set_track_volume(object_id, parse_number(text) if text else None)
         if kind == "auto":
-            return self.edit_automation(obj_id, int(rest[0]), int(rest[1]), value, row, column_key, action)
+            return self.edit_automation(object_id, int(rest[0]), int(rest[1]), value, row, column_key, action)
         if kind == "autoadd":
-            return self.add_automation(obj_id, int(rest[0]), int(value))
+            return self.add_automation(object_id, int(rest[0]), int(value))
         if kind == "sw":
             if action == "reset":
-                value = self.bank().orig["switches"][obj_id][rest[0]]
+                value = self.bank().orig["switches"][object_id][rest[0]]
             return self.edit_switch_field(rest[0], value)
         if kind == "swpaths":
             return self.edit_switch_paths(value, row, column_key, action)
@@ -1815,7 +1912,7 @@ class EditorSession:
             return self.edit_switch_arguments(value, row, column_key, action)
         return False
 
-    def props_chips(self) -> list:
+    def properties_chips(self) -> list:
         bank = self.bank()
         if bank is None:
             return []
@@ -1831,9 +1928,9 @@ class EditorSession:
                 chips.append({"key": "track", "id": track["id"], "label": localized("Track %1", track["id"])})
         return chips
 
-    def props_object_id(self):
-        chips = self.props_chips()
-        chosen = next((chip for chip in chips if chip["key"] == self.props_target), chips[0] if chips else None)
+    def properties_object_id(self):
+        chips = self.properties_chips()
+        chosen = next((chip for chip in chips if chip["key"] == self.properties_target), chips[0] if chips else None)
         return chosen["id"] if chosen else None
 
     def option_lists(self) -> dict:

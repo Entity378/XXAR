@@ -2,6 +2,7 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import "../app"
+import "../components"
 
 Item {
     id: tutorialRoot
@@ -10,6 +11,7 @@ Item {
 
     property bool modCreationEnabled: false
     property var appRoot: null
+    readonly property bool inZenlessZoneZero: gameShort === "ZZZ"
 
     property bool showingIntro: false
     property int currentSection: 0
@@ -18,34 +20,40 @@ Item {
     signal requestPageChange(int tabIndex)
     signal tutorialFinished()
 
+    function modManagerMessages() {
+        var messages = [
+            { text: qsTranslate("Application", "You're here. i'll show you how this works."), highlight: "" },
+            { text: qsTranslate("Application", "These buttons. use them."), highlight: "tutorialButtonRow" },
+            { text: qsTranslate("Application", "This installs %1 mod packages. self explanatory.").arg(modFileExt), highlight: "tutorialInstallButton" },
+            { text: qsTranslate("Application", "This one imports non-%1 mods and converts them.").arg(appName), highlight: "tutorialImportButton" },
+            { text: qsTranslate("Application", "Remove button. select a mod first, then press it."), highlight: "tutorialRemoveButton" },
+            { text: qsTranslate("Application", "When you're done picking mods, apply. nothing happens until you do."), highlight: "tutorialApplyButton" },
+            { text: "", highlight: "tutorialApplyButton", sticker: "MiyabiMelon.png" },
+            { text: qsTranslate("Application", "Oh and if you ever wanted to ask me something, im all ears (DM Entity378 on Discord or make an issue on the github)."), highlight: "tutorialApplyButton" },
+        ]
+        if (!inZenlessZoneZero) {
+            messages.unshift({ text: qsTranslate("Application", "Oh hey... looks like i'm in the wrong game."), highlight: "" },
+                             { text: qsTranslate("Application", "Doesn't matter i know how audio mods work. i trained for this."), highlight: "" })
+        }
+        return messages
+    }
+
     property var tutorialData: [
         {
             tabIndex: 1,
             sectionTitle: qsTranslate("Application", "Mod Manager"),
-            messages: (appName !== "ZZAR" ? [
-                { text: qsTranslate("Application", "Oh hey... looks like i'm in the wrong game."), highlight: "" },
-                { text: qsTranslate("Application", "Doesn't matter i know how audio mods work. i trained for this."), highlight: "" },
-            ] : []).concat([
-                { text: qsTranslate("Application", "You're here. i'll show you how this works."), highlight: "" },
-                { text: qsTranslate("Application", "These buttons. use them."), highlight: "tutorialButtonRow" },
-                { text: qsTranslate("Application", "This installs %1 mod packages. self explanatory.").replace("%1", modFileExt), highlight: "tutorialInstallBtn" },
-                { text: qsTranslate("Application", "This one imports non-%1 mods and converts them.").replace("%1", appName), highlight: "tutorialImportBtn" },
-                { text: qsTranslate("Application", "Remove button. select a mod first, then press it."), highlight: "tutorialRemoveBtn" },
-                { text: qsTranslate("Application", "When you're done picking mods, apply. nothing happens until you do."), highlight: "tutorialApplyBtn" },
-                { text: "", highlight: "tutorialApplyBtn", sticker: "MiyabiMelon.png" },
-                { text: qsTranslate("Application", "Oh and if you ever wanted to ask me something, im all ears (DM Entity378 on Discord or make an issue on the github)."), highlight: "tutorialApplyBtn" },
-            ])
+            messages: modManagerMessages()
         },
         {
             tabIndex: 0,
             sectionTitle: qsTranslate("Application", "GameBanana"),
             messages: [
                 { text: qsTranslate("Application", "GameBanana. browse and download mods made by the community."), highlight: "" },
-                { text: qsTranslate("Application", "Search by name, or sort by downloads, likes, or newest."), highlight: "tutorialGbToolbar" },
-                { text: qsTranslate("Application", "The search bar. type anything."), highlight: "tutorialGbSearch" },
-                { text: qsTranslate("Application", "Sort options. default puts %1-native mods first.").replace("%1", appName), highlight: "tutorialGbSort" },
-                { text: qsTranslate("Application", "The mod grid. click a card to see details, screenshots, and files."), highlight: "tutorialGbGrid" },
-                { text: qsTranslate("Application", "Mods with the %1 badge install directly. others you download and install manually.").replace("%1", appName), highlight: "tutorialGbGrid" },
+                { text: qsTranslate("Application", "Search by name, or sort by downloads, likes, or newest."), highlight: "tutorialGameBananaToolbar" },
+                { text: qsTranslate("Application", "The search bar. type anything."), highlight: "tutorialGameBananaSearch" },
+                { text: qsTranslate("Application", "Sort options. default puts %1-native mods first.").arg(appName), highlight: "tutorialGameBananaSort" },
+                { text: qsTranslate("Application", "The mod grid. click a card to see details, screenshots, and files."), highlight: "tutorialGameBananaGrid" },
+                { text: qsTranslate("Application", "Mods with the %1 badge install directly. others you download and install manually.").arg(appName), highlight: "tutorialGameBananaGrid" },
             ]
         },
         {
@@ -53,17 +61,17 @@ Item {
             sectionTitle: qsTranslate("Application", "Audio Browser"),
             messages: [
                 { text: qsTranslate("Application", "Audio Browser. Yanagi's favorite tab, apparently."), highlight: "" },
-                { text: qsTranslate("Application", "These tabs switch between music / sfx, and voice audio. pick one."), highlight: "tutorialLangTabs" },
+                { text: qsTranslate("Application", "These tabs switch between music / sfx, and voice audio. pick one."), highlight: "tutorialLanguageTabs" },
                 { text: qsTranslate("Application", "Search bar. type an ID, name, or tag. it finds things."), highlight: "tutorialSearchInput" },
                 { text: qsTranslate("Application", "The audio tree. every sound file in the game is in here."), highlight: "tutorialTreeList" },
                 { text: qsTranslate("Application", "Open a PCK File then a BNK file and then play a WEM file (WEM files are the audio)."), highlight: "tutorialTreeList" },
                 { text: qsTranslate("Application", "Right-click a file to replace it or mute it."), highlight: "tutorialTreeList" },
                 { text: qsTranslate("Application", "You can also rename and tag a sound by right-clicking."), highlight: "tutorialTreeList" },
                 { text: qsTranslate("Application", "Audio player. play, pause, stop. you've seen one before."), highlight: "tutorialAudioPlayer" },
-                { text: qsTranslate("Application", "Got a %1 mod already? import it here if you want to keep editing it.").replace("%1", modFileExt), highlight: "tutorialImportModBtn" },
-                { text: qsTranslate("Application", "Shows your changes. also where you apply them for in-game testing."), highlight: "tutorialShowChangesBtn" },
-                { text: qsTranslate("Application", "Export. packages everything into a %1 mod.").replace("%1", modFileExt), highlight: "tutorialExportBtn" },
-                { text: qsTranslate("Application", "Reset. wipes all changes. also required if you have mods enabled in the mod manager."), highlight: "tutorialResetBtn" }
+                { text: qsTranslate("Application", "Got a %1 mod already? import it here if you want to keep editing it.").arg(modFileExt), highlight: "tutorialImportModButton" },
+                { text: qsTranslate("Application", "Shows your changes. also where you apply them for in-game testing."), highlight: "tutorialShowChangesButton" },
+                { text: qsTranslate("Application", "Export. packages everything into a %1 mod.").arg(modFileExt), highlight: "tutorialExportButton" },
+                { text: qsTranslate("Application", "Reset. wipes all changes. also required if you have mods enabled in the mod manager."), highlight: "tutorialResetButton" }
             ]
         },
         {
@@ -76,7 +84,7 @@ Item {
                 { text: qsTranslate("Application", "Or just use these."), highlight: "tutorialBrowseRow" },
                 { text: qsTranslate("Application", "Output directory. leave it empty and it saves next to the original."), highlight: "tutorialOutputField" },
                 { text: qsTranslate("Application", "Sample rate. 48000 is fine. don't change it unless you actually know why."), highlight: "tutorialSampleRate" },
-                { text: qsTranslate("Application", "Press convert. done."), highlight: "tutorialConvertBtn" },
+                { text: qsTranslate("Application", "Press convert. done."), highlight: "tutorialConvertButton" },
                 { text: qsTranslate("Application", "..that's everything."), highlight: "" }
             ]
         }
@@ -113,7 +121,6 @@ Item {
         visible = true
         showingIntro = true
         var sndUrl = Qt.resolvedUrl(Theme.asset("Knock-Knock-audio.wav")).toString()
-        console.log("[Tutorial] playSound:", sndUrl, "backend:", modManagerBackend)
         if (modManagerBackend) modManagerBackend.playSound(sndUrl)
         knockLoopTimer.restart()
     }
@@ -159,11 +166,11 @@ Item {
     }
 
     function addCurrentMessageToChat() {
-        var msg = getCurrentMessage()
-        if (msg) {
+        var message = getCurrentMessage()
+        if (message) {
             chatListModel.append({
-                messageText: msg.text || "",
-                stickerSource: msg.sticker || ""
+                messageText: message.text || "",
+                stickerSource: message.sticker || ""
             })
             chatListView.positionViewAtEnd()
         }
@@ -200,13 +207,13 @@ Item {
     }
 
     function updateSpotlight() {
-        var msg = getCurrentMessage()
-        if (!msg || !msg.highlight || msg.highlight === "") {
+        var message = getCurrentMessage()
+        if (!message || !message.highlight || message.highlight === "") {
             hasSpotlight = false
             return
         }
 
-        var item = findItemByObjectName(appRoot, msg.highlight)
+        var item = findItemByObjectName(appRoot, message.highlight)
         if (!item) {
             hasSpotlight = false
             return
@@ -343,9 +350,9 @@ Item {
                     property real bobOffset: 0
                 }
 
-                // ZZAR: knock/vibrate animation
+                // In ZZZ Miyabi calls, so the phone knocks like the game's own incoming calls.
                 SequentialAnimation {
-                    running: showingIntro && appName === "ZZAR"
+                    running: showingIntro && inZenlessZoneZero
                     loops: Animation.Infinite
                     // Knock 1 (~0ms)
                     NumberAnimation { target: phoneImage; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
@@ -373,10 +380,9 @@ Item {
                     PauseAnimation { duration: 1087 }
                 }
 
-                // SRAR: one bob up then settle, badge pops in after
+                // In the other games she sends a message instead: the phone bobs once and a badge pops in.
                 SequentialAnimation {
-                    id: srarIntroAnim
-                    running: showingIntro && appName !== "ZZAR"
+                    running: showingIntro && !inZenlessZoneZero
                     loops: 1
                     NumberAnimation { target: phoneImage; property: "bobOffset"; to: -14; duration: 220; easing.type: Easing.OutQuad }
                     NumberAnimation { target: phoneImage; property: "bobOffset"; to: 3;   duration: 360; easing.type: Easing.InQuad }
@@ -388,7 +394,7 @@ Item {
 
                 Rectangle {
                     id: notifBadge
-                    visible: appName !== "ZZAR"
+                    visible: !inZenlessZoneZero
                     width: 30
                     height: 30
                     radius: 13
@@ -396,7 +402,7 @@ Item {
                     x: parent.width - 26
                     y: 4
 
-                    property real badgeScale: appName !== "ZZAR" ? 0 : 1
+                    property real badgeScale: inZenlessZoneZero ? 1 : 0
                     transform: Scale {
                         origin.x: notifBadge.width / 2
                         origin.y: notifBadge.height / 2
@@ -435,7 +441,7 @@ Item {
                 }
 
                 Text {
-                    text: appName !== "ZZAR" ? qsTranslate("Application", "new message") : qsTranslate("Application", "incoming call")
+                    text: inZenlessZoneZero ? qsTranslate("Application", "incoming call") : qsTranslate("Application", "new message")
                     color: Theme.textDescription
                     font.family: Theme.fontFamilyChat
                     font.pixelSize: 14
@@ -464,32 +470,17 @@ Item {
                 }
             }
 
-            Rectangle {
+            UiButton {
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: 160
-                height: 50
-                radius: 25
-                color: answerMouse.pressed ? Theme.accentDark : (answerMouse.containsMouse ? Theme.accentLight : Theme.accent)
-                scale: answerMouse.pressed ? 0.95 : 1.0
-                Behavior on color { ColorAnimation { duration: 100 } }
-                Behavior on scale { NumberAnimation { duration: 100 } }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: appName !== "ZZAR" ? qsTranslate("Application", "Open") : qsTranslate("Application", "Answer")
-                    color: Theme.textOnAccent
-                    font.family: Theme.fontFamilyChat
-                    font.pixelSize: 18
-                    font.bold: false
-                }
-
-                MouseArea {
-                    id: answerMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: answerCall()
-                }
+                implicitWidth: 160
+                implicitHeight: 50
+                text: inZenlessZoneZero ? qsTranslate("Application", "Answer") : qsTranslate("Application", "Open")
+                buttonRadius: 25
+                fontFamily: Theme.fontFamilyChat
+                fontSize: 18
+                pressedScale: 0.95
+                allowDuringWrite: true
+                onClicked: answerCall()
             }
         }
     }
@@ -568,7 +559,7 @@ Item {
                     }
 
                     Text {
-                        text: qsTranslate("Application", "%1 Expert - Chief of Hollow Special Operations Section 6").replace("%1", appName)
+                        text: qsTranslate("Application", "%1 Expert - Chief of Hollow Special Operations Section 6").arg(appName)
                         color: Theme.textDescription
                         font.family: Theme.fontFamilyChat
                         font.pixelSize: 12
@@ -627,7 +618,7 @@ Item {
                     Item {
                         property real maxBubbleWidth: chatListView.width - 52
                         width: maxBubbleWidth
-                        height: bubbleRect.height
+                        height: bubbleRectangle.height
 
                         Image {
                             x: -10
@@ -639,7 +630,7 @@ Item {
                         }
 
                         Rectangle {
-                            id: bubbleRect
+                            id: bubbleRectangle
                             width: model.stickerSource !== "" ? (stickerImage.width + 20) : Math.min(bubbleText.implicitWidth + 24, parent.maxBubbleWidth)
                             height: model.stickerSource !== "" ? (stickerImage.height + 20) : (bubbleText.height + 20)
                             color: Theme.bubble
@@ -684,43 +675,28 @@ Item {
                 width: parent.width
                 spacing: 8
 
-                Rectangle {
+                UiButton {
                     id: nextButton
-                    width: parent.width
-                    height: 44
-                    radius: 22
-                    color: nextBtnMouse.pressed ? Theme.accentDark : (nextBtnMouse.containsMouse ? Theme.accentLight : Theme.accent)
-                    scale: nextBtnMouse.pressed ? 0.97 : 1.0
-                    Behavior on color { ColorAnimation { duration: 100 } }
-                    Behavior on scale { NumberAnimation { duration: 100 } }
+                    implicitWidth: parent.width
+                    implicitHeight: 44
+                    text: {
+                        var sections = getVisibleSections()
+                        var sec = sections[currentSection]
+                        if (!sec) return qsTranslate("Application", "Got it!")
 
-                    Text {
-                        anchors.centerIn: parent
-                        text: {
-                            var sections = getVisibleSections()
-                            var sec = sections[currentSection]
-                            if (!sec) return qsTranslate("Application", "Got it!")
-
-                            if (currentMessageIndex < sec.messages.length - 1) {
-                                return qsTranslate("Application", "Next")
-                            } else if (currentSection < sections.length - 1) {
-                                return qsTranslate("Application", "Next Page") + " \u2192"
-                            } else {
-                                return qsTranslate("Application", "Got it!")
-                            }
+                        if (currentMessageIndex < sec.messages.length - 1) {
+                            return qsTranslate("Application", "Next")
+                        } else if (currentSection < sections.length - 1) {
+                            return qsTranslate("Application", "Next Page") + " \u2192"
+                        } else {
+                            return qsTranslate("Application", "Got it!")
                         }
-                        color: Theme.textOnAccent
-                        font.family: Theme.fontFamilyChat
-                        font.pixelSize: 16
                     }
-
-                    MouseArea {
-                        id: nextBtnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: advance()
-                    }
+                    buttonRadius: 22
+                    fontFamily: Theme.fontFamilyChat
+                    fontSize: 16
+                    allowDuringWrite: true
+                    onClicked: advance()
                 }
 
                 Text {

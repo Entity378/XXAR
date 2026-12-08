@@ -53,14 +53,14 @@ namespace XXAR.Uninstall.Steps
             // Absolute path: a bare name would be searched for next to this executable first.
             var notepad = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.System), "notepad.exe");
-            try { Process.Start(notepad, $"\"{Journal.Path}\""); }
+            try { Process.Start(notepad, $"\"{Journal.FilePath}\""); }
             catch (Exception ex) { Journal.Error("could not open the log", ex); }
         }
 
         private void Leave_Click(object sender, RoutedEventArgs e)
         {
             bool clean = outcome == FinishOutcome.Success || outcome == FinishOutcome.NothingToDo;
-            wizard.Close(clean ? 0 : 1);
+            wizard.Exit(clean ? 0 : 1);
         }
     }
 }

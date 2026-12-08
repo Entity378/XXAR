@@ -1,14 +1,11 @@
-import subprocess
-import sys
-
-from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt
+from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
 from src.games.app_config import APP_NAME
 from src.games.game_registry import DEFAULT_GAME_ID, build_audio_paths, normalize_game_id
-from src.gui.native_dialogs import NativeDialogs
 from src.settings.config_manager import get_game_sound_database_file
+from src.system.localization import localized
 from src.system.logger import get_logger
-from src.system.subprocess_utils import IS_WINDOWS
+from src.system.subprocess_utils import open_folder
 
 logger = get_logger(__name__)
 
@@ -20,185 +17,152 @@ class AudioBrowserConnector:
         if not self.audio_page:
             return
 
-        ab = self.audio_browser_bridge
+        browser_bridge = self.audio_browser_bridge
 
-        self.audio_page.openAudioFolderClicked.connect(self.on_open_audio_folder)
-        self.audio_page.languageTabChanged.connect(ab.onLanguageTabChanged)
-        self.audio_page.searchRequested.connect(ab.search)
-        self.audio_page.clearSearchClicked.connect(ab.clearSearch)
-        self.audio_page.findMatchingSoundClicked.connect(ab.findMatchingSound)
-        self.audio_page.mergeWemToggled.connect(ab.setMergeWem)
-        self.audio_page.hideUselessPckToggled.connect(ab.setHideUselessPck)
-        self.audio_page.hideEmptyBnkToggled.connect(ab.setHideEmptyBnk)
-        self.audio_page.treeItemExpanded.connect(self.on_audio_tree_expanded)
+        self.audio_page.openAudioFolderRequested.connect(self.on_open_audio_folder)
+        self.audio_page.languageTabChanged.connect(browser_bridge.onLanguageTabChanged)
+        self.audio_page.searchRequested.connect(browser_bridge.search)
+        self.audio_page.clearSearchRequested.connect(browser_bridge.clearSearch)
+        self.audio_page.mergeWemToggled.connect(browser_bridge.setMergeWem)
+        self.audio_page.hideUselessPckToggled.connect(browser_bridge.setHideUselessPck)
+        self.audio_page.hideEmptyBnkToggled.connect(browser_bridge.setHideEmptyBnk)
+        self.audio_page.treeItemExpanded.connect(browser_bridge.onTreeItemExpanded)
 
-        self.audio_page.treeItemDoubleClicked.connect(ab.onTreeItemDoubleClicked)
-        self.audio_page.treeItemRightClicked.connect(self.on_audio_context_menu)
-        self.audio_page.tagSoundRequested.connect(ab.tagSound)
-        self.audio_page.importModForEditingClicked.connect(ab.browseAndImportMod)
-        self.audio_page.showChangesClicked.connect(ab.showChanges)
-        self.audio_page.removeChangeRequested.connect(ab.removeChange)
-        self.audio_page.navigateToChangeClicked.connect(ab.navigateToChange)
-        self.audio_page.playReplacementClicked.connect(ab.playReplacementAudio)
-        self.audio_page.playOriginalClicked.connect(ab.playOriginalAudio)
-        self.audio_page.applyChangesClicked.connect(ab.applyAllChanges)
-        self.audio_page.removeChangesFromGameClicked.connect(ab.removeChangesFromGame)
-        self.audio_page.exportModClicked.connect(ab.exportAsMod)
-        self.audio_page.createModPackageRequested.connect(ab.createModPackage)
-        self.audio_page.resetAllClicked.connect(ab.resetAllChanges)
-        self.audio_page.playClicked.connect(ab.play)
-        self.audio_page.pauseClicked.connect(ab.pause)
-        self.audio_page.stopClicked.connect(ab.stop)
-        self.audio_page.volumeAdjusted.connect(ab.setVolume)
-        self.audio_page.seekRequested.connect(ab.seekTo)
-        self.audio_page.wipDialogRequested.connect(self.on_wip_dialog_requested)
-        self.audio_page.normalizeAudioToggled.connect(ab.setNormalizeAudio)
-        self.audio_page.normalizeTargetLufsSet.connect(ab.setNormalizeTargetLufs)
-        self.audio_page.changeLoopPointModeSet.connect(ab.setChangeLoopPointMode)
-        self.audio_page.changeLoopPointManualMsSet.connect(ab.setChangeLoopPointManualMs)
-        self.audio_page.changeVolumeEnabledSet.connect(ab.setChangeVolumeEnabled)
-        self.audio_page.changeVolumeDbSet.connect(ab.setChangeVolumeDb)
+        self.audio_page.treeItemDoubleClicked.connect(browser_bridge.onTreeItemDoubleClicked)
+        self.audio_page.tagSoundRequested.connect(browser_bridge.tagSound)
+        self.audio_page.importModForEditingRequested.connect(browser_bridge.browseAndImportMod)
+        self.audio_page.showChangesRequested.connect(browser_bridge.showChanges)
+        self.audio_page.removeChangeRequested.connect(browser_bridge.removeChange)
+        self.audio_page.navigateToChangeRequested.connect(browser_bridge.navigateToChange)
+        self.audio_page.playReplacementRequested.connect(browser_bridge.playReplacementAudio)
+        self.audio_page.playOriginalRequested.connect(browser_bridge.playOriginalAudio)
+        self.audio_page.applyChangesRequested.connect(browser_bridge.applyAllChanges)
+        self.audio_page.removeChangesFromGameRequested.connect(browser_bridge.removeChangesFromGame)
+        self.audio_page.exportModRequested.connect(browser_bridge.exportAsMod)
+        self.audio_page.createModPackageRequested.connect(browser_bridge.createModPackage)
+        self.audio_page.resetAllRequested.connect(browser_bridge.resetAllChanges)
+        self.audio_page.playRequested.connect(browser_bridge.play)
+        self.audio_page.pauseRequested.connect(browser_bridge.pause)
+        self.audio_page.stopRequested.connect(browser_bridge.stop)
+        self.audio_page.volumeAdjusted.connect(browser_bridge.setVolume)
+        self.audio_page.seekRequested.connect(browser_bridge.seekTo)
+        self.audio_page.normalizeAudioToggled.connect(browser_bridge.setNormalizeAudio)
+        self.audio_page.normalizeTargetLufsSet.connect(browser_bridge.setNormalizeTargetLufs)
+        self.audio_page.changeLoopPointModeSet.connect(browser_bridge.setChangeLoopPointMode)
+        self.audio_page.changeLoopPointManualMsSet.connect(browser_bridge.setChangeLoopPointManualMs)
+        self.audio_page.changeVolumeEnabledSet.connect(browser_bridge.setChangeVolumeEnabled)
+        self.audio_page.changeVolumeDbSet.connect(browser_bridge.setChangeVolumeDb)
 
-        ab.statusUpdate.connect(
-            lambda msg: self.audio_page.setProperty("statusText", msg)
+        browser_bridge.statusUpdate.connect(
+            lambda message: self.audio_page.setProperty("statusText", message)
         )
-        ab.nowPlayingUpdate.connect(
-            lambda txt: self.audio_page.setProperty("nowPlayingText", txt)
+        browser_bridge.nowPlayingUpdate.connect(
+            lambda text: self.audio_page.setProperty("nowPlayingText", text)
         )
-        ab.playbackStateUpdate.connect(self._on_audio_playback_state)
-        ab.progressUpdate.connect(self._on_audio_progress)
-        ab.treeCleared.connect(
+        browser_bridge.playbackStateUpdate.connect(self._on_audio_playback_state)
+        browser_bridge.progressUpdate.connect(self._on_audio_progress)
+        browser_bridge.treeCleared.connect(
             lambda: QMetaObject.invokeMethod(self.audio_page, "clearTree", Qt.ConnectionType.QueuedConnection)
         )
-        ab.treeItemsReady.connect(self._on_audio_tree_items)
-        ab.languageTabsReady.connect(
+        browser_bridge.treeItemsReady.connect(self._on_audio_tree_items)
+        browser_bridge.languageTabsReady.connect(
             lambda tabs: QMetaObject.invokeMethod(
                 self.audio_page, "setLanguageTabs",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", tabs)
             )
         )
-        ab.languageTabLabelsChanged.connect(
+        browser_bridge.languageTabLabelsChanged.connect(
             lambda labels: QMetaObject.invokeMethod(
                 self.audio_page, "relabelLanguageTabs",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", labels)
             )
         )
-        ab.gameDirectoryReady.connect(
+        browser_bridge.gameDirectoryReady.connect(
             lambda path: QMetaObject.invokeMethod(
                 self.audio_page, "setGameDirectory",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", path)
             )
         )
-        ab.errorOccurred.connect(self.on_error_occurred)
-        ab.alertDialogRequested.connect(self.on_alert_dialog_requested)
-        ab.successDialogRequested.connect(self.on_audio_success_dialog)
-        ab.searchResultsReady.connect(self._on_audio_search_results)
-        ab.navigateToItem.connect(self._on_audio_navigate_to_item)
-        ab.changesReady.connect(self._on_audio_changes)
-        ab.closeChangesDialog.connect(self._on_close_changes_dialog)
-        ab.tagDialogReady.connect(self._on_audio_tag_dialog)
-        ab.tagUpdated.connect(self._on_audio_tag_updated)
-        ab.exportMetadataDialogReady.connect(self._on_audio_metadata_dialog)
-        ab.thumbnailPathSelected.connect(self._on_audio_thumbnail_selected)
-        ab.changesCountUpdated.connect(self._on_changes_count_updated)
-        ab.changesInGameUpdated.connect(
+        browser_bridge.errorOccurred.connect(self.show_error_toast)
+        browser_bridge.alertDialogRequested.connect(self.show_alert_dialog)
+        browser_bridge.successDialogRequested.connect(self.show_success_dialog)
+        browser_bridge.searchResultsReady.connect(self._on_audio_search_results)
+        browser_bridge.navigateToItem.connect(self._on_audio_navigate_to_item)
+        browser_bridge.changesReady.connect(self._on_audio_changes)
+        browser_bridge.closeChangesDialog.connect(self._on_close_changes_dialog)
+        browser_bridge.tagDialogReady.connect(self._on_audio_tag_dialog)
+        browser_bridge.tagUpdated.connect(self._on_audio_tag_updated)
+        browser_bridge.exportMetadataDialogReady.connect(self._on_audio_metadata_dialog)
+        browser_bridge.thumbnailPathSelected.connect(self._on_audio_thumbnail_selected)
+        browser_bridge.changesCountUpdated.connect(self._on_changes_count_updated)
+        browser_bridge.changesInGameUpdated.connect(
             lambda in_game: self.audio_page.setProperty("changesInGame", in_game)
         )
-        ab.normalizeAudioChanged.connect(
+        browser_bridge.normalizeAudioChanged.connect(
             lambda enabled: self.audio_page.setProperty("normalizeAudioChecked", enabled)
         )
-        ab.normalizeTargetLufsChanged.connect(
+        browser_bridge.normalizeTargetLufsChanged.connect(
             lambda lufs: self.audio_page.setProperty("normalizeTargetLufs", lufs)
         )
-        ab.hideEmptyBnkChanged.connect(
+        browser_bridge.hideEmptyBnkChanged.connect(
             lambda enabled: self.audio_page.setProperty("hideEmptyBnkChecked", enabled)
         )
-        ab.mergeWemChanged.connect(
+        browser_bridge.mergeWemChanged.connect(
             lambda enabled: self.audio_page.setProperty("mergeWemChecked", enabled)
         )
-        ab.hideUselessPckChanged.connect(
+        browser_bridge.hideUselessPckChanged.connect(
             lambda enabled: self.audio_page.setProperty("hideUselessPckChecked", enabled)
         )
 
-        self.audio_page.downloadOfficialTagDbClicked.connect(ab.downloadOfficialTagDb)
-        self.audio_page.applyOfficialTagDb.connect(ab.applyOfficialTagDb)
-        self.audio_page.openTagDbFolderClicked.connect(self.on_open_tag_db_folder)
-        ab.tagDbDownloadStarted.connect(
+        self.audio_page.downloadOfficialTagDatabaseRequested.connect(browser_bridge.downloadOfficialTagDatabase)
+        self.audio_page.applyOfficialTagDatabaseRequested.connect(browser_bridge.applyOfficialTagDatabase)
+        self.audio_page.openTagDatabaseFolderRequested.connect(self.on_open_tag_database_folder)
+        browser_bridge.tagDatabaseDownloadStarted.connect(
             lambda: QMetaObject.invokeMethod(
-                self.audio_page, "onTagDbDownloadStarted", Qt.ConnectionType.QueuedConnection
+                self.audio_page, "showTagDatabaseDownloading", Qt.ConnectionType.QueuedConnection
             )
         )
-        ab.tagDbDownloadReady.connect(
+        browser_bridge.tagDatabaseDownloadReady.connect(
             lambda count: QMetaObject.invokeMethod(
-                self.audio_page, "onTagDbDownloadReady",
+                self.audio_page, "showTagDatabaseDownloaded",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", count)
             )
         )
-        ab.tagDbDownloadError.connect(
-            lambda msg: QMetaObject.invokeMethod(
-                self.audio_page, "onTagDbDownloadError",
-                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", msg)
+        browser_bridge.tagDatabaseDownloadError.connect(
+            lambda message: QMetaObject.invokeMethod(
+                self.audio_page, "showTagDatabaseDownloadFailed",
+                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", message)
             )
         )
-        ab.tagDbImportComplete.connect(
+        browser_bridge.tagDatabaseImportComplete.connect(
             lambda count: QMetaObject.invokeMethod(
-                self.audio_page, "onTagDbImportComplete",
+                self.audio_page, "showTagDatabaseImported",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", count)
             )
         )
-        ab.newTagDbAvailable.connect(self._on_new_tag_db_available)
-        self.audio_page.dismissTagDbNotify.connect(ab.dismissTagDbNotify)
+        browser_bridge.newTagDatabaseAvailable.connect(self._on_new_tag_database_available)
+        self.audio_page.dismissTagDatabaseNoticeRequested.connect(browser_bridge.dismissTagDatabaseNotice)
 
-        self.audio_page.cancelMatchClicked.connect(ab.cancelMatchingSound)
-        self.audio_page.matchResultNavigateClicked.connect(ab.navigateToSearchResult)
-        ab.matchStarted.connect(
-            lambda: QMetaObject.invokeMethod(
-                self.audio_page, "onMatchStarted", Qt.ConnectionType.QueuedConnection
-            )
-        )
-        ab.matchFinished.connect(
-            lambda: QMetaObject.invokeMethod(
-                self.audio_page, "onMatchFinished", Qt.ConnectionType.QueuedConnection
-            )
-        )
-        ab.matchProgressUpdate.connect(
-            lambda current, total: QMetaObject.invokeMethod(
-                self.audio_page, "onMatchProgress",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", current),
-                Q_ARG("QVariant", total),
-            )
-        )
-        ab.matchResultsReady.connect(self._on_match_results)
+        browser_bridge.matchResultsReady.connect(self._on_match_results)
 
-        ab.loadingStarted.connect(
-            lambda msg: QMetaObject.invokeMethod(
+        browser_bridge.loadingStarted.connect(
+            lambda message: QMetaObject.invokeMethod(
                 self.root, "showLoadingPopup",
-                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", msg)
+                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", message)
             )
         )
-        ab.loadingFinished.connect(
+        browser_bridge.loadingFinished.connect(
             lambda: QMetaObject.invokeMethod(
                 self.root, "hideLoadingPopup", Qt.ConnectionType.QueuedConnection
             )
         )
 
-        ab.loadFromSettings()
-        ab.checkForNewTagDb()
+        browser_bridge.loadFromSettings()
+        browser_bridge.checkForNewTagDatabase()
         logger.info(f"[{APP_NAME}] Audio browser page connected")
 
-    def _on_new_tag_db_available(self, count):
-        self.root.setProperty("pendingTagDbCount", count)
-
-    def on_audio_tree_expanded(self, item_id, item_type):
-        if item_type == "PCK":
-            pass
-        else:
-            self.audio_browser_bridge.onTreeItemExpanded(item_id, item_type)
-
-    def on_audio_context_menu(self, item_id, item_type, pck_path, x, y):
-        if "WEM" not in item_type and "wem" not in item_type.lower():
-            return
+    def _on_new_tag_database_available(self, count):
+        self.root.setProperty("pendingTagDatabaseCount", count)
 
     def _on_audio_playback_state(self, playing, paused, enabled):
         if self.audio_page:
@@ -306,7 +270,7 @@ class AudioBrowserConnector:
             )
 
     def on_open_audio_folder(self, folder_type):
-        game_dir = self.audio_browser_bridge.game_root_dir
+        game_dir = self.audio_browser_bridge.game_data_dir
         if not game_dir:
             return
 
@@ -322,32 +286,16 @@ class AudioBrowserConnector:
 
         if not folder.exists():
             logger.info(f"[Audio Browser] Folder does not exist: {folder}")
-            QMetaObject.invokeMethod(
-                self.root, "showErrorToast", Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Folder does not exist:\n%1").replace("%1", str(folder))),
-            )
+            self.show_error_toast("", localized("Folder does not exist:\n%1", folder))
             return
 
         logger.info(f"[Audio Browser] Opening folder: {folder}")
         try:
-            if IS_WINDOWS:
-                subprocess.Popen(["explorer", str(folder)])
-            elif sys.platform == "darwin":
-                subprocess.Popen(["open", str(folder)])
-            else:
-                env = NativeDialogs._get_clean_env()
-                subprocess.Popen(
-                    ["xdg-open", str(folder)],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    stdin=subprocess.DEVNULL,
-                    start_new_session=True,
-                    env=env,
-                )
+            open_folder(folder)
         except Exception as e:
             logger.error(f"[Audio Browser] ERROR: Could not open folder: {e}")
 
-    def on_open_tag_db_folder(self):
+    def on_open_tag_database_folder(self):
         game_id = normalize_game_id(
             getattr(self.audio_browser_bridge, "game_mode", DEFAULT_GAME_ID)
         )
@@ -356,20 +304,7 @@ class AudioBrowserConnector:
 
         logger.info(f"[Audio Browser] Opening tag DB folder: {folder}")
         try:
-            if IS_WINDOWS:
-                subprocess.Popen(["explorer", str(folder)])
-            elif sys.platform == "darwin":
-                subprocess.Popen(["open", str(folder)])
-            else:
-                env = NativeDialogs._get_clean_env()
-                subprocess.Popen(
-                    ["xdg-open", str(folder)],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    stdin=subprocess.DEVNULL,
-                    start_new_session=True,
-                    env=env,
-                )
+            open_folder(folder)
         except Exception as e:
             logger.error(f"[Audio Browser] ERROR: Could not open tag DB folder: {e}")
 

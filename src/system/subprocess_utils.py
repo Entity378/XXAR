@@ -3,6 +3,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from src.system.bundle_paths import is_frozen
+
 # Platform identification
 IS_WINDOWS = sys.platform == "win32"
 IS_LINUX = sys.platform.startswith("linux")
@@ -45,30 +47,30 @@ if IS_LINUX:
     HOST_SPAWN_KWARGS["env"] = _host_env
 
 
-# Bundled resources live in different places depending on how XXAR was launched.
-# Resolve through the helpers below.
-
-def is_frozen() -> bool:
-    return hasattr(sys, '_MEIPASS') or getattr(sys, 'frozen', False)
-
-
-def get_bundle_root() -> Path:
-    meipass = getattr(sys, '_MEIPASS', None)
-    if meipass:
-        return Path(meipass)
-    if getattr(sys, 'frozen', False):
-        return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parent.parent.parent
-
-
-def get_bundled_resources_dir() -> Path:
-    root = get_bundle_root()
+def clean_child_env() -> dict:
+    # PyInstaller's LD_LIBRARY_PATH points at bundled libs and crashes system GTK apps.
+    # Restore the original so zenity etc. find their own libs.
+    env = os.environ.copy()
+    orig_scale = os.environ.get('QT_SCALE_FACTOR_ORIG', False)
+    if orig_scale:
+        env['QT_SCALE_FACTOR'] = orig_scale
+    else:
+        env.pop('QT_SCALE_FACTOR', None)
+    env.pop('QT_SCALE_FACTOR_ORIG', None)
     if is_frozen():
-        return root / "resources"
-    return root / "src" / "resources"
+        orig = env.get('LD_LIBRARY_PATH_ORIG')
+        if orig is not None:
+            env['LD_LIBRARY_PATH'] = orig
+        else:
+            env.pop('LD_LIBRARY_PATH', None)
+    return env
 
 
-def get_bundled_resource(*parts: str):
-    # Existing path under resources/<parts...>, or None if it wasn't shipped.
-    path = get_bundled_resources_dir().joinpath(*parts)
-    return path if path.exists() else None
+def open_folder(path):
+    if IS_WINDOWS:
+        subprocess.Popen(["explorer", str(path)])
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", str(path)])
+    else:
+        subprocess.Popen(["xdg-open", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL,
+                         start_new_session=True, env=clean_child_env())

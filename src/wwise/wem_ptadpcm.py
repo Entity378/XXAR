@@ -1,5 +1,6 @@
 # The table and the frame layout are those of vgmstream's decoder, and a Viterbi search over the table rows picks the nibbles.
 
+import math
 import struct
 
 import numpy as np
@@ -93,7 +94,7 @@ def _search_frames(frames):
 
 
 def _channel_frames(samples):
-    frame_count = max(1, -(-len(samples) // SAMPLES_PER_FRAME))
+    frame_count = max(1, math.ceil(len(samples) / SAMPLES_PER_FRAME))
     padded = np.zeros(frame_count * SAMPLES_PER_FRAME, dtype=np.int64)
     padded[:len(samples)] = samples
     frames = padded.reshape(frame_count, SAMPLES_PER_FRAME)

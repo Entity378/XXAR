@@ -1,13 +1,10 @@
-import shutil
 import struct
-import sys
 from io import BytesIO
 from math import ceil
 from pathlib import Path
 
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
-from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
 
@@ -36,16 +33,6 @@ class PCKPacker:
         self.language_names = {}
 
         self.file_list = []
-
-    def create_minimal_pck(self):
-
-        self.soundbank_titles = {}
-        self.soundbank_files = {}
-        self.stream_files = {}
-
-        self.file_list = [open(self.original_pck_path, 'rb')]
-
-        logger.info(f"Creating minimal PCK (replacements only): {self.output_pck_path.name}")
 
     @staticmethod
     def _read_uint32(f):
@@ -211,55 +198,6 @@ class PCKPacker:
 
         logger.info(f"  Replaced ID {file_id} with {replacement_file_path.name} ({file_size} bytes)")
 
-    def replace_bnk_wems(self, bnk_id, bnk_wems_dir: Path, lang_id=0):
-
-        lang_name = self.language_names.get(lang_id, f'lang_{lang_id}')
-        logger.info(f"\n  Modifying BNK {bnk_id} (lang_id={lang_id}, {lang_name})...")
-
-        if lang_id not in self.soundbank_titles or bnk_id not in self.soundbank_titles[lang_id]:
-            logger.error(f"    Error: BNK {bnk_id} not found in original PCK with lang_id={lang_id} ({lang_name})")
-            logger.info(f"    Available BNKs: {list(self.soundbank_titles.get(lang_id, {}).keys())[:10]}...")
-            return
-
-        file_index, size, offset = self.soundbank_titles[lang_id][bnk_id][0]
-        original_file = self.file_list[file_index]
-        original_file.seek(offset)
-        bnk_bytes = original_file.read(size)
-
-        try:
-            bnk = BNKFile(bnk_bytes=bnk_bytes)
-        except Exception as e:
-            logger.error(f"    Error loading BNK: {e}")
-            return
-
-        wem_files = list(bnk_wems_dir.glob('*.wem'))
-        replaced_count = 0
-
-        for wem_file in wem_files:
-            try:
-                wem_id = int(wem_file.stem)
-                bnk.replace_wem(wem_id, wem_path=wem_file)
-                replaced_count += 1
-            except KeyError as e:
-                logger.warning(f"    Warning: {e}")
-            except ValueError:
-                logger.warning(f"    Warning: Skipping {wem_file.name} - invalid WEM ID")
-
-        if replaced_count == 0:
-            logger.info(f"    No WEM files were replaced in BNK {bnk_id}")
-            return
-
-        modified_bnk_bytes = bnk.get_bytes()
-
-        file_index = len(self.file_list)
-        temp_bnk = BytesIO(modified_bnk_bytes)
-        temp_bnk.seek(0)
-        self.file_list.append(temp_bnk)
-
-        self.soundbank_titles[lang_id][bnk_id] = [(file_index, len(modified_bnk_bytes), 0)]
-
-        logger.info(f"[OK] Modified BNK {bnk_id}: replaced {replaced_count} WEM(s), new size: {len(modified_bnk_bytes)} bytes")
-
     def merge_bnk_wems(self, bnk_id, mod_wem_map, patch_bnk_wems=None, lang_id=0):
         # mod_wem_map {wem_id: path_or_bytes}; patch_bnk_wems {wem_id: bytes} = pristine override WEMs from Patch.pck.
         # Transport override WEMs missing from the BNK so the override-null trick doesn't drop audio, then apply mods.
@@ -299,8 +237,8 @@ class PCKPacker:
             if isinstance(mod_data, (bytes, bytearray)):
                 mod_bytes = bytes(mod_data)
             else:
-                with open(mod_data, 'rb') as wf:
-                    mod_bytes = wf.read()
+                with open(mod_data, 'rb') as mod_file:
+                    mod_bytes = mod_file.read()
             if wem_id in bnk.list_wems():
                 try:
                     bnk.replace_wem(wem_id, wem_bytes=mod_bytes)
@@ -352,179 +290,9 @@ class PCKPacker:
             return self.replace_bnk_raw(bnk_id, bnk_bytes, existing_lang)
         return self.add_bnk_raw(bnk_id, bnk_bytes, fallback_lang)
 
-    def remove_wems_from_bnk(self, bnk_id, wem_ids, lang_id=0):
-        # Remove specific WEM IDs from a BNK inside the PCK
-        lang_name = self.language_names.get(lang_id, f'lang_{lang_id}')
+    def pack(self):
 
-        if lang_id not in self.soundbank_titles or bnk_id not in self.soundbank_titles[lang_id]:
-            logger.warning(f" Warning: BNK {bnk_id} not found in PCK (lang_id={lang_id})")
-            return 0
-
-        file_index, size, offset = self.soundbank_titles[lang_id][bnk_id][0]
-        original_file = self.file_list[file_index]
-        original_file.seek(offset)
-        bnk_bytes = original_file.read(size)
-
-        try:
-            bnk = BNKFile(bnk_bytes=bnk_bytes)
-        except Exception as e:
-            logger.error(f" Error loading BNK {bnk_id}: {e}")
-            return 0
-
-        removed = 0
-        for wem_id in wem_ids:
-            if bnk.remove_wem(wem_id):
-                removed += 1
-
-        if removed == 0:
-            return 0
-
-        modified_bnk_bytes = bnk.get_bytes()
-
-        new_file_index = len(self.file_list)
-        temp_bnk = BytesIO(modified_bnk_bytes)
-        temp_bnk.seek(0)
-        self.file_list.append(temp_bnk)
-
-        self.soundbank_titles[lang_id][bnk_id] = [(new_file_index, len(modified_bnk_bytes), 0)]
-
-        logger.info(f"    Stripped {removed} WEM(s) from BNK {bnk_id} ({lang_name}), "
-              f"size: {size} -> {len(modified_bnk_bytes)} bytes")
-        return removed
-
-    def replace_files_from_directory(self, replacements_dir, lang_id=0):
-
-        replacements_dir = Path(replacements_dir)
-
-        if not replacements_dir.exists():
-            raise FileNotFoundError(f"Replacements directory not found: {replacements_dir}")
-
-        wem_files = list(replacements_dir.glob('*.wem'))
-
-        bnk_dirs = [d for d in replacements_dir.iterdir() if d.is_dir() and d.name.endswith('_bnk')]
-
-        if wem_files:
-            logger.info(f"\nReplacing {len(wem_files)} WEM files from {replacements_dir}...")
-            for wem_file in wem_files:
-                try:
-
-                    file_id = int(wem_file.stem)
-                    self.replace_file(file_id, wem_file, lang_id)
-                except ValueError:
-                    logger.warning(f"  Warning: Skipping {wem_file.name} - filename is not a valid ID")
-
-        if bnk_dirs:
-            logger.info(f"\nProcessing {len(bnk_dirs)} BNK directories...")
-            for bnk_dir in bnk_dirs:
-                try:
-
-                    bnk_id = int(bnk_dir.name.replace('_bnk', ''))
-                    self.replace_bnk_wems(bnk_id, bnk_dir, lang_id)
-                except ValueError:
-                    logger.warning(f"  Warning: Skipping {bnk_dir.name} - invalid BNK ID format")
-
-    def pack(self, use_patching=True):
-
-        if use_patching:
-            self.pack_with_patching()
-        else:
-            self.pack_with_rebuild()
-
-    def pack_with_patching(self):
-
-        logger.info(f"\nBuilding PCK file (patching mode): {self.output_pck_path}")
-
-        shutil.copy2(self.original_pck_path, self.output_pck_path)
-        self.output_pck_path.chmod(0o644)
-        logger.info(f"  Copied original PCK: {self.output_pck_path.stat().st_size:,} bytes")
-
-        patches = []
-
-        for section_name, section_map in [
-            ('stream_files', self.stream_files),
-            ('soundbank_titles', self.soundbank_titles),
-            ('soundbank_files', self.soundbank_files)
-        ]:
-            for lang_id in section_map:
-                for file_id in section_map[lang_id]:
-                    file_info_list = section_map[lang_id][file_id]
-                    file_index, new_size, origin_offset = file_info_list[-1]
-
-                    if file_index != 0:
-                        patches.append({
-                            'section': section_name,
-                            'file_id': file_id,
-                            'lang_id': lang_id,
-                            'new_data_index': file_index,
-                            'new_size': new_size,
-                            'origin_offset': origin_offset
-                        })
-
-        if not patches:
-            logger.info("  No replacements to apply - output is identical to original")
-            return
-
-        logger.info(f"  Applying {len(patches)} replacement(s)...")
-
-        indexer = PCKIndexer(self.original_pck_path)
-        index = indexer.build_index()
-
-        with open(self.output_pck_path, 'r+b') as f:
-            for patch in patches:
-                file_id = patch['file_id']
-
-                original_entry = None
-
-                for sound in index['sounds']:
-                    if sound['id'] == file_id:
-                        original_entry = sound
-                        break
-
-                if not original_entry:
-                    for bank in index['banks']:
-                        if bank['id'] == file_id:
-                            original_entry = bank
-                            break
-
-                if not original_entry:
-                    logger.error(f"    Warning: Could not find file {file_id} in original PCK")
-                    continue
-
-                original_offset = original_entry['offset']
-                original_size = original_entry['size']
-                new_size = patch['new_size']
-
-                new_file = self.file_list[patch['new_data_index']]
-                new_file.seek(patch['origin_offset'])
-                new_data = new_file.read(new_size)
-
-                if new_size == original_size:
-
-                    f.seek(original_offset)
-                    f.write(new_data)
-                    logger.info(f"[OK] Patched ID {file_id} at offset {original_offset} ({new_size} bytes)")
-
-                elif new_size < original_size:
-
-                    f.seek(original_offset)
-                    f.write(new_data)
-                    padding = original_size - new_size
-                    f.write(b'\x00' * padding)
-                    logger.info(f"[OK] Patched ID {file_id} at offset {original_offset} ({new_size} bytes, padded {padding} bytes)")
-
-                else:
-
-                    logger.warning(f"[!] Warning: ID {file_id} is larger than original ({new_size} > {original_size})")
-                    logger.info("Truncating to fit original size. Audio may be incomplete!")
-                    f.seek(original_offset)
-                    f.write(new_data[:original_size])
-
-        logger.info(f"[OK] PCK file patched: {self.output_pck_path}")
-        logger.info(f"  Size: {self.output_pck_path.stat().st_size:,} bytes")
-
-    def pack_with_rebuild(self):
-
-        logger.info(f"\nBuilding PCK file (rebuild mode): {self.output_pck_path}")
+        logger.info(f"\nBuilding PCK file: {self.output_pck_path}")
 
         with open(self.output_pck_path, 'wb') as f:
 
@@ -676,33 +444,3 @@ class PCKPacker:
     def __del__(self):
 
         self.close()
-
-
-def main():
-
-    if len(sys.argv) < 4:
-        logger.info("Usage: python pck_packer.py <original_pck> <replacements_dir> <output_pck>")
-        logger.info("")
-        logger.info("Example:")
-        logger.info("  python pck_packer.py Streamed_SFX_1.pck ./my_wem_files/ Streamed_SFX_1_modded.pck")
-        logger.info("")
-        logger.info("The replacements directory should contain .wem files named by their ID:")
-        logger.info("  134133939.wem")
-        logger.info("  86631895.wem")
-        logger.info("  etc.")
-        sys.exit(1)
-
-    original_pck = sys.argv[1]
-    replacements_dir = sys.argv[2]
-    output_pck = sys.argv[3]
-
-    packer = PCKPacker(original_pck, output_pck)
-    packer.load_original_pck()
-    packer.replace_files_from_directory(replacements_dir)
-
-    packer.pack(use_patching=True)
-    packer.close()
-
-
-if __name__ == "__main__":
-    main()

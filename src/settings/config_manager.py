@@ -8,7 +8,8 @@ from src.games.game_registry import (
     get_audio_settings_keys,
 )
 from src.games.game_registry import normalize_game_id as normalize_game_id_from_registry
-from src.system.subprocess_utils import IS_WINDOWS
+from src.system.bundle_paths import get_base_path, is_frozen
+from src.system.subprocess_utils import IS_FLATPAK, IS_WINDOWS
 
 
 class ConfigManager:
@@ -20,7 +21,6 @@ class ConfigManager:
         self._games_dir = None
         self._tools_dir = None
         self._state_dir = None
-        self._custom_mod_library_dir = None
 
     @property
     def config_dir(self):
@@ -99,22 +99,6 @@ class ConfigManager:
         return self.config_dir / "settings.json"
 
     @property
-    def default_mod_library_dir(self):
-        return self.game_data_dir(DEFAULT_GAME_ID) / "mod_library"
-
-    @property
-    def mod_library_dir(self):
-        if self._custom_mod_library_dir:
-            return self._custom_mod_library_dir
-        return self.default_mod_library_dir
-
-    def set_mod_library_dir(self, path):
-        if path:
-            self._custom_mod_library_dir = Path(path)
-        else:
-            self._custom_mod_library_dir = None
-
-    @property
     def tools_dir(self):
         if self._tools_dir:
             return self._tools_dir
@@ -156,20 +140,12 @@ class ConfigManager:
 _config_manager = ConfigManager()
 
 
-def get_config_manager():
-    return _config_manager
-
-
 def get_config_dir():
     return _config_manager.config_dir
 
 
 def get_data_dir():
     return _config_manager.data_dir
-
-
-def get_games_dir():
-    return _config_manager.games_dir
 
 
 def get_game_data_dir(game_id=DEFAULT_GAME_ID):
@@ -180,18 +156,6 @@ def get_settings_file():
     return _config_manager.settings_file
 
 
-def get_mod_library_dir():
-    return _config_manager.mod_library_dir
-
-
-def get_default_mod_library_dir():
-    return _config_manager.default_mod_library_dir
-
-
-def set_mod_library_dir(path):
-    _config_manager.set_mod_library_dir(path)
-
-
 def get_cache_dir():
     return _config_manager.cache_dir
 
@@ -200,12 +164,21 @@ def get_updates_dir():
     return _config_manager.updates_dir
 
 
+def get_temp_dir():
+    if IS_FLATPAK:
+        base = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local' / 'share')) / CONFIG_DIR_NAME
+    elif is_frozen():
+        localappdata = Path(os.environ.get('LOCALAPPDATA', Path.home() / 'AppData' / 'Local'))
+        base = localappdata / CONFIG_DIR_NAME
+    else:
+        base = get_base_path()
+    temp = base / 'temp'
+    temp.mkdir(parents=True, exist_ok=True)
+    return temp
+
+
 def get_tools_dir():
     return _config_manager.tools_dir
-
-
-def get_state_dir():
-    return _config_manager.state_dir
 
 
 def get_game_state_dir(game_id=DEFAULT_GAME_ID):
@@ -228,11 +201,8 @@ def normalize_game_id(game_id):
     return normalize_game_id_from_registry(game_id, default=DEFAULT_GAME_ID)
 
 
-def get_game_mod_library_dir(game_id=DEFAULT_GAME_ID, custom_root=None):
-    game = normalize_game_id(game_id)
-    if custom_root:
-        return Path(custom_root) / game
-    return get_game_data_dir(game) / "mod_library"
+def get_game_mod_library_dir(game_id=DEFAULT_GAME_ID):
+    return get_game_data_dir(normalize_game_id(game_id)) / "mod_library"
 
 
 def get_custom_mod_library_settings_key(game_id=DEFAULT_GAME_ID):
@@ -240,12 +210,8 @@ def get_custom_mod_library_settings_key(game_id=DEFAULT_GAME_ID):
     return f"{game}_custom_mod_library_dir"
 
 
-def get_game_mod_config_file(game_id=DEFAULT_GAME_ID, custom_root=None):
-    return get_game_mod_library_dir(game_id, custom_root) / "mod_config.json"
-
-
-def get_game_mod_tracker_file(game_id=DEFAULT_GAME_ID, custom_root=None):
-    return get_game_mod_library_dir(game_id, custom_root) / "mod_tracker.json"
+def get_game_mod_tracker_file(game_id=DEFAULT_GAME_ID):
+    return get_game_mod_library_dir(game_id) / "mod_tracker.json"
 
 
 def get_game_browser_changes_file(game_id=DEFAULT_GAME_ID):
@@ -260,28 +226,31 @@ def get_game_hirc_draft_wem_dir(game_id=DEFAULT_GAME_ID):
     return get_game_data_dir(normalize_game_id(game_id)) / "hirc_draft_wems"
 
 
-def resolve_mod_paths_for_game(game_id=DEFAULT_GAME_ID, custom_root=None):
-    game = normalize_game_id(game_id)
-    mod_library_dir = get_game_mod_library_dir(game, custom_root)
-    return {
-        "game_id": game,
-        "mod_library_dir": mod_library_dir,
-        "mods_dir": mod_library_dir / "mods",
-        "mod_config_file": get_game_mod_config_file(game),
-        "mod_tracker_file": get_game_mod_tracker_file(game),
-    }
-
-
 def load_settings():
     # Never raise on a missing/malformed settings.json
     try:
         settings_file = get_settings_file()
         if settings_file.exists():
-            with open(settings_file, "r") as f:
+            with open(settings_file, "r", encoding="utf-8") as f:
                 return json.load(f)
     except Exception:
         pass
     return {}
+
+
+def save_settings(settings):
+    # A settings.json cut short reads as empty and would send XXAR back to its first start, so it is replaced only once whole.
+    # Imported here: atomic_files creates its logger at import, and the logger reads its folder from this module.
+    from src.system.atomic_files import replaced_when_written
+
+    with replaced_when_written(get_settings_file()) as partial:
+        partial.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+
+
+def save_setting(key, value):
+    settings = load_settings()
+    settings[key] = value
+    save_settings(settings)
 
 
 def get_game_audio_dirs(game_id):

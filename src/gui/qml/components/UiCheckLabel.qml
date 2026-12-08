@@ -7,6 +7,8 @@ UiCheckBox {
 
     property int fontSize: 12
     property int boxHeight: 26
+    // The tick box drawn by default, to size or color it where a check had its own look.
+    property alias tick: tickItem
     signal toggledByUser(bool on)
 
     implicitHeight: boxHeight
@@ -14,28 +16,17 @@ UiCheckBox {
     padding: 0
     onClicked: toggledByUser(checked)
 
-    indicator: Rectangle {
+    indicator: UiTickMark {
+        id: tickItem
         x: 0
         y: (check.height - height) / 2
-        width: 14
-        height: 14
-        radius: 3
-        color: check.checked ? Theme.accent : "transparent"
-        border.width: check.checked ? 0 : 1
-        border.color: Theme.textMuted
-        Text {
-            anchors.centerIn: parent
-            text: "✓"
-            visible: check.checked
-            color: Theme.textOnAccent
-            font.family: Theme.fontFamilySymbols
-            font.pixelSize: 11
-            font.bold: true
-        }
+        checked: check.checked
+        tickFamily: Theme.fontFamilySymbols
+        checkedBorderWidth: 0
     }
     contentItem: Text {
         text: check.text
-        leftPadding: 20
+        leftPadding: check.indicator.width + check.spacing
         color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: check.fontSize

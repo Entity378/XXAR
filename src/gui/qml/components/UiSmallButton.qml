@@ -10,6 +10,6 @@ UiButton {
     textColor: enabled ? Theme.text : Theme.textButtonDisabled
     fontSize: 12
     buttonRadius: height / 2
-    opacity: enabled && !writeLocked ? 1.0 : 0.7
+    opacity: !enabled ? 0.7 : writeLocked ? 0.55 : 1.0
 
 }

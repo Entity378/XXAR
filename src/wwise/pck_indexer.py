@@ -161,8 +161,9 @@ class PCKIndexer:
             table = self._lookup[kind]
             for file_list in file_lists:
                 for info in file_list:
-                    table.setdefault((info['id'], info['lang_id']), info)
-                    table.setdefault((info['id'], None), info)
+                    for lookup_key in ((info['id'], info['lang_id']), (info['id'], None)):
+                        if lookup_key not in table:
+                            table[lookup_key] = info
 
     def get_file_list(self, file_type='all'):
 
@@ -213,8 +214,8 @@ class PCKIndexer:
                         f.seek(file_info['offset'])
                         file_data = f.read(file_info['size'])
                         out_file = lang_dir / f"{file_info['id']}.wem"
-                        with open(out_file, 'wb') as wf:
-                            wf.write(file_data)
+                        with open(out_file, 'wb') as output:
+                            output.write(file_data)
                     except Exception as e:
                         logger.error(f"Error extracting WEM {file_info['id']}: {e}")
 
@@ -226,7 +227,7 @@ class PCKIndexer:
                         f.seek(bank_info['offset'])
                         file_data = f.read(bank_info['size'])
                         out_file = lang_dir / f"{bank_info['id']}.bnk"
-                        with open(out_file, 'wb') as wf:
-                            wf.write(file_data)
+                        with open(out_file, 'wb') as output:
+                            output.write(file_data)
                     except Exception as e:
                         logger.error(f"Error extracting BNK {bank_info['id']}: {e}")

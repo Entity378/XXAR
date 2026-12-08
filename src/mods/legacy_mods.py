@@ -7,12 +7,22 @@ from pathlib import Path
 
 from src.games.game_registry import get_audio_settings_keys, get_game, get_supported_games
 from src.mods import patch_backup
-from src.mods.applied_changes import BROWSER, MOD_MANAGER, load_applied_changes, save_applied_changes
+from src.mods.applied_changes import BROWSER, MOD_MANAGER, PAGES, load_applied_changes, save_applied_changes
+from src.mods.game_audio_lists import xxh64_tag
 from src.mods.hirc_mod_apply import bank_pcks
 from src.mods.original_id_index import get_original_id_index
+from src.mods.persistent_originals import (
+    load_manifest_md5s,
+    locate_pck_paths,
+    parse_hash_sidecar,
+    record_written_overlays,
+    reunite_sidecars,
+    written_overlays_path,
+)
 from src.settings.config_manager import get_game_browser_changes_file, get_game_mod_tracker_file, load_settings, resolve_mod_library_dir
+from src.system.atomic_files import copy_file_atomically
 from src.system.logger import get_logger
-from src.wwise.legacy_music_patches import legacy_object_patches
+from src.wwise.hirc_legacy_music_patches import legacy_object_patches
 from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
@@ -34,9 +44,94 @@ def upgrade_legacy_game_state(game_id, streaming_root, persistent_root):
     migrate_legacy_mod_tracker(game_id)
     if persistent_root:
         move_legacy_patch_backups(Path(persistent_root), get_game(game_id))
+        try:
+            adopt_old_root_copies(Path(persistent_root), get_game(game_id))
+        except Exception as e:
+            logger.error(f"[Patch Backup] Sorting out the copies an older audio root left failed: {e}")
+        # A failed sweep of what older builds left must not stop the Apply.
+        try:
+            remove_misplaced_copies(game_id, Path(streaming_root), Path(persistent_root))
+        except Exception as e:
+            logger.error(f"[Persistent Originals] Misplaced-copy sweep failed: {e}")
+        try:
+            relocate_orphan_sidecars(get_game(game_id), Path(streaming_root), Path(persistent_root))
+        except Exception as e:
+            logger.error(f"[Persistent Originals] Sidecar relocation failed: {e}")
+        try:
+            record_old_overlays(game_id, Path(streaming_root), Path(persistent_root))
+        except Exception as e:
+            logger.error(f"[Persistent Originals] Recording the overlays of an older XXAR failed: {e}")
     applied = load_applied_changes(game_id)
     if _convert_first_editor_patches(applied[MOD_MANAGER], "hirc_track_patches", "hirc_playlist_patches", Path(streaming_root), get_game(game_id)):
         save_applied_changes(game_id, applied)
+
+
+def remove_misplaced_copies(game_id, streaming_root: Path, persistent_root: Path, manifest=None):
+    # Old builds wrote resolver targets at the audio-root level and promotion then adopted them.
+    # Deletes a root-level pck only when the manifest skips it there, lists its name under a subfolder, and that original exists on disk.
+    if manifest is None:
+        manifest = load_manifest_md5s(streaming_root)
+    if not manifest:
+        return 0
+    game = get_game(game_id)
+    subfolder_rels = {}
+    for rel_key in manifest:
+        if "/" in rel_key:
+            subfolder_rels.setdefault(Path(rel_key).name, []).append(rel_key)
+    removed = 0
+    for root in (streaming_root, persistent_root):
+        if not root.is_dir():
+            continue
+        for pck in root.glob("*.pck"):
+            if game.is_protected_pck(pck.name) or pck.name in manifest:
+                continue
+            true_rels = subfolder_rels.get(pck.name, [])
+            if not any((streaming_root / r).is_file() for r in true_rels):
+                continue
+            try:
+                pck.chmod(0o644)
+                pck.unlink()
+                removed += 1
+                logger.info(f"[Persistent Originals] Removed misplaced {pck} (original lives at {true_rels[0]})")
+            except Exception as e:
+                logger.error(f"[Persistent Originals] Failed to remove misplaced {pck.name}: {e}")
+    return removed
+
+
+def relocate_orphan_sidecars(game, streaming_root, persistent_root):
+    # Earlier promotions moved the pck but stranded its .hash in Persistent; reunite them.
+    moved = 0
+    for h in persistent_root.rglob("*.hash"):
+        parsed = parse_hash_sidecar(h.name)
+        if not parsed:
+            continue
+        pck_name = parsed[0]
+        if game.is_protected_pck(pck_name) or (h.parent / pck_name).exists():
+            continue
+        try:
+            rel_folder = h.parent.relative_to(persistent_root)
+        except ValueError:
+            continue
+        s_folder = streaming_root / rel_folder
+        if not (s_folder / pck_name).is_file():
+            continue
+        moved += reunite_sidecars(s_folder, h.parent, pck_name)
+    return moved
+
+
+def record_old_overlays(game_id, streaming_root: Path, persistent_root: Path):
+    # Up to 1.1.6 XXAR rebuilt pcks for replacements without recording them, and never made written_overlays.json.
+    # Recording the ones the pages still have in the game lets the cleanup take them out like any other overlay.
+    if written_overlays_path(game_id).exists():
+        return
+    applied = load_applied_changes(game_id)
+    overlays = []
+    for page in PAGES:
+        for pck_name, entries in applied[page]["replacements"].items():
+            _, overlay = locate_pck_paths(streaming_root, persistent_root, pck_name, entries=entries)
+            if overlay is not None and overlay.is_file():
+                overlays.append(overlay)
+    record_written_overlays(game_id, persistent_root, overlays)
 
 
 def _tracker_entries(tracker_file: Path, keep_entry) -> dict:
@@ -48,9 +143,9 @@ def _tracker_entries(tracker_file: Path, keep_entry) -> dict:
         return {}
     entries_by_pck = {}
     for pck_name, entries in (tracker or {}).items():
-        for tracker_key, info in (entries or {}).items():
-            if isinstance(info, dict) and keep_entry(info):
-                entries_by_pck.setdefault(pck_name, {})[tracker_key] = info
+        for replacement_key, replacement in (entries or {}).items():
+            if isinstance(replacement, dict) and keep_entry(replacement):
+                entries_by_pck.setdefault(pck_name, {})[replacement_key] = replacement
     return entries_by_pck
 
 
@@ -61,8 +156,12 @@ def migrate_legacy_mod_tracker(game_id):
     if not mod_manager_tracker.exists() and not browser_tracker.exists():
         return
     try:
-        mod_manager_entries = _tracker_entries(mod_manager_tracker, lambda info: info.get("source") == "mod_manager") if mod_manager_tracker.exists() else None
-        browser_entries = _tracker_entries(browser_tracker, lambda info: info.get("source") != "mod_manager") if browser_tracker.exists() else None
+        mod_manager_entries = None
+        if mod_manager_tracker.exists():
+            mod_manager_entries = _tracker_entries(mod_manager_tracker, lambda replacement: replacement.get("source") == "mod_manager")
+        browser_entries = None
+        if browser_tracker.exists():
+            browser_entries = _tracker_entries(browser_tracker, lambda replacement: replacement.get("source") != "mod_manager")
     except OSError as e:
         logger.error(f"[Applied changes] mod_tracker.json of {game_id} could not be read, so it stays for a later start: {e}")
         return
@@ -82,11 +181,9 @@ def migrate_legacy_mod_tracker(game_id):
 
 def move_legacy_patch_backups(persistent_root: Path, game) -> int:
     # Older versions kept the pristine Patch.pck and Hotfix.pck next to the live files, where the game's wipes of Persistent took them.
-    if not persistent_root.exists():
-        return 0
     moved = 0
     for old_backup in persistent_root.rglob(f"*{patch_backup.BACKUP_SUFFIX}"):
-        live_pck = old_backup.with_name(old_backup.name[:-len(patch_backup.BACKUP_SUFFIX)])
+        live_pck = old_backup.with_suffix("")
         if not game.is_protected_pck(live_pck.name):
             continue
         try:
@@ -99,6 +196,60 @@ def move_legacy_patch_backups(persistent_root: Path, game) -> int:
         except Exception as e:
             logger.error(f"[Patch Backup] Failed to migrate legacy backup {old_backup.name}: {e}")
     return moved
+
+
+def adopt_old_root_copies(persistent_root: Path, game) -> int:
+    # Backups taken and copies restored under an older audio root fill the slot of the override they match, or are removed.
+    listed = patch_backup.listed_override_tags(persistent_root, game)
+    if not listed:
+        return 0
+    root = patch_backup.backup_root(game.id)
+    ledger = patch_backup.load_ledger(game.id)
+    loaded_ledger = dict(ledger)
+    strays = []
+    for bfile in list(root.rglob(f"*{patch_backup.BACKUP_SUFFIX}")) if root.exists() else []:
+        relative_path = bfile.relative_to(root)
+        rel_key = relative_path.with_name(relative_path.name[:-len(patch_backup.BACKUP_SUFFIX)]).as_posix()
+        if rel_key not in listed:
+            ledger.pop(rel_key, None)
+            strays.append(bfile)
+    for pck in persistent_root.rglob("*.pck"):
+        if game.is_protected_pck(pck.name) and pck.relative_to(persistent_root).as_posix() not in listed:
+            strays.append(pck)
+    adopted = 0
+    for stray in strays:
+        try:
+            owner_rel = _adopt_pristine_copy(stray, listed, persistent_root, game, ledger)
+            if owner_rel:
+                adopted += 1
+                logger.info(f"[Patch Backup] Kept the stray copy {stray} as the original of {owner_rel}")
+                continue
+            stray.chmod(0o644)
+            stray.unlink()
+            logger.info(f"[Patch Backup] Removed the stray copy {stray}")
+        except OSError as e:
+            logger.error(f"[Patch Backup] Failed to sort out the stray copy {stray}: {e}")
+    if ledger != loaded_ledger:
+        patch_backup.save_ledger(game.id, ledger)
+    return adopted
+
+
+def _adopt_pristine_copy(copy_path, listed, persistent_root, game, ledger):
+    # Moves a copy into the backup slot of the override whose current tag its content hashes to.
+    # A slot whose backup is not the current original counts as empty, since the check of the backups comes later in the Apply and drops it.
+    tag = xxh64_tag(copy_path)
+    for rel_key, current_tag in listed.items():
+        slot = patch_backup.backup_path(persistent_root / rel_key, persistent_root, game.id)
+        if current_tag != tag or (slot.exists() and ledger.get(rel_key) == current_tag):
+            continue
+        # The stray copy goes only once the slot holds all of it, like a legacy backup.
+        slot.parent.mkdir(parents=True, exist_ok=True)
+        copy_path.chmod(0o644)
+        copy_file_atomically(copy_path, slot)
+        copy_path.unlink()
+        ledger[rel_key] = tag
+        return rel_key
+    return None
 
 
 def convert_first_editor_mod(metadata: dict, streaming_root, game) -> int:
@@ -118,9 +269,9 @@ def mark_first_editor_adds(metadata: dict, streaming_root) -> int:
     marked = 0
     for bnk_entries in (metadata.get("replacements") or {}).values():
         for files in bnk_entries.values():
-            for file_id, info in files.items():
-                if str(file_id).isdigit() and int(file_id) in new_ids and not info.get("is_add"):
-                    info["is_add"] = True
+            for file_id, replacement in files.items():
+                if str(file_id).isdigit() and int(file_id) in new_ids and not replacement.get("is_add"):
+                    replacement["is_add"] = True
                     marked += 1
     return marked
 
@@ -161,8 +312,8 @@ def first_editor_object_patches(track_patches: list, playlist_patches: list, str
             left_track_patches += bank_track_patches
             left_playlist_patches += bank_playlist_patches
             continue
-        pck_name, content = found
-        objects = legacy_object_patches(content, bank_track_patches, bank_playlist_patches)
+        pck_name, bnk_bytes = found
+        objects = legacy_object_patches(bnk_bytes, bank_track_patches, bank_playlist_patches)
         if objects:
             groups.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": objects})
     return groups, left_track_patches, left_playlist_patches

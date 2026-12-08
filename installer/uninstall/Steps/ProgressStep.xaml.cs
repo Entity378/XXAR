@@ -34,20 +34,20 @@ namespace XXAR.Uninstall.Steps
                 try
                 {
                     await Task.Run(() => RemovalJob.Run(wizard.Plan, progress));
-                    wizard.Show(new FinishStep(wizard, FinishOutcome.Success));
+                    wizard.ShowStep(new FinishStep(wizard, FinishOutcome.Success));
                     return;
                 }
                 catch (AppRunningException)
                 {
                     if (AskToRetry()) continue;
-                    wizard.Show(new FinishStep(wizard, FinishOutcome.Cancelled));
+                    wizard.ShowStep(new FinishStep(wizard, FinishOutcome.Cancelled));
                     return;
                 }
                 catch (Exception ex)
                 {
                     Journal.Error("uninstall failed", ex);
                     wizard.Plan.FailureText = ex.Message;
-                    wizard.Show(new FinishStep(wizard, FinishOutcome.Failed));
+                    wizard.ShowStep(new FinishStep(wizard, FinishOutcome.Failed));
                     return;
                 }
             }

@@ -18,17 +18,17 @@ namespace XXAR.Uninstall
             InitializeComponent();
             SourceInitialized += (sender, e) => UseDarkTitleBar();
 
-            Show(plan.IsInstalled
-                ? (object)new ChoicesStep(this)
+            ShowStep(plan.IsInstalled
+                ? (object)new RemovalOptionsStep(this)
                 : new FinishStep(this, FinishOutcome.NothingToDo));
         }
 
-        public void Show(object step)
+        public void ShowStep(object step)
         {
             StepHost.Content = step;
         }
 
-        public void Close(int exitCode)
+        public void Exit(int exitCode)
         {
             base.Close();
             Application.Current.Shutdown(exitCode);

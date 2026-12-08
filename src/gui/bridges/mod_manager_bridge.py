@@ -7,7 +7,6 @@ from urllib.parse import urlparse
 from urllib.request import url2pathname
 
 from PyQt6.QtCore import (
-    QCoreApplication,
     QObject,
     QTimer,
     pyqtSignal,
@@ -22,25 +21,27 @@ from src.games.game_registry import (
 )
 from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_lock_holder, game_write_state, refuse_if_writing
-from src.gui.native_dialogs import NativeDialogs
+from src.gui.file_dialogs import FileDialogs
 from src.mods.applied_changes import MOD_MANAGER, page_changes
-from src.mods.game_rebuild import ModApplicationError, apply_page_changes
+from src.mods.game_rebuild import apply_page_changes
 from src.mods.package_manager import (
     _AUDIO_SETTING_KEYS,
     InvalidModPackageError,
     ModPackageManager,
     count_replacements,
 )
+from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import (
-    get_custom_mod_library_root,
     get_settings_file,
     get_tools_dir,
+    load_settings,
     resolve_mod_library_dir,
-    set_mod_library_dir,
+    save_setting,
 )
+from src.system.bundle_paths import is_frozen
 from src.system.localization import localized
 from src.system.logger import get_logger
-from src.system.subprocess_utils import IS_WINDOWS, SUBPROCESS_KWARGS, is_frozen
+from src.system.subprocess_utils import IS_WINDOWS, SUBPROCESS_KWARGS
 
 logger = get_logger(__name__)
 
@@ -62,9 +63,9 @@ class WindowsAudioToolsSetupWorker(BaseWorker):
                     self.finished.emit(False, localized("Audio tools setup failed."))
             else:
 
-                cmd = [sys.executable, "setup_windows_audio_tools.py"]
+                command = [sys.executable, "setup_windows_audio_tools.py"]
                 process = subprocess.Popen(
-                    cmd,
+                    command,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT,
                     stdin=subprocess.DEVNULL,
@@ -119,7 +120,6 @@ class ModManagerBridge(QObject):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.settings_file = get_settings_file()
 
         self.mod_creation_mode = False
         self._workers = WorkerRegistry("mod_manager")
@@ -132,7 +132,7 @@ class ModManagerBridge(QObject):
 
         self.mod_package_manager = ModPackageManager(game_id=self.active_game_id)
 
-        self.load_settings()
+        self.reload_settings()
 
     @staticmethod
     def _resolve_active_game_id(settings, game_audio_dir="", persistent_dir=""):
@@ -150,46 +150,40 @@ class ModManagerBridge(QObject):
             return normalize_game_id(detected, default=selected)
         return selected
 
-    def load_settings(self):
+    def reload_settings(self):
 
         try:
-            if self.settings_file.exists():
-                with open(self.settings_file, "r") as f:
-                    settings = json.load(f)
-                    self.game_audio_dir = settings.get("game_audio_dir", "")
-                    self.persistent_dir = settings.get("persistent_audio_dir", "")
-                    self.active_game_id = self._resolve_active_game_id(
-                        settings,
-                        game_audio_dir=self.game_audio_dir,
-                        persistent_dir=self.persistent_dir,
-                    )
-                    self.mod_creation_mode = settings.get("mod_creation_mode", False)
-                    self.conflict_preferences = settings.get("conflict_preferences", {})
+            if get_settings_file().exists():
+                settings = load_settings()
+                self.game_audio_dir = settings.get("game_audio_dir", "")
+                self.persistent_dir = settings.get("persistent_audio_dir", "")
+                self.active_game_id = self._resolve_active_game_id(
+                    settings,
+                    game_audio_dir=self.game_audio_dir,
+                    persistent_dir=self.persistent_dir,
+                )
+                self.mod_creation_mode = settings.get("mod_creation_mode", False)
+                self.conflict_preferences = settings.get("conflict_preferences", {})
 
-                    custom_mods_dir = get_custom_mod_library_root(
-                        self.active_game_id, settings=settings
-                    )
-                    # sync global override for legacy get_mod_library_dir() callers
-                    set_mod_library_dir(custom_mods_dir or None)
-                    new_library = resolve_mod_library_dir(
-                        self.active_game_id, settings=settings
-                    )
+                new_library = resolve_mod_library_dir(
+                    self.active_game_id, settings=settings
+                )
 
-                    self.mod_package_manager = ModPackageManager(
-                        mod_library_path=str(new_library),
-                        game_id=self.active_game_id,
-                    )
-                    logger.info(f"[Mod Manager]   Mods dir: {new_library}")
+                self.mod_package_manager = ModPackageManager(
+                    mod_library_path=str(new_library),
+                    game_id=self.active_game_id,
+                )
+                logger.info(f"[Mod Manager]   Mods dir: {new_library}")
 
-                    self.modCreationModeChanged.emit(self.mod_creation_mode)
+                self.modCreationModeChanged.emit(self.mod_creation_mode)
 
-                    if self.game_audio_dir or self.persistent_dir:
-                        logger.info("[Mod Manager] Loaded game directories from settings")
-                        logger.info(f"[Mod Manager]   Active game: {self.active_game_id}")
-                        if self.game_audio_dir:
-                            logger.info(f"[Mod Manager]   Game audio: {self.game_audio_dir}")
-                        if self.persistent_dir:
-                            logger.info(f"[Mod Manager]   Persistent: {self.persistent_dir}")
+                if self.game_audio_dir or self.persistent_dir:
+                    logger.info("[Mod Manager] Loaded game directories from settings")
+                    logger.info(f"[Mod Manager]   Active game: {self.active_game_id}")
+                    if self.game_audio_dir:
+                        logger.info(f"[Mod Manager]   Game audio: {self.game_audio_dir}")
+                    if self.persistent_dir:
+                        logger.info(f"[Mod Manager]   Persistent: {self.persistent_dir}")
             else:
                 logger.info("[Mod Manager] No settings file found - please configure game directory in Settings")
                 self.active_game_id = DEFAULT_GAME_ID
@@ -211,18 +205,9 @@ class ModManagerBridge(QObject):
         self.modCreationModeChanged.emit(enabled)
 
         try:
-            settings = {}
-            if self.settings_file.exists():
-                with open(self.settings_file, "r") as f:
-                    settings = json.load(f)
-
-            settings["mod_creation_mode"] = enabled
-
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
-
+            save_setting("mod_creation_mode", enabled)
             logger.info(f"[Mod Manager] Mod creation mode set to: {enabled}")
-        except Exception as e:
+        except OSError as e:
             logger.error(f"Error saving mod creation mode: {e}")
 
     @pyqtSlot()
@@ -375,7 +360,7 @@ class ModManagerBridge(QObject):
         logger.info("[Mod Manager] Clearing applied mods from the game...")
         if self._refuse_if_writing():
             return
-        self.load_settings()
+        self.reload_settings()
 
         if not self.game_audio_dir or not Path(self.game_audio_dir).exists():
             self.errorOccurred.emit(
@@ -406,10 +391,6 @@ class ModManagerBridge(QObject):
                 self._report_write_failure(e, localized("Failed to clear mods: %1", e))
 
         self._start_write("clear", work, refresh=True)
-
-    @pyqtSlot(str)
-    def installMod(self, file_path):
-        self.installMods([file_path])
 
     @pyqtSlot(list)
     def installMods(self, file_paths):
@@ -562,18 +543,9 @@ class ModManagerBridge(QObject):
             logger.info(f"[Mod Manager]   {key} -> {pref['winner_mod']}")
 
         try:
-            settings = {}
-            if self.settings_file.exists():
-                with open(self.settings_file, "r") as f:
-                    settings = json.load(f)
-
-            settings["conflict_preferences"] = self.conflict_preferences
-
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
-
+            save_setting("conflict_preferences", self.conflict_preferences)
             logger.info("[Mod Manager] Conflict preferences saved to settings")
-        except Exception as e:
+        except OSError as e:
             logger.error(f"[Mod Manager] ERROR: Failed to save conflict preferences: {e}")
 
     @pyqtSlot()
@@ -587,7 +559,7 @@ class ModManagerBridge(QObject):
         logger.info("[Mod Manager] Starting mod application...")
         if self._refuse_if_writing():
             return
-        self.load_settings()
+        self.reload_settings()
 
         if not self.game_audio_dir or not Path(self.game_audio_dir).exists():
             logger.error("[Mod Manager] ERROR: Game audio directory not set or doesn't exist")
@@ -614,7 +586,7 @@ class ModManagerBridge(QObject):
             if not enabled_mods:
                 logger.info("[Mod Manager] No mods enabled, will clean up modded PCK files...")
 
-            conflicts = self.mod_package_manager.get_mod_conflicts_summary()
+            conflicts = self.mod_package_manager.get_mod_conflicts_summary(self.game_audio_dir)
             if conflicts["conflicts"]:
                 conflict_count = len(conflicts["conflicts"])
                 logger.warning(f"[Mod Manager] Warning: {conflict_count} conflict(s) detected")
@@ -650,12 +622,12 @@ class ModManagerBridge(QObject):
                     self.conflictsDetected.emit(conflicts_with_prefs)
                 else:
                     mod_conflicts = conflicts.get('mod_conflicts', [])
-                    for mc in mod_conflicts:
-                        first_file = mc['files'][0] if mc['files'] else {}
+                    for mod_conflict in mod_conflicts:
+                        first_file = mod_conflict['files'][0] if mod_conflict['files'] else {}
                         first_key = f"{first_file.get('pck', '')}:{first_file.get('file_id', '')}"
                         saved = self.conflict_preferences.get(first_key)
-                        if saved and saved in mc['mods']:
-                            mc['winner_mod'] = saved
+                        if saved and saved in mod_conflict['mods']:
+                            mod_conflict['winner_mod'] = saved
                     self.modConflictsDetected.emit(mod_conflicts, conflicts_with_prefs)
 
                 return
@@ -724,31 +696,6 @@ class ModManagerBridge(QObject):
         else:
             self.errorOccurred.emit("", fallback_message)
 
-    @pyqtSlot(str)
-    def simulateApplyError(self, kind):
-        # Temporary dev probe mirroring the _start_apply reporting above.
-        # Delete it together with the Sim button in ModManagerPage.qml.
-        try:
-            if kind == "missing_original":
-                self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(["Streamed_Music.pck", "SoundBank_En.pck"]))
-                return
-            simulated_pck = str(Path(self.game_audio_dir or "C:/") / "Streamed_Music.pck")
-            # Shaped like the real Win32 failures: winerror 5 or 32, wrapped without "from e".
-            if kind == "permission":
-                try:
-                    raise PermissionError(13, "Access is denied", simulated_pck, 5)
-                except OSError as e:
-                    raise ModApplicationError(f"Failed to process Streamed_Music.pck: {e}")
-            if kind == "locked":
-                try:
-                    raise PermissionError(13, "The process cannot access the file because it is being used by another process", simulated_pck, 32)
-                except OSError as e:
-                    raise ModApplicationError(f"Failed to process Streamed_Music.pck: {e}")
-            raise ModApplicationError("Simulated failure with no permission cause")
-        except Exception as e:
-            logger.error(f"[Mod Manager] ERROR: Failed to apply mods: {str(e)}")
-            self._report_write_failure(e, localized("Failed to apply mods: %1", e))
-
     @pyqtSlot(result=str)
     def getModLibraryPath(self):
 
@@ -777,6 +724,11 @@ class ModManagerBridge(QObject):
                 if thumb_file.exists():
                     thumbnail_path = thumb_file.as_uri()
 
+            gamebanana_url = metadata.get("gamebanana_download_url", "")
+            if metadata.get("gamebanana_id"):
+                gamebanana_section = "sounds" if metadata.get("gamebanana_item_type", "Sound") == "Sound" else "mods"
+                gamebanana_url = f"https://gamebanana.com/{gamebanana_section}/{metadata['gamebanana_id']}"
+
             return {
                 "uuid": mod_uuid,
                 "name": metadata.get("name", "Unknown"),
@@ -789,11 +741,7 @@ class ModManagerBridge(QObject):
                 ),
                 "fileCount": file_count,
                 "replacements": replacements,
-                "gamebananaUrl": (
-                    f"https://gamebanana.com/{'sounds' if metadata.get('gamebanana_item_type', 'Sound') == 'Sound' else 'mods'}/{metadata['gamebanana_id']}"
-                    if metadata.get("gamebanana_id")
-                    else metadata.get("gamebanana_download_url", "")
-                ),
+                "gamebananaUrl": gamebanana_url,
             }
 
         except Exception as e:
@@ -821,107 +769,6 @@ class ModManagerBridge(QObject):
         except Exception as e:
             logger.error(f"[playSound] ERROR: {e}")
 
-    @pyqtSlot(str, result=list)
-    def browseImportFiles(self, mode):
-
-        if "pck" in mode:
-            filter_str = localized("PCK Files (%1);;All Files (*)", "*.pck")
-            title = localized("Select PCK File(s)")
-        else:
-            filter_str = localized("WEM Files (%1);;All Files (*)", "*.wem")
-            title = localized("Select WEM File(s)")
-
-        filenames = NativeDialogs.get_open_files(
-            title, filter_str=filter_str, remember_key="import_wem_files"
-        )
-
-        if filenames:
-            logger.info(f"[Import Wizard] Selected {len(filenames)} file(s)")
-            return [Path(f).name for f in filenames]
-        return []
-
-    @pyqtSlot(str, result=list)
-    def browseImportFolder(self, mode):
-
-        dirname = NativeDialogs.get_directory(
-            localized("Select Folder"), remember_key="import_folder"
-        )
-
-        if dirname:
-            folder_path = Path(dirname)
-            logger.info(f"[Import Wizard] Selected folder: {folder_path}")
-
-            folder_path_lower = str(folder_path).lower()
-            use_recursive = (
-                "soundbank" in folder_path_lower or "streaming" in folder_path_lower
-            )
-
-            if not use_recursive:
-                for subdir in folder_path.iterdir():
-                    if subdir.is_dir():
-                        subdir_name_lower = subdir.name.lower()
-                        if (
-                            "soundbank" in subdir_name_lower
-                            or "streaming" in subdir_name_lower
-                        ):
-                            use_recursive = True
-                            break
-
-            if "pck" in mode:
-                if use_recursive:
-                    files = list(folder_path.rglob("*.pck"))
-                else:
-                    files = list(folder_path.glob("*.pck"))
-            else:
-                if use_recursive:
-                    files = list(folder_path.rglob("*.wem"))
-                else:
-                    files = list(folder_path.glob("*.wem"))
-
-            file_names = []
-            for path in files:
-                if use_recursive:
-                    file_names.append(str(path.relative_to(folder_path)))
-                else:
-                    file_names.append(path.name)
-
-            logger.info(f"[Import Wizard] Found {len(file_names)} file(s) in folder")
-            return file_names
-
-        return []
-
-    @pyqtSlot(result=str)
-    def browseImportThumbnail(self):
-
-        filename = NativeDialogs.get_open_file(
-            localized("Select Thumbnail Image"),
-            filter_str=localized("Images (%1);;All Files (*)", "*.png *.jpg *.jpeg *.bmp"),
-            remember_key="thumbnail",
-        )
-
-        if filename:
-            logger.info(f"[Import Wizard] Selected thumbnail: {filename}")
-            return filename
-        return ""
-
-    @pyqtSlot(str, result=str)
-    def getDetectedFilesSummary(self, mode):
-
-        return ""
-
-    @pyqtSlot(str, result=str)
-    def askSavePath(self, mod_name):
-
-        default_name = mod_name.replace(" ", "_") + app_config.MOD_FILE_EXT
-        save_path = NativeDialogs.get_save_file(
-            localized("Save %1 Mod Package", app_config.MOD_FILE_EXT),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
-            remember_key="save_mod",
-            default_filename=default_name,
-        )
-
-        return save_path if save_path else ""
-
     @pyqtSlot(str)
     def exportMod(self, mod_uuid):
         if self._refuse_if_writing():
@@ -947,7 +794,7 @@ class ModManagerBridge(QObject):
             mod_version = metadata.get('version', '1.0.0')
 
             default_name = mod_name.replace(" ", "_") + "_v" + mod_version + app_config.MOD_FILE_EXT
-            save_path = NativeDialogs.get_save_file(
+            save_path = FileDialogs.get_save_file(
                 localized("Export Mod as %1", app_config.MOD_FILE_EXT),
                 filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
                 remember_key="save_mod",
@@ -1000,28 +847,28 @@ class ModManagerBridge(QObject):
                         except ValueError:
                             bnk_id = bnk_id_str
                         sub_dir = wem_dir / str(bnk_id)
-                    for file_id, file_info in files.items():
+                    for file_id, replacement in files.items():
                         # Use the stored relative path; a migrated entry keeps its original
                         # wem_files/<bnk_id>/ location even when its target PCK changed.
-                        rel = file_info.get('wem_file', '')
-                        wem_file = mod_dir / rel if rel else sub_dir / f"{file_id}.wem"
+                        relative_path = replacement.get('wem_file', '')
+                        wem_file = mod_dir / relative_path if relative_path else sub_dir / f"{file_id}.wem"
                         if not wem_file.exists():
                             continue
-                        tracker_key = f"{bnk_id}|{file_id}" if bnk_id is not None else file_id
+                        key = replacement_key(bnk_id, file_id)
                         entry = {
                             'wem_path': str(wem_file),
-                            'sound_name': file_info.get('sound_name', ''),
-                            'lang_id': file_info.get('lang_id', 0),
+                            'sound_name': replacement.get('sound_name', ''),
+                            'lang_id': replacement.get('lang_id', 0),
                             'bnk_id': bnk_id,
-                            'file_type': file_info.get('file_type', 'wem'),
+                            'file_type': replacement.get('file_type', 'wem'),
                         }
                         for audio_key in _AUDIO_SETTING_KEYS:
-                            if audio_key in file_info:
-                                entry[audio_key] = file_info[audio_key]
+                            if audio_key in replacement:
+                                entry[audio_key] = replacement[audio_key]
                         # HIRC-editor mods add a new WEM id; keep the flag or apply won't guard the add.
-                        if file_info.get('is_add'):
+                        if replacement.get('is_add'):
                             entry['is_add'] = True
-                        current_replacements[pck_name][tracker_key] = entry
+                        current_replacements[pck_name][key] = entry
 
             export_metadata = {
                 'name': full_metadata.get('name', 'Unknown'),

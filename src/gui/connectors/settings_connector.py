@@ -1,7 +1,6 @@
-import json
 from pathlib import Path
 
-from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt, QTimer
+from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt, QTimer
 from PyQt6.QtWidgets import QApplication
 
 import src.games.app_config as app_config
@@ -18,13 +17,18 @@ from src.games.game_registry import (
 )
 from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import game_lock_holder
-from src.gui.native_dialogs import NativeDialogs
+from src.gui.file_dialogs import FileDialogs
 from src.settings.config_manager import (
     get_custom_mod_library_root,
     get_custom_mod_library_settings_key,
     get_game_mod_library_dir,
+    get_settings_file,
+    load_settings,
     normalize_game_id,
+    save_setting,
+    save_settings,
 )
+from src.system.localization import localized
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
@@ -32,8 +36,8 @@ logger = get_logger(__name__)
 
 class SettingsConnector:
     _settings_target_game_id = None
-    _pending_heavy = None
-    _heavy_running = False
+    _pending_bridge_reload = None
+    _bridge_reload_running = False
 
     @staticmethod
     def _blocking_write():
@@ -47,13 +51,13 @@ class SettingsConnector:
         game = get_game(game_id)
 
         # Updating context properties refreshes every QML binding globally.
-        ctx = self.engine.rootContext()
-        ctx.setContextProperty("gameName", game.display_name)
-        ctx.setContextProperty("gameShort", game.short_label)
-        ctx.setContextProperty("gameDataFolder", game.data_dir_name)
-        ctx.setContextProperty("modFileExt", app_config.MOD_FILE_EXT)
-        ctx.setContextProperty("modFileExtUpper", app_config.MOD_FILE_EXT_UPPER)
-        ctx.setContextProperty("appFullName", app_config.APP_FULL_NAME)
+        root_context = self.engine.rootContext()
+        root_context.setContextProperty("gameName", game.display_name)
+        root_context.setContextProperty("gameShort", game.short_label)
+        root_context.setContextProperty("gameDataFolder", game.data_dir_name)
+        root_context.setContextProperty("modFileExt", app_config.MOD_FILE_EXT)
+        root_context.setContextProperty("modFileExtUpper", app_config.MOD_FILE_EXT_UPPER)
+        root_context.setContextProperty("appFullName", app_config.APP_FULL_NAME)
 
         self.root.setProperty("activeGameShort", game.short_label)
         self.root.setProperty("activeGameName", game.display_name)
@@ -72,11 +76,11 @@ class SettingsConnector:
         detected = detect_game_id_from_path(preferred_path, default=None) if preferred_path else None
         if detected:
             return normalize_game_id(detected)
-        settings = self.load_settings()
+        settings = load_settings()
         return normalize_game_id(settings.get("selected_game", DEFAULT_GAME_ID))
 
-    def _switch_active_game(self, target_game_id):
-        settings = self.load_settings()
+    def _switch_selected_game(self, target_game_id):
+        settings = load_settings()
         target_game_id = normalize_game_id(target_game_id)
         settings["selected_game"] = target_game_id
 
@@ -95,9 +99,7 @@ class SettingsConnector:
 
         custom_mods_dir = self._get_custom_mods_dir_for_game(settings, target_game_id)
 
-        self.settings_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.settings_file, "w") as f:
-            json.dump(settings, f, indent=2)
+        save_settings(settings)
 
         if self.settings_page:
             self.settings_page.setProperty(
@@ -122,11 +124,11 @@ class SettingsConnector:
             except Exception as e:
                 logger.warning(f"[Settings] HIRC Editor unload failed: {e}")
 
-        self._request_heavy_reload(target_game_id, game_data_dir)
+        self._request_bridge_reload(target_game_id, game_data_dir)
 
         return target_game_id, game_data_dir
 
-    def _switch_active_game_heavy(self, target_game_id, game_data_dir):
+    def _reload_bridges_for_game(self, target_game_id, game_data_dir):
         try:
             if self.audio_browser_bridge:
                 if game_data_dir:
@@ -136,13 +138,10 @@ class SettingsConnector:
                     self.audio_browser_bridge.treeCleared.emit()
                     self.audio_browser_bridge.languageTabsReady.emit([])
                     self.audio_browser_bridge.statusUpdate.emit(
-                        QCoreApplication.translate(
-                            "Application",
-                            "No game directory configured. Set it in Settings.",
-                        )
+                        localized("No game directory configured. Set it in Settings.")
                     )
             if self.mod_manager_bridge:
-                self.mod_manager_bridge.load_settings()
+                self.mod_manager_bridge.reload_settings()
                 self.mod_manager_bridge.refreshMods()
             if self.gamebanana_bridge:
                 self.gamebanana_bridge.set_active_game(target_game_id, reload=False)
@@ -163,16 +162,16 @@ class SettingsConnector:
     def on_select_game_requested(self, game_id):
         target = normalize_game_id(game_id)
         current = normalize_game_id(
-            self.load_settings().get("selected_game", DEFAULT_GAME_ID)
+            load_settings().get("selected_game", DEFAULT_GAME_ID)
         )
         if target == current:
             return
         # A switch already in flight is not queued: its synchronous half would run again on top.
-        if self._heavy_running or self._pending_heavy is not None:
+        if self._bridge_reload_running or self._pending_bridge_reload is not None:
             return
         # A switch rebinds app_config and swaps the bridge managers, which a running write still reads.
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
+            self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
         self._apply_game_switch(target)
 
@@ -181,61 +180,43 @@ class SettingsConnector:
             if self.audio_browser_bridge:
                 self.audio_browser_bridge.cancel_indexing()
 
-            active_game_id, game_data_dir = self._switch_active_game(target_game_id)
+            active_game_id, game_data_dir = self._switch_selected_game(target_game_id)
             active_game = get_game(active_game_id)
             self._set_settings_target_game(active_game_id)
 
-            message = QCoreApplication.translate(
-                "Application", "Active game: %1"
-            ).replace("%1", active_game.display_name)
+            message = localized("Active game: %1", active_game.display_name)
             if not game_data_dir:
-                message += "\n" + QCoreApplication.translate(
-                    "Application",
-                    "No folder configured for this game yet. Set it in Settings.",
-                )
+                message += "\n" + localized("No folder configured for this game yet. Set it in Settings.")
 
-            QMetaObject.invokeMethod(
-                self.root,
-                "showSuccessToast",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", message),
-            )
+            self.show_success_toast(message)
         except Exception as e:
             logger.error(f"[Settings] Failed to swap active game: {e}")
-            QMetaObject.invokeMethod(
-                self.root,
-                "showErrorToast",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG(
-                    "QVariant",
-                    QCoreApplication.translate("Application", "Failed to swap game: %1").replace("%1", str(e)),
-                ),
-            )
+            self.show_error_toast("", localized("Failed to swap game: %1", e))
 
-    def _request_heavy_reload(self, target_game_id, game_data_dir):
-        # Single-flight: never run two heavy reloads at once.
+    def _request_bridge_reload(self, target_game_id, game_data_dir):
+        # Single-flight: never run two bridge reloads at once.
         # Deferred one turn so the synchronous half of the switch repaints first.
-        self._pending_heavy = (target_game_id, game_data_dir)
-        if not self._heavy_running:
+        self._pending_bridge_reload = (target_game_id, game_data_dir)
+        if not self._bridge_reload_running:
             self._set_game_switch_busy(True)
-            QTimer.singleShot(0, self._start_heavy_reload)
+            QTimer.singleShot(0, self._start_bridge_reload)
 
-    def _start_heavy_reload(self):
+    def _start_bridge_reload(self):
         # Deliberately on the GUI thread: this calls bridge slots that start their own workers.
         # A worker born on another thread cannot be parented to its registry and is freed mid-run.
-        if self._pending_heavy is None:
+        if self._pending_bridge_reload is None:
             self._set_game_switch_busy(False)
             return
         if game_lock_holder() is not None:
-            QTimer.singleShot(30, self._start_heavy_reload)
+            QTimer.singleShot(30, self._start_bridge_reload)
             return
-        target_game_id, game_data_dir = self._pending_heavy
-        self._pending_heavy = None
-        self._heavy_running = True
+        target_game_id, game_data_dir = self._pending_bridge_reload
+        self._pending_bridge_reload = None
+        self._bridge_reload_running = True
         try:
-            self._switch_active_game_heavy(target_game_id, game_data_dir)
+            self._reload_bridges_for_game(target_game_id, game_data_dir)
         finally:
-            self._heavy_running = False
+            self._bridge_reload_running = False
         self._set_game_switch_busy(False)
 
     def _set_game_switch_busy(self, busy: bool):
@@ -284,7 +265,7 @@ class SettingsConnector:
         if not self.settings_page:
             return target
         if settings is None:
-            settings = self.load_settings()
+            settings = load_settings()
         saved_dir = self._get_saved_game_data_dir(settings, target) or ""
         game = get_game(target)
         self.settings_page.setProperty("gameDataFolderName", game.data_dir_name)
@@ -305,23 +286,23 @@ class SettingsConnector:
         if not self.settings_page:
             return
 
-        self.settings_page.browseGameDirClicked.connect(self.on_browse_game_dir)
-        self.settings_page.autoDetectClicked.connect(self.on_auto_detect)
-        self.settings_page.browseModsDirClicked.connect(self.on_browse_mods_dir)
-        self.settings_page.resetModsDirClicked.connect(self.on_reset_mods_dir)
-        self.settings_page.saveSettingsClicked.connect(self.on_save_settings)
-        self.settings_page.targetGameChanged.connect(self.on_settings_target_game_changed)
+        self.settings_page.browseGameDirectoryRequested.connect(self.on_browse_game_dir)
+        self.settings_page.autoDetectRequested.connect(self.on_auto_detect)
+        self.settings_page.browseModsDirectoryRequested.connect(self.on_browse_mods_dir)
+        self.settings_page.resetModsDirectoryRequested.connect(self.on_reset_mods_dir)
+        self.settings_page.saveSettingsRequested.connect(self.on_save_settings)
+        self.settings_page.targetGameChangeRequested.connect(self.on_settings_target_game_changed)
 
         self.settings_page.modCreationModeToggled.connect(
             self.mod_manager_bridge.setModCreationMode
         )
-        self.settings_page.checkAudioToolsClicked.connect(
+        self.settings_page.checkAudioToolsRequested.connect(
             self.mod_manager_bridge.checkAudioToolsInstalled
         )
-        self.settings_page.runAudioToolsSetupClicked.connect(
+        self.settings_page.runAudioToolsSetupRequested.connect(
             self.mod_manager_bridge.runAudioToolsSetup
         )
-        self.settings_page.languageChanged.connect(self.on_language_changed)
+        self.settings_page.languageChangeRequested.connect(self.on_language_changed)
         self.settings_page.uiScaleSelected.connect(self.on_ui_scale_changed)
         self.settings_page.hircEditorToggled.connect(self.on_hirc_editor_toggled)
         self.settings_page.autoCheckUpdatesToggled.connect(
@@ -338,9 +319,7 @@ class SettingsConnector:
         self.mod_manager_bridge.audioToolsSetupSuccess.connect(
             self.on_audio_tools_setup_success
         )
-        self.mod_manager_bridge.modInstallSuccess.connect(
-            self.on_mod_install_success
-        )
+        self.mod_manager_bridge.modInstallSuccess.connect(self.show_success_dialog)
         self.mod_manager_bridge.conflictsDetected.connect(
             self.on_conflicts_detected
         )
@@ -359,12 +338,12 @@ class SettingsConnector:
 
         self.welcome_dialog.modeSelected.connect(self.on_welcome_mode_selected)
         self.welcome_dialog.gameSelected.connect(self.on_welcome_game_selected)
-        self.welcome_dialog.browseGameDirClicked.connect(self.on_welcome_browse_game_dir)
-        self.welcome_dialog.autoDetectClicked.connect(self.on_welcome_auto_detect)
-        self.welcome_dialog.checkAudioToolsClicked.connect(
+        self.welcome_dialog.browseGameDirectoryRequested.connect(self.on_welcome_browse_game_dir)
+        self.welcome_dialog.autoDetectRequested.connect(self.on_welcome_auto_detect)
+        self.welcome_dialog.checkAudioToolsRequested.connect(
             self.mod_manager_bridge.checkAudioToolsInstalled
         )
-        self.welcome_dialog.runAudioToolsSetupClicked.connect(
+        self.welcome_dialog.runAudioToolsSetupRequested.connect(
             self.mod_manager_bridge.runAudioToolsSetup
         )
 
@@ -374,10 +353,10 @@ class SettingsConnector:
 
         self.welcome_dialog.welcomeLanguageChanged.connect(self.on_language_changed)
 
-        if hasattr(self.welcome_dialog, 'startTutorialClicked'):
-            self.welcome_dialog.startTutorialClicked.connect(self.on_start_tutorial)
+        if hasattr(self.welcome_dialog, 'startTutorialRequested'):
+            self.welcome_dialog.startTutorialRequested.connect(self.on_start_tutorial)
 
-        settings = self.load_settings()
+        settings = load_settings()
         selected_game = normalize_game_id(
             settings.get("selected_game", DEFAULT_GAME_ID)
         )
@@ -386,7 +365,7 @@ class SettingsConnector:
         logger.info(f"[{APP_NAME}] Welcome dialog connected")
 
     def load_settings_to_ui(self):
-        settings = self.load_settings()
+        settings = load_settings()
         selected_game = normalize_game_id(
             settings.get("selected_game", DEFAULT_GAME_ID)
         )
@@ -403,25 +382,25 @@ class SettingsConnector:
         self.settings_page.setProperty("modCreationEnabled", mod_creation_mode)
 
         enable_gb_thumbnails = settings.get("enable_gb_thumbnails", False)
-        self.settings_page.setProperty("enableGbThumbnails", enable_gb_thumbnails)
+        self.settings_page.setProperty("gameBananaThumbnailsEnabled", enable_gb_thumbnails)
 
         horizontal_game_swap = settings.get("horizontal_game_swap", False)
-        self.settings_page.setProperty("enableHorizontalGameSwap", horizontal_game_swap)
+        self.settings_page.setProperty("horizontalGameSwapEnabled", horizontal_game_swap)
         self.root.setProperty("horizontalGameSwapEnabled", horizontal_game_swap)
 
         gb_page = self.root.findChild(QObject, "gameBananaPage")
         if gb_page:
-            gb_page.setProperty("thumbnailsEnabled", enable_gb_thumbnails)
+            gb_page.setProperty("gameBananaThumbnailsEnabled", enable_gb_thumbnails)
 
         hide_gb_thumbnail_warning = settings.get("hide_gb_thumbnail_warning", False)
-        self.settings_page.setProperty("hideGbThumbnailWarning", hide_gb_thumbnail_warning)
+        self.settings_page.setProperty("gameBananaThumbnailWarningHidden", hide_gb_thumbnail_warning)
 
         hirc_editor_enabled = bool(settings.get("hirc_editor_enabled", False))
         self.settings_page.setProperty("hircEditorEnabled", hirc_editor_enabled)
         self.root.setProperty("hircEditorTabEnabled", hirc_editor_enabled)
 
         self.settings_page.setProperty(
-            "autoCheckUpdates", bool(settings.get("auto_check_updates", True))
+            "autoCheckUpdatesEnabled", bool(settings.get("auto_check_updates", True))
         )
 
         # The bridge probes Linux PATH internally; safe to call unconditionally.
@@ -446,33 +425,25 @@ class SettingsConnector:
         self.settings_page.setProperty("uiScale", saved_scale)
 
     def on_language_changed(self, lang_code):
-        self.translation_manager.changeLanguage(lang_code)
+        self.translation_bridge.changeLanguage(lang_code)
 
         if self.settings_page:
             self.settings_page.setProperty("currentLanguage", lang_code)
 
         try:
-            settings = self.load_settings()
-            settings["language"] = lang_code
-            self.settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
+            save_setting("language", lang_code)
             logger.info(f"[{APP_NAME}] Language changed to: {lang_code}")
-        except Exception as e:
+        except OSError as e:
             logger.error(f"[{APP_NAME}] Error saving language preference: {e}")
 
     def on_auto_check_updates_toggled(self, enabled):
         enabled = bool(enabled)
         if self.settings_page:
-            self.settings_page.setProperty("autoCheckUpdates", enabled)
+            self.settings_page.setProperty("autoCheckUpdatesEnabled", enabled)
         try:
-            settings = self.load_settings()
-            settings["auto_check_updates"] = enabled
-            self.settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
+            save_setting("auto_check_updates", enabled)
             logger.info(f"[{APP_NAME}] Automatic update check toggled: {enabled}")
-        except Exception as e:
+        except OSError as e:
             logger.error(f"[{APP_NAME}] Error saving update check preference: {e}")
 
     def on_hirc_editor_toggled(self, enabled):
@@ -481,13 +452,9 @@ class SettingsConnector:
         if self.settings_page:
             self.settings_page.setProperty("hircEditorEnabled", enabled)
         try:
-            settings = self.load_settings()
-            settings["hirc_editor_enabled"] = enabled
-            self.settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
+            save_setting("hirc_editor_enabled", enabled)
             logger.info(f"[{APP_NAME}] HIRC Editor toggled: {enabled}")
-        except Exception as e:
+        except OSError as e:
             logger.error(f"[{APP_NAME}] Error saving HIRC Editor preference: {e}")
         self.scan_hirc_editor_if_its_tab_shows()
 
@@ -501,16 +468,9 @@ class SettingsConnector:
 
     def on_ui_scale_changed(self, scale):
         try:
-            settings = self.load_settings()
-            settings["ui_scale"] = scale
-            self.settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
+            save_setting("ui_scale", scale)
             logger.info(f"[{APP_NAME}] UI scale changed to: {scale}")
-            QMetaObject.invokeMethod(
-                self.root, "showSuccessToast", Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "UI scale saved. Restart to apply.")),
-            )
+            self.show_success_toast(localized("UI scale saved. Restart to apply."))
         except Exception as e:
             logger.error(f"[{APP_NAME}] Error saving UI scale: {e}")
 
@@ -537,27 +497,7 @@ class SettingsConnector:
     def on_audio_tools_setup_success(self, title, message):
         if self.audio_browser_bridge:
             self.audio_browser_bridge.refresh_audio_tools()
-        QMetaObject.invokeMethod(
-            self.root,
-            "showSuccessDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", title),
-            Q_ARG("QVariant", message),
-            Q_ARG("QVariant", ""),
-        )
-
-    def on_mod_install_success(self, title, message, image_path):
-        logger.info(f"[DEBUG] Mod install success dialog triggered: {title}")
-        logger.info(f"[DEBUG] Message: {message}")
-        logger.info(f"[DEBUG] Image: {image_path}")
-        QMetaObject.invokeMethod(
-            self.root,
-            "showSuccessDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", title),
-            Q_ARG("QVariant", message),
-            Q_ARG("QVariant", image_path),
-        )
+        self.show_success_dialog(title, message)
 
     def on_browse_game_dir(self):
         current = self.settings_page.property("gameDirectory")
@@ -565,26 +505,14 @@ class SettingsConnector:
         game_id = self._settings_target_game_id or self._get_selected_or_detected_game_id(current or "")
         game_data_folder = get_game(game_id).data_dir_name
 
-        dirname = NativeDialogs.get_directory(
-            QCoreApplication.translate("Application", "Select %1 Folder").replace("%1", game_data_folder), start_dir
+        dirname = FileDialogs.get_directory(
+            localized("Select %1 Folder", game_data_folder), start_dir
         )
 
         if dirname:
             selected_path = normalize_game_data_dir(dirname)
             if not is_valid_game_data_dir(selected_path) or selected_path.name != game_data_folder:
-                QMetaObject.invokeMethod(
-                    self.root,
-                    "showAlertDialog",
-                    Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Invalid Directory")),
-                    Q_ARG(
-                        "QVariant",
-                        QCoreApplication.translate("Application", "Please select the %1 folder.\n\nThis folder should contain 'StreamingAssets' and other game data folders.").replace("%1", game_data_folder),
-                    ),
-                    Q_ARG("QVariant", ""),
-                    Q_ARG("QVariant", ""),
-                    Q_ARG("QVariant", ""),
-                )
+                self.show_alert_dialog(localized("Invalid Directory"), localized("Please select the %1 folder.\n\nThis folder should contain 'StreamingAssets' and other game data folders.", game_data_folder))
                 return
 
             self.settings_page.setGameDirectory(str(selected_path))
@@ -593,8 +521,8 @@ class SettingsConnector:
         current = self.settings_page.property("modsDirectory")
         start_dir = current if current and Path(current).exists() else str(Path.home())
 
-        dirname = NativeDialogs.get_directory(
-            QCoreApplication.translate("Application", "Select Mods Directory"), start_dir
+        dirname = FileDialogs.get_directory(
+            localized("Select Mods Directory"), start_dir
         )
 
         if dirname:
@@ -629,12 +557,7 @@ class SettingsConnector:
             self.settings_page.setProperty("isAutoDetecting", False)
             self.settings_page.setGameDirectory(game_data_dir)
 
-        QMetaObject.invokeMethod(
-            self.root,
-            "showSuccessToast",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", QCoreApplication.translate("Application", "Found game directory:\n%1").replace("%1", game_data_dir)),
-        )
+        self.show_success_toast(localized("Found game directory:\n%1", game_data_dir))
 
     def on_auto_detect_not_found_settings(self):
         if self.settings_page:
@@ -644,42 +567,22 @@ class SettingsConnector:
         )
         game_data_folder = get_game(game_id).data_dir_name
 
-        QMetaObject.invokeMethod(
-            self.root,
-            "showAlertDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", QCoreApplication.translate("Application", "Not Found")),
-            Q_ARG(
-                "QVariant",
-                QCoreApplication.translate("Application", "Could not auto-detect game directory.\n\nPlease select the %1 folder manually using the Browse button.").replace("%1", game_data_folder),
-            ),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
-        )
+        self.show_alert_dialog(localized("Not Found"), localized("Could not auto-detect game directory.\n\nPlease select the %1 folder manually using the Browse button.", game_data_folder))
 
     def on_save_settings(self, game_path):
         logger.info(f"[Settings] Saving settings with game path: {game_path}")
         # Saving swaps the bridge managers and can switch game, which a running write still reads.
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
+            self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
 
         mod_creation_mode = self.settings_page.property("modCreationEnabled")
-        enable_gb_thumbnails = self.settings_page.property("enableGbThumbnails")
-        horizontal_game_swap = self.settings_page.property("enableHorizontalGameSwap")
-        hide_gb_thumbnail_warning = self.settings_page.property("hideGbThumbnailWarning")
+        enable_gb_thumbnails = self.settings_page.property("gameBananaThumbnailsEnabled")
+        horizontal_game_swap = self.settings_page.property("horizontalGameSwapEnabled")
+        hide_gb_thumbnail_warning = self.settings_page.property("gameBananaThumbnailWarningHidden")
         custom_mods_dir = self.settings_page.property("modsDirectory") or ""
 
-        try:
-            if self.settings_file.exists():
-                with open(self.settings_file, "r") as f:
-                    settings = json.load(f)
-            else:
-                settings = {}
-        except Exception:
-            settings = {}
-
+        settings = load_settings()
         settings["mod_creation_mode"] = mod_creation_mode
         settings["enable_gb_thumbnails"] = enable_gb_thumbnails
         settings["horizontal_game_swap"] = horizontal_game_swap
@@ -695,7 +598,7 @@ class SettingsConnector:
 
         gb_page = self.root.findChild(QObject, "gameBananaPage")
         if gb_page:
-            gb_page.setProperty("thumbnailsEnabled", bool(enable_gb_thumbnails))
+            gb_page.setProperty("gameBananaThumbnailsEnabled", bool(enable_gb_thumbnails))
         target_game_id = self._settings_target_game_id or current_game
         saved_game = self._store_game_data_dir_settings(
             settings, game_path, target_game_id, set_active=True
@@ -709,44 +612,21 @@ class SettingsConnector:
             logger.info(f"[Settings] Active game saved: {saved_game}")
         elif game_path:
             expected_folder = get_game(target_game_id).data_dir_name
-            QMetaObject.invokeMethod(
-                self.root,
-                "showAlertDialog",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Invalid Directory")),
-                Q_ARG(
-                    "QVariant",
-                    QCoreApplication.translate(
-                        "Application",
-                        "The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.",
-                    ).replace("%1", get_game(target_game_id).display_name).replace("%2", expected_folder),
-                ),
-                Q_ARG("QVariant", ""),
-                Q_ARG("QVariant", ""),
-                Q_ARG("QVariant", ""),
-            )
+            self.show_alert_dialog(localized("Invalid Directory"), localized("The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.", get_game(target_game_id).display_name, expected_folder))
         elif "selected_game" not in settings:
             settings["selected_game"] = DEFAULT_GAME_ID
         logger.info(f"[Settings] Mod Creation Mode: {mod_creation_mode}")
         logger.info(f"[Settings] Custom mods dir: {custom_mods_dir or '(default)'}")
 
         try:
-            self.settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
+            save_settings(settings)
+            logger.info(f"[Settings] Settings saved to: {get_settings_file()}")
 
-            logger.info(f"[Settings] Settings saved to: {self.settings_file}")
-
-            QMetaObject.invokeMethod(
-                self.root,
-                "showSuccessToast",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Settings have been saved successfully!")),
-            )
+            self.show_success_toast(localized("Settings have been saved successfully!"))
 
             if self.mod_manager_bridge:
                 logger.info("[Settings] Reloading mod manager with new paths...")
-                self.mod_manager_bridge.load_settings()
+                self.mod_manager_bridge.reload_settings()
                 self.mod_manager_bridge.refreshMods()
 
             active_game = normalize_game_id(
@@ -767,20 +647,11 @@ class SettingsConnector:
 
         except Exception as e:
             logger.error(f"[Settings] ERROR: Failed to save settings: {e}")
-            QMetaObject.invokeMethod(
-                self.root,
-                "showAlertDialog",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Error")),
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Failed to save settings:\n\n%1").replace("%1", str(e))),
-                Q_ARG("QVariant", ""),
-                Q_ARG("QVariant", ""),
-                Q_ARG("QVariant", ""),
-            )
+            self.show_alert_dialog(localized("Error"), localized("Failed to save settings:\n\n%1", e))
 
     def check_first_launch(self):
         try:
-            if not self.settings_file.exists():
+            if not get_settings_file().exists():
                 logger.info(f"[{APP_NAME}] First launch detected - showing welcome dialog")
                 QMetaObject.invokeMethod(
                     self.root,
@@ -799,7 +670,7 @@ class SettingsConnector:
         game_id = normalize_game_id(game_id)
         logger.info(f"[{APP_NAME}] User selected game: {game_id}")
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
+            self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
         self._set_root_active_game_props(game_id)
         if self.welcome_dialog:
@@ -811,15 +682,11 @@ class SettingsConnector:
     def on_welcome_mode_selected(self, mode):
         logger.info(f"[{APP_NAME}] User selected mode: {mode}")
         if self._blocking_write() is not None:
-            self.on_alert_dialog_requested(*alert_dialogs.write_in_progress())
+            self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
 
         try:
-            settings = {}
-            if self.settings_file.exists():
-                with open(self.settings_file, "r") as f:
-                    settings = json.load(f)
-
+            settings = load_settings()
             settings["mod_creation_mode"] = (mode == "maker")
             settings["first_launch_complete"] = True
 
@@ -827,14 +694,14 @@ class SettingsConnector:
             selected_games = []
             game_dirs_map = {}
             if self.welcome_dialog:
-                sg = self.welcome_dialog.property("selectedGames")
-                if hasattr(sg, "toVariant"):
-                    sg = sg.toVariant()
-                selected_games = list(sg) if sg else []
-                gd = self.welcome_dialog.property("gameDirectories")
-                if hasattr(gd, "toVariant"):
-                    gd = gd.toVariant()
-                game_dirs_map = dict(gd) if gd else {}
+                selected_games_value = self.welcome_dialog.property("selectedGames")
+                if hasattr(selected_games_value, "toVariant"):
+                    selected_games_value = selected_games_value.toVariant()
+                selected_games = list(selected_games_value) if selected_games_value else []
+                game_directories_value = self.welcome_dialog.property("gameDirectories")
+                if hasattr(game_directories_value, "toVariant"):
+                    game_directories_value = game_directories_value.toVariant()
+                game_dirs_map = dict(game_directories_value) if game_directories_value else {}
 
             # Primary = the game currently shown in the dialog (the last one configured), not the first clicked.
             # Using selectedGames[0] made the app swap game right as the tutorial started.
@@ -846,13 +713,13 @@ class SettingsConnector:
             if primary_game:
                 settings["selected_game"] = primary_game
 
-            for gid in selected_games:
-                gid = normalize_game_id(gid)
-                gdir = game_dirs_map.get(gid, "")
+            for game_id in selected_games:
+                game_id = normalize_game_id(game_id)
+                gdir = game_dirs_map.get(game_id, "")
                 if gdir:
-                    is_primary = (gid == primary_game)
+                    is_primary = (game_id == primary_game)
                     self._store_game_data_dir_settings(
-                        settings, gdir, gid, set_active=is_primary
+                        settings, gdir, game_id, set_active=is_primary
                     )
 
             active_game_id = primary_game or normalize_game_id(
@@ -861,9 +728,7 @@ class SettingsConnector:
             game_dir = self._get_saved_game_data_dir(settings, active_game_id)
             self._set_root_active_game_props(active_game_id)
 
-            self.settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=4)
+            save_settings(settings)
 
             mod_creation = (mode == "maker")
             self.root.setProperty("modCreationEnabled", mod_creation)
@@ -883,24 +748,14 @@ class SettingsConnector:
             self.mod_manager_bridge.setModCreationMode(mod_creation)
 
             if game_dir:
-                self.mod_manager_bridge.load_settings()
+                self.mod_manager_bridge.reload_settings()
                 self.mod_manager_bridge.refreshMods()
 
-            QMetaObject.invokeMethod(
-                self.root,
-                "showSuccessToast",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Welcome setup complete! Settings have been saved.")),
-            )
+            self.show_success_toast(localized("Welcome setup complete! Settings have been saved."))
 
         except Exception as e:
             logger.error(f"[{APP_NAME}] Error saving welcome mode: {e}")
-            QMetaObject.invokeMethod(
-                self.root,
-                "showErrorToast",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Error saving settings: %1").replace("%1", str(e))),
-            )
+            self.show_error_toast("", localized("Error saving settings: %1", e))
 
     def on_start_tutorial(self):
         logger.info(f"[{APP_NAME}] Starting tutorial...")
@@ -927,8 +782,8 @@ class SettingsConnector:
             self.welcome_dialog.setProperty("visible", False)
             QApplication.processEvents()
 
-        dirname = NativeDialogs.get_directory(
-            QCoreApplication.translate("Application", "Select %1 Folder").replace("%1", game_data_folder), start_dir
+        dirname = FileDialogs.get_directory(
+            localized("Select %1 Folder", game_data_folder), start_dir
         )
 
         if was_visible:
@@ -937,19 +792,7 @@ class SettingsConnector:
         if dirname:
             selected_path = normalize_game_data_dir(dirname)
             if not is_valid_game_data_dir(selected_path):
-                QMetaObject.invokeMethod(
-                    self.root,
-                    "showAlertDialog",
-                    Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Invalid Directory")),
-                    Q_ARG(
-                        "QVariant",
-                        QCoreApplication.translate("Application", "Please select the %1 folder.\n\nThis folder should contain 'StreamingAssets' and other game data folders.").replace("%1", game_data_folder),
-                    ),
-                    Q_ARG("QVariant", ""),
-                    Q_ARG("QVariant", ""),
-                    Q_ARG("QVariant", ""),
-                )
+                self.show_alert_dialog(localized("Invalid Directory"), localized("Please select the %1 folder.\n\nThis folder should contain 'StreamingAssets' and other game data folders.", game_data_folder))
                 return
 
             QMetaObject.invokeMethod(
@@ -996,12 +839,7 @@ class SettingsConnector:
                 Q_ARG("QVariant", game_data_dir),
             )
 
-        QMetaObject.invokeMethod(
-            self.root,
-            "showSuccessToast",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", QCoreApplication.translate("Application", "Found game directory!")),
-        )
+        self.show_success_toast(localized("Found game directory!"))
 
     def on_auto_detect_not_found_welcome(self):
         if self.welcome_dialog:
@@ -1015,19 +853,7 @@ class SettingsConnector:
             )
         game_data_folder = get_game(game_id).data_dir_name
 
-        QMetaObject.invokeMethod(
-            self.root,
-            "showAlertDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", QCoreApplication.translate("Application", "Not Found")),
-            Q_ARG(
-                "QVariant",
-                QCoreApplication.translate("Application", "Could not auto-detect game directory.\n\nPlease select the %1 folder manually using the Browse button.").replace("%1", game_data_folder),
-            ),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
-        )
+        self.show_alert_dialog(localized("Not Found"), localized("Could not auto-detect game directory.\n\nPlease select the %1 folder manually using the Browse button.", game_data_folder))
 
     def on_welcome_audio_tools_status_changed(self, installed):
         logger.info(f"[{APP_NAME}] on_welcome_audio_tools_status_changed called: installed={installed}")

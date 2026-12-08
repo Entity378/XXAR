@@ -1,9 +1,4 @@
-from src.games.game_registry import (
-    DEFAULT_GAME_ID,
-    get_game,
-    get_game_language_folders,
-    get_game_subfolder_sort_priority,
-)
+from src.games.game_registry import DEFAULT_GAME_ID, get_game
 
 APP_NAME = "XXAR"
 APP_VERSION = "1.1.6"
@@ -22,25 +17,8 @@ GAME_ID = _active_game.id
 GAME_NAME = _active_game.display_name
 GAME_SHORT = _active_game.short_label
 GAME_DATA_FOLDER = _active_game.data_dir_name
-GAME_DATA_FOLDER_SEARCH = GAME_DATA_FOLDER
 GAMEBANANA_GAME_ID = _active_game.gamebanana_game_id
 
-GAME_INSTALL_SUBDIRS = [
-    f"Program Files/HoYoPlay/games/{_active_game.install_dir_name}",
-    f"Program Files (x86)/HoYoPlay/games/{_active_game.install_dir_name}",
-]
-GAME_INSTALL_HOME_SUBDIR = f"Games/{_active_game.install_dir_name}"
-
-AUDIO_SUBPATH = _active_game.game_audio_subpath
-SOUNDBANK_PCK_GLOB = _active_game.soundbank_pck_glob
-STREAMED_PCK_GLOB = _active_game.streamed_pck_glob
-STREAMED_PCK_PREFIX = _active_game.streamed_pck_prefix
-SOUNDBANK_PCK_PREFIX = _active_game.soundbank_pck_prefix
-SOUNDBANK_PCK_FILTER_PREFIX = _active_game.soundbank_pck_filter_prefix
-LANGUAGE_FOLDERS = get_game_language_folders(_active_game.id)
-AUDIO_ROOT_FRIENDLY_NAME = _active_game.audio_root_friendly_name
-SUBFOLDER_SORT_PRIORITY = get_game_subfolder_sort_priority(_active_game.id)
-LOOP_POINT_PATCHING_SUPPORTED = _active_game.loop_point_patching_supported
 LOOP_POINT_MODES = _active_game.loop_point_modes
 
 # game-specific branding (updates with active game)
@@ -61,23 +39,7 @@ def switch_active_game(game_id: str):
     _self.GAME_NAME = game.display_name
     _self.GAME_SHORT = game.short_label
     _self.GAME_DATA_FOLDER = game.data_dir_name
-    _self.GAME_DATA_FOLDER_SEARCH = game.data_dir_name
     _self.GAMEBANANA_GAME_ID = game.gamebanana_game_id
-    _self.GAME_INSTALL_SUBDIRS = [
-        f"Program Files/HoYoPlay/games/{game.install_dir_name}",
-        f"Program Files (x86)/HoYoPlay/games/{game.install_dir_name}",
-    ]
-    _self.GAME_INSTALL_HOME_SUBDIR = f"Games/{game.install_dir_name}"
-    _self.AUDIO_SUBPATH = game.game_audio_subpath
-    _self.SOUNDBANK_PCK_GLOB = game.soundbank_pck_glob
-    _self.STREAMED_PCK_GLOB = game.streamed_pck_glob
-    _self.STREAMED_PCK_PREFIX = game.streamed_pck_prefix
-    _self.SOUNDBANK_PCK_PREFIX = game.soundbank_pck_prefix
-    _self.SOUNDBANK_PCK_FILTER_PREFIX = game.soundbank_pck_filter_prefix
-    _self.LANGUAGE_FOLDERS = get_game_language_folders(game.id)
-    _self.AUDIO_ROOT_FRIENDLY_NAME = game.audio_root_friendly_name
-    _self.SUBFOLDER_SORT_PRIORITY = get_game_subfolder_sort_priority(game.id)
-    _self.LOOP_POINT_PATCHING_SUPPORTED = game.loop_point_patching_supported
     _self.LOOP_POINT_MODES = game.loop_point_modes
 
     _self.APP_FULL_NAME = game.app_full_name

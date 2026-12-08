@@ -2,9 +2,9 @@
 
 import copy
 
-from src.wwise.music_bank import CURVE_LINEAR
+from src.wwise.hirc_objects import HIRC_TYPE_MUSIC_SWITCH
+from src.wwise.hirc_music_bank import CURVE_LINEAR
 
-SWITCH_TYPE = 0x0C
 SWITCH_FIELDS = ("rules", "paths", "arguments", "mode", "continue_playback")
 # An edit of the paths writes these two fields, so a bank takes it where its copy of the switch has the same two.
 SWITCH_PATH_FIELDS = ("arguments", "decision_tree")
@@ -108,7 +108,10 @@ def move_argument(arguments: list, paths: list, row: int, position: int) -> bool
 def tree_nodes(paths: list, depth: int, root: dict) -> list:
     root = {"key": root.get("key", ANY_KEY), "weight": root.get("weight", INNER_NODE_WEIGHT), "probability": root.get("probability", INNER_NODE_PROBABILITY)}
     if depth == 0:
-        leaf = paths[0] if paths else {"target": 0, "weight": INNER_NODE_WEIGHT, "probability": INNER_NODE_PROBABILITY}
+        if paths:
+            leaf = paths[0]
+        else:
+            leaf = {"target": 0, "weight": INNER_NODE_WEIGHT, "probability": INNER_NODE_PROBABILITY}
         return [dict(root, audio_node_id=leaf["target"], weight=leaf["weight"], probability=leaf["probability"])]
     tree = {}
     for path in paths:
@@ -142,14 +145,16 @@ def switch_extras(fields: dict) -> dict:
     depth = len(fields["arguments"])
     paths, regular = tree_paths(fields["decision_tree"], depth)
     rules = transition_node["rules"]
+    tree_root = {}
+    if fields["decision_tree"]:
+        tree_root = {key: value for key, value in fields["decision_tree"][0].items() if key in ("key", "weight", "probability")}
     return {
         "children": list(transition_node["music_node"]["children"]),
         "rules": [editor_rule(index, rule) for index, rule in enumerate(rules)],
         "true_flag": rules_true_flag(rules),
         "arguments": [{"group_id": argument["group_id"], "group_type": argument["group_type"]} for argument in fields["arguments"]],
         "mode": fields["mode"], "continue_playback": fields["is_continue_playback"],
-        "paths": paths, "regular": regular, "tree_root": {key: value for key, value in fields["decision_tree"][0].items()
-                                                         if key in ("key", "weight", "probability")} if fields["decision_tree"] else {},
+        "paths": paths, "regular": regular, "tree_root": tree_root,
     }
 
 
@@ -165,7 +170,9 @@ def switch_patch(switch_id: int, original: dict, edited: dict, bank_true_flag: i
     if edited["arguments"] != original["arguments"] or edited["paths"] != original["paths"]:
         fields["arguments"] = copy.deepcopy(edited["arguments"])
         fields["decision_tree"] = tree_nodes(edited["paths"], len(edited["arguments"]), edited.get("tree_root") or {})
-    return {"type": SWITCH_TYPE, "id": switch_id, "set": [], "remove": [], "fields": fields} if fields else None
+    if not fields:
+        return None
+    return {"type": HIRC_TYPE_MUSIC_SWITCH, "id": switch_id, "set": [], "remove": [], "fields": fields}
 
 
 def switch_draft_patch(switch_id: int, original: dict, edited: dict):

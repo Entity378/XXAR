@@ -4,10 +4,10 @@ import re
 from fnmatch import fnmatch
 from pathlib import Path
 
-from src.audio.sound_database import SoundDatabase
+from src.audio.sound_tags import SoundTags
 from src.games.game_registry import get_game
-from src.gui.bridges.hirc_editor_model import BankDraft
-from src.gui.bridges.hirc_switch_model import SWITCH_TYPE, switch_extras
+from src.gui.bridges.hirc_editor_model import BankDraft, bank_key
+from src.gui.bridges.hirc_switch_model import switch_extras
 from src.mods.original_id_index import get_original_id_index
 from src.mods.patch_target_resolver import find_patch_pck_sources
 from src.settings.config_manager import get_cache_dir, get_game_audio_dirs, get_game_sound_database_file
@@ -15,19 +15,16 @@ from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.bnk_indexer import BNKIndexer
 from src.wwise.hirc_bank_edits import INIT_BANK_ID, stmg_state_group_ids
-from src.wwise.hirc_fields import HircLayoutError
-from src.wwise.hirc_objects import bank_version, read_hirc_object
-from src.wwise.music_bank import MUSIC_OBJECT_TYPES, has_music_objects, iter_hirc_objects, parse_music_bank
+from src.wwise.hirc_codec import HircLayoutError
+from src.wwise.hirc_objects import HIRC_TYPE_ACTION, HIRC_TYPE_EVENT, HIRC_TYPE_MUSIC_SWITCH, HIRC_TYPE_STATE, bank_version, read_hirc_object
+from src.wwise.hirc_music_bank import MUSIC_OBJECT_TYPES, has_music_objects, iter_hirc_objects, parse_music_bank
 from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
 
 LIBRARY_CACHE_VERSION = 11
-STATE_TYPE = 0x01
-ACTION_TYPE = 0x03
-EVENT_TYPE = 0x04
 # The objects a music object points to, which Wwise compiles into the same banks: its states' values, its attenuation and its effects.
-COPIED_TYPES = set(MUSIC_OBJECT_TYPES) | {STATE_TYPE, 0x0E, 0x10, 0x11}
+COPIED_TYPES = set(MUSIC_OBJECT_TYPES) | {HIRC_TYPE_STATE, 0x0E, 0x10, 0x11}
 
 
 def list_game_pcks(game_id: str, streaming_root: Path) -> list:
@@ -36,16 +33,16 @@ def list_game_pcks(game_id: str, streaming_root: Path) -> list:
         return []
     game = get_game(game_id)
     pcks = [pck_path for pck_path in streaming_root.rglob("*.pck") if not game.is_protected_pck(pck_path.name)]
-    return sorted(pcks, key=lambda pck_path: [int(chunk) if chunk.isdigit() else chunk.lower()
+    return sorted(pcks, key=lambda pck_path: [int(chunk) if chunk.isdecimal() else chunk.lower()
                                               for chunk in re.split(r"(\d+)", pck_path.relative_to(streaming_root).as_posix())])
 
 
 def load_sound_names(game_id: str) -> dict:
     names = {}
     try:
-        database = SoundDatabase(db_path=get_game_sound_database_file(game_id))
-        database.ensure_loaded()
-        for info in database.database.values():
+        sound_tags = SoundTags(path=get_game_sound_database_file(game_id))
+        sound_tags.ensure_loaded()
+        for info in sound_tags.database.values():
             name = info.get("name")
             if not name:
                 continue
@@ -59,10 +56,12 @@ def load_sound_names(game_id: str) -> dict:
     return names
 
 
-def embedded_media(content: bytes) -> list:
-    index = BNKIndexer(content)
+def embedded_media(bnk_bytes: bytes) -> list:
+    index = BNKIndexer(bnk_bytes)
     entries = index.parse_didx()
-    return [(entry["wem_id"], index.data_offset + entry["offset"], entry["size"]) for entry in entries] if index.data_offset else []
+    if not index.data_offset:
+        return []
+    return [(entry["wem_id"], index.data_offset + entry["offset"], entry["size"]) for entry in entries]
 
 
 def read_bank_bytes(pck_path: str, offset: int, size: int) -> bytes:
@@ -71,29 +70,35 @@ def read_bank_bytes(pck_path: str, offset: int, size: int) -> bytes:
         return pck_file.read(size)
 
 
-def attach_source_info(draft: BankDraft, names: dict, media_index: dict):
-    for model in (draft.orig, draft.cur):
+def attach_source_info(bank: BankDraft, names: dict, media_index: dict):
+    for model in (bank.orig, bank.cur):
         for source_id, source in model["sources"].items():
             source["name"] = names.get(source_id, "")
             location = media_index.get(source_id)
             source["pck"] = location["pck"] if location else ""
 
 
-def bank_summary(draft: BankDraft, layouts: dict, pck_path: str, offset: int, size: int) -> dict:
+def bank_summary(bank: BankDraft, layouts: dict, pck_path: str, offset: int, size: int) -> dict:
     # The layouts keep the children of playlists only, and the model names the segments each switch holds.
     held = {child_id for layout in layouts.values() if "children" in layout for child_id in layout["children"]}
-    held |= {segment_id for switch in draft.cur["switches"].values() for segment_id in switch["segments"]}
+    held |= {segment_id for switch in bank.cur["switches"].values() for segment_id in switch["segments"]}
     switches = []
-    for switch in draft.cur["switches"].values():
+    for switch in bank.cur["switches"].values():
         switches.append({"id": switch["id"], "total": switch["total"], "kids": switch["kids"], "path": switch["path"], "segments": switch["segments"],
                          "search": f"{switch['id']}"})
-    segment_ids = [segment_id for switch in switches for segment_id in switch["segments"]]
-    segment_ids += [segment_id for segment_id in draft.cur["segments"] if segment_id not in held]
+    # A segment several switches hold is listed once.
+    segment_ids, seen = [], set()
+    for switch in switches:
+        for segment_id in switch["segments"]:
+            if segment_id not in seen:
+                seen.add(segment_id)
+                segment_ids.append(segment_id)
+    segment_ids += [segment_id for segment_id in bank.cur["segments"] if segment_id not in held]
     return {
-        "key": draft.key, "pck": draft.pck, "pck_path": pck_path, "bnk": draft.bnk, "offset": offset, "size": size,
-        "playlists": draft.playlist_entries(), "switches": switches, "copies": [],
-        "segments": [{"id": segment_id, "name": draft.seg_label(segment_id), "top": segment_id not in held,
-                      "search": draft.segment_search_text(segment_id)} for segment_id in dict.fromkeys(segment_ids)],
+        "key": bank.key, "pck": bank.pck, "pck_path": pck_path, "bnk": bank.bnk, "offset": offset, "size": size,
+        "playlists": bank.playlist_entries(), "switches": switches, "copies": [],
+        "segments": [{"id": segment_id, "name": bank.seg_label(segment_id), "top": segment_id not in held,
+                      "search": bank.segment_search_text(segment_id)} for segment_id in segment_ids],
     }
 
 
@@ -111,25 +116,25 @@ def list_music_pcks(game_id: str, streaming_root: Path, pcks: list) -> list:
     return found
 
 
-def collect_music_objects(content: bytes, key: str, object_banks: dict, event_actions: list) -> str:
+def collect_music_objects(bnk_bytes: bytes, key: str, object_banks: dict, event_actions: list) -> str:
     # Wwise compiles an object into every bank that needs it, so the library keeps where each copy is, and an edit reaches all of them.
     # An action starts with its id, its type and its target, so the events that start the music are found without reading the rest.
     digest = hashlib.sha1()
     actions, event_spans = {}, []
-    for obj_type, obj_id, data_start, data_end in iter_hirc_objects(content):
-        if obj_type in COPIED_TYPES:
-            object_banks.setdefault(obj_id, []).append(key)
-        if obj_type in MUSIC_OBJECT_TYPES:
-            digest.update(content[data_start - 5:data_end])
-        elif obj_type == EVENT_TYPE:
+    for object_type, object_id, data_start, data_end in iter_hirc_objects(bnk_bytes):
+        if object_type in COPIED_TYPES:
+            object_banks.setdefault(object_id, []).append(key)
+        if object_type in MUSIC_OBJECT_TYPES:
+            digest.update(bnk_bytes[data_start - 5:data_end])
+        elif object_type == HIRC_TYPE_EVENT:
             event_spans.append((data_start, data_end))
-        elif obj_type == ACTION_TYPE and data_start + 10 <= data_end:
-            actions[obj_id] = (int.from_bytes(content[data_start + 4:data_start + 6], "little"), int.from_bytes(content[data_start + 6:data_start + 10], "little"))
+        elif object_type == HIRC_TYPE_ACTION and data_start + 10 <= data_end:
+            actions[object_id] = (int.from_bytes(bnk_bytes[data_start + 4:data_start + 6], "little"), int.from_bytes(bnk_bytes[data_start + 6:data_start + 10], "little"))
     if event_spans:
         try:
-            version = bank_version(content)
+            version = bank_version(bnk_bytes)
             for data_start, data_end in event_spans:
-                event = read_hirc_object(EVENT_TYPE, version, content, data_start, data_end)
+                event = read_hirc_object(HIRC_TYPE_EVENT, version, bnk_bytes, data_start, data_end)
                 event_actions.extend([key, event["id"], *actions[action_id]] for action_id in event["action_ids"] if action_id in actions)
         except HircLayoutError as e:
             logger.warning(f"[HIRC Editor] Events of {key} not read: {e}")
@@ -168,7 +173,7 @@ def load_cached_library(game_id: str, fingerprint: list, names_count: int):
         return None
     cached["media_index"] = {int(wem_id): location for wem_id, location in cached["media_index"].items()}
     cached["original_ids"] = set(cached["original_ids"])
-    cached["object_banks"] = {int(obj_id): keys for obj_id, keys in cached["object_banks"].items()}
+    cached["object_banks"] = {int(object_id): keys for object_id, keys in cached["object_banks"].items()}
     cached["event_banks"] = {int(event_id): keys for event_id, keys in cached["event_banks"].items()}
     return cached
 
@@ -179,7 +184,7 @@ def save_cached_library(game_id: str, library: dict):
         cache_file.parent.mkdir(parents=True, exist_ok=True)
         data = dict(library, original_ids=sorted(library["original_ids"]),
                     media_index={str(wem_id): location for wem_id, location in library["media_index"].items()},
-                    object_banks={str(obj_id): keys for obj_id, keys in library["object_banks"].items()},
+                    object_banks={str(object_id): keys for object_id, keys in library["object_banks"].items()},
                     event_banks={str(event_id): keys for event_id, keys in library["event_banks"].items()})
         with open(cache_file, "w", encoding="utf-8") as cache_handle:
             json.dump(data, cache_handle)
@@ -217,33 +222,33 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
             media_entries.append((int(entry["id"]), pck_name, str(pck_path), entry["offset"], entry["size"]))
         with open(pck_path, "rb") as pck_file:
             for bank_entry in index.get("banks") or []:
-                key = f"{pck_name}:{bank_entry['id']}"
+                key = bank_key(pck_name, bank_entry["id"])
                 if bank_entry["id"] == INIT_BANK_ID and init_bank is None:
                     init_bank = {"pck": pck_name, "pck_path": str(pck_path), "offset": bank_entry["offset"], "size": bank_entry["size"]}
                 pck_file.seek(bank_entry["offset"])
-                content = pck_file.read(bank_entry["size"])
+                bnk_bytes = pck_file.read(bank_entry["size"])
                 if bank_entry["id"] == INIT_BANK_ID:
                     init_keys.append(key)
-                    init_state_groups = init_state_groups or stmg_state_group_ids(content)
-                for obj_type, obj_id, _, _ in iter_hirc_objects(content):
-                    if obj_type == EVENT_TYPE:
-                        event_banks.setdefault(obj_id, []).append(key)
-                if not has_music_objects(content):
+                    init_state_groups = init_state_groups or stmg_state_group_ids(bnk_bytes)
+                for object_type, object_id, _, _ in iter_hirc_objects(bnk_bytes):
+                    if object_type == HIRC_TYPE_EVENT:
+                        event_banks.setdefault(object_id, []).append(key)
+                if not has_music_objects(bnk_bytes):
                     continue
                 bank_entries[key] = {"pck": pck_name, "pck_path": str(pck_path), "bnk": bank_entry["id"], "offset": bank_entry["offset"],
                                      "size": bank_entry["size"]}
-                signature = collect_music_objects(content, key, object_banks, event_actions)
-                model, layouts = parse_music_bank(content)
-                draft = BankDraft(key, pck_name, bank_entry["id"], model)
-                attach_source_info(draft, names, {})
-                music_source_ids.update(draft.orig["sources"])
-                for wem_id, data_offset, size in embedded_media(content):
+                signature = collect_music_objects(bnk_bytes, key, object_banks, event_actions)
+                model, layouts = parse_music_bank(bnk_bytes)
+                bank = BankDraft(key, pck_name, bank_entry["id"], model)
+                attach_source_info(bank, names, {})
+                music_source_ids.update(bank.orig["sources"])
+                for wem_id, data_offset, size in embedded_media(bnk_bytes):
                     media_entries.append((wem_id, pck_name, str(pck_path), bank_entry["offset"] + data_offset, size))
                 # A bank whose music is the same as an earlier one's is that bank's copy: the list shows it once and an edit goes to both.
                 if signature in summary_by_signature:
                     summary_by_signature[signature]["copies"].append(key)
                     continue
-                summary = bank_summary(draft, layouts, str(pck_path), bank_entry["offset"], bank_entry["size"])
+                summary = bank_summary(bank, layouts, str(pck_path), bank_entry["offset"], bank_entry["size"])
                 if summary["playlists"] or summary["switches"] or summary["segments"]:
                     summary_by_signature[signature] = summary
                     summaries.append(summary)
@@ -271,15 +276,15 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
 
 def load_bank_draft(summary: dict, names: dict, media_index: dict) -> BankDraft:
     # The draft keeps the bank's bytes and layouts, so an object can be written as Apply will write it, and each switch in the editor's shape.
-    content = read_bank_bytes(summary["pck_path"], summary["offset"], summary["size"])
-    model, layouts = parse_music_bank(content)
-    version = bank_version(content)
-    for obj_type, obj_id, data_start, data_end in iter_hirc_objects(content):
-        if obj_type == SWITCH_TYPE and obj_id in model["switches"]:
-            model["switches"][obj_id].update(switch_extras(read_hirc_object(obj_type, version, content, data_start, data_end)))
-    draft = BankDraft(summary["key"], summary["pck"], summary["bnk"], model)
-    draft.layouts = layouts
-    draft.version = version
-    draft.copies = list(summary.get("copies") or [])
-    attach_source_info(draft, names, media_index)
-    return draft
+    bnk_bytes = read_bank_bytes(summary["pck_path"], summary["offset"], summary["size"])
+    model, layouts = parse_music_bank(bnk_bytes)
+    version = bank_version(bnk_bytes)
+    for object_type, object_id, data_start, data_end in iter_hirc_objects(bnk_bytes):
+        if object_type == HIRC_TYPE_MUSIC_SWITCH and object_id in model["switches"]:
+            model["switches"][object_id].update(switch_extras(read_hirc_object(object_type, version, bnk_bytes, data_start, data_end)))
+    bank = BankDraft(summary["key"], summary["pck"], summary["bnk"], model)
+    bank.layouts = layouts
+    bank.version = version
+    bank.copies = list(summary.get("copies") or [])
+    attach_source_info(bank, names, media_index)
+    return bank

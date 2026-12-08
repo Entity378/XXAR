@@ -39,7 +39,7 @@ ApplicationWindow {
         if (gameWriteState.busy) {
             close.accepted = false
             closeWhenWriteEnds = true
-            showSuccessToast(qsTranslate("Application", "%1 will close as soon as it finishes writing the game files").replace("%1", appName))
+            showSuccessToast(qsTranslate("Application", "%1 will close as soon as it finishes writing the game files").arg(appName))
         }
     }
 
@@ -79,26 +79,26 @@ ApplicationWindow {
     signal selectGameRequested(string gameID)
 
     function showConfirmDialog(title, message, actionId, customSticker) {
-        customDialog.title = title
-        customDialog.message = message
-        customDialog.actionId = actionId
-        customDialog.isConfirmation = true
-        customDialog.confirmText = qsTranslate("Application", "Confirm")
-        customDialog.cancelText = qsTranslate("Application", "Cancel")
-        customDialog.customStickerPath = customSticker || ""
-        customDialog.visible = true
+        messageDialog.title = title
+        messageDialog.message = message
+        messageDialog.actionId = actionId
+        messageDialog.isConfirmation = true
+        messageDialog.confirmText = qsTranslate("Application", "Confirm")
+        messageDialog.cancelText = qsTranslate("Application", "Cancel")
+        messageDialog.customStickerPath = customSticker || ""
+        messageDialog.visible = true
     }
 
     function showAlertDialog(title, message, customSticker, linkUrl, linkText) {
-        customDialog.title = title
-        customDialog.message = message
-        customDialog.actionId = ""
-        customDialog.isConfirmation = false
-        customDialog.confirmText = qsTranslate("Application", "OK")
-        customDialog.customStickerPath = customSticker || ""
-        customDialog.linkUrl = linkUrl || ""
-        customDialog.linkText = linkText || ""
-        customDialog.visible = true
+        messageDialog.title = title
+        messageDialog.message = message
+        messageDialog.actionId = ""
+        messageDialog.isConfirmation = false
+        messageDialog.confirmText = qsTranslate("Application", "OK")
+        messageDialog.customStickerPath = customSticker || ""
+        messageDialog.linkUrl = linkUrl || ""
+        messageDialog.linkText = linkText || ""
+        messageDialog.visible = true
     }
 
     function showSuccessDialog(title, message, customSticker) {
@@ -113,7 +113,7 @@ ApplicationWindow {
     }
 
     function showConflictResolutionDialog(conflicts) {
-        conflictResolutionDialog.show(conflicts)
+        conflictDialog.show(conflicts)
     }
 
     function showModConflictDialog(modConflicts, fileConflicts) {
@@ -121,21 +121,21 @@ ApplicationWindow {
     }
 
     property bool tutorialActive: false
-    property int pendingTagDbCount: 0
+    property int pendingTagDatabaseCount: 0
 
-    onPendingTagDbCountChanged: pendingTagDbTimer.restart()
-    onTutorialActiveChanged: if (!tutorialActive) pendingTagDbTimer.restart()
+    onPendingTagDatabaseCountChanged: pendingTagDatabaseTimer.restart()
+    onTutorialActiveChanged: if (!tutorialActive) pendingTagDatabaseTimer.restart()
 
     Timer {
-        id: pendingTagDbTimer
+        id: pendingTagDatabaseTimer
         interval: 2000
-        onTriggered: _tryShowPendingTagDb()
+        onTriggered: _tryShowPendingTagDatabase()
     }
 
-    function _tryShowPendingTagDb() {
-        if (pendingTagDbCount > 0 && !tutorialActive && !welcomeDialog.visible && !tutorialOverlay.visible) {
-            audioBrowserPage.onNewTagDbAvailable(pendingTagDbCount)
-            pendingTagDbCount = 0
+    function _tryShowPendingTagDatabase() {
+        if (pendingTagDatabaseCount > 0 && !tutorialActive && !welcomeDialog.visible && !tutorialOverlay.visible) {
+            audioBrowserPage.showNewTagDatabase(pendingTagDatabaseCount)
+            pendingTagDatabaseCount = 0
         }
     }
 
@@ -240,14 +240,14 @@ ApplicationWindow {
                                 }
                             }
                             ToolTip.visible: swapTileMouse.containsMouse && !chipActive
-                            ToolTip.text: qsTranslate("Application", "Swap to %1").replace("%1", modelData.displayName)
+                            ToolTip.text: qsTranslate("Application", "Swap to %1").arg(modelData.displayName)
                         }
                     }
                 }
 
                 Column {
                     anchors.left: logoRow.right
-                    anchors.right: navBar_Frm.left
+                    anchors.right: navBarFrame.left
                     anchors.leftMargin: 20
                     anchors.rightMargin: 20
                     anchors.verticalCenter: parent.verticalCenter
@@ -274,7 +274,7 @@ ApplicationWindow {
                     Text {
                         id: pageSubtitle
                         text: currentTab === 0 ? qsTranslate("Application", "Browse and download mods from GameBanana") :
-                              currentTab === 1 ? qsTranslate("Application", "Install and manage %1 mods").replace("%1", activeModFileExt) :
+                              currentTab === 1 ? qsTranslate("Application", "Install and manage %1 mods").arg(activeModFileExt) :
                               currentTab === 2 ? qsTranslate("Application", "Browse and manage audio files") :
                               currentTab === 3 ? qsTranslate("Application", "Convert audio files") :
                               currentTab === 5 ? qsTranslate("Application", "Inspect and edit Wwise music HIRC sections directly") :
@@ -291,18 +291,17 @@ ApplicationWindow {
                 }
 
                 Item {
-                    id: discordBtn
+                    id: discordButton
                     width: 60
                     height: 60
-                    anchors.right: navBar_Frm.left
+                    anchors.right: navBarFrame.left
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: appName === "SRAR" ? 6 : 0
 
                     property bool hovered: false
 
                     Image {
-                        id: knockKnockImg
+                        id: knockKnockImage
                         anchors.centerIn: parent
                         width: 52
                         height: 52
@@ -310,29 +309,29 @@ ApplicationWindow {
                         fillMode: Image.PreserveAspectFit
                         mipmap: true
                         transformOrigin: Item.Bottom
-                        opacity: discordBtn.hovered ? 1.0 : 0.75
-                        scale: discordMouse.pressed ? 0.92 : (discordBtn.hovered ? 1.08 : 1.0)
+                        opacity: discordButton.hovered ? 1.0 : 0.75
+                        scale: discordMouse.pressed ? 0.92 : (discordButton.hovered ? 1.08 : 1.0)
                         Behavior on opacity { NumberAnimation { duration: 150 } }
                         Behavior on scale { NumberAnimation { duration: 150; easing.type: Easing.OutBack } }
 
                         SequentialAnimation {
                             id: knockShakeAnim
                             loops: Animation.Infinite
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to:  6; duration: 35; easing.type: Easing.InOutQuad }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to:  0; duration: 25; easing.type: Easing.InQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to:  6; duration: 35; easing.type: Easing.InOutQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to:  0; duration: 25; easing.type: Easing.InQuad }
                             PauseAnimation { duration: 167 }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to:  6; duration: 35; easing.type: Easing.InOutQuad }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to:  0; duration: 25; easing.type: Easing.InQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to:  6; duration: 35; easing.type: Easing.InOutQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to:  0; duration: 25; easing.type: Easing.InQuad }
                             PauseAnimation { duration: 578 }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to:  6; duration: 35; easing.type: Easing.InOutQuad }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to:  0; duration: 25; easing.type: Easing.InQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to:  6; duration: 35; easing.type: Easing.InOutQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to:  0; duration: 25; easing.type: Easing.InQuad }
                             PauseAnimation { duration: 152 }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to:  6; duration: 35; easing.type: Easing.InOutQuad }
-                            NumberAnimation { target: knockKnockImg; property: "rotation"; to:  0; duration: 25; easing.type: Easing.InQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to: -6; duration: 30; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to:  6; duration: 35; easing.type: Easing.InOutQuad }
+                            NumberAnimation { target: knockKnockImage; property: "rotation"; to:  0; duration: 25; easing.type: Easing.InQuad }
                             PauseAnimation { duration: 1087 }
                         }
                     }
@@ -342,17 +341,18 @@ ApplicationWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onEntered: { discordBtn.hovered = true; if (appName !== "SRAR") knockShakeAnim.start() }
+                        onEntered: { discordButton.hovered = true; knockShakeAnim.start() }
                         onExited: {
-                            discordBtn.hovered = false
-                            if (appName !== "SRAR") { knockShakeAnim.stop(); knockKnockImg.rotation = 0 }
+                            discordButton.hovered = false
+                            knockShakeAnim.stop()
+                            knockKnockImage.rotation = 0
                         }
                         onClicked: discordDialog.visible = true
                     }
                 }
 
                 Rectangle {
-                    id: navBar_Frm
+                    id: navBarFrame
                     anchors.right: parent.right
                     anchors.rightMargin: 15
                     anchors.verticalCenter: parent.verticalCenter
@@ -366,11 +366,11 @@ ApplicationWindow {
                     Timer {
                         interval: 0
                         running: true
-                        onTriggered: navBar_Frm.ready = true
+                        onTriggered: navBarFrame.ready = true
                     }
 
                     Behavior on width {
-                        enabled: navBar_Frm.ready
+                        enabled: navBarFrame.ready
                         NumberAnimation {
                             duration: 200
                             easing.type: Easing.OutQuad
@@ -379,7 +379,7 @@ ApplicationWindow {
 
                     Rectangle {
                         id: navPill
-                        y: (navBar_Frm.height - 50) / 2
+                        y: (navBarFrame.height - 50) / 2
                         height: 50
                         width: 60
                         radius: 12
@@ -392,14 +392,14 @@ ApplicationWindow {
                             if (modCreationEnabled) order.push(3)       // conversion
                             order.push(4)                               // settings
                             var slot = Math.max(0, order.indexOf(currentTab))
-                            return navbar.x + slot * 75
+                            return navBarButtons.x + slot * 75
                         }
                         Behavior on x { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
                         z: 0
                     }
 
                     Row {
-                        id: navbar
+                        id: navBarButtons
                         anchors.centerIn: parent
                         spacing: 15
                         z: 1
@@ -456,38 +456,33 @@ ApplicationWindow {
                         }
 
                         Item {
-                            id: home
+                            id: modManagerNavButton
                             height: 60
                             width: 60
 
                             property bool hovered: false
 
                             Rectangle {
-                                id: rectangle_8
                                 anchors.fill: parent
                                 color: "transparent"
                                 radius: 15
                             }
 
                             Item {
-                                id: home_1
                                 anchors.centerIn: parent
                                 height: 35
                                 width: 35
 
                                 Item {
-                                    id: stadia_controller
                                     anchors.fill: parent
 
                                     Shape {
-                                        id: stadia_controller_1
                                         anchors.centerIn: parent
                                         height: 24
                                         width: 33
 
                                         ShapePath {
-                                            id: stadia_controller_1_ShapePath0
-                                            fillColor: currentTab === 1 ? Theme.accent : (home.hovered ? Theme.accent : Theme.text)
+                                            fillColor: currentTab === 1 ? Theme.accent : (modManagerNavButton.hovered ? Theme.accent : Theme.text)
                                             fillRule: ShapePath.WindingFill
                                             joinStyle: ShapePath.MiterJoin
                                             strokeColor: "transparent"
@@ -495,7 +490,6 @@ ApplicationWindow {
                                             strokeWidth: 0.03
 
                                             PathSvg {
-                                                id: stadia_controller_1_ShapePath0_PathSvg0
                                                 path: "M 5.468463665316678 24 C 3.979931519078866 24 2.7090024100179892 23.46771708811362 1.6556766990428873 22.403150183009352 C 0.6023509880677851 21.338583277905084 0.050458721218285624 20.05039341243233 0 18.538582388810283 C 0 18.31181072625588 0.012614677484971103 18.088189568106582 0.037844038094113915 17.867717112143207 C 0.06307339870325673 17.647244656179833 0.10091743115817003 17.42362205625519 0.15137615237645566 17.19685039370079 L 3.330275487622839 4.497638011541892 C 3.696101191079007 3.174803365872601 4.408830621238291 2.0944882190133645 5.468463665316678 1.2566929314080186 C 6.528096709395065 0.4188976438026729 7.7391061088611295 0 9.101491502806033 0 L 23.86066648357287 0 C 25.223051877517776 0 26.434061637892682 0.4188976438026729 27.493694681971068 1.2566929314080186 C 28.553327726049453 2.0944882190133645 29.266057517117577 3.174803365872601 29.631883220573744 4.497638011541892 L 32.81077982644703 17.19685039370079 C 32.861238547665316 17.42362205625519 32.90539221965657 17.653543592437984 32.943236257750684 17.886614461583417 C 32.9810802958448 18.11968533072885 33 18.349606866911643 33 18.576378529466044 C 33 20.088189553088093 32.463876325311944 21.370078950416385 31.391628524799774 22.422047532449557 C 30.31938072428761 23.47401611448273 29.020070917055797 24 27.493694681971068 24 C 26.44667630409925 24 25.47849873286 23.729134702307032 24.589163863024726 23.187402439868357 C 23.699828993189453 22.645670177429682 23.03440422295277 21.902362493079476 22.592890454586776 20.957480603315698 L 21.533257771417226 18.7653549074188 C 21.39449629652574 18.500787982790488 21.19266061088611 18.299212313073824 20.927752349866516 18.160629632904772 C 20.66284408884692 18.02204695273572 20.37901387363107 17.95275590551181 20.07626156887816 17.95275590551181 L 12.885894973865387 17.95275590551181 C 12.583142669112476 17.95275590551181 12.29931245389663 18.02204695273572 12.034404192877032 18.160629632904772 C 11.769495931857435 18.299212313073824 11.567660968035485 18.500787982790488 11.428899493144 18.7653549074188 L 10.388188538602678 20.957480603315698 C 9.934060104030113 21.902362493079476 9.262328271371775 22.645670177429682 8.372993401536501 23.187402439868357 C 7.483658531701227 23.729134702307032 6.515482043188495 24 5.468463665316678 24 Z M 19.754587851292257 9.977952611727977 C 20.032110801075227 9.70078725138987 20.170871655654643 9.366929121843473 20.170871655654643 8.976377952755906 C 20.170871655654643 8.585826783668338 20.032110801075227 8.251968654121939 19.754587851292257 7.974803293783833 C 19.477064901509287 7.697637933445727 19.142775412433497 7.559055118110236 18.751720354007386 7.559055118110236 C 18.360665295581274 7.559055118110236 18.026377250140843 7.697637933445727 17.748854300357873 7.974803293783833 C 17.471331350574903 8.251968654121939 17.332569052360128 8.585826783668338 17.332569052360128 8.976377952755906 C 17.332569052360128 9.366929121843473 17.471331350574903 9.70078725138987 17.748854300357873 9.977952611727977 C 18.026377250140843 10.255117972066083 18.360665295581274 10.393700787401574 18.751720354007386 10.393700787401574 C 19.142775412433497 10.393700787401574 19.477064901509287 10.255117972066083 19.754587851292257 9.977952611727977 Z M 22.78211062813974 6.954330564483882 C 23.05963357792271 6.677165204145776 23.198395876137486 6.3433070745993785 23.198395876137486 5.952755905511811 C 23.198395876137486 5.562204736424244 23.05963357792271 5.228346606877845 22.78211062813974 4.951181246539739 C 22.50458767835677 4.674015886201633 22.17029963291634 4.535433070866142 21.779244574490228 4.535433070866142 C 21.388189516064116 4.535433070866142 21.053900026988327 4.674015886201633 20.776377077205357 4.951181246539739 C 20.498854127422387 5.228346606877845 20.36009182920761 5.562204736424244 20.36009182920761 5.952755905511811 C 20.36009182920761 6.3433070745993785 20.498854127422387 6.677165204145776 20.776377077205357 6.954330564483882 C 21.053900026988327 7.2314959248219886 21.388189516064116 7.3700787401574805 21.779244574490228 7.3700787401574805 C 22.17029963291634 7.3700787401574805 22.50458767835677 7.2314959248219886 22.78211062813974 6.954330564483882 Z M 22.78211062813974 13.001575379859744 C 23.05963357792271 12.724410019521638 23.198395876137486 12.390551169087567 23.198395876137486 12 C 23.198395876137486 11.609448830912433 23.05963357792271 11.275590701366035 22.78211062813974 10.998425341027929 C 22.50458767835677 10.721259980689823 22.17029963291634 10.58267716535433 21.779244574490228 10.58267716535433 C 21.388189516064116 10.58267716535433 21.053900026988327 10.721259980689823 20.776377077205357 10.998425341027929 C 20.498854127422387 11.275590701366035 20.36009182920761 11.609448830912433 20.36009182920761 12 C 20.36009182920761 12.390551169087567 20.498854127422387 12.724410019521638 20.776377077205357 13.001575379859744 C 21.053900026988327 13.27874074019785 21.388189516064116 13.417322834645669 21.779244574490228 13.417322834645669 C 22.17029963291634 13.417322834645669 22.50458767835677 13.27874074019785 22.78211062813974 13.001575379859744 Z M 25.809633404987224 9.977952611727977 C 26.087156354770194 9.70078725138987 26.22591720934961 9.366929121843473 26.22591720934961 8.976377952755906 C 26.22591720934961 8.585826783668338 26.087156354770194 8.251968654121939 25.809633404987224 7.974803293783833 C 25.532110455204254 7.697637933445727 25.197820966128464 7.559055118110236 24.806765907702353 7.559055118110236 C 24.41571084927624 7.559055118110236 24.08142280383581 7.697637933445727 23.80389985405284 7.974803293783833 C 23.52637690426987 8.251968654121939 23.387616049690454 8.585826783668338 23.387616049690454 8.976377952755906 C 23.387616049690454 9.366929121843473 23.52637690426987 9.70078725138987 23.80389985405284 9.977952611727977 C 24.08142280383581 10.255117972066083 24.41571084927624 10.393700787401574 24.806765907702353 10.393700787401574 C 25.197820966128464 10.393700787401574 25.532110455204254 10.255117972066083 25.809633404987224 9.977952611727977 Z M 11.949254970414662 12.387402151513287 C 12.157397188391089 12.179528131259708 12.26146782368645 11.924409453324447 12.26146782368645 11.622047244094489 L 12.26146782368645 10.053543451264149 L 13.831995841630226 10.053543451264149 C 14.134748146383137 10.053543451264149 14.390195903997462 9.949606159540611 14.598338121973889 9.741732139287032 C 14.806480339950316 9.533858119033454 14.910551697063356 9.278740161985862 14.910551697063356 8.976377952755906 C 14.910551697063356 8.674015743525949 14.806480339950316 8.418897786478357 14.598338121973889 8.211023766224779 C 14.390195903997462 8.0031497459712 14.134748146383137 7.899212454247662 13.831995841630226 7.899212454247662 L 12.26146782368645 7.899212454247662 L 12.26146782368645 6.330708661417323 C 12.26146782368645 6.028346452187366 12.157397188391089 5.773228495139775 11.949254970414662 5.565354474886195 C 11.741112752438235 5.357480454632616 11.48566571664159 5.253543523352916 11.182913411888679 5.253543523352916 C 10.880161107135768 5.253543523352916 10.624713349521443 5.357480454632616 10.416571131545016 5.565354474886195 C 10.20842891356859 5.773228495139775 10.104358278273226 6.028346452187366 10.104358278273226 6.330708661417323 L 10.104358278273226 7.899212454247662 L 8.53383026032945 7.899212454247662 C 8.23107795557654 7.899212454247662 7.975630919779896 8.0031497459712 7.767488701803468 8.211023766224779 C 7.55934648382704 8.418897786478357 7.455275848531678 8.674015743525949 7.455275848531678 8.976377952755906 C 7.455275848531678 9.278740161985862 7.55934648382704 9.533858119033454 7.767488701803468 9.741732139287032 C 7.975630919779896 9.949606159540611 8.23107795557654 10.053543451264149 8.53383026032945 10.053543451264149 L 10.104358278273226 10.053543451264149 L 10.104358278273226 11.622047244094489 C 10.104358278273226 11.924409453324447 10.20842891356859 12.179528131259708 10.416571131545016 12.387402151513287 C 10.624713349521443 12.595276171766866 10.880161107135768 12.699213463490404 11.182913411888679 12.699213463490404 C 11.48566571664159 12.699213463490404 11.741112752438235 12.595276171766866 11.949254970414662 12.387402151513287 Z"
                                             }
 
@@ -521,7 +515,7 @@ ApplicationWindow {
                         }
 
                         Item {
-                            id: news
+                            id: browserNavButton
                             height: 60
                             width: 60
                             visible: modCreationEnabled
@@ -529,7 +523,6 @@ ApplicationWindow {
                             property bool hovered: false
 
                             Rectangle {
-                                id: rectangle_9
                                 anchors.fill: parent
                                 color: "transparent"
                                 radius: 15
@@ -542,7 +535,6 @@ ApplicationWindow {
                                 width: 35
 
                                 Shape {
-                                    id: audio_file_1
                                     x: 6.16
                                     y: 3.28
                                     height: 28.44
@@ -550,7 +542,7 @@ ApplicationWindow {
 
                                     ShapePath {
                                         id: audio_file_1_ShapePath0
-                                        fillColor: currentTab === 2 ? Theme.accent : (news.hovered ? Theme.accent : Theme.text)
+                                        fillColor: currentTab === 2 ? Theme.accent : (browserNavButton.hovered ? Theme.accent : Theme.text)
                                         fillRule: ShapePath.WindingFill
                                         joinStyle: ShapePath.MiterJoin
                                         strokeColor: "transparent"
@@ -583,7 +575,7 @@ ApplicationWindow {
                         }
 
                         Item {
-                            id: hircEditorBtn
+                            id: hircEditorNavButton
                             height: 60
                             width: 60
                             visible: hircEditorTabShown
@@ -610,7 +602,7 @@ ApplicationWindow {
 
                                     ShapePath {
                                         id: hircEditorWrenchPath
-                                        fillColor: currentTab === 5 ? Theme.accent : (hircEditorBtn.hovered ? Theme.accent : Theme.text)
+                                        fillColor: currentTab === 5 ? Theme.accent : (hircEditorNavButton.hovered ? Theme.accent : Theme.text)
                                         fillRule: ShapePath.WindingFill
                                         joinStyle: ShapePath.MiterJoin
                                         strokeColor: "transparent"
@@ -651,7 +643,6 @@ ApplicationWindow {
                             property bool hovered: false
 
                             Rectangle {
-                                id: rectangle_7
                                 anchors.fill: parent
                                 color: "transparent"
                                 radius: 15
@@ -697,21 +688,19 @@ ApplicationWindow {
                         }
 
                         Item {
-                            id: others
+                            id: settingsNavButton
                             height: 60
                             width: 60
 
                             property bool hovered: false
 
                             Rectangle {
-                                id: rectangle_6
                                 anchors.fill: parent
                                 color: "transparent"
                                 radius: 15
                             }
 
                             Item {
-                                id: iconly_Bold_Filter
                                 anchors.centerIn: parent
                                 height: 27
                                 width: 30.37
@@ -728,7 +717,7 @@ ApplicationWindow {
 
                                         ShapePath {
                                             id: _vector_ShapePath0
-                                            fillColor: currentTab === 4 ? Theme.accent : (others.hovered ? Theme.accent : Theme.text)
+                                            fillColor: currentTab === 4 ? Theme.accent : (settingsNavButton.hovered ? Theme.accent : Theme.text)
                                             fillRule: ShapePath.WindingFill
                                             joinStyle: ShapePath.MiterJoin
                                             strokeColor: "transparent"
@@ -815,7 +804,7 @@ ApplicationWindow {
                                 anchors.margins: 4
                             }
 
-                            UiContextMenu {
+                            UiMenu {
                                 id: gameMenu
                                 width: 235
                                 Instantiator {
@@ -887,12 +876,7 @@ ApplicationWindow {
                                             Behavior on color { ColorAnimation { duration: Theme.animationDuration } }
                                         }
 
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            cursorShape: Qt.PointingHandCursor
-                                            hoverEnabled: true
-                                            onPressed: function(mouse) { mouse.accepted = false }
-                                        }
+                                        HoverHandler { cursorShape: Qt.PointingHandCursor }
 
                                         onTriggered: mainWindow.selectGameRequested(modelData.id)
                                     }
@@ -974,8 +958,8 @@ ApplicationWindow {
             z: 2000
         }
 
-        CustomDialog {
-            id: customDialog
+        MessageDialog {
+            id: messageDialog
             anchors.fill: parent
             z: 2000
             onConfirmed: {
@@ -994,7 +978,7 @@ ApplicationWindow {
             id: welcomeDialog
             anchors.fill: parent
             z: 1500
-            onVisibleChanged: if (!visible) mainWindow._tryShowPendingTagDb()
+            onVisibleChanged: if (!visible) mainWindow._tryShowPendingTagDatabase()
         }
 
         SuccessDialog {
@@ -1010,16 +994,13 @@ ApplicationWindow {
             z: 2100
         }
 
-        ConflictResolutionDialog {
-            id: conflictResolutionDialog
+        ConflictDialog {
+            id: conflictDialog
             anchors.fill: parent
             z: 2500
             property var modManager: null
             onResolved: {
                 mainWindow.conflictsResolved()
-            }
-            onCancelled: {
-                console.log("Conflict resolution cancelled by user")
             }
         }
 
@@ -1030,9 +1011,6 @@ ApplicationWindow {
             property var modManager: null
             onResolved: {
                 mainWindow.conflictsResolved()
-            }
-            onCancelled: {
-                console.log("Mod conflict resolution cancelled by user")
             }
         }
 
@@ -1153,7 +1131,7 @@ ApplicationWindow {
 
             Rectangle {
                 width: Math.min(340, parent.width - 40)
-                height: loadingCol.height + 50
+                height: loadingColumn.height + 50
                 anchors.centerIn: parent
                 color: Theme.page
                 radius: 20
@@ -1165,68 +1143,27 @@ ApplicationWindow {
                 Behavior on opacity { NumberAnimation { duration: 200 } }
 
                 Column {
-                    id: loadingCol
+                    id: loadingColumn
                     width: parent.width - 50
                     anchors.centerIn: parent
                     spacing: 18
 
-                    Item {
+                    Rectangle {
                         width: 40
                         height: 40
+                        radius: 20
                         anchors.horizontalCenter: parent.horizontalCenter
+                        color: "transparent"
+                        border.color: Theme.border
+                        border.width: 4
 
-                        Rectangle {
-                            id: spinner
-                            width: 40
-                            height: 40
-                            radius: 20
-                            color: "transparent"
-                            border.color: Theme.border
-                            border.width: 4
-
-                            Rectangle {
-                                width: 40
-                                height: 40
-                                radius: 20
-                                color: "transparent"
-                                border.color: Theme.accent
-                                border.width: 4
-
-                                visible: false
-                                layer.enabled: true
-                                layer.effect: Item {}
-                            }
-
-                            Canvas {
-                                id: spinnerArc
-                                anchors.fill: parent
-                                property real angle: 0
-
-                                onPaint: {
-                                    var ctx = getContext("2d")
-                                    ctx.reset()
-                                    ctx.beginPath()
-                                    ctx.arc(width / 2, height / 2, 18, angle, angle + Math.PI * 0.75)
-                                    ctx.strokeStyle = Theme.accent
-                                    ctx.lineWidth = 4
-                                    ctx.lineCap = "round"
-                                    ctx.stroke()
-                                }
-
-                                NumberAnimation on angle {
-                                    from: 0
-                                    to: Math.PI * 2
-                                    duration: 1000
-                                    loops: Animation.Infinite
-                                }
-
-                                onAngleChanged: requestPaint()
-
-                                Connections {
-                                    target: uiTheme
-                                    function onThemeChanged() { spinnerArc.requestPaint() }
-                                }
-                            }
+                        UiSpinner {
+                            anchors.fill: parent
+                            arcRadius: 18
+                            lineWidth: 4
+                            arcSpan: Math.PI * 0.75
+                            roundCap: true
+                            color: Theme.accent
                         }
                     }
 
@@ -1278,7 +1215,6 @@ ApplicationWindow {
                     for (var i = 0; i < drop.urls.length; i++) {
                         var filePath = mainWindow.urlToLocalPath(drop.urls[i])
                         if (filePath.toLowerCase().endsWith(activeModFileExt)) {
-                            console.log("[Drag & Drop] Installing mod: " + filePath)
                             modPaths.push(filePath)
                         }
                     }
@@ -1347,7 +1283,7 @@ ApplicationWindow {
                     }
 
                     Text {
-                        text: qsTranslate("Application", "Drop %1 mod(s) here to install").replace("%1", activeModFileExt)
+                        text: qsTranslate("Application", "Drop %1 mod(s) here to install").arg(activeModFileExt)
                         color: Theme.accent
                         font.family: Theme.fontFamily
                         font.pixelSize: 28

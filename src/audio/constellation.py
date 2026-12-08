@@ -6,8 +6,8 @@ import numpy as np
 from scipy import signal
 from scipy.ndimage import maximum_filter
 
+from src.settings.config_manager import get_temp_dir
 from src.system.logger import get_logger
-from src.system.paths import get_temp_dir
 from src.system.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
 
 logger = get_logger(__name__)
@@ -154,14 +154,14 @@ def decode_wem_bytes(ffmpeg_path, wem_bytes, vgmstream_path, sample_rate=SAMPLE_
     try:
         with tempfile.NamedTemporaryFile(
             suffix='.wem', delete=False, dir=str(get_temp_dir())
-        ) as tmp:
-            tmp.write(wem_bytes)
-            tmp_wem_path = Path(tmp.name)
+        ) as temp_file:
+            temp_file.write(wem_bytes)
+            tmp_wem_path = Path(temp_file.name)
 
         with tempfile.NamedTemporaryFile(
             suffix='_intermediate.wav', delete=False, dir=str(get_temp_dir())
-        ) as tmp:
-            tmp_wav_path = Path(tmp.name)
+        ) as temp_file:
+            tmp_wav_path = Path(temp_file.name)
 
         try:
             subprocess.run(

@@ -2,8 +2,8 @@
 
 import functools
 import struct
+from src.system.bundle_paths import get_bundled_resource
 
-from src.system.subprocess_utils import get_bundled_resource
 
 WWISE_VORBIS_FORMAT_TAG = 0xFFFF
 SEEK_TABLE_GRANULARITY = 16384
@@ -171,7 +171,12 @@ def _resolve_codebook_ids(candidates_per_book):
             continue
         previous_ids = [book_id for book_id in resolved[:index] if book_id is not None]
         next_ids = [book_id for book_id in resolved[index + 1:] if book_id is not None]
-        reference = previous_ids[-1] if previous_ids else next_ids[0] if next_ids else candidates[0]
+        if previous_ids:
+            reference = previous_ids[-1]
+        elif next_ids:
+            reference = next_ids[0]
+        else:
+            reference = candidates[0]
         resolved[index] = min(candidates, key=lambda book_id: abs(book_id - reference))
     return resolved
 
@@ -207,10 +212,9 @@ def _copy_residue(reader, writer):
         if _copy_bits(reader, writer, 1):
             high_bits = _copy_bits(reader, writer, 5)
         cascades.append(high_bits * 8 + low_bits)
-    for cascade in cascades:
-        for bit in range(8):
-            if cascade & (1 << bit):
-                _copy_bits(reader, writer, 8)
+    residue_book_count = sum(cascade.bit_count() for cascade in cascades)
+    for _ in range(residue_book_count):
+        _copy_bits(reader, writer, 8)
 
 
 def _copy_mapping(reader, writer, channels):

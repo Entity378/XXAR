@@ -17,7 +17,7 @@ namespace XXAR.Setup.Steps
 
         private void GoNext_Click(object sender, RoutedEventArgs e)
         {
-            wizard.Show(new LicenceStep(wizard));
+            wizard.ShowStep(new LicenseStep(wizard));
         }
 
         private void Cancel_Click(object sender, RoutedEventArgs e)

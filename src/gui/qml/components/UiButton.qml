@@ -17,42 +17,57 @@ Button {
     property color pressedColor: Theme.accentDark
     property color textColor: Theme.textOnAccent
     property int buttonRadius: Theme.radiusMedium
+    property color borderColor: "transparent"
+    property int borderWidth: 0
     property int fontSize: Theme.fontSizeMedium
-    property bool isLarge: false
-    property bool isHuge: false
+    property string fontFamily: Theme.fontFamily
+    property bool fontBold: false
+    // The whole button grows a little under the mouse where hoverScale says so, as the dialogs' buttons always did.
+    property real hoverScale: 1.0
+    property real pressedScale: 0.97
+    // While busy a spinner turns left of the text, the two centered together as one row.
+    property bool busy: false
+    property alias spinner: spinnerItem
+    property int spinnerSpacing: 8
 
-    implicitHeight: isHuge ? Theme.buttonHeightHuge : (isLarge ? Theme.buttonHeightLarge : Theme.buttonHeight)
+    implicitHeight: Theme.buttonHeight
     implicitWidth: contentItem.implicitWidth + Theme.spacingMedium * 2
+    scale: control.down ? pressedScale : control.hovered ? hoverScale : 1.0
+    Behavior on scale {
+        NumberAnimation { duration: Theme.animationDuration; easing.type: Theme.easingStandard }
+    }
 
     background: Rectangle {
         color: control.down ? pressedColor :
                control.hovered ? hoverColor : buttonColor
         radius: buttonRadius
+        border.color: control.borderColor
+        border.width: control.borderWidth
 
         Behavior on color {
             ColorAnimation { duration: Theme.animationDuration }
         }
-
-        scale: control.down ? 0.97 : 1.0
-        Behavior on scale {
-            NumberAnimation { duration: Theme.animationDuration; easing.type: Theme.easingStandard }
-        }
     }
 
     contentItem: Text {
+        leftPadding: control.busy ? spinnerItem.width + control.spinnerSpacing : 0
         text: control.text
-        font.family: Theme.fontFamily
+        font.family: control.fontFamily
         font.pixelSize: fontSize
+        font.bold: control.fontBold
         color: textColor
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
+
+        UiSpinner {
+            id: spinnerItem
+            visible: control.busy
+            x: (parent.width - parent.implicitWidth) / 2
+            anchors.verticalCenter: parent.verticalCenter
+        }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onPressed: function(mouse) { mouse.accepted = false }
-    }
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
 
     UiWriteLock { active: control.writeLocked }
 }

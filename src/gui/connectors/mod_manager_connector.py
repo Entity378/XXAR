@@ -1,14 +1,13 @@
-import subprocess
-import sys
 from pathlib import Path
 
-from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, QObject, Qt
+from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
 import src.games.app_config as app_config
 from src.games.app_config import APP_NAME
-from src.gui.native_dialogs import NativeDialogs
+from src.gui.file_dialogs import FileDialogs
+from src.system.localization import localized
 from src.system.logger import get_logger
-from src.system.subprocess_utils import IS_WINDOWS
+from src.system.subprocess_utils import open_folder
 
 logger = get_logger(__name__)
 
@@ -19,9 +18,9 @@ class ModManagerConnector:
         root = self.root
         mod_page = root.findChild(QObject, "modManagerPage")
 
-        self.mod_manager_bridge.applySucceeded.connect(self.on_apply_succeeded)
-        self.mod_manager_bridge.errorOccurred.connect(self.on_error_occurred)
-        self.mod_manager_bridge.alertDialogRequested.connect(self.on_alert_dialog_requested)
+        self.mod_manager_bridge.applySucceeded.connect(self.show_success_toast)
+        self.mod_manager_bridge.errorOccurred.connect(self.show_error_toast)
+        self.mod_manager_bridge.alertDialogRequested.connect(self.show_alert_dialog)
 
         if not mod_page:
             return
@@ -37,36 +36,31 @@ class ModManagerConnector:
         )
         self.mod_manager_bridge.refreshMods()
 
-        mod_page.installModClicked.connect(self.on_install_mod_clicked)
-        mod_page.importModClicked.connect(self.on_import_mod_clicked)
-        mod_page.removeModsClicked.connect(self.on_remove_mods_clicked)
-        mod_page.refreshClicked.connect(self.mod_manager_bridge.refreshMods)
-        mod_page.openFolderClicked.connect(self.on_open_folder_clicked)
-        mod_page.applyModsClicked.connect(self.mod_manager_bridge.applyMods)
-        mod_page.enableAllClicked.connect(self.mod_manager_bridge.enableAllMods)
-        mod_page.disableAllClicked.connect(self.mod_manager_bridge.disableAllMods)
-        mod_page.clearModsClicked.connect(self.mod_manager_bridge.clearMods)
-        mod_page.testErrorClicked.connect(self.mod_manager_bridge.simulateApplyError)
+        mod_page.installModRequested.connect(self.on_install_mod_clicked)
+        mod_page.importModRequested.connect(self.on_import_mod_clicked)
+        mod_page.removeModsRequested.connect(self.on_remove_mods_clicked)
+        mod_page.refreshRequested.connect(self.mod_manager_bridge.refreshMods)
+        mod_page.openFolderRequested.connect(self.on_open_folder_clicked)
+        mod_page.applyModsRequested.connect(self.mod_manager_bridge.applyMods)
+        mod_page.enableAllRequested.connect(self.mod_manager_bridge.enableAllMods)
+        mod_page.disableAllRequested.connect(self.mod_manager_bridge.disableAllMods)
+        mod_page.clearModsRequested.connect(self.mod_manager_bridge.clearMods)
         mod_page.modToggled.connect(self.on_mod_toggled)
         mod_page.modSelected.connect(self.on_mod_selected)
-        mod_page.moreInfoClicked.connect(self.on_more_info_clicked)
+        mod_page.moreInfoRequested.connect(self.on_more_info_clicked)
 
         root.dialogConfirmed.connect(self.on_dialog_confirmed)
         root.dialogCancelled.connect(self.on_dialog_cancelled)
         root.conflictsResolved.connect(self.on_conflicts_resolved)
-
-        mod_page.setProperty("modManager", self.mod_manager_bridge)
-
-        mod_page.setProperty("devMode", app_config.DEBUG)
 
         logger.info(f"[{APP_NAME}] Mod manager page connected")
 
     def on_install_mod_clicked(self):
         logger.info("[Mod Manager] Opening file dialog for mod installation...")
 
-        file_paths = NativeDialogs.get_open_files(
-            QCoreApplication.translate("Application", "Select %1 Mod Package(s)").replace("%1", app_config.MOD_FILE_EXT),
-            filter_str=QCoreApplication.translate("Application", "%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)").replace("%1", app_config.MOD_FILE_EXT_UPPER).replace("%2", app_config.MOD_FILE_EXT),
+        file_paths = FileDialogs.get_open_files(
+            localized("Select %1 Mod Package(s)", app_config.MOD_FILE_EXT),
+            filter_str=localized("%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
             remember_key="install_mod",
         )
 
@@ -83,7 +77,7 @@ class ModManagerConnector:
         else:
             logger.error("[Import Wizard] ERROR: Import wizard not found")
             self.mod_manager_bridge.errorOccurred.emit(
-                QCoreApplication.translate("Application", "Error"), QCoreApplication.translate("Application", "Import wizard component not found")
+                localized("Error"), localized("Import wizard component not found")
             )
 
     def on_remove_mods_clicked(self, mod_uuids):
@@ -91,7 +85,7 @@ class ModManagerConnector:
         if not uuids:
             logger.info("[Mod Manager] No mods selected for removal")
             self.mod_manager_bridge.progressUpdate.emit(
-                QCoreApplication.translate("Application", "Select one or more mods from the list first")
+                localized("Select one or more mods from the list first")
             )
             return
 
@@ -100,11 +94,11 @@ class ModManagerConnector:
         logger.info(f"[Mod Manager] Requesting removal of {count} mod(s)")
 
         if count == 1:
-            title = QCoreApplication.translate("Application", "Remove Mod?")
-            message = QCoreApplication.translate("Application", "Are you sure you want to remove this mod? This cannot be undone.")
+            title = localized("Remove Mod?")
+            message = localized("Are you sure you want to remove this mod? This cannot be undone.")
         else:
-            title = QCoreApplication.translate("Application", "Remove %1 Mods?").replace("%1", str(count))
-            message = QCoreApplication.translate("Application", "Are you sure you want to remove %1 mods? This cannot be undone.").replace("%1", str(count))
+            title = localized("Remove %1 Mods?", count)
+            message = localized("Are you sure you want to remove %1 mods? This cannot be undone.", count)
 
         QMetaObject.invokeMethod(
             self.root,
@@ -160,27 +154,14 @@ class ModManagerConnector:
         logger.info(f"[Mod Manager] Opening mod folder: {mod_folder}")
 
         try:
-            if IS_WINDOWS:
-                subprocess.Popen(["explorer", str(mod_folder)])
-            elif sys.platform == "darwin":
-                subprocess.Popen(["open", str(mod_folder)])
-            else:
-                env = NativeDialogs._get_clean_env()
-                subprocess.Popen(
-                    ["xdg-open", str(mod_folder)],
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.DEVNULL,
-                    stdin=subprocess.DEVNULL,
-                    start_new_session=True,
-                    env=env
-                )
+            open_folder(mod_folder)
 
             logger.info(f"[Mod Manager] Opened: {mod_folder}")
-            self.mod_manager_bridge.progressUpdate.emit(QCoreApplication.translate("Application", "Opened: %1").replace("%1", str(mod_folder)))
+            self.mod_manager_bridge.progressUpdate.emit(localized("Opened: %1", mod_folder))
         except Exception as e:
             logger.error(f"[Mod Manager] ERROR: Could not open folder: {e}")
             self.mod_manager_bridge.errorOccurred.emit(
-                QCoreApplication.translate("Application", "Error"), QCoreApplication.translate("Application", "Could not open folder: %1").replace("%1", str(e))
+                localized("Error"), localized("Could not open folder: %1", e)
             )
 
     def on_mod_toggled(self, mod_uuid, enabled):

@@ -25,11 +25,8 @@ Rectangle {
     border.color: field.activeFocus ? Theme.accent : Theme.editorBorder
     clip: true
 
-    // Setting the text puts the cursor at its end, so a field narrower than its text would show the end; out of editing it shows the start.
     function showValue() {
         field.text = value
-        if (!field.activeFocus)
-            field.cursorPosition = 0
     }
 
     onValueChanged: if (!editing) showValue()
@@ -51,8 +48,9 @@ Rectangle {
         clip: true
         allowDuringWrite: box.allowDuringWrite
         inputMethodHints: box.numeric ? Qt.ImhFormattedNumbersOnly : Qt.ImhNone
+        // Setting the text puts the cursor at its end, so only a field being edited follows it and the others show the start of their text.
+        autoScroll: activeFocus
         onTextEdited: box.editing = true
-        onActiveFocusChanged: if (!activeFocus) cursorPosition = 0
         // The commit comes last, since it can rebuild the view this field belongs to.
         onEditingFinished: {
             var typed = text

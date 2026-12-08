@@ -1,10 +1,8 @@
-import json
-
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
 from src.games.game_registry import DEFAULT_GAME_ID, normalize_game_id
 from src.gui import themes
-from src.settings.config_manager import get_settings_file, load_settings
+from src.settings.config_manager import load_settings, save_settings
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
@@ -52,10 +50,7 @@ class UIThemeBridge(QObject):
         else:
             settings.pop(themes.CUSTOM_THEME_SETTING, None)
         try:
-            settings_file = get_settings_file()
-            settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
+            save_settings(settings)
         except OSError as e:
             logger.error(f"[Theme] Could not save the custom theme: {e}")
         self.set_theme_for_game(self._game_id)

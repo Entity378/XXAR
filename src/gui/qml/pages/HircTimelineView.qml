@@ -13,14 +13,14 @@ ColumnLayout {
     property bool active: false
     readonly property var segment: hircEditorBackend.segment
     readonly property var tracks: segment.tracks || []
-    property real pps: 6
+    property real pixelsPerSecond: 6
     property bool fitted: true
     property bool fitPending: true
     property string timeFormat: "time"
     property bool snapOn: true
     property string snapMode: "beat"
-    property var selA: null
-    property var selB: null
+    property var selectionFromMs: null
+    property var selectionToMs: null
     property real cursor: 0
     property var liveVolumes: ({})
     readonly property bool playingHere: hircEditorBackend.playing && hircEditorBackend.playSegmentId === segment.id
@@ -38,8 +38,8 @@ ColumnLayout {
     property int liveCueIndex: -1
     property var liveCueMs: null
     property var openedSegmentKey: ""
-    readonly property real view0: segment.view_start || 0
-    readonly property real viewLength: Math.max(1000, (segment.view_end || 1000) - view0)
+    readonly property real viewStart: segment.view_start || 0
+    readonly property real viewLength: Math.max(1000, (segment.view_end || 1000) - viewStart)
     readonly property real contentX: flick.contentX
     readonly property real viewWidth: flick.width
     readonly property real laneWidth: Math.max(Math.ceil(msToX(viewLength)), flick.width)
@@ -47,20 +47,31 @@ ColumnLayout {
     readonly property int trackHeight: Math.max(18, Math.floor((area.height - (sideways ? 10 : 0) - 30 - 51) / Math.max(1, tracks.length)) - 1)
     readonly property real entryMs: liveEntry !== null ? liveEntry : (segment.entry || 0)
     readonly property real exitMs: liveExit !== null ? liveExit : (segment.exit || 0)
-    readonly property bool hasSelection: selA !== null && selB !== null && selA !== selB
+    readonly property bool hasSelection: selectionFromMs !== null && selectionToMs !== null && selectionFromMs !== selectionToMs
     property bool playSelectionOnly: false
     readonly property bool playsSelection: playSelectionOnly && hasSelection
     // A solo counts within the segment shown, as the player counts it within each segment it plays.
     readonly property bool anySolo: tracks.some(function(track) { return soloed[track.id] === true })
-    readonly property var flags: [{ ms: entryMs, text: qsTranslate("Application", "Entry") }, { ms: exitMs, text: qsTranslate("Application", "Exit") }]
-        .concat((segment.cues || []).map(function(cue, index) { return { ms: index === liveCueIndex && liveCueMs !== null ? liveCueMs : cue.ms, text: cue.name || qsTranslate("Application", "(unnamed)") } }))
+    readonly property var flags: {
+        var allFlags = [{ ms: entryMs, text: qsTranslate("Application", "Entry") }, { ms: exitMs, text: qsTranslate("Application", "Exit") }]
+        var cues = segment.cues || []
+        for (var i = 0; i < cues.length; i++)
+            allFlags.push({ ms: i === liveCueIndex && liveCueMs !== null ? liveCueMs : cues[i].ms, text: cues[i].name || qsTranslate("Application", "(unnamed)") })
+        return allFlags
+    }
 
     readonly property int flagMinWidth: 8
 
     // A flag of the cue lane ends short of the next flag on its right, as Audacity's labels do, so close cues never cover each other.
     function nextFlagX(ms) {
         var x = posX(ms)
-        return flags.reduce(function(nearest, other) { var otherX = posX(other.ms); return otherX >= x + flagMinWidth && otherX < nearest ? otherX : nearest }, Infinity)
+        var nearest = Infinity
+        for (var i = 0; i < flags.length; i++) {
+            var otherX = posX(flags[i].ms)
+            if (otherX >= x + flagMinWidth && otherX < nearest)
+                nearest = otherX
+        }
+        return nearest
     }
 
     // Flags closer than the narrowest flag share one place, where the first of them in drawing order stands for the rest until a zoom parts them.
@@ -76,9 +87,9 @@ ColumnLayout {
         return order
     }
 
-    function msToX(ms) { return ms / 1000 * pps }
-    function posX(ms) { return msToX(ms - view0) }
-    function posMs(x) { return x / pps * 1000 + view0 }
+    function msToX(ms) { return ms / 1000 * pixelsPerSecond }
+    function posX(ms) { return msToX(ms - viewStart) }
+    function posMs(x) { return x / pixelsPerSecond * 1000 + viewStart }
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)) }
     // Cues, trims, clips and selections snap to the chosen step, counted from the Entry as the ruler counts its bars.
     // The grid offset moves only the grid of the transitions that leave at Next grid.
@@ -89,7 +100,7 @@ ColumnLayout {
         var origin = snapMode === "ms10" ? 0 : segment.entry
         return Math.round(origin + Math.round((ms - origin) / step) * step)
     }
-    function maxPps() { return Math.min(400, 30000 / (viewLength / 1000)) }
+    function maxPixelsPerSecond() { return Math.min(400, 30000 / (viewLength / 1000)) }
 
     function fitSegment() {
         if (flick.width <= 0) {
@@ -98,7 +109,7 @@ ColumnLayout {
         }
         fitPending = false
         var available = Math.max(240, flick.width - 24)
-        pps = timeline.clamp(available / (viewLength / 1000), 0.5, maxPps())
+        pixelsPerSecond = timeline.clamp(available / (viewLength / 1000), 0.5, maxPixelsPerSecond())
         fitted = true
         flick.contentX = 0
     }
@@ -107,7 +118,7 @@ ColumnLayout {
         fitted = false
         var anchor = anchorX === undefined ? flick.width / 2 : anchorX
         var anchorMs = posMs(flick.contentX + anchor)
-        pps = timeline.clamp(pps * factor, 0.5, maxPps())
+        pixelsPerSecond = timeline.clamp(pixelsPerSecond * factor, 0.5, maxPixelsPerSecond())
         Qt.callLater(function() { flick.contentX = timeline.clamp(posX(anchorMs) - anchor, 0, Math.max(0, laneWidth - flick.width)) })
     }
 
@@ -116,10 +127,10 @@ ColumnLayout {
             page.toast(qsTranslate("Application", "Select a range in a track first."))
             return
         }
-        var start = Math.min(selA, selB), end = Math.max(selA, selB)
-        var before = pps
-        pps = timeline.clamp((flick.width - 40) / ((end - start) / 1000), 0.5, maxPps())
-        if (pps !== before)
+        var start = Math.min(selectionFromMs, selectionToMs), end = Math.max(selectionFromMs, selectionToMs)
+        var before = pixelsPerSecond
+        pixelsPerSecond = timeline.clamp((flick.width - 40) / ((end - start) / 1000), 0.5, maxPixelsPerSecond())
+        if (pixelsPerSecond !== before)
             fitted = false
         Qt.callLater(function() { flick.contentX = timeline.clamp(posX(start) - 20, 0, Math.max(0, laneWidth - flick.width)) })
     }
@@ -131,7 +142,7 @@ ColumnLayout {
     }
 
     function skipToStart() {
-        var start = playsSelection ? Math.min(selA, selB) : 0
+        var start = playsSelection ? Math.min(selectionFromMs, selectionToMs) : 0
         setCursor(start)
         flick.contentX = playsSelection ? clamp(posX(start) - 20, 0, Math.max(0, laneWidth - flick.width)) : 0
     }
@@ -146,13 +157,13 @@ ColumnLayout {
             return
         }
         hircEditorBackend.stopPlayback()
-        var end = playsSelection ? Math.max(selA, selB) : exitMs
+        var end = playsSelection ? Math.max(selectionFromMs, selectionToMs) : exitMs
         cursor = end
         flick.contentX = clamp(posX(end) - flick.width + 40, 0, Math.max(0, laneWidth - flick.width))
     }
 
     function commitSelection() {
-        hircEditorBackend.setSelection(playsSelection ? Math.min(selA, selB) : -1, playsSelection ? Math.max(selA, selB) : -1)
+        hircEditorBackend.setSelection(playsSelection ? Math.min(selectionFromMs, selectionToMs) : -1, playsSelection ? Math.max(selectionFromMs, selectionToMs) : -1)
     }
 
     function pushTrackGains() {
@@ -181,7 +192,7 @@ ColumnLayout {
             hircEditorBackend.pausePlayback()
             return
         }
-        hircEditorBackend.play(effectiveMode, cursor, playsSelection ? Math.min(selA, selB) : -1, playsSelection ? Math.max(selA, selB) : -1, loopOn)
+        hircEditorBackend.play(effectiveMode, cursor, playsSelection ? Math.min(selectionFromMs, selectionToMs) : -1, playsSelection ? Math.max(selectionFromMs, selectionToMs) : -1, loopOn)
     }
 
     onMutedChanged: pushTrackGains()
@@ -220,8 +231,8 @@ ColumnLayout {
         var key = (segment.key || "") + ":" + (segment.id || "")
         if (key !== openedSegmentKey) {
             openedSegmentKey = key
-            selA = null
-            selB = null
+            selectionFromMs = null
+            selectionToMs = null
             cursor = segment.entry || 0
             fitSegment()
         }
@@ -251,13 +262,13 @@ ColumnLayout {
                 spacing: timeline.narrow ? 3 : 6
 
                 ToolGroup {
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "start"; tip: qsTranslate("Application", "Skip to start"); onClicked: timeline.skipToStart() }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: hircEditorBackend.playing ? "pause" : "play"; primary: true; tip: qsTranslate("Application", "Play / Pause"); onClicked: timeline.togglePlay() }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "stop"; tip: qsTranslate("Application", "Stop"); onClicked: hircEditorBackend.stopPlayback() }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "end"; tip: qsTranslate("Application", "Skip to end"); onClicked: timeline.skipToEnd() }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "loop"; checked: timeline.loopOn; tip: qsTranslate("Application", "Loop: after the Exit cue go back to the Entry cue, as the game does"); onClicked: { timeline.loopOn = !timeline.loopOn; hircEditorBackend.setLoop(timeline.loopOn) } }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "selplay"; checked: timeline.playSelectionOnly; tip: qsTranslate("Application", "Play the selection only: from its start to its end, and from its start again with Loop on"); onClicked: { timeline.playSelectionOnly = !timeline.playSelectionOnly; timeline.commitSelection() } }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "seam"; tip: qsTranslate("Application", "Play the loop seam: 4 s before Exit, then on from Entry"); onClicked: hircEditorBackend.playSeam() }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "start"; tip: qsTranslate("Application", "Skip to start"); onClicked: timeline.skipToStart() }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: hircEditorBackend.playing ? "pause" : "play"; primary: true; tip: qsTranslate("Application", "Play / Pause"); onClicked: timeline.togglePlay() }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "stop"; tip: qsTranslate("Application", "Stop"); onClicked: hircEditorBackend.stopPlayback() }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "end"; tip: qsTranslate("Application", "Skip to end"); onClicked: timeline.skipToEnd() }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "loop"; checked: timeline.loopOn; tip: qsTranslate("Application", "Loop: after the Exit cue go back to the Entry cue, as the game does"); onClicked: { timeline.loopOn = !timeline.loopOn; hircEditorBackend.setLoop(timeline.loopOn) } }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "selplay"; checked: timeline.playSelectionOnly; tip: qsTranslate("Application", "Play the selection only: from its start to its end, and from its start again with Loop on"); onClicked: { timeline.playSelectionOnly = !timeline.playSelectionOnly; timeline.commitSelection() } }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "seam"; tip: qsTranslate("Application", "Play the loop seam: 4 s before Exit, then on from Entry"); onClicked: hircEditorBackend.playSeam() }
                 }
                 ToolRule {}
                 ToolGroup {
@@ -265,9 +276,12 @@ ColumnLayout {
                         tabPadding: timeline.narrow ? 7 : 9
                         tabHeight: timeline.narrow ? 22 : 24
                         current: timeline.effectiveMode
-                        items: [
-                            { key: "segment", text: qsTranslate("Application", "Segment"), tip: qsTranslate("Application", "Play the open segment on its own, looping from the Exit back to the Entry.") }
-                        ].concat(timeline.inPlaylist ? [{ key: "playlist", text: qsTranslate("Application", "Playlist"), tip: qsTranslate("Application", "Play follows the playlist and its transition rules; the timeline shows each segment while it plays.") }] : [])
+                        items: {
+                            var modes = [{ key: "segment", text: qsTranslate("Application", "Segment"), tip: qsTranslate("Application", "Play the open segment on its own, looping from the Exit back to the Entry.") }]
+                            if (timeline.inPlaylist)
+                                modes.push({ key: "playlist", text: qsTranslate("Application", "Playlist"), tip: qsTranslate("Application", "Play follows the playlist and its transition rules; the timeline shows each segment while it plays.") })
+                            return modes
+                        }
                         onPicked: function(key) {
                             hircEditorBackend.stopPlayback()
                             timeline.playMode = key
@@ -276,15 +290,15 @@ ColumnLayout {
                 }
                 ToolRule {}
                 ToolGroup {
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "zin"; tip: qsTranslate("Application", "Zoom in"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↑")], ["Ctrl", "+"]]; onClicked: timeline.zoomBy(2) }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "zout"; tip: qsTranslate("Application", "Zoom out"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↓")], ["Ctrl", "−"]]; onClicked: timeline.zoomBy(0.5) }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "zsel"; tip: qsTranslate("Application", "Fit selection"); onClicked: timeline.zoomToSelection() }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "zfit"; tip: qsTranslate("Application", "Fit segment"); onClicked: timeline.fitSegment() }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "zin"; tip: qsTranslate("Application", "Zoom in"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↑")], ["Ctrl", "+"]]; onClicked: timeline.zoomBy(2) }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "zout"; tip: qsTranslate("Application", "Zoom out"); shortcuts: [["Ctrl", qsTranslate("Application", "Wheel ↓")], ["Ctrl", "−"]]; onClicked: timeline.zoomBy(0.5) }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "zsel"; tip: qsTranslate("Application", "Fit selection"); onClicked: timeline.zoomToSelection() }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "zfit"; tip: qsTranslate("Application", "Fit segment"); onClicked: timeline.fitSegment() }
                 }
                 ToolRule {}
                 ToolGroup {
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "undo"; allowDuringWrite: false; enabled: hircEditorBackend.canUndo; tip: qsTranslate("Application", "Undo"); onClicked: hircEditorBackend.undo() }
-                    UiIconButton { big: true; compact: timeline.narrow; icon: "redo"; allowDuringWrite: false; enabled: hircEditorBackend.canRedo; tip: qsTranslate("Application", "Redo"); onClicked: hircEditorBackend.redo() }
+                    UiIconButton { compact: timeline.narrow; icon: "undo"; enabled: hircEditorBackend.canUndo; tip: qsTranslate("Application", "Undo"); onClicked: hircEditorBackend.undo() }
+                    UiIconButton { compact: timeline.narrow; icon: "redo"; enabled: hircEditorBackend.canRedo; tip: qsTranslate("Application", "Redo"); onClicked: hircEditorBackend.redo() }
                 }
                 Item { Layout.fillWidth: true }
                 Rectangle {
@@ -348,6 +362,7 @@ ColumnLayout {
                             }
                             UiToggleButton {
                                 radius: 5
+                                allowDuringWrite: true
                                 text: timeline.timeFormat === "time" ? qsTranslate("Application", "Show bars") : qsTranslate("Application", "Show time")
                                 onClicked: timeline.timeFormat = timeline.timeFormat === "time" ? "bars" : "time"
                             }
@@ -443,7 +458,7 @@ ColumnLayout {
                             width: flick.width
                             height: 30
                             viewStartMs: timeline.posMs(x)
-                            pixelsPerSecond: timeline.pps
+                            pixelsPerSecond: timeline.pixelsPerSecond
                             barsMode: timeline.timeFormat === "bars"
                             entryMs: timeline.entryMs
                             exitMs: timeline.exitMs
@@ -545,7 +560,7 @@ ColumnLayout {
                             readonly property real lanesBottom: 30 + timeline.tracks.length * (timeline.trackHeight + 1)
 
                             Rectangle {
-                                visible: timeline.view0 < 0
+                                visible: timeline.viewStart < 0
                                 y: 30
                                 width: overlay.zeroX
                                 height: overlay.height - 30
@@ -562,7 +577,7 @@ ColumnLayout {
                                     font.pixelSize: 10
                                 }
                             }
-                            Rectangle { visible: timeline.view0 < 0; x: overlay.zeroX; width: 1; height: overlay.height; color: Theme.timelineZero }
+                            Rectangle { visible: timeline.viewStart < 0; x: overlay.zeroX; width: 1; height: overlay.height; color: Theme.timelineZero }
                             HatchShade {
                                 x: overlay.zeroX
                                 y: 30
@@ -581,9 +596,9 @@ ColumnLayout {
                             DashedLine { x: timeline.posX(timeline.exitMs); y: 30; height: overlay.height - 30 }
                             Rectangle {
                                 visible: timeline.hasSelection
-                                x: timeline.posX(Math.min(timeline.selA || 0, timeline.selB || 0))
+                                x: timeline.posX(Math.min(timeline.selectionFromMs || 0, timeline.selectionToMs || 0))
                                 y: 30
-                                width: timeline.msToX(Math.abs((timeline.selB || 0) - (timeline.selA || 0)))
+                                width: timeline.msToX(Math.abs((timeline.selectionToMs || 0) - (timeline.selectionFromMs || 0)))
                                 height: overlay.lanesBottom - 30
                                 color: Theme.withAlpha(Theme.text, 0.09)
                                 Rectangle { width: 1; height: parent.height; color: Theme.withAlpha(Theme.text, 0.45) }
@@ -667,14 +682,14 @@ ColumnLayout {
                         width: 80
                         allowDuringWrite: true
                         placeholder: qsTranslate("Application", "start")
-                        value: timeline.hasSelection ? hircEditorBackend.formatTime(Math.min(timeline.selA, timeline.selB)) : ""
+                        value: timeline.hasSelection ? hircEditorBackend.formatTime(Math.min(timeline.selectionFromMs, timeline.selectionToMs)) : ""
                         onCommitted: function(text) { timeline.setSelectionText(text, null) }
                     }
                     UiTextBox {
                         width: 80
                         allowDuringWrite: true
                         placeholder: qsTranslate("Application", "end")
-                        value: timeline.hasSelection ? hircEditorBackend.formatTime(Math.max(timeline.selA, timeline.selB)) : ""
+                        value: timeline.hasSelection ? hircEditorBackend.formatTime(Math.max(timeline.selectionFromMs, timeline.selectionToMs)) : ""
                         onCommitted: function(text) { timeline.setSelectionText(null, text) }
                     }
                     UiButton {
@@ -684,7 +699,7 @@ ColumnLayout {
                         enabled: timeline.hasSelection
                         text: qsTranslate("Application", "Set cues to selection")
                         buttonColor: enabled ? Theme.accent : Theme.accentDisabled
-                        onClicked: hircEditorBackend.setCuesToSelection(Math.min(timeline.selA, timeline.selB), Math.max(timeline.selA, timeline.selB))
+                        onClicked: hircEditorBackend.setCuesToSelection(Math.min(timeline.selectionFromMs, timeline.selectionToMs), Math.max(timeline.selectionFromMs, timeline.selectionToMs))
                     }
                 }
                 Text {
@@ -702,7 +717,7 @@ ColumnLayout {
         }
     }
 
-    HircPropsBox {
+    HircTimelineFields {
         Layout.fillWidth: true
         Layout.preferredHeight: 165
         narrow: timeline.narrow
@@ -713,8 +728,8 @@ ColumnLayout {
     function setSelectionText(startText, endText) {
         var typed = (startText !== null ? startText : endText).trim()
         if (typed === "") {
-            selA = null
-            selB = null
+            selectionFromMs = null
+            selectionToMs = null
             commitSelection()
             return
         }
@@ -723,14 +738,14 @@ ColumnLayout {
             page.toast(qsTranslate("Application", "%1 is not a time.").arg(typed))
             return
         }
-        var start = startText !== null ? parsed : (hasSelection ? Math.min(selA, selB) : entryMs)
-        var end = endText !== null ? parsed : (hasSelection ? Math.max(selA, selB) : exitMs)
+        var start = startText !== null ? parsed : (hasSelection ? Math.min(selectionFromMs, selectionToMs) : entryMs)
+        var end = endText !== null ? parsed : (hasSelection ? Math.max(selectionFromMs, selectionToMs) : exitMs)
         if (start === end) {
             page.toast(qsTranslate("Application", "A selection needs a start and an end that differ."))
             return
         }
-        selA = Math.min(start, end)
-        selB = Math.max(start, end)
+        selectionFromMs = Math.min(start, end)
+        selectionToMs = Math.max(start, end)
         commitSelection()
     }
 
@@ -755,11 +770,11 @@ ColumnLayout {
                 timeline.muted = timeline.toggleIn(timeline.muted, trackId)
             else if (action === "solo")
                 timeline.soloed = timeline.toggleIn(timeline.soloed, trackId)
-            else if (action.indexOf("sub:") === 0)
+            else if (action.startsWith("sub:"))
                 hircEditorBackend.setSubtrackChoice(trackId, Number(action.slice(4)))
             else if (action === "addwem") {
-                var props = hircEditorBackend.props
-                addWemOverlay.openFor({ tid: trackId, ci: props.track_id === trackId && props.clip_index !== undefined ? props.clip_index : 0, new_sub: false })
+                var fields = hircEditorBackend.timelineFields
+                addWemOverlay.openFor({ tid: trackId, ci: fields.track_id === trackId && fields.clip_index !== undefined ? fields.clip_index : 0, new_sub: false })
             } else if (action === "addsub")
                 sourcePicker.openForTarget(anchor, { tid: trackId, ci: 0, new_sub: true })
             else
@@ -825,16 +840,22 @@ ColumnLayout {
         property string text: ""
         property real ms: 0
         readonly property int order: which === "entry" ? 0 : which === "exit" ? 1 : 2 + cueIndex
-        readonly property var led: timeline.flags.filter(function(other, otherOrder) { return otherOrder > order && timeline.flagLead(otherOrder) === order })
-            .map(function(other) { return other.text })
+        readonly property var ledFlagTexts: {
+            var texts = []
+            for (var otherOrder = order + 1; otherOrder < timeline.flags.length; otherOrder++) {
+                if (timeline.flagLead(otherOrder) === order)
+                    texts.push(timeline.flags[otherOrder].text)
+            }
+            return texts
+        }
         visible: timeline.flagLead(order) === order
         x: timeline.posX(ms) - 1
         y: 5
-        width: flagRect.width
+        width: flagRectangle.width
         height: 18
         z: 6
         Rectangle {
-            id: flagRect
+            id: flagRectangle
             width: Math.max(timeline.flagMinWidth, Math.min(flagText.implicitWidth + 13, timeline.nextFlagX(flag.ms) - flag.x - 3))
             height: 18
             color: flag.custom ? Theme.flagCustom : (flagMouse.pressed ? Theme.accentLight : Theme.accent)
@@ -844,7 +865,7 @@ ColumnLayout {
             Text {
                 id: flagText
                 x: 6
-                width: flagRect.width - 9
+                width: flagRectangle.width - 9
                 anchors.verticalCenter: parent.verticalCenter
                 text: flag.text
                 color: flag.custom ? Theme.text : Theme.textOnAccent
@@ -853,7 +874,14 @@ ColumnLayout {
                 elide: Text.ElideRight
             }
         }
-        UiTipArea { text: flag.led.length ? [flag.text].concat(flag.led).join(" · ") : flagText.truncated ? flag.text : ""; hoverSource: flagMouse }
+        UiTipArea {
+            text: {
+                if (flag.ledFlagTexts.length)
+                    return flag.text + " · " + flag.ledFlagTexts.join(" · ")
+                return flagText.truncated ? flag.text : ""
+            }
+            hoverSource: flagMouse
+        }
         UiMouseArea {
             id: flagMouse
             anchors.fill: parent

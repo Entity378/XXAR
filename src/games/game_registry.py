@@ -31,7 +31,9 @@ class GameDefinition:
     check_streaming_pairing: bool = False
     merge_wem_default: bool = True
     hide_useless_pck_default: bool = True
+    hide_useless_pck_supported: bool = True
     loop_point_patching_supported: bool = False
+    loop_point_music_pcks_only: bool = False
     loop_point_modes: tuple[str, ...] = ("auto", "manual", "disabled")
     special_audio_dirs: tuple[str, ...] = ()
     protected_pcks: frozenset = frozenset({"Patch.pck", "Hotfix.pck"})
@@ -41,7 +43,7 @@ class GameDefinition:
     mod_file_ext_upper: str = ""
 
     def is_protected_pck(self, pck_key: str):
-        # Tracker keys may be bare names, folder-qualified ("En/Patch.pck") or full paths: match by basename.
+        # Pck keys may be bare names, folder-qualified ("En/Patch.pck") or full paths: match by basename.
         return Path(pck_key).name in self.protected_pcks
 
 
@@ -111,7 +113,10 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
         non_language_tabs=("Full", "Common"),
         merge_wem_default=False,
         hide_useless_pck_default=True,
+        # No pck in GI's language folders starts with Bank, so hiding the others would empty them.
+        hide_useless_pck_supported=False,
         loop_point_patching_supported=True,
+        loop_point_music_pcks_only=True,
         loop_point_modes=("auto", "manual", "disabled"),
         special_audio_dirs=("BeyondUGC", "MusicGame"),
         app_full_name="Genshin Impact Audio Replacer",
@@ -200,14 +205,6 @@ def get_game(game_id, default: str = DEFAULT_GAME_ID) -> GameDefinition:
 def get_gamebanana_game_id(game_id, default=None):
     game = get_game(game_id)
     return game.gamebanana_game_id if game.gamebanana_game_id is not None else default
-
-
-def get_game_language_folders(game_id) -> dict[str, str]:
-    return dict(get_game(game_id).language_folders)
-
-
-def get_game_subfolder_sort_priority(game_id) -> dict[str, int]:
-    return dict(get_game(game_id).subfolder_sort_priority)
 
 
 def get_audio_settings_keys(game_id) -> tuple[str, str]:

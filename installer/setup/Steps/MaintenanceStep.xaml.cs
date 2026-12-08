@@ -18,12 +18,12 @@ namespace XXAR.Setup.Steps
         private void Repair_Click(object sender, RoutedEventArgs e)
         {
             // Repair reinstalls over the existing location; the staging swap replaces every file.
-            wizard.Show(new ProgressStep(wizard, removing: false));
+            wizard.ShowStep(new ProgressStep(wizard, removing: false));
         }
 
         private void Remove_Click(object sender, RoutedEventArgs e)
         {
-            wizard.Show(new RemoveOptionsStep(wizard, allowBack: true));
+            wizard.ShowStep(new RemovalOptionsStep(wizard, allowBack: true));
         }
 
         private void Cancel_Click(object sender, RoutedEventArgs e)

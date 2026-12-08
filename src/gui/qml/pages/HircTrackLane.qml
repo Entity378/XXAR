@@ -22,18 +22,6 @@ Item {
     readonly property real rowHeight: (height - 12) / subCount
     readonly property var liveClips: (track.clips || []).map(function(clip, index) { return index === lane.dragIndex && lane.dragClip ? lane.dragClip : clip })
 
-    function hitClip(x, y) {
-        var clips = track.clips || []
-        for (var i = clips.length - 1; i >= 0; i--) {
-            var clip = clips[i]
-            var left = timelineView.posX(clip.play_at)
-            var top = 6 + clip.sub * rowHeight
-            if (x >= left && x <= left + Math.max(4, timelineView.msToX(clip.src_dur)) && y >= top && y <= top + rowHeight - 4)
-                return i
-        }
-        return -1
-    }
-
     function startDrag(kind, index, item, mouse) {
         dragKind = kind
         dragIndex = index
@@ -53,7 +41,7 @@ Item {
         var x = item.mapToItem(lane, mouse.x, mouse.y).x
         var ms = timelineView.posMs(x)
         if (dragKind === "move") {
-            var audibleStart = timelineView.snap(start.play_at + start.begin_trim + (x - dragStartX) / timelineView.pps * 1000, free)
+            var audibleStart = timelineView.snap(start.play_at + start.begin_trim + (x - dragStartX) / timelineView.pixelsPerSecond * 1000, free)
             clip.play_at = audibleStart - start.begin_trim
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "Clip starts") + "</b> " + qsTranslate("Application", "at %1 · fPlayAt %2").arg(hircEditorBackend.formatTime(audibleStart)).arg(hircEditorBackend.formatTime(clip.play_at))
         } else if (dragKind === "trim-l") {
@@ -104,7 +92,7 @@ Item {
         height: lane.height
         clips: lane.liveClips
         viewStartMs: lane.timelineView ? lane.timelineView.posMs(x) : 0
-        pixelsPerSecond: lane.timelineView ? lane.timelineView.pps : 6
+        pixelsPerSecond: lane.timelineView ? lane.timelineView.pixelsPerSecond : 6
         subCount: lane.subCount
         audibleSub: lane.audibleSub
         colors: uiTheme.colors
@@ -121,20 +109,21 @@ Item {
             var free = (mouse.modifiers & Qt.AltModifier) !== 0
             lane.pressX = mouse.x
             lane.pressMs = lane.timelineView.clamp(lane.timelineView.snap(lane.timelineView.posMs(mouse.x), free), 0, lane.timelineView.segment.view_end)
-            lane.pressHit = lane.hitClip(mouse.x, mouse.y)
-            lane.timelineView.selA = lane.pressMs
-            lane.timelineView.selB = lane.pressMs
+            var hit = lane.childAt(mouse.x, mouse.y)
+            lane.pressHit = hit && hit.clipIndex !== undefined ? hit.clipIndex : -1
+            lane.timelineView.selectionFromMs = lane.pressMs
+            lane.timelineView.selectionToMs = lane.pressMs
         }
         onPositionChanged: function(mouse) {
             if (!pressed)
                 return
             var free = (mouse.modifiers & Qt.AltModifier) !== 0
-            lane.timelineView.selB = lane.timelineView.clamp(lane.timelineView.snap(lane.timelineView.posMs(mouse.x), free), 0, lane.timelineView.segment.view_end)
+            lane.timelineView.selectionToMs = lane.timelineView.clamp(lane.timelineView.snap(lane.timelineView.posMs(mouse.x), free), 0, lane.timelineView.segment.view_end)
         }
         onReleased: function(mouse) {
             if (Math.abs(mouse.x - lane.pressX) < 4) {
-                lane.timelineView.selA = null
-                lane.timelineView.selB = null
+                lane.timelineView.selectionFromMs = null
+                lane.timelineView.selectionToMs = null
                 lane.timelineView.commitSelection()
                 lane.timelineView.setCursor(lane.pressMs)
                 if (lane.pressHit >= 0)
@@ -150,6 +139,7 @@ Item {
 
         Item {
             id: overlay
+            readonly property int clipIndex: index
             readonly property var clip: lane.dragIndex === index && lane.dragClip ? lane.dragClip : modelData
             readonly property real audibleLeft: lane.timelineView.msToX(clip.begin_trim)
             readonly property real audibleRight: lane.timelineView.msToX(clip.src_dur + clip.end_trim)

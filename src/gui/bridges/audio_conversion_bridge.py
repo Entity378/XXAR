@@ -141,11 +141,11 @@ class AudioConversionBridge(QObject):
         self.logMessage.emit(localized("Starting conversion...\n"))
 
         worker = ConversionWorker(mode, input_path, output_path, sample_rate, normalize, lufs)
-        worker.progress.connect(self._onProgress)
+        worker.progress.connect(self._on_progress)
         worker.conversionDone.connect(self._onFinished)
         self._workers.start("convert", worker)
 
-    def _onProgress(self, message):
+    def _on_progress(self, message):
 
         logger.info(f"[Audio Conversion] {message}")
         self.logMessage.emit(message)

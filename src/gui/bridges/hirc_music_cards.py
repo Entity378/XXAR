@@ -2,18 +2,28 @@
 
 import re
 
-from src.gui.bridges.hirc_editor_model import curve_names, exit_at_names, number_text
+from src.gui.bridges.hirc_editor_model import clamp, curve_names, exit_at_names, round_half_up, number_text
+from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.system.localization import localized, translatable
 from src.wwise.hirc_node_props import field_value, props_holder
-from src.wwise.hirc_objects import NODE_ID_PROPS, NODE_INT_PROPS, NODE_PROP_NAMES
+from src.wwise.hirc_objects import (
+    HIRC_TYPE_MUSIC_RANSEQ,
+    HIRC_TYPE_MUSIC_SEGMENT,
+    HIRC_TYPE_MUSIC_SWITCH,
+    HIRC_TYPE_MUSIC_TRACK,
+    NODE_ID_PROPS,
+    NODE_INT_PROPS,
+    NODE_PROP_NAMES,
+    TRACK_TYPE_SWITCH,
+    VOLUME_PROP_ID,
+)
 from src.wwise.hirc_plugins import plugin_name
 
-MUSIC_KINDS = {0x0A: "segment", 0x0B: "track", 0x0C: "switch", 0x0D: "playlist"}
-NODE_PATHS = {0x0A: "music_node.node_base", 0x0B: "node_base", 0x0C: "transition_node.music_node.node_base",
-              0x0D: "transition_node.music_node.node_base"}
-MUSIC_NODE_PATHS = {0x0A: "music_node", 0x0C: "transition_node.music_node", 0x0D: "transition_node.music_node"}
-VOLUME_PROP = 0x00
-SWITCH_TRACK_TYPE = 3
+MUSIC_KINDS = {HIRC_TYPE_MUSIC_SEGMENT: "segment", HIRC_TYPE_MUSIC_TRACK: "track", HIRC_TYPE_MUSIC_SWITCH: "switch", HIRC_TYPE_MUSIC_RANSEQ: "playlist"}
+NODE_PATHS = {HIRC_TYPE_MUSIC_SEGMENT: "music_node.node_base", HIRC_TYPE_MUSIC_TRACK: "node_base",
+              HIRC_TYPE_MUSIC_SWITCH: "transition_node.music_node.node_base", HIRC_TYPE_MUSIC_RANSEQ: "transition_node.music_node.node_base"}
+MUSIC_NODE_PATHS = {HIRC_TYPE_MUSIC_SEGMENT: "music_node", HIRC_TYPE_MUSIC_SWITCH: "transition_node.music_node",
+                    HIRC_TYPE_MUSIC_RANSEQ: "transition_node.music_node"}
 MAIN_PROPS = (0x00, 0x03, 0x04, 0x06, 0x07)
 ADDABLE_PROPS = (0x18, 0x1A, 0x19, 0x17, 0x13, 0x14, 0x15, 0x16, 0x05)
 # Wwise adds these properties along the hierarchy; the others take the value nearest to the object.
@@ -24,7 +34,6 @@ PROP_RANGES = {0x00: (-200.0, 200.0), 0x03: (0.0, 100.0), 0x04: (0.0, 100.0), 0x
                0x13: (-200.0, 200.0), 0x14: (-200.0, 200.0), 0x15: (-200.0, 200.0), 0x16: (-200.0, 200.0), 0x17: (-200.0, 200.0),
                0x18: (-200.0, 200.0), 0x19: (0.0, 100.0), 0x1A: (0.0, 100.0)}
 AUTOMATION_TYPES = (0, 1, 2)
-STATE_GROUP_TYPE = 1
 BYPASS_ALL_BIT = 4
 MAX_SELECT_OPTIONS = 2000
 MAX_STARTED_BY = 30
@@ -50,12 +59,13 @@ RTPC_PARAMETERS = {
     0x37: translatable("User aux send 4 high-pass filter"), 0x38: translatable("Game-defined aux send low-pass filter"),
     0x39: translatable("Game-defined aux send high-pass filter"), 0x3A: translatable("2D pan up-down"), 0x3B: translatable("Bypass all metadata"),
 }
-RTPC_PARAMETERS_134 = {**RTPC_PARAMETERS, **{
+RTPC_PARAMETERS_134 = dict(RTPC_PARAMETERS)
+RTPC_PARAMETERS_134.update({
     0x2F: translatable("User aux send 1 low-pass filter"), 0x30: translatable("User aux send 2 low-pass filter"),
     0x31: translatable("User aux send 3 low-pass filter"), 0x32: translatable("User aux send 4 low-pass filter"),
     0x33: translatable("User aux send 1 high-pass filter"), 0x34: translatable("User aux send 2 high-pass filter"),
     0x35: translatable("User aux send 3 high-pass filter"), 0x36: translatable("User aux send 4 high-pass filter"),
-    0x37: translatable("Game-defined aux send low-pass filter"), 0x38: translatable("Game-defined aux send high-pass filter")}}
+    0x37: translatable("Game-defined aux send low-pass filter"), 0x38: translatable("Game-defined aux send high-pass filter")})
 ACTION_KINDS = {0x01: translatable("Stop"), 0x02: translatable("Pause"), 0x03: translatable("Resume"), 0x04: translatable("Play"),
                 0x05: translatable("Play and continue"), 0x06: translatable("Mute"), 0x07: translatable("Unmute"), 0x12: translatable("Set state"),
                 0x19: translatable("Set switch"), 0x1D: translatable("Trigger"), 0x1E: translatable("Seek"), 0x21: translatable("Play event"),
@@ -112,8 +122,8 @@ def prop_label(prop_id: int) -> str:
 def prop_typed(prop_id: int, value: float):
     low, high = PROP_RANGES.get(prop_id, (None, None))
     if low is not None:
-        value = min(max(value, low), high)
-    return int(round(value)) if prop_id in NODE_INT_PROPS or prop_id in NODE_ID_PROPS else float(value)
+        value = clamp(value, low, high)
+    return round_half_up(value) if prop_id in NODE_INT_PROPS or prop_id in NODE_ID_PROPS else float(value)
 
 
 def action_label(action_type: int) -> str:
@@ -158,32 +168,32 @@ def chart(name: str, unit: str, points: list, x_label: str) -> dict:
 
 
 class CardContext:
-    def __init__(self, objects, draft, obj_id: int, labeler):
+    def __init__(self, objects, bank, object_id: int, labeler):
         self.objects = objects
-        self.draft = draft
-        self.key = draft.key
-        self.obj_id = obj_id
+        self.draft = bank
+        self.key = bank.key
+        self.object_id = object_id
         self.labeler = labeler
-        self.bank = objects.bank(draft.key)
-        self.version = self.bank.version
-        self.obj_type = self.bank.type_of(obj_id)
-        self.kind = MUSIC_KINDS.get(self.obj_type, "")
-        self.game = self.bank.fields(obj_id)
-        self.current = objects.current_fields(draft, obj_id)
-        self.chain = [(obj_id, self.current)]
+        self.object_bank = objects.object_bank(bank.key)
+        self.version = self.object_bank.version
+        self.object_type = self.object_bank.type_of(object_id)
+        self.kind = MUSIC_KINDS.get(self.object_type, "")
+        self.game = self.object_bank.fields(object_id)
+        self.current = objects.current_fields(bank, object_id)
+        self.chain = [(object_id, self.current)]
         parent_id = props_holder(self.current)["direct_parent_id"] if self.current else 0
-        while parent_id and self.bank.type_of(parent_id) in MUSIC_KINDS and parent_id not in [node_id for node_id, _ in self.chain]:
-            parent_fields = objects.current_fields(draft, parent_id)
+        while parent_id and self.object_bank.type_of(parent_id) in MUSIC_KINDS and parent_id not in [node_id for node_id, _ in self.chain]:
+            parent_fields = objects.current_fields(bank, parent_id)
             if parent_fields is None:
                 break
             self.chain.append((parent_id, parent_fields))
             parent_id = props_holder(parent_fields)["direct_parent_id"]
 
-    def node_path(self, obj_id: int = None) -> str:
-        return NODE_PATHS[self.bank.type_of(self.obj_id if obj_id is None else obj_id)]
+    def node_path(self, object_id: int = None) -> str:
+        return NODE_PATHS[self.object_bank.type_of(self.object_id if object_id is None else object_id)]
 
-    def target(self, kind: str, *parts, obj_id: int = None) -> str:
-        return "|".join([kind, self.key, str(self.obj_id if obj_id is None else obj_id)] + [str(part) for part in parts])
+    def target(self, kind: str, *parts, object_id: int = None) -> str:
+        return "|".join([kind, self.key, str(self.object_id if object_id is None else object_id)] + [str(part) for part in parts])
 
     def value_at(self, fields, path: str):
         try:
@@ -191,17 +201,19 @@ class CardContext:
         except (KeyError, IndexError, TypeError, ValueError):
             return None
 
-    def path_field(self, label: str, kind: str, path: str, obj_id: int = None, unit: str = "", note: str = "", options=None) -> dict:
-        obj_id = self.obj_id if obj_id is None else obj_id
-        fields = dict(self.chain).get(obj_id, self.current)
-        value, game = self.value_at(fields, path), self.objects.game_value(self.key, obj_id, path)
+    def path_field(self, label: str, kind: str, path: str, object_id: int = None, unit: str = "", note: str = "", options=None) -> dict:
+        object_id = self.object_id if object_id is None else object_id
+        fields = dict(self.chain).get(object_id, self.current)
+        value, game = self.value_at(fields, path), self.objects.game_value(self.key, object_id, path)
         if kind == "check":
             value, game = bool(value), None if game is None else bool(game)
-        return field(label, kind, self.target("path", path, obj_id=obj_id), value, game, unit, note, options)
+        return field(label, kind, self.target("path", path, object_id=object_id), value, game, unit, note, options)
 
     def origin(self, node_id: int) -> str:
         # A no-break space keeps an object's kind with its id, like "Switch 22816039", when the note wraps.
-        return "" if node_id == self.obj_id else localized("from %1", re.sub(r" (?=\d+$)", " ", self.labeler(node_id)))
+        if node_id == self.object_id:
+            return ""
+        return localized("from %1", re.sub(r" (?=\d+$)", " ", self.labeler(node_id)))
 
     def setter(self, overrides) -> tuple:
         # Wwise takes a part from the nearest node that overrides its parent, or from the top of what the bank holds when none does.
@@ -211,61 +223,74 @@ class CardContext:
         return self.chain[-1]
 
 
-def properties_card(ctx: CardContext) -> dict:
+def properties_card(context: CardContext) -> dict:
     values_by_prop = {prop_id: [] for prop_id in MAIN_PROPS}
-    for node_id, fields in ctx.chain:
+    for node_id, fields in context.chain:
         for prop in props_holder(fields)["props"]:
             values_by_prop.setdefault(prop["id"], []).append((node_id, prop["value"]))
-    game_values = {prop["id"]: prop["value"] for prop in props_holder(ctx.game)["props"]}
+    game_values = {prop["id"]: prop["value"] for prop in props_holder(context.game)["props"]}
     # A property the game sets here stays listed once taken off, so it shows as edited and can go back.
     for prop_id in game_values:
         values_by_prop.setdefault(prop_id, [])
     fields = []
     for prop_id in sorted(values_by_prop, key=lambda prop_id: (prop_id not in MAIN_PROPS, prop_id)):
         values = values_by_prop[prop_id]
-        own = next((value for node_id, value in values if node_id == ctx.obj_id), None)
+        own = next((value for node_id, value in values if node_id == context.object_id), None)
         numeric = all(isinstance(value, (int, float)) and not isinstance(value, bool) for _, value in values)
-        effective = sum(value for _, value in values) if prop_id in ADDITIVE_PROPS and numeric else values[0][1] if values else None
-        inherited = [localized("%1 %2", number_text(value), ctx.origin(node_id)) for node_id, value in values if node_id != ctx.obj_id]
+        if prop_id in ADDITIVE_PROPS and numeric:
+            effective = sum(value for _, value in values)
+        elif values:
+            effective = values[0][1]
+        else:
+            effective = None
+        inherited = [localized("%1 %2", number_text(value), context.origin(node_id)) for node_id, value in values if node_id != context.object_id]
         note = ""
         if inherited:
             note = localized("%1 · in the end %2", ", ".join(inherited), number_text(effective))
-        target = ctx.target("trkvol") if ctx.kind == "track" and prop_id == VOLUME_PROP else ctx.target("prop", prop_id)
+        if context.kind == "track" and prop_id == VOLUME_PROP_ID:
+            target = context.target("trkvol")
+        else:
+            target = context.target("prop", prop_id)
         entry = field(prop_label(prop_id), "number", target, own, None, "dB" if prop_id in DB_PROPS else "", note, clear=own is not None)
         if own != game_values.get(prop_id):
             entry["edited"] = True
-            entry["was"] = localized("game: %1", number_text(game_values[prop_id])) if prop_id in game_values else localized("game: not set")
+            if prop_id in game_values:
+                entry["was"] = localized("game: %1", number_text(game_values[prop_id]))
+            else:
+                entry["was"] = localized("game: not set")
         fields.append(entry)
     addable = [{"text": prop_label(prop_id), "value": prop_id} for prop_id in ADDABLE_PROPS if prop_id not in values_by_prop]
     if addable:
-        fields.append(field(localized("Add a property"), "select", ctx.target("addprop"), -1, None,
+        fields.append(field(localized("Add a property"), "select", context.target("addprop"), -1, None,
                             options=[{"text": localized("Choose…"), "value": -1}] + addable))
     return card("properties", localized("Properties"), localized("Volumes and filters add up along the music hierarchy; an empty field leaves the "
                                                                  "property to the containers above and Wwise's default."), fields)
 
 
-def tempo_card(ctx: CardContext) -> dict:
-    path = MUSIC_NODE_PATHS[ctx.obj_type]
+def tempo_card(context: CardContext) -> dict:
+    path = MUSIC_NODE_PATHS[context.object_type]
     fields = [
-        ctx.path_field(localized("Own tempo"), "check", f"{path}.meter_override"),
-        ctx.path_field(localized("Tempo (BPM)"), "number", f"{path}.meter.tempo"),
-        ctx.path_field(localized("Beats per bar"), "number", f"{path}.meter.time_signature_beat_count"),
-        ctx.path_field(localized("Beat value"), "select", f"{path}.meter.time_signature_beat_value",
+        context.path_field(localized("Own tempo"), "check", f"{path}.meter_override"),
+        context.path_field(localized("Tempo (BPM)"), "number", f"{path}.meter.tempo"),
+        context.path_field(localized("Beats per bar"), "number", f"{path}.meter.time_signature_beat_count"),
+        context.path_field(localized("Beat value"), "select", f"{path}.meter.time_signature_beat_value",
                        options=[{"text": str(value), "value": value} for value in (1, 2, 4, 8, 16, 32)]),
-        ctx.path_field(localized("Grid period (ms)"), "number", f"{path}.meter.grid_period"),
-        ctx.path_field(localized("Grid offset (ms)"), "number", f"{path}.meter.grid_offset"),
+        context.path_field(localized("Grid period (ms)"), "number", f"{path}.meter.grid_period"),
+        context.path_field(localized("Grid offset (ms)"), "number", f"{path}.meter.grid_offset"),
     ]
     return card("tempo", localized("Tempo"), localized("A segment without its own tempo takes the one of the nearest container above it that has one; "
                                                        "changing a value turns Own tempo on."), fields)
 
 
-def stingers_card(ctx: CardContext) -> dict:
-    path = f"{MUSIC_NODE_PATHS[ctx.obj_type]}.stingers"
-    stingers = ctx.value_at(ctx.current, path) or []
-    game = ctx.objects.game_value(ctx.key, ctx.obj_id, path) or []
-    segments = ctx.draft.cur["segments"]
-    segment_options = None if len(segments) > MAX_SELECT_OPTIONS else [{"text": localized("nothing"), "value": 0}] + [
-        {"text": f"{ctx.draft.seg_label(segment_id)} · {segment_id}", "value": segment_id} for segment_id in segments]
+def stingers_card(context: CardContext) -> dict:
+    path = f"{MUSIC_NODE_PATHS[context.object_type]}.stingers"
+    stingers = context.value_at(context.current, path) or []
+    game = context.objects.game_value(context.key, context.object_id, path) or []
+    segments = context.draft.cur["segments"]
+    segment_options = None
+    if len(segments) <= MAX_SELECT_OPTIONS:
+        segment_options = [{"text": localized("nothing"), "value": 0}]
+        segment_options += [{"text": f"{context.draft.seg_label(segment_id)} · {segment_id}", "value": segment_id} for segment_id in segments]
     columns = [column("trigger_id", localized("Trigger"), "number"),
                column("segment_id", localized("Plays"), "select" if segment_options else "number", segment_options or [], 220),
                column("sync_play_at", localized("Starts at"), "select", option_list(exit_at_names())),
@@ -276,43 +301,43 @@ def stingers_card(ctx: CardContext) -> dict:
              "edited": index >= len(game) or stinger != game[index]} for index, stinger in enumerate(stingers)]
     return card("stingers", localized("Stingers"), localized("A stinger plays a short segment over the music when the game posts its trigger, at the "
                                                              "next point of the kind chosen."),
-                tables=[table("", ctx.target("list", path), columns, rows, add=localized("Add a stinger"))])
+                tables=[table("", context.target("list", path), columns, rows, add=localized("Add a stinger"))])
 
 
-def switch_track_card(ctx: CardContext) -> dict:
+def switch_track_card(context: CardContext) -> dict:
     fields = [
-        ctx.path_field(localized("Chosen by"), "select", "switch_params.group_type",
-                       options=[{"text": localized("Switch group"), "value": 0}, {"text": localized("State group"), "value": STATE_GROUP_TYPE}]),
-        ctx.path_field(localized("Group"), "number", "switch_params.group_id"),
-        ctx.path_field(localized("Default value"), "number", "switch_params.default_switch"),
-        ctx.path_field(localized("Fade-out (ms)"), "number", "transition_params.source_fade.time"),
-        ctx.path_field(localized("Fade-out curve"), "select", "transition_params.source_fade.curve", options=option_list(curve_names())),
-        ctx.path_field(localized("Fade-out offset (ms)"), "number", "transition_params.source_fade.offset"),
-        ctx.path_field(localized("Change at"), "select", "transition_params.sync_type", options=option_list(exit_at_names())),
-        ctx.path_field(localized("Cue filter"), "number", "transition_params.cue_filter_hash"),
-        ctx.path_field(localized("Fade-in (ms)"), "number", "transition_params.destination_fade.time"),
-        ctx.path_field(localized("Fade-in curve"), "select", "transition_params.destination_fade.curve", options=option_list(curve_names())),
-        ctx.path_field(localized("Fade-in offset (ms)"), "number", "transition_params.destination_fade.offset"),
+        context.path_field(localized("Chosen by"), "select", "switch_params.group_type",
+                       options=[{"text": localized("Switch group"), "value": 0}, {"text": localized("State group"), "value": GROUP_TYPE_STATE}]),
+        context.path_field(localized("Group"), "number", "switch_params.group_id"),
+        context.path_field(localized("Default value"), "number", "switch_params.default_switch"),
+        context.path_field(localized("Fade-out (ms)"), "number", "transition_params.source_fade.time"),
+        context.path_field(localized("Fade-out curve"), "select", "transition_params.source_fade.curve", options=option_list(curve_names())),
+        context.path_field(localized("Fade-out offset (ms)"), "number", "transition_params.source_fade.offset"),
+        context.path_field(localized("Change at"), "select", "transition_params.sync_type", options=option_list(exit_at_names())),
+        context.path_field(localized("Cue filter"), "number", "transition_params.cue_filter_hash"),
+        context.path_field(localized("Fade-in (ms)"), "number", "transition_params.destination_fade.time"),
+        context.path_field(localized("Fade-in curve"), "select", "transition_params.destination_fade.curve", options=option_list(curve_names())),
+        context.path_field(localized("Fade-in offset (ms)"), "number", "transition_params.destination_fade.offset"),
     ]
-    values = ctx.value_at(ctx.current, "switch_params.switch_associations") or []
-    game = ctx.objects.game_value(ctx.key, ctx.obj_id, "switch_params.switch_associations") or []
+    values = context.value_at(context.current, "switch_params.switch_associations") or []
+    game = context.objects.game_value(context.key, context.object_id, "switch_params.switch_associations") or []
     rows = [{"cells": {"subtrack": localized("Subtrack %1", index + 1), "value": number_text(value)}, "edited": index >= len(game) or value != game[index]}
             for index, value in enumerate(values)]
-    associations = table(localized("Value that plays each subtrack"), ctx.target("values", "switch_params.switch_associations"),
+    associations = table(localized("Value that plays each subtrack"), context.target("values", "switch_params.switch_associations"),
                          [column("subtrack", localized("Subtrack"), "value", width=110), column("value", localized("Value"), "number")], rows,
                          add=localized("Add a value"))
     return card("switch_track", localized("Switch track"), localized("The value of the group picks which subtrack plays; a change cross-fades with the "
                                                                      "times below, at the point chosen."), fields, [associations])
 
 
-def streaming_card(ctx: CardContext) -> dict:
+def streaming_card(context: CardContext) -> dict:
     return card("streaming", localized("Streaming"), localized("How long before a streamed clip plays the game starts reading it."),
-                [ctx.path_field(localized("Look-ahead (ms)"), "number", "look_ahead_time")])
+                [context.path_field(localized("Look-ahead (ms)"), "number", "look_ahead_time")])
 
 
-def automation_card(ctx: CardContext) -> dict:
-    track = ctx.draft.track(ctx.obj_id)
-    original = ctx.draft.orig["tracks"].get(ctx.obj_id) or {"clips": []}
+def automation_card(context: CardContext) -> dict:
+    track = context.draft.track(context.object_id)
+    original = context.draft.orig["tracks"].get(context.object_id) or {"clips": []}
     if not track or not track["clips"]:
         return None
     names = {0: localized("Volume (dB)"), 1: localized("Low-pass filter"), 2: localized("High-pass filter")}
@@ -331,64 +356,64 @@ def automation_card(ctx: CardContext) -> dict:
             rows = [{"cells": {"from": number_text(point[0]), "to": number_text(point[1]), "interpolation": point[2]},
                      "edited": index >= len(old_points) or list(point) != list(old_points[index])} for index, point in enumerate(entry["points"])]
             title = localized("Clip %1 · %2", clip_index + 1, names[entry["type"]])
-            tables.append(table(title, f"auto|{ctx.key}|{ctx.obj_id}|{clip_index}|{entry['type']}", columns, rows, add=localized("Add a point")))
+            tables.append(table(title, f"auto|{context.key}|{context.object_id}|{clip_index}|{entry['type']}", columns, rows, add=localized("Add a point")))
             charts.append(chart(title, "dB" if entry["type"] == 0 else "", [{"x": point[0], "y": point[1]} for point in entry["points"]], localized("seconds")))
         missing = [{"text": names[automation_type], "value": automation_type} for automation_type in AUTOMATION_TYPES if automation_type not in present]
         if missing:
-            fields.append(field(localized("Add a curve to clip %1", clip_index + 1), "select", f"autoadd|{ctx.key}|{ctx.obj_id}|{clip_index}", -1, None,
+            fields.append(field(localized("Add a curve to clip %1", clip_index + 1), "select", f"autoadd|{context.key}|{context.object_id}|{clip_index}", -1, None,
                                 options=[{"text": localized("Choose…"), "value": -1}] + missing))
     return card("automation", localized("Clip curves"), localized("Volume and filter curves over each clip, in seconds from where the clip is heard; "
                                                                   "the fades are edited on the timeline."), fields, tables, charts)
 
 
-def states_card(ctx: CardContext) -> dict:
+def states_card(context: CardContext) -> dict:
     # A state's values live in a State object of the bank, one per state of each group, which the cells edit.
     tables = []
-    for node_id, fields in ctx.chain:
+    for node_id, fields in context.chain:
         states = props_holder(fields)["states"]
         prop_ids = [prop["property_id"] for prop in states["state_props"]]
         in_db = {prop["property_id"]: prop["in_db"] for prop in states["state_props"]}
         for group_index, group in enumerate(states["state_groups"]):
             columns = [column("state", localized("State"), "value", width=130)]
-            columns += [column(str(prop_id), parameter_name(ctx.version, prop_id) + (" (dB)" if in_db.get(prop_id) else ""), "number")
+            columns += [column(str(prop_id), parameter_name(context.version, prop_id) + (" (dB)" if in_db.get(prop_id) else ""), "number")
                         for prop_id in prop_ids]
             rows = []
             for state in group["states"]:
-                values = {prop["id"]: prop["value"] for prop in (ctx.objects.plain_fields(ctx.key, state["state_instance_id"]) or {"props": []})["props"]}
+                values = {prop["id"]: prop["value"] for prop in (context.objects.plain_fields(context.key, state["state_instance_id"]) or {"props": []})["props"]}
                 cells = {"state": str(state["state_id"])}
                 cells.update({str(prop_id): number_text(values.get(prop_id)) for prop_id in prop_ids})
-                rows.append({"cells": cells, "edited": state["state_instance_id"] in ctx.objects.edits})
+                rows.append({"cells": cells, "edited": state["state_instance_id"] in context.objects.edits})
             title = localized("State group %1", group["state_group_id"])
-            if node_id != ctx.obj_id:
-                title = localized("%1 · %2", title, ctx.origin(node_id))
-            tables.append(table(title, ctx.target("states", group_index, obj_id=node_id), columns, rows, remove=False))
+            if node_id != context.object_id:
+                title = localized("%1 · %2", title, context.origin(node_id))
+            tables.append(table(title, context.target("states", group_index, object_id=node_id), columns, rows, remove=False))
     if not tables:
         return None
     return card("states", localized("States"), localized("While the game is in a state, the music takes the values of its row; an empty cell leaves "
                                                          "that property alone."), tables=tables)
 
 
-def rtpc_card(ctx: CardContext) -> dict:
+def rtpc_card(context: CardContext) -> dict:
     tables, charts, fields = [], [], []
-    names = RTPC_PARAMETERS_134 if ctx.version <= 134 else RTPC_PARAMETERS
+    names = RTPC_PARAMETERS_134 if context.version <= 134 else RTPC_PARAMETERS
     parameter_options = [{"text": localized(name), "value": parameter_id} for parameter_id, name in sorted(names.items())]
-    for node_id, fields_of_node in ctx.chain:
-        node_path = ctx.node_path(node_id)
+    for node_id, fields_of_node in context.chain:
+        node_path = context.node_path(node_id)
         for rtpc_index, rtpc in enumerate(props_holder(fields_of_node)["rtpcs"]):
             source = {0: localized("Game parameter %1", rtpc["rtpc_id"]), 1: localized("MIDI parameter %1", rtpc["rtpc_id"]),
                       2: localized("Modulator %1", rtpc["rtpc_id"])}.get(rtpc["rtpc_type"], localized("Game parameter %1", rtpc["rtpc_id"]))
-            driven = parameter_name(ctx.version, rtpc["param_id"])
-            title = localized("%1 → %2", source, driven) + (" · " + ctx.origin(node_id) if node_id != ctx.obj_id else "")
+            driven = parameter_name(context.version, rtpc["param_id"])
+            title = localized("%1 → %2", source, driven) + (" · " + context.origin(node_id) if node_id != context.object_id else "")
             path = f"{node_path}.rtpcs.{rtpc_index}"
-            fields.append(ctx.path_field(localized("%1 drives", source), "select", f"{path}.param_id", obj_id=node_id, options=parameter_options))
-            game_points = ctx.objects.game_value(ctx.key, node_id, f"{path}.points") or []
+            fields.append(context.path_field(localized("%1 drives", source), "select", f"{path}.param_id", object_id=node_id, options=parameter_options))
+            game_points = context.objects.game_value(context.key, node_id, f"{path}.points") or []
             rows = [{"cells": {"from": number_text(point["from"]), "to": number_text(point["to"]), "interpolation": point["interpolation"]},
                      "edited": index >= len(game_points) or point != game_points[index]} for index, point in enumerate(rtpc["points"])]
             columns = [column("from", localized("Parameter value"), "number"), column("to", driven, "number"),
                        column("interpolation", localized("Curve to the next point"), "select", option_list(curve_names()))]
-            tables.append(table(title, ctx.target("list", f"{path}.points", obj_id=node_id), columns, rows, add=localized("Add a point")))
+            tables.append(table(title, context.target("list", f"{path}.points", object_id=node_id), columns, rows, add=localized("Add a point")))
             # The chart writes the parameter under its horizontal axis, so its title names only what the curve drives.
-            chart_title = driven + (" · " + ctx.origin(node_id) if node_id != ctx.obj_id else "")
+            chart_title = driven + (" · " + context.origin(node_id) if node_id != context.object_id else "")
             charts.append(chart(chart_title, "", [{"x": point["from"], "y": point["to"]} for point in rtpc["points"]], source))
     if not tables:
         return None
@@ -396,8 +421,8 @@ def rtpc_card(ctx: CardContext) -> dict:
                                                                 "fight's intensity, each through a curve."), fields, tables, charts)
 
 
-def bus_chain(ctx: CardContext, bus_id: int) -> str:
-    init_bank = ctx.objects.init_bank()
+def bus_chain(context: CardContext, bus_id: int) -> str:
+    init_bank = context.objects.init_bank()
     names, seen = [], set()
     while bus_id and bus_id not in seen:
         seen.add(bus_id)
@@ -409,64 +434,73 @@ def bus_chain(ctx: CardContext, bus_id: int) -> str:
     return " › ".join(names)
 
 
-def output_card(ctx: CardContext) -> dict:
-    node_path = ctx.node_path()
-    node = props_holder(ctx.current)
-    bus_node = next((node_id for node_id, fields in ctx.chain if props_holder(fields)["override_bus_id"]), None)
+def output_card(context: CardContext) -> dict:
+    node_path = context.node_path()
+    node = props_holder(context.current)
+    bus_node = next((node_id for node_id, fields in context.chain if props_holder(fields)["override_bus_id"]), None)
     note = localized("from the containers above this bank")
     if bus_node is not None:
-        bus_id = props_holder(dict(ctx.chain)[bus_node])["override_bus_id"]
-        note = localized("%1 · %2", bus_chain(ctx, bus_id), ctx.origin(bus_node)) if bus_node != ctx.obj_id else bus_chain(ctx, bus_id)
-    fields = [ctx.path_field(localized("Output bus"), "number", f"{node_path}.override_bus_id", note=note)]
-    fields.append(ctx.path_field(localized("Own game-defined aux sends"), "check", f"{node_path}.aux.bits.override_game_aux_sends"))
-    fields.append(ctx.path_field(localized("Use game-defined aux sends"), "check", f"{node_path}.aux.bits.use_game_aux_sends"))
-    fields.append(ctx.path_field(localized("Own user-defined aux sends"), "check", f"{node_path}.aux.bits.override_user_aux_sends"))
+        bus_id = props_holder(dict(context.chain)[bus_node])["override_bus_id"]
+        if bus_node != context.object_id:
+            note = localized("%1 · %2", bus_chain(context, bus_id), context.origin(bus_node))
+        else:
+            note = bus_chain(context, bus_id)
+    fields = [context.path_field(localized("Output bus"), "number", f"{node_path}.override_bus_id", note=note)]
+    fields.append(context.path_field(localized("Own game-defined aux sends"), "check", f"{node_path}.aux.bits.override_game_aux_sends"))
+    fields.append(context.path_field(localized("Use game-defined aux sends"), "check", f"{node_path}.aux.bits.use_game_aux_sends"))
+    fields.append(context.path_field(localized("Own user-defined aux sends"), "check", f"{node_path}.aux.bits.override_user_aux_sends"))
     aux_ids = node["aux"].get("aux_ids") or [0, 0, 0, 0]
-    game_aux = (props_holder(ctx.game)["aux"].get("aux_ids") or [0, 0, 0, 0])
+    game_aux = (props_holder(context.game)["aux"].get("aux_ids") or [0, 0, 0, 0])
     for index, aux_id in enumerate(aux_ids):
-        fields.append(field(localized("User aux bus %1", index + 1), "number", ctx.target("auxid", index), aux_id, game_aux[index]))
+        fields.append(field(localized("User aux bus %1", index + 1), "number", context.target("auxid", index), aux_id, game_aux[index]))
     if "reflections_aux_bus_id" in node["aux"]:
-        fields.append(ctx.path_field(localized("Reflections aux bus"), "number", f"{node_path}.aux.reflections_aux_bus_id"))
+        fields.append(context.path_field(localized("Reflections aux bus"), "number", f"{node_path}.aux.reflections_aux_bus_id"))
     return card("output", localized("Output and sends"), localized("The bus the music plays through, then the buses above it up to the master; 0 takes "
                                                                    "the bus of the container above."), fields)
 
 
-def effects_card(ctx: CardContext) -> dict:
-    node_path = ctx.node_path()
-    fields = [ctx.path_field(localized("Own effects"), "check", f"{node_path}.fx.override_parent")]
-    setter_id, setter_fields = ctx.setter(lambda node: node["fx"]["override_parent"])
+def effects_card(context: CardContext) -> dict:
+    node_path = context.node_path()
+    fields = [context.path_field(localized("Own effects"), "check", f"{node_path}.fx.override_parent")]
+    setter_id, setter_fields = context.setter(lambda node: node["fx"]["override_parent"])
     fx = props_holder(setter_fields)["fx"]
-    game_fx = props_holder(ctx.objects.bank(ctx.key).fields(setter_id))["fx"]
+    game_fx = props_holder(context.objects.object_bank(context.key).fields(setter_id))["fx"]
     tables = []
     for slot in fx["slots"]:
-        effect = ctx.objects.plain_fields(ctx.key, slot["fx_id"])
-        kind = localized("share set %1", slot["fx_id"]) if slot["is_share_set"] else localized("custom effect %1", slot["fx_id"])
-        name = localized("%1 (%2)", plugin_name(effect["plugin_id"]), kind) if effect else localized("%1, not in this bank", kind)
-        fields.append(info(localized("Slot %1", slot["fx_index"] + 1), name, ctx.origin(setter_id)))
+        effect = context.objects.plain_fields(context.key, slot["fx_id"])
+        if slot["is_share_set"]:
+            kind = localized("share set %1", slot["fx_id"])
+        else:
+            kind = localized("custom effect %1", slot["fx_id"])
+        if effect:
+            name = localized("%1 (%2)", plugin_name(effect["plugin_id"]), kind)
+        else:
+            name = localized("%1, not in this bank", kind)
+        fields.append(info(localized("Slot %1", slot["fx_index"] + 1), name, context.origin(setter_id)))
         bit = 1 << slot["fx_index"]
-        fields.append(field(localized("Bypass slot %1", slot["fx_index"] + 1), "check", ctx.target("fxbypass", slot["fx_index"], obj_id=setter_id),
+        fields.append(field(localized("Bypass slot %1", slot["fx_index"] + 1), "check", context.target("fxbypass", slot["fx_index"], object_id=setter_id),
                             bool(fx.get("bypass_bits", 0) & bit), bool(game_fx.get("bypass_bits", 0) & bit)))
         params = effect.get("plugin_params") if effect else None
         if isinstance(params, dict):
-            game_params = (ctx.objects.bank(ctx.key).fields(slot["fx_id"]) or {}).get("plugin_params") or {}
+            game_params = (context.objects.object_bank(context.key).fields(slot["fx_id"]) or {}).get("plugin_params") or {}
             rows = [{"cells": {"name": name_key, "value": number_text(value)}, "edited": value != game_params.get(name_key)}
                     for name_key, value in params.items() if isinstance(value, (int, float)) and not isinstance(value, bool)]
             if rows:
-                tables.append(table(localized("%1 · parameters", plugin_name(effect["plugin_id"])), f"fxparam|{ctx.key}|{slot['fx_id']}",
+                tables.append(table(localized("%1 · parameters", plugin_name(effect["plugin_id"])), f"fxparam|{context.key}|{slot['fx_id']}",
                                     [column("name", localized("Parameter"), "value", width=220), column("value", localized("Value"), "number")], rows,
                                     remove=False))
     if fx["slots"]:
-        fields.append(field(localized("Bypass all"), "check", ctx.target("fxbypass", BYPASS_ALL_BIT, obj_id=setter_id),
+        fields.append(field(localized("Bypass all"), "check", context.target("fxbypass", BYPASS_ALL_BIT, object_id=setter_id),
                             bool(fx.get("bypass_bits", 0) & 1 << BYPASS_ALL_BIT), bool(game_fx.get("bypass_bits", 0) & 1 << BYPASS_ALL_BIT)))
     return card("effects", localized("Effects"), localized("The effects run in slot order on everything below the node that sets them; a share set "
                                                            "is shared with every other object that uses it."), fields, tables)
 
 
-def positioning_card(ctx: CardContext) -> dict:
-    setter_id, setter_fields = ctx.setter(lambda node: node["positioning"]["bits"]["override_parent"])
+def positioning_card(context: CardContext) -> dict:
+    setter_id, setter_fields = context.setter(lambda node: node["positioning"]["bits"]["override_parent"])
     positioning = props_holder(setter_fields)["positioning"]
     bits, bits_3d = positioning["bits"], positioning.get("bits_3d")
-    origin = ctx.origin(setter_id)
+    origin = context.origin(setter_id)
     panners = {0: localized("Direct speaker assignment"), 1: localized("Balance-fade-height"), 2: localized("Steering")}
     fields = [info(localized("Speaker panning"), panners.get(bits["panner_type"], str(bits["panner_type"])), origin)]
     if bits_3d is None:
@@ -478,50 +512,54 @@ def positioning_card(ctx: CardContext) -> dict:
     return card("positioning", localized("3D positioning"), localized("Music plays in 2D unless a node of the hierarchy turns 3D on."), fields)
 
 
-def limit_card(ctx: CardContext) -> dict:
-    node_path = ctx.node_path()
+def limit_card(context: CardContext) -> dict:
+    node_path = context.node_path()
     below = {0: localized("keeps playing"), 1: localized("stops"), 2: localized("becomes virtual"), 3: localized("stops if one-shot, else virtual")}
     queue = {0: localized("plays from the beginning"), 1: localized("plays from the elapsed time"), 2: localized("resumes")}
     fields = [
-        ctx.path_field(localized("Playback limit"), "number", f"{node_path}.advanced.max_instances", note=localized("0 = none")),
-        ctx.path_field(localized("Past the limit, stop the"), "select", f"{node_path}.advanced.bits.kill_newest",
+        context.path_field(localized("Playback limit"), "number", f"{node_path}.advanced.max_instances", note=localized("0 = none")),
+        context.path_field(localized("Past the limit, stop the"), "select", f"{node_path}.advanced.bits.kill_newest",
                        options=[{"text": localized("oldest"), "value": False}, {"text": localized("newest"), "value": True}]),
-        ctx.path_field(localized("Ignore the parent's limit"), "check", f"{node_path}.advanced.bits.ignore_parent_max_instances"),
-        ctx.path_field(localized("Own virtual voice setting"), "check", f"{node_path}.advanced.bits.virtual_voices_override_parent"),
-        ctx.path_field(localized("When too quiet"), "select", f"{node_path}.advanced.below_threshold_behavior", options=[
+        context.path_field(localized("Ignore the parent's limit"), "check", f"{node_path}.advanced.bits.ignore_parent_max_instances"),
+        context.path_field(localized("Own virtual voice setting"), "check", f"{node_path}.advanced.bits.virtual_voices_override_parent"),
+        context.path_field(localized("When too quiet"), "select", f"{node_path}.advanced.below_threshold_behavior", options=[
             {"text": text, "value": value} for value, text in below.items()]),
-        ctx.path_field(localized("When it comes back"), "select", f"{node_path}.advanced.virtual_queue_behavior", options=[
+        context.path_field(localized("When it comes back"), "select", f"{node_path}.advanced.virtual_queue_behavior", options=[
             {"text": text, "value": value} for value, text in queue.items()]),
-        ctx.path_field(localized("Own priority"), "check", f"{node_path}.priority_bits.priority_override_parent"),
+        context.path_field(localized("Own priority"), "check", f"{node_path}.priority_bits.priority_override_parent"),
     ]
     return card("limit", localized("Playback limit and priority"), "", fields)
 
 
-def started_by_card(ctx: CardContext) -> dict:
-    rows = ctx.objects.started_by([node_id for node_id, _ in ctx.chain])
+def started_by_card(context: CardContext) -> dict:
+    rows = context.objects.started_by([node_id for node_id, _ in context.chain])
     if not rows:
         return card("started_by", localized("Started by"), localized("No event of StreamingAssets acts on it or on a container above it."), [])
-    fields = [info(action_label(row["action_type"]), localized("Event %1", row["event_id"]),
-                   localized("%1 · %2", row["bank"], ctx.origin(row["via_id"])) if row["via_id"] != ctx.obj_id else row["bank"])
-              for row in rows[:MAX_STARTED_BY]]
+    fields = []
+    for row in rows[:MAX_STARTED_BY]:
+        if row["via_id"] != context.object_id:
+            where = localized("%1 · %2", row["bank"], context.origin(row["via_id"]))
+        else:
+            where = row["bank"]
+        fields.append(info(action_label(row["action_type"]), localized("Event %1", row["event_id"]), where))
     if len(rows) > MAX_STARTED_BY:
         fields.append(info("", localized("and %1 more", len(rows) - MAX_STARTED_BY)))
     return card("started_by", localized("Started by"), localized("The events whose actions act on this object or on a container above it."), fields)
 
 
-def property_cards(objects, draft, obj_id: int, labeler) -> list:
-    ctx = CardContext(objects, draft, obj_id, labeler)
-    if ctx.current is None:
+def property_cards(objects, bank, object_id: int, labeler) -> list:
+    context = CardContext(objects, bank, object_id, labeler)
+    if context.current is None:
         return []
-    cards = [properties_card(ctx)]
-    if ctx.kind in ("playlist", "switch"):
-        cards.append(tempo_card(ctx))
-    if ctx.kind != "track":
-        cards.append(stingers_card(ctx))
-    if ctx.kind == "track":
-        if ctx.current["track_type"] == SWITCH_TRACK_TYPE:
-            cards.append(switch_track_card(ctx))
-        cards.append(streaming_card(ctx))
-        cards.append(automation_card(ctx))
-    cards += [states_card(ctx), rtpc_card(ctx), output_card(ctx), effects_card(ctx), positioning_card(ctx), limit_card(ctx), started_by_card(ctx)]
+    cards = [properties_card(context)]
+    if context.kind in ("playlist", "switch"):
+        cards.append(tempo_card(context))
+    if context.kind != "track":
+        cards.append(stingers_card(context))
+    if context.kind == "track":
+        if context.current["track_type"] == TRACK_TYPE_SWITCH:
+            cards.append(switch_track_card(context))
+        cards.append(streaming_card(context))
+        cards.append(automation_card(context))
+    cards += [states_card(context), rtpc_card(context), output_card(context), effects_card(context), positioning_card(context), limit_card(context), started_by_card(context)]
     return [entry for entry in cards if entry]

@@ -14,6 +14,7 @@ import struct
 from pathlib import Path
 
 from src.mods import patch_backup
+from src.mods.replacement_keys import replacement_wem_id
 from src.system.atomic_files import copy_file_atomically
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -28,15 +29,15 @@ def _target_wems_by_bnk(replacements):
     # The WEM id is unique per language, so it tells which language's override owns each colliding bnk.
     result = {}
     for files in (replacements or {}).values():
-        for tracker_key, repl_info in files.items():
-            bnk_id = repl_info.get("bnk_id")
+        for replacement_key, replacement in files.items():
+            bnk_id = replacement.get("bnk_id")
             if bnk_id is None:
                 continue
-            wem_id = repl_info.get("file_id")
+            wem_id = replacement_wem_id(replacement_key, replacement)
             if wem_id is None:
-                wem_id = str(tracker_key).split("|")[-1] if "|" in str(tracker_key) else tracker_key
+                continue
             try:
-                result.setdefault(int(bnk_id), set()).add(int(wem_id))
+                result.setdefault(int(bnk_id), set()).add(wem_id)
             except (TypeError, ValueError):
                 continue
     return result
@@ -69,7 +70,7 @@ def _owners_by_bnk(override_pcks, target_wems_by_bnk, persistent_root, game):
     return owners
 
 
-def patch_override_pcks(persistent_root: Path, replacements, game, streaming_root=None, progress_callback=None):
+def patch_override_pcks(persistent_root: Path, replacements, game, streaming_root=None, status_callback=None):
     if not persistent_root or not persistent_root.exists():
         return _empty_result()
 
@@ -144,8 +145,8 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
             patched_pcks += 1
             all_nulled_bnk_ids.update(nulled)
             logger.info(f"[Override Patcher] Nulled {len(nulled)} BNK ID(s) in {override_pck.name}: {nulled}")
-            if progress_callback:
-                progress_callback(localized("Patched %1 (%2 BNK conflicts)", override_pck.name, len(nulled)))
+            if status_callback:
+                status_callback(localized("Patched %1 (%2 BNK conflicts)", override_pck.name, len(nulled)))
 
     return {
         "patched_pcks": patched_pcks,

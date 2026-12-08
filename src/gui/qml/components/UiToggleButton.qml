@@ -12,7 +12,7 @@ Rectangle {
     property int boxHeight: 22
     property int sidePadding: 10
     property string tip: ""
-    property bool allowDuringWrite: true
+    property bool allowDuringWrite: false
     property bool symbol: false
     signal clicked()
 
@@ -35,7 +35,6 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         allowDuringWrite: toggle.allowDuringWrite
-        dimParentWhileLocked: false
         cursorShape: Qt.PointingHandCursor
         onClicked: toggle.clicked()
     }

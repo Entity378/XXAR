@@ -243,27 +243,18 @@ Rectangle {
             font.pixelSize: 10
         }
 
-        Rectangle {
+        UiGlyphButton {
             id: moreButton
             Layout.preferredWidth: 26
             Layout.preferredHeight: 26
-            radius: 8
-            color: moreMouse.containsMouse ? Theme.editorButton : "transparent"
-            Text {
-                anchors.centerIn: parent
-                text: "⋯"
-                color: moreMouse.containsMouse ? Theme.text : Theme.textMuted
-                font.family: Theme.fontFamilySymbols
-                font.pixelSize: 15
-            }
-            UiMouseArea {
-                id: moreMouse
-                anchors.fill: parent
-                hoverEnabled: true
-                dimParentWhileLocked: false
-                cursorShape: Qt.PointingHandCursor
-                onClicked: row.menuRequested(moreButton)
-            }
+            text: "⋯"
+            fontFamily: Theme.fontFamilySymbols
+            fontSize: 15
+            buttonRadius: 8
+            buttonColor: Theme.withAlpha(Theme.editorButton, 0)
+            hoverColor: Theme.editorButton
+            textColor: hovered ? Theme.text : Theme.textMuted
+            onClicked: row.menuRequested(moreButton)
         }
     }
 }

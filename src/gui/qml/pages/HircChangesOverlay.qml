@@ -110,30 +110,19 @@ UiDialogFrame {
                     }
                 }
                 // A change with no page of its own keeps the arrow's room, so the Revert buttons stay in a column.
-                Rectangle {
+                UiGlyphButton {
                     Layout.preferredWidth: 26
                     Layout.preferredHeight: 26
-                    radius: 13
                     opacity: modelData.can_show === true ? 1 : 0
-                    color: showMouse.containsMouse ? Theme.cardHover : Theme.card
-                    Text {
-                        anchors.centerIn: parent
-                        text: "↗"
-                        color: Theme.text
-                        font.family: Theme.fontFamilySymbols
-                        font.pixelSize: 13
-                    }
-                    UiMouseArea {
-                        id: showMouse
-                        anchors.fill: parent
-                        enabled: modelData.can_show === true
-                        hoverEnabled: true
-                        allowDuringWrite: true
-                        dimParentWhileLocked: false
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: overlay.showChange(modelData.rev)
-                    }
-                    UiTipArea { text: qsTranslate("Application", "Show it in the editor"); hoverSource: showMouse }
+                    enabled: modelData.can_show === true
+                    text: "↗"
+                    fontFamily: Theme.fontFamilySymbols
+                    fontSize: 13
+                    buttonRadius: 13
+                    allowDuringWrite: true
+                    onClicked: overlay.showChange(modelData.rev)
+
+                    UiTipArea { text: qsTranslate("Application", "Show it in the editor"); hoverSource: parent }
                 }
                 UiSmallButton {
                     Layout.preferredWidth: 76

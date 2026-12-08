@@ -4,7 +4,6 @@ import math
 import os
 import shutil
 import subprocess
-import sys
 import tempfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -67,16 +66,8 @@ class AudioConverter:
                 if local_ffmpeg.exists():
                     return str(local_ffmpeg.resolve())
 
-        ffmpeg = shutil.which('ffmpeg')
-        if not ffmpeg:
-
-            if IS_WINDOWS:
-                return None
-
-            raise RuntimeError(
-                localized("FFmpeg not found! Install it via your package manager:\n  Arch:          sudo pacman -S ffmpeg\n  Ubuntu/Debian: sudo apt install ffmpeg\n  Fedora:        sudo dnf install ffmpeg")
-            )
-        return ffmpeg
+        # A missing FFmpeg is reported when a conversion needs it, so the app still starts without it (linux).
+        return shutil.which('ffmpeg')
 
     def _find_vgmstream(self):
 
@@ -151,12 +142,12 @@ class AudioConverter:
     def _reachable_lufs(self, input_file, target_lufs):
         # Loudnorm drops its linear mode and compresses whenever the target needs more gain than the peak ceiling allows.
         # The target is lowered here to the loudest level a plain gain can still reach.
-        cmd = [
+        command = [
             self.ffmpeg_path, '-hide_banner', '-i', str(input_file),
             '-af', 'loudnorm=print_format=json',
             '-f', 'null', '-',
         ]
-        result = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
+        result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
         report = result.stderr.decode('utf-8', errors='replace')
         try:
             measured = json.loads(report[report.rfind('{'):report.rfind('}') + 1])
@@ -192,9 +183,9 @@ class AudioConverter:
         if output_file is None:
             candidate = input_file.with_suffix('.wav')
             if candidate == input_file:
-                tmp = tempfile.NamedTemporaryFile(suffix='.wav', delete=False)
-                tmp.close()
-                output_file = Path(tmp.name)
+                temp_file = tempfile.NamedTemporaryFile(suffix='.wav', delete=False)
+                temp_file.close()
+                output_file = Path(temp_file.name)
                 tmp_generated = True
             else:
                 output_file = candidate
@@ -220,14 +211,14 @@ class AudioConverter:
                 normalizer.add_media_file(str(input_file), str(output_file))
                 normalizer.run_normalization()
             else:
-                cmd = [
+                command = [
                     self.ffmpeg_path, '-i', str(input_file),
                     '-acodec', 'pcm_f32le',
                     '-ar', str(sample_rate),
                     '-ac', str(channels),
                     '-y', str(output_file),
                 ]
-                result = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
+                result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
                 if result.returncode != 0:
                     stderr_msg = result.stderr.decode('utf-8', errors='replace').strip()
                     # Extract the last meaningful line from ffmpeg stderr
@@ -285,8 +276,8 @@ class AudioConverter:
         if input_file.suffix.lower() == '.wav' and not normalize:
             yield input_file
             return
-        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as tmp:
-            tmp_wav = Path(tmp.name)
+        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+            tmp_wav = Path(temp_file.name)
         try:
             channels = min(replaced_channels, WEM_MAX_CHANNELS) if replaced_channels else WEM_MAX_CHANNELS
             self.any_to_wav(input_file, tmp_wav, sample_rate=WEM_MAX_SAMPLE_RATE, channels=channels, normalize=normalize, normalize_lufs=normalize_lufs)
@@ -389,56 +380,3 @@ class AudioConverter:
             except Exception as e:
                 logger.error(f"Error converting {wav_file.name}: {e}")
         return converted
-
-
-def main():
-
-    if len(sys.argv) < 2:
-        logger.info("Usage: python audio_converter.py <input_file_or_dir> [output] [--mode=MODE]")
-        logger.info("")
-        logger.info("Modes:")
-        logger.info("  wem2wav  - Convert .wem to .wav (default)")
-        logger.info("  any2wav  - Convert any audio format to .wav")
-        logger.info("  wav2wem  - Convert .wav to .wem")
-        logger.info("")
-        logger.info("Examples:")
-        logger.info("  python audio_converter.py extracted/")
-        logger.info("  python audio_converter.py my_audio.mp3 output.wav")
-        logger.info("  python audio_converter.py music_folder/ ./wav --mode=any2wav")
-        logger.info("  python audio_converter.py audio.wav --mode=wav2wem")
-        logger.info("  python audio_converter.py wav_folder/ ./wem --mode=wav2wem")
-        sys.exit(1)
-
-    input_path = Path(sys.argv[1])
-    output_path = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else None
-
-    mode = 'wem2wav'
-    for arg in sys.argv:
-        if arg.startswith('--mode='):
-            mode = arg.split('=')[1]
-
-    converter = AudioConverter()
-
-    try:
-        if input_path.is_dir():
-            if mode == 'wav2wem':
-                converter.batch_convert_wav_to_wem(input_path, output_path)
-            elif mode in ['any2wav', 'mp32wav']:
-                converter.batch_convert_to_wav(input_path, output_path)
-            else:
-                converter.batch_convert_wem_to_wav(input_path, output_path)
-        else:
-
-            if mode == 'wav2wem' or input_path.suffix == '.wav':
-                converter.wav_to_wem(input_path, output_path)
-            elif input_path.suffix == '.wem':
-                converter.wem_to_wav(input_path, output_path)
-            else:
-                converter.any_to_wav(input_path, output_path)
-    except Exception as e:
-        logger.error(f"\n[X] Error: {e}")
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()

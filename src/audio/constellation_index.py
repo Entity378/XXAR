@@ -55,18 +55,18 @@ class ConstellationIndex:
         return hashlib.sha256(file_bytes).hexdigest()
 
     def has_file(self, file_bytes):
-        fh = self._file_hash(file_bytes)
+        file_hash = self._file_hash(file_bytes)
         with self._lock:
             row = self._conn.execute(
-                "SELECT 1 FROM files WHERE file_hash = ? LIMIT 1", (fh,)
+                "SELECT 1 FROM files WHERE file_hash = ? LIMIT 1", (file_hash,)
             ).fetchone()
         return row is not None
 
     def add_file(self, file_bytes, hashes):
-        fh = self._file_hash(file_bytes)
+        file_hash = self._file_hash(file_bytes)
         with self._lock:
             row = self._conn.execute(
-                "SELECT file_id FROM files WHERE file_hash = ? LIMIT 1", (fh,)
+                "SELECT file_id FROM files WHERE file_hash = ? LIMIT 1", (file_hash,)
             ).fetchone()
             if row is not None:
                 return
@@ -75,7 +75,7 @@ class ConstellationIndex:
                 self._conn.execute("BEGIN IMMEDIATE")
                 cur = self._conn.execute(
                     "INSERT INTO files (file_hash, indexed_at) VALUES (?, ?)",
-                    (fh, datetime.now().isoformat()),
+                    (file_hash, datetime.now().isoformat()),
                 )
                 file_id = cur.lastrowid
                 if hashes:
@@ -139,12 +139,12 @@ class ConstellationIndex:
                 f"SELECT file_id, file_hash FROM files WHERE file_id IN ({placeholders})",
                 file_ids,
             )
-            id_to_hash = {fid: fh for fid, fh in cursor}
+            id_to_hash = {file_id: file_hash for file_id, file_hash in cursor}
 
         return [
-            (id_to_hash[fid], count, offset_cs * 0.01)
-            for fid, count, offset_cs in top
-            if fid in id_to_hash
+            (id_to_hash[file_id], count, offset_cs * 0.01)
+            for file_id, count, offset_cs in top
+            if file_id in id_to_hash
         ]
 
     def stats(self):

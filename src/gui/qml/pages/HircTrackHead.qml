@@ -49,27 +49,18 @@ Rectangle {
                 font.pixelSize: 13
                 elide: Text.ElideRight
             }
-            Rectangle {
+            UiGlyphButton {
                 id: moreButton
                 Layout.preferredWidth: 22
                 Layout.preferredHeight: 22
-                radius: 8
-                color: moreMouse.containsMouse ? Theme.editorButton : "transparent"
-                Text {
-                    anchors.centerIn: parent
-                    text: "⋯"
-                    color: moreMouse.containsMouse ? Theme.text : Theme.textMuted
-                    font.family: Theme.fontFamilySymbols
-                    font.pixelSize: 15
-                }
-                UiMouseArea {
-                    id: moreMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    dimParentWhileLocked: false
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: head.menuRequested(moreButton)
-                }
+                text: "⋯"
+                fontFamily: Theme.fontFamilySymbols
+                fontSize: 15
+                buttonRadius: 8
+                buttonColor: Theme.withAlpha(Theme.editorButton, 0)
+                hoverColor: Theme.editorButton
+                textColor: hovered ? Theme.text : Theme.textMuted
+                onClicked: head.menuRequested(moreButton)
             }
         }
 
@@ -145,8 +136,11 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: 11
             }
-            Slider {
+            UiSlider {
                 id: volume
+                trackColor: Theme.editorBorder
+                handleSize: 12
+                handlePressedColor: Theme.accentLight
                 Layout.fillWidth: true
                 Layout.preferredHeight: 18
                 from: -24
@@ -155,33 +149,6 @@ Rectangle {
                 value: head.track.vol === null || head.track.vol === undefined ? 0 : head.track.vol
                 onMoved: head.volumeMoved(value)
                 onPressedChanged: if (!pressed) head.volumeCommitted(value)
-                // Like the XXAR inputs, the slider dims and takes neither the mouse nor the keys while game files are being written.
-                readonly property bool writeLocked: gameWriteState.busy
-                opacity: writeLocked ? 0.55 : 1.0
-                Keys.onPressed: (event) => { event.accepted = volume.writeLocked }
-                UiWriteLock { active: volume.writeLocked }
-                background: Rectangle {
-                    x: volume.leftPadding
-                    y: volume.topPadding + volume.availableHeight / 2 - height / 2
-                    width: volume.availableWidth
-                    height: 4
-                    radius: 2
-                    color: Theme.editorBorder
-                    Rectangle {
-                        width: volume.visualPosition * parent.width
-                        height: parent.height
-                        radius: 2
-                        color: Theme.accent
-                    }
-                }
-                handle: Rectangle {
-                    x: volume.leftPadding + volume.visualPosition * (volume.availableWidth - width)
-                    y: volume.topPadding + volume.availableHeight / 2 - height / 2
-                    width: 12
-                    height: 12
-                    radius: 6
-                    color: volume.pressed ? Theme.accentLight : Theme.accent
-                }
             }
             Text {
                 Layout.preferredWidth: 52
@@ -203,5 +170,6 @@ Rectangle {
         Layout.minimumWidth: 0
         radius: 5
         sidePadding: 4
+        allowDuringWrite: true
     }
 }

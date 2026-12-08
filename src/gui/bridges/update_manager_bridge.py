@@ -1,9 +1,7 @@
 import json
 import os
-import shutil
 import subprocess
 import sys
-import tarfile
 import tempfile
 import urllib.error
 import urllib.request
@@ -13,10 +11,12 @@ from PyQt6.QtCore import QObject, pyqtSignal, pyqtSlot
 
 from src.games.app_config import APP_NAME
 from src.gui.bridges.base_worker import BaseWorker, WorkerRegistry
-from src.settings.config_manager import get_settings_file, get_updates_dir
+from src.settings.config_manager import get_updates_dir, load_settings, save_setting
+from src.system.bundle_paths import is_frozen
 from src.system.localization import localized
 from src.system.logger import get_logger
-from src.system.subprocess_utils import HOST_SPAWN_KWARGS, IS_FLATPAK, IS_WINDOWS, is_frozen
+from src.system.network import open_url
+from src.system.subprocess_utils import HOST_SPAWN_KWARGS, IS_FLATPAK, IS_WINDOWS
 
 logger = get_logger(__name__)
 
@@ -46,9 +46,9 @@ def _get_real_exe_path():
     if is_frozen():
         if IS_WINDOWS:
             import ctypes
-            buf = ctypes.create_unicode_buffer(260)
-            ctypes.windll.kernel32.GetModuleFileNameW(None, buf, 260)
-            real_path = buf.value
+            buffer = ctypes.create_unicode_buffer(260)
+            ctypes.windll.kernel32.GetModuleFileNameW(None, buffer, 260)
+            real_path = buffer.value
             if real_path and Path(real_path).exists():
                 return real_path
         # linux/macOS: sys.argv[0] is the real binary path
@@ -68,9 +68,9 @@ def _is_managed_install():
         return False
     # If the running exe isn't under the registered root, notify only so we never upgrade a different copy.
     try:
-        exe = Path(_get_real_exe_path()).resolve()
+        exe_path = Path(_get_real_exe_path()).resolve()
         root = install_root.resolve()
-        return os.path.normcase(str(exe)).startswith(os.path.normcase(str(root)) + os.sep)
+        return os.path.normcase(str(exe_path)).startswith(os.path.normcase(str(root)) + os.sep)
     except OSError:
         return False
 
@@ -86,21 +86,11 @@ def _find_installer_asset(assets):
     return None
 
 
-def _urlopen(req, timeout=10):
-    # Fallback to an unverified SSL context
-    try:
-        return urllib.request.urlopen(req, timeout=timeout)
-    except urllib.error.URLError as e:
-        if "CERTIFICATE_VERIFY_FAILED" in str(e):
-            logger.error(f"[Updater] SSL verification failed for {getattr(req, 'full_url', '?')}; not falling back to unverified.")
-        raise
-
-
 _PRERELEASE_RANK = {"alpha": 0, "beta": 1, "rc": 2}
 
 
-def clean_version_string(raw):
-    cleaned = raw.strip()
+def clean_version_string(version_text):
+    cleaned = version_text.strip()
     prefix = f"{APP_NAME}-v"
     if cleaned.startswith(prefix):
         return cleaned[len(prefix):]
@@ -111,7 +101,7 @@ def clean_version_string(raw):
 
 def parse_version(version_str):
     cleaned = clean_version_string(version_str)
-    base, _, pre = cleaned.partition("-")
+    base, _, prerelease = cleaned.partition("-")
 
     numbers = []
     for part in base.split("."):
@@ -123,10 +113,10 @@ def parse_version(version_str):
         numbers.append(0)
     base_tuple = tuple(numbers[:3])
 
-    if not pre:
+    if not prerelease:
         return base_tuple + (3, 0)
 
-    pre_lower = pre.lower()
+    pre_lower = prerelease.lower()
     for kind, rank in _PRERELEASE_RANK.items():
         if pre_lower.startswith(kind):
             rest = pre_lower[len(kind):].lstrip(".")
@@ -136,32 +126,6 @@ def parse_version(version_str):
                 pre_num = 0
             return base_tuple + (rank, pre_num)
     return base_tuple + (-1, 0)
-
-
-def _safe_extract_tar(tf, dest: Path):
-    # filter='data' (Python 3.11.4+) blocks traversal/symlink escapes; older Python validates manually below.
-    try:
-        tf.extractall(dest, filter='data')
-        return
-    except TypeError:
-        pass
-
-    dest_resolved = dest.resolve()
-    for member in tf.getmembers():
-        target = (dest_resolved / member.name).resolve()
-        try:
-            target.relative_to(dest_resolved)
-        except ValueError:
-            raise RuntimeError(f"Refusing to extract path-traversal entry: {member.name!r}")
-        if member.issym() or member.islnk():
-            link_target = (target.parent / member.linkname).resolve()
-            try:
-                link_target.relative_to(dest_resolved)
-            except ValueError:
-                raise RuntimeError(
-                    f"Refusing to extract escaping link: {member.name!r} -> {member.linkname!r}"
-                )
-    tf.extractall(dest)
 
 
 class UpdateCheckWorker(BaseWorker):
@@ -177,14 +141,14 @@ class UpdateCheckWorker(BaseWorker):
 
     def work(self):
         try:
-            req = urllib.request.Request(GITHUB_API_URL)
-            req.add_header("Accept", "application/vnd.github.v3+json")
-            req.add_header("User-Agent", f"{APP_NAME}-Updater")
+            request = urllib.request.Request(GITHUB_API_URL)
+            request.add_header("Accept", "application/vnd.github.v3+json")
+            request.add_header("User-Agent", f"{APP_NAME}-Updater")
 
             if self.github_token:
-                req.add_header("Authorization", f"token {self.github_token}")
+                request.add_header("Authorization", f"token {self.github_token}")
 
-            with _urlopen(req, timeout=10) as response:
+            with open_url(request, timeout=10) as response:
                 data = json.loads(response.read().decode())
 
             tag = data.get("tag_name", "")
@@ -210,7 +174,7 @@ class UpdateCheckWorker(BaseWorker):
                     return
                 asset = _find_installer_asset(assets)
             else:
-                asset = next((a for a in assets if a.get("name") == f"{APP_NAME}-linux-x86_64.flatpak"), None)
+                asset = next((candidate for candidate in assets if candidate.get("name") == f"{APP_NAME}-linux-x86_64.flatpak"), None)
 
             if asset is None:
                 # A release this build cannot install is never an error: the notification is the only message channel to frozen clients.
@@ -273,13 +237,13 @@ class UpdateDownloadWorker(BaseWorker):
             # Downloaded installers are never deleted after they run, and each is well over 100 MB, so prune every prior artifact before fetching the new one.
             _prune_stale_update_artifacts(update_dir, keep=self.asset_name)
 
-            req = urllib.request.Request(self.download_url)
-            req.add_header("User-Agent", f"{APP_NAME}-Updater")
-            req.add_header("Accept", "application/octet-stream")
+            request = urllib.request.Request(self.download_url)
+            request.add_header("User-Agent", f"{APP_NAME}-Updater")
+            request.add_header("Accept", "application/octet-stream")
             if self.github_token:
-                req.add_header("Authorization", f"token {self.github_token}")
+                request.add_header("Authorization", f"token {self.github_token}")
 
-            with _urlopen(req, timeout=300) as response:
+            with open_url(request, timeout=300) as response:
                 total_size = int(response.headers.get("Content-Length", 0))
                 block_size = 8192
                 downloaded = 0
@@ -306,16 +270,6 @@ class UpdateDownloadWorker(BaseWorker):
                 self.downloadFinished.emit("msi", str(archive_path))
             elif lower.endswith(".flatpak"):
                 self.downloadFinished.emit("flatpak", str(archive_path))
-            else:
-                # Legacy tar.gz path preserved for the existing Linux Flatpak pipeline that may still stream a .tar.gz.
-                with tarfile.open(archive_path, "r:gz") as tf:
-                    _safe_extract_tar(tf, update_dir)
-                binary_path = update_dir / APP_NAME
-                if not binary_path.exists():
-                    self.errorOccurred.emit(localized("Extracted binary not found"))
-                    return
-                archive_path.unlink(missing_ok=True)
-                self.downloadFinished.emit("flatpak", str(binary_path))
 
         except Exception as e:
             self.errorOccurred.emit(localized("Download failed: %1", e))
@@ -337,40 +291,20 @@ class UpdateManagerBridge(QObject):
         self._downloaded_path = ""
         self._downloaded_kind = ""  # "exe", "msi", "flatpak"
         self._current_version = ""
-        self._github_token = ""
+        self._github_token = load_settings().get("github_token", "")
 
-        self._load_token()
-
-    def _load_token(self):
-        try:
-            settings_file = get_settings_file()
-            if settings_file.exists():
-                with open(settings_file, "r") as f:
-                    settings = json.load(f)
-                self._github_token = settings.get("github_token", "")
-        except Exception:
-            pass
-
-    def setCurrentVersion(self, version):
+    def set_current_version(self, version):
         self._current_version = version
 
-    def canAutoUpdate(self):
+    def can_auto_update(self):
         # False when the last check resolved no runnable asset
         return bool(self._download_url)
 
     def setGithubToken(self, token):
         self._github_token = token
         try:
-            settings_file = get_settings_file()
-            settings = {}
-            if settings_file.exists():
-                with open(settings_file, "r") as f:
-                    settings = json.load(f)
-            settings["github_token"] = token
-            settings_file.parent.mkdir(parents=True, exist_ok=True)
-            with open(settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
-        except Exception as e:
+            save_setting("github_token", token)
+        except OSError as e:
             logger.error(f"[Updater] Failed to save token: {e}")
 
     @pyqtSlot()

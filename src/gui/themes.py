@@ -136,9 +136,6 @@ ROLE_COLORS = {
     "modEnabledPressed": MixedColor("success", "shadow", 0.19),
     "modDisabledHover": (MixedColor("accentDisabled", "text", 0.2), MixedColor("accentDisabled", "field", 0.2)),
     "modDisabledPressed": MixedColor("accentDisabled", "shadow", 0.2),
-    "debugButton": "danger",
-    "debugButtonHover": (MixedColor("danger", "text", 0.2), MixedColor("danger", "field", 0.2)),
-    "debugButtonPressed": MixedColor("danger", "shadow", 0.2),
     "badge": "danger",
     "accent": "accent",
     "accentLight": "accentLight",
@@ -244,7 +241,8 @@ def known_colors(theme_file: Path, colors: dict, names) -> dict:
 
 
 def theme_colors(game_id) -> dict:
-    palette = {**DEFAULT_PALETTE, **GAME_THEMES[normalize_game_id(game_id)]}
+    palette = dict(DEFAULT_PALETTE)
+    palette.update(GAME_THEMES[normalize_game_id(game_id)])
     if custom_theme:
         palette.update(custom_theme.palette)
     light = is_light_palette(palette)
@@ -296,7 +294,10 @@ def theme_assets(game_id) -> dict:
         for path in sorted(folder.glob("*")):
             if path.is_file() and path.name != THEME_FILE:
                 # The app's files load relative to the QML files, and a user's theme's from where they are.
-                assets[path.name] = f"../assets/{path.relative_to(ASSETS_DIR).as_posix()}" if path.is_relative_to(ASSETS_DIR) else path.absolute().as_uri()
+                if path.is_relative_to(ASSETS_DIR):
+                    assets[path.name] = f"../assets/{path.relative_to(ASSETS_DIR).as_posix()}"
+                else:
+                    assets[path.name] = path.absolute().as_uri()
     return assets
 
 

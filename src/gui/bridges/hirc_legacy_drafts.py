@@ -8,15 +8,13 @@ from src.mods.legacy_mods import first_editor_object_patches
 from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file
 from src.system.atomic_files import replaced_when_written
 from src.system.logger import get_logger
-from src.wwise.music_bank import patch_source_ids
+from src.wwise.hirc_music_bank import patch_source_ids
 
 logger = get_logger(__name__)
 
 
-def mod_draft_state(metadata: dict, summary_by_key: dict, added_sources: dict, streaming_root, game) -> dict:
-    # A mod from this editor carries its draft as it was; an older one has only the patches the apply takes.
-    if metadata.get("hirc_editor_draft"):
-        return metadata["hirc_editor_draft"]
+def older_mod_draft_state(metadata: dict, summary_by_key: dict, added_sources: dict, streaming_root, game) -> dict:
+    # A mod made before the editor exported its draft has only the patches the apply takes, the first editor's included.
     first_editor_groups, _, _ = first_editor_object_patches(metadata.get("hirc_patches") or [], metadata.get("hirc_playlist_patches") or [], streaming_root, game)
     return imported_draft_state(summary_by_key, (metadata.get("hirc_object_patches") or []) + first_editor_groups, added_sources)
 

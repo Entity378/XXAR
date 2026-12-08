@@ -66,28 +66,28 @@ namespace XXAR.Setup.Steps
                     if (updating)
                     {
                         UpdateHandoff.Relaunch(wizard.Session.TargetRoot);
-                        wizard.Close(0);
+                        wizard.Exit(0);
                         return;
                     }
-                    wizard.Show(new FinishStep(wizard, FinishOutcome.Success, removing));
+                    wizard.ShowStep(new FinishStep(wizard, FinishOutcome.Success, removing));
                     return;
                 }
                 catch (AppRunningException)
                 {
                     if (AskToRetry()) continue;
-                    wizard.Show(new FinishStep(wizard, FinishOutcome.Cancelled, removing));
+                    wizard.ShowStep(new FinishStep(wizard, FinishOutcome.Cancelled, removing));
                     return;
                 }
                 catch (OperationCanceledException)
                 {
-                    wizard.Show(new FinishStep(wizard, FinishOutcome.Cancelled, removing));
+                    wizard.ShowStep(new FinishStep(wizard, FinishOutcome.Cancelled, removing));
                     return;
                 }
                 catch (Exception ex)
                 {
                     Journal.Error(removing ? "uninstall failed" : "install failed", ex);
                     wizard.Session.FailureText = ex.Message;
-                    wizard.Show(new FinishStep(wizard, FinishOutcome.Failed, removing));
+                    wizard.ShowStep(new FinishStep(wizard, FinishOutcome.Failed, removing));
                     return;
                 }
             }
@@ -96,7 +96,7 @@ namespace XXAR.Setup.Steps
         private void RunJob(IProgress<StepProgress> progress)
         {
             if (removing)
-                RemoveJob.Run(wizard.Session, progress);
+                RemovalJob.Run(wizard.Session, progress);
             else
                 InstallJob.Run(wizard.Session, progress, cancel.Token);
         }

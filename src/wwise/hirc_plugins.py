@@ -1,296 +1,296 @@
-from src.wwise.hirc_fields import HircLayoutError, read_layout, write_layout
+from src.wwise.hirc_codec import HircLayoutError, read_layout, write_layout
 
 NO_PLUGIN_IDS = (0, 0xFFFFFFFF)
 
 
-def _sine(c):
-    c.f32("frequency")
-    c.f32("gain")
-    c.f32("duration")
-    c.u32("channel_mask")
+def _sine(codec):
+    codec.f32("frequency")
+    codec.f32("gain")
+    codec.f32("duration")
+    codec.u32("channel_mask")
 
 
-def _silence(c):
-    c.f32("duration")
-    c.f32("randomized_length_minus")
-    c.f32("randomized_length_plus")
+def _silence(codec):
+    codec.f32("duration")
+    codec.f32("randomized_length_minus")
+    codec.f32("randomized_length_plus")
 
 
-def _tone_generator(c):
-    c.f32("gain")
-    c.f32("start_frequency")
-    c.f32("stop_frequency")
-    c.f32("start_frequency_random_min")
-    c.f32("start_frequency_random_max")
-    c.u8("frequency_sweep")
-    c.u32("sweep")
-    c.f32("stop_frequency_random_min")
-    c.f32("stop_frequency_random_max")
-    c.u32("generator_type")
-    c.u32("generator_mode")
-    c.f32("fixed_duration")
-    c.f32("attack_duration")
-    c.f32("decay_duration")
-    c.f32("sustain_duration")
-    c.f32("sustain_value")
-    c.f32("release_duration")
-    c.u32("channel_mask")
+def _tone_generator(codec):
+    codec.f32("gain")
+    codec.f32("start_frequency")
+    codec.f32("stop_frequency")
+    codec.f32("start_frequency_random_min")
+    codec.f32("start_frequency_random_max")
+    codec.u8("frequency_sweep")
+    codec.u32("sweep")
+    codec.f32("stop_frequency_random_min")
+    codec.f32("stop_frequency_random_max")
+    codec.u32("generator_type")
+    codec.u32("generator_mode")
+    codec.f32("fixed_duration")
+    codec.f32("attack_duration")
+    codec.f32("decay_duration")
+    codec.f32("sustain_duration")
+    codec.f32("sustain_value")
+    codec.f32("release_duration")
+    codec.u32("channel_mask")
 
 
-def _eq_band(c):
-    c.u32("filter_type")
-    c.f32("gain")
-    c.f32("frequency")
-    c.f32("q_factor")
-    c.u8("on")
+def _eq_band(codec):
+    codec.u32("filter_type")
+    codec.f32("gain")
+    codec.f32("frequency")
+    codec.f32("q_factor")
+    codec.u8("on")
 
 
-def _parametric_eq(c):
-    c.list("bands", 3, _eq_band)
-    c.f32("output_level")
-    c.u8("process_lfe")
+def _parametric_eq(codec):
+    codec.list("bands", 3, _eq_band)
+    codec.f32("output_level")
+    codec.u8("process_lfe")
 
 
-def _delay(c):
-    c.f32("delay_time")
-    c.f32("feedback")
-    c.f32("wet_dry_mix")
-    c.f32("output_level")
-    c.u8("feedback_enabled")
-    c.u8("process_lfe")
+def _delay(codec):
+    codec.f32("delay_time")
+    codec.f32("feedback")
+    codec.f32("wet_dry_mix")
+    codec.f32("output_level")
+    codec.u8("feedback_enabled")
+    codec.u8("process_lfe")
 
 
-def _peak_limiter(c):
-    c.f32("threshold")
-    c.f32("ratio")
-    c.f32("look_ahead")
-    c.f32("release")
-    c.f32("output_level")
-    c.u8("process_lfe")
-    c.u8("channel_link")
+def _peak_limiter(codec):
+    codec.f32("threshold")
+    codec.f32("ratio")
+    codec.f32("look_ahead")
+    codec.f32("release")
+    codec.f32("output_level")
+    codec.u8("process_lfe")
+    codec.u8("channel_link")
 
 
-def _compressor(c):
+def _compressor(codec):
     # Compressor and Expander share the layout of the SDK's sample effect.
-    c.f32("threshold")
-    c.f32("ratio")
-    c.f32("attack")
-    c.f32("release")
-    c.f32("output_level")
-    c.u8("process_lfe")
-    c.u8("channel_link")
+    codec.f32("threshold")
+    codec.f32("ratio")
+    codec.f32("attack")
+    codec.f32("release")
+    codec.f32("output_level")
+    codec.u8("process_lfe")
+    codec.u8("channel_link")
 
 
-def _matrix_reverb(c):
-    c.f32("reverb_time")
-    c.f32("hf_ratio")
-    delay_count = c.u32("delay_count")
-    c.f32("dry_level")
-    c.f32("wet_level")
-    c.f32("pre_delay")
-    c.u8("process_lfe")
-    if c.u32("delay_lengths_mode") == 1:
-        c.values("delay_times", delay_count, "f32")
+def _matrix_reverb(codec):
+    codec.f32("reverb_time")
+    codec.f32("hf_ratio")
+    delay_count = codec.u32("delay_count")
+    codec.f32("dry_level")
+    codec.f32("wet_level")
+    codec.f32("pre_delay")
+    codec.u8("process_lfe")
+    if codec.u32("delay_lengths_mode") == 1:
+        codec.values("delay_times", delay_count, "f32")
 
 
-def _room_verb_rtpc(c):
+def _room_verb_rtpc(codec):
     for name in ("decay_time", "hf_damping", "diffusion", "stereo_width", "filter1_gain", "filter1_frequency", "filter1_q",
                  "filter2_gain", "filter2_frequency", "filter2_q", "filter3_gain", "filter3_frequency", "filter3_q", "front_level",
                  "rear_level", "center_level", "lfe_level", "dry_level", "er_level", "reverb_level"):
-        c.f32(name)
+        codec.f32(name)
 
 
-def _room_verb_invariant(c):
-    c.u8("enable_early_reflections")
-    c.u32("er_pattern")
-    c.f32("reverb_delay")
-    c.f32("room_size")
-    c.f32("er_front_back_delay")
-    c.f32("density")
-    c.f32("room_shape")
-    c.u32("reverb_unit_count")
-    c.u8("enable_tone_controls")
+def _room_verb_invariant(codec):
+    codec.u8("enable_early_reflections")
+    codec.u32("er_pattern")
+    codec.f32("reverb_delay")
+    codec.f32("room_size")
+    codec.f32("er_front_back_delay")
+    codec.f32("density")
+    codec.f32("room_shape")
+    codec.u32("reverb_unit_count")
+    codec.u8("enable_tone_controls")
     for name in ("filter1_position", "filter1_curve", "filter2_position", "filter2_curve", "filter3_position", "filter3_curve"):
-        c.u32(name)
-    c.f32("input_center_level")
-    c.f32("input_lfe_level")
+        codec.u32(name)
+    codec.f32("input_center_level")
+    codec.f32("input_lfe_level")
 
 
-def _room_verb_tunings(c):
+def _room_verb_tunings(codec):
     for name in ("density_delay_min", "density_delay_max", "density_delay_random_percent", "room_shape_min", "room_shape_max",
                  "diffusion_delay_scale_percent", "diffusion_delay_max", "diffusion_delay_random_percent", "dc_filter_cut_frequency",
                  "reverb_unit_input_delay", "reverb_unit_input_delay_random_percent"):
-        c.f32(name)
+        codec.f32(name)
 
 
-def _room_verb(c):
-    c.group("rtpc", _room_verb_rtpc)
-    c.group("invariant", _room_verb_invariant)
-    c.group("tunings", _room_verb_tunings)
+def _room_verb(codec):
+    codec.group("rtpc", _room_verb_rtpc)
+    codec.group("invariant", _room_verb_invariant)
+    codec.group("tunings", _room_verb_tunings)
 
 
-def _lfo_and_phase(c):
-    c.f32("lfo_frequency")
-    c.u32("lfo_waveform")
-    c.f32("lfo_smooth")
-    c.f32("lfo_pwm")
-    c.f32("phase_offset")
-    c.u32("phase_mode")
-    c.f32("phase_spread")
+def _lfo_and_phase(codec):
+    codec.f32("lfo_frequency")
+    codec.u32("lfo_waveform")
+    codec.f32("lfo_smooth")
+    codec.f32("lfo_pwm")
+    codec.f32("phase_offset")
+    codec.u32("phase_mode")
+    codec.f32("phase_spread")
 
 
-def _flanger(c):
-    c.f32("delay_time")
-    c.f32("dry_level")
-    c.f32("feedforward_level")
-    c.f32("feedback_level")
-    c.f32("modulation_depth")
-    _lfo_and_phase(c)
-    c.f32("output_level")
-    c.f32("wet_dry_mix")
-    c.u8("enable_lfo")
-    c.u8("process_center")
-    c.u8("process_lfe")
+def _flanger(codec):
+    codec.f32("delay_time")
+    codec.f32("dry_level")
+    codec.f32("feedforward_level")
+    codec.f32("feedback_level")
+    codec.f32("modulation_depth")
+    _lfo_and_phase(codec)
+    codec.f32("output_level")
+    codec.f32("wet_dry_mix")
+    codec.u8("enable_lfo")
+    codec.u8("process_center")
+    codec.u8("process_lfe")
 
 
-def _tremolo(c):
+def _tremolo(codec):
     # The layout of the SDK's sample tremolo.
-    c.f32("modulation_depth")
-    _lfo_and_phase(c)
-    c.f32("output_gain")
-    c.u8("process_center")
-    c.u8("process_lfe")
+    codec.f32("modulation_depth")
+    _lfo_and_phase(codec)
+    codec.f32("output_gain")
+    codec.u8("process_center")
+    codec.u8("process_lfe")
 
 
-def _guitar_distortion_settings(c):
-    c.u32("distortion_type")
-    c.f32("drive")
-    c.f32("tone")
-    c.f32("rectification")
-    c.f32("output_level")
-    c.f32("wet_dry_mix")
+def _guitar_distortion_settings(codec):
+    codec.u32("distortion_type")
+    codec.f32("drive")
+    codec.f32("tone")
+    codec.f32("rectification")
+    codec.f32("output_level")
+    codec.f32("wet_dry_mix")
 
 
-def _guitar_distortion(c):
-    c.list("pre_eq", 3, _eq_band)
-    c.list("post_eq", 3, _eq_band)
-    c.group("distortion", _guitar_distortion_settings)
+def _guitar_distortion(codec):
+    codec.list("pre_eq", 3, _eq_band)
+    codec.list("post_eq", 3, _eq_band)
+    codec.group("distortion", _guitar_distortion_settings)
 
 
-def _convolution_reverb(c):
-    c.f32("pre_delay")
-    c.f32("front_rear_delay")
-    c.f32("stereo_width")
-    c.f32("input_center_level")
-    c.f32("input_lfe_level")
-    c.f32("input_stereo_width")
-    c.f32("front_level")
-    c.f32("rear_level")
-    c.f32("center_level")
-    c.f32("lfe_level")
-    c.f32("dry_level")
-    c.f32("wet_level")
-    c.u32("algorithm_type")
+def _convolution_reverb(codec):
+    codec.f32("pre_delay")
+    codec.f32("front_rear_delay")
+    codec.f32("stereo_width")
+    codec.f32("input_center_level")
+    codec.f32("input_lfe_level")
+    codec.f32("input_stereo_width")
+    codec.f32("front_level")
+    codec.f32("rear_level")
+    codec.f32("center_level")
+    codec.f32("lfe_level")
+    codec.f32("dry_level")
+    codec.f32("wet_level")
+    codec.u32("algorithm_type")
 
 
-def _meter(c):
-    c.f32("attack")
-    c.f32("release")
-    c.f32("min")
-    c.f32("max")
-    c.f32("hold")
-    c.u8("mode")
-    c.u8("scope")
-    c.u8("apply_downstream_volume")
-    c.u32("game_parameter_id")
+def _meter(codec):
+    codec.f32("attack")
+    codec.f32("release")
+    codec.f32("min")
+    codec.f32("max")
+    codec.f32("hold")
+    codec.u8("mode")
+    codec.u8("scope")
+    codec.u8("apply_downstream_volume")
+    codec.u32("game_parameter_id")
 
 
-def _stereo_delay_channel(c):
-    c.u32("input_type")
-    c.f32("delay_time")
-    c.f32("feedback")
-    c.f32("cross_feed")
+def _stereo_delay_channel(codec):
+    codec.u32("input_type")
+    codec.f32("delay_time")
+    codec.f32("feedback")
+    codec.f32("cross_feed")
 
 
-def _filter_settings(c):
-    c.f32("gain")
-    c.f32("frequency")
-    c.f32("q_factor")
+def _filter_settings(codec):
+    codec.f32("gain")
+    codec.f32("frequency")
+    codec.f32("q_factor")
 
 
-def _stereo_delay(c):
-    c.list("channels", 2, _stereo_delay_channel)
-    c.u32("filter_type")
-    c.group("filter", _filter_settings)
-    c.f32("dry_level")
-    c.f32("wet_level")
-    c.f32("front_rear_balance")
-    c.u8("enable_feedback")
-    c.u8("enable_cross_feed")
+def _stereo_delay(codec):
+    codec.list("channels", 2, _stereo_delay_channel)
+    codec.u32("filter_type")
+    codec.group("filter", _filter_settings)
+    codec.f32("dry_level")
+    codec.f32("wet_level")
+    codec.f32("front_rear_balance")
+    codec.u8("enable_feedback")
+    codec.u8("enable_cross_feed")
 
 
-def _gain(c):
-    c.f32("fullband_gain")
-    c.f32("lfe_gain")
+def _gain(codec):
+    codec.f32("fullband_gain")
+    codec.f32("lfe_gain")
 
 
-def _harmonizer_voice(c):
-    c.u8("enable")
-    c.f32("pitch_factor")
-    c.f32("gain")
-    c.u32("filter_type")
-    c.group("filter", _filter_settings)
+def _harmonizer_voice(codec):
+    codec.u8("enable")
+    codec.f32("pitch_factor")
+    codec.f32("gain")
+    codec.u32("filter_type")
+    codec.group("filter", _filter_settings)
 
 
-def _harmonizer(c):
-    c.list("voices", 2, _harmonizer_voice)
-    c.u32("input_type")
-    c.f32("dry_level")
-    c.f32("wet_level")
-    c.u32("window_size")
-    c.u8("process_lfe")
-    c.u8("sync_dry")
+def _harmonizer(codec):
+    codec.list("voices", 2, _harmonizer_voice)
+    codec.u32("input_type")
+    codec.f32("dry_level")
+    codec.f32("wet_level")
+    codec.u32("window_size")
+    codec.u8("process_lfe")
+    codec.u8("sync_dry")
 
 
-def _synth_one(c):
-    c.u8("frequency_mode")
-    c.f32("base_frequency")
-    c.u8("operation_mode")
-    c.f32("output_level")
-    c.u8("noise_type")
-    c.f32("noise_level")
-    c.f32("fm_amount")
-    c.u8("over_sampling")
+def _synth_one(codec):
+    codec.u8("frequency_mode")
+    codec.f32("base_frequency")
+    codec.u8("operation_mode")
+    codec.f32("output_level")
+    codec.u8("noise_type")
+    codec.f32("noise_level")
+    codec.f32("fm_amount")
+    codec.u8("over_sampling")
     for oscillator in ("oscillator1", "oscillator2"):
-        c.u8(f"{oscillator}_waveform")
-        c.u8(f"{oscillator}_invert")
-        c.s32(f"{oscillator}_transpose")
-        c.f32(f"{oscillator}_level")
-        c.f32(f"{oscillator}_pwm")
+        codec.u8(f"{oscillator}_waveform")
+        codec.u8(f"{oscillator}_invert")
+        codec.s32(f"{oscillator}_transpose")
+        codec.f32(f"{oscillator}_level")
+        codec.f32(f"{oscillator}_pwm")
 
 
-def _audio_input(c):
-    c.f32("gain")
+def _audio_input(codec):
+    codec.f32("gain")
 
 
-def _time_stretch(c):
+def _time_stretch(codec):
     # Random and output gain follow the plugin's parameter order: both are 0 in every bank of the three games, so the data does not tell them apart.
-    c.u32("window_size")
-    c.f32("time_stretch")
-    c.f32("time_stretch_random")
-    c.f32("output_gain")
+    codec.u32("window_size")
+    codec.f32("time_stretch")
+    codec.f32("time_stretch_random")
+    codec.f32("output_gain")
 
 
-def _pitch_shifter(c):
-    c.u32("input_type")
-    c.f32("dry_level")
-    c.f32("wet_level")
-    c.f32("delay_time")
-    c.u8("process_lfe")
-    c.u8("sync_dry")
-    c.f32("pitch")
-    c.u32("filter_type")
-    c.group("filter", _filter_settings)
+def _pitch_shifter(codec):
+    codec.u32("input_type")
+    codec.f32("dry_level")
+    codec.f32("wet_level")
+    codec.f32("delay_time")
+    codec.u8("process_lfe")
+    codec.u8("sync_dry")
+    codec.f32("pitch")
+    codec.u32("filter_type")
+    codec.group("filter", _filter_settings)
 
 
 PLUGIN_LAYOUTS = {
@@ -323,29 +323,29 @@ def plugin_name(plugin_id: int) -> str:
     return PLUGIN_LAYOUTS[plugin_id][0] if plugin_id in PLUGIN_LAYOUTS else f"plugin {plugin_id:#010x}"
 
 
-def plugin_params(c, plugin_id: int):
+def plugin_params(codec, plugin_id: int):
     if plugin_id in NO_PLUGIN_IDS:
         return
     layout = PLUGIN_LAYOUTS.get(plugin_id, (None, None))[1]
-    if c.reading:
-        size = c.read_value("u32")
+    if codec.reading:
+        size = codec.read_value("u32")
         if layout is None or size == 0:
-            c.raw("plugin_params", size)
+            codec.raw("plugin_params", size)
             return
-        if c.offset + size > c.end:
+        if codec.offset + size > codec.end:
             raise HircLayoutError(f"plugin block of {size} bytes runs past the object")
         # A known layout is read inside its block; a block it does not fill exactly stays hex, so nothing is lost or guessed.
         try:
-            c.node["plugin_params"] = read_layout(layout, c.version, c.data, c.offset, c.offset + size)
-            c.offset += size
+            codec.node["plugin_params"] = read_layout(layout, codec.version, codec.data, codec.offset, codec.offset + size)
+            codec.offset += size
         except HircLayoutError:
-            c.raw("plugin_params", size)
+            codec.raw("plugin_params", size)
         return
-    if isinstance(c.node["plugin_params"], str):
-        value = c.node["plugin_params"]
-        c.write_value("u32", len(value) // 2)
-        c.output += bytes.fromhex(value)
+    if isinstance(codec.node["plugin_params"], str):
+        value = codec.node["plugin_params"]
+        codec.write_value("u32", len(value) // 2)
+        codec.output += bytes.fromhex(value)
         return
-    block = write_layout(layout, c.version, c.node["plugin_params"])
-    c.write_value("u32", len(block))
-    c.output += block
+    block = write_layout(layout, codec.version, codec.node["plugin_params"])
+    codec.write_value("u32", len(block))
+    codec.output += block

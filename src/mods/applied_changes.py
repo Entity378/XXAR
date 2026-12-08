@@ -46,7 +46,11 @@ def load_applied_changes(game_id) -> dict:
     except (OSError, ValueError) as e:
         logger.error(f"[Applied changes] Could not read what each page applied, starting from none: {e}")
         stored = {}
-    return {page: {**page_changes(), **(stored.get(page) or {})} for page in PAGES}
+    applied = {}
+    for page in PAGES:
+        applied[page] = page_changes()
+        applied[page].update(stored.get(page) or {})
+    return applied
 
 
 def save_applied_changes(game_id, applied: dict):
@@ -70,6 +74,6 @@ def store_hirc_editor_wems(game_id, wem_paths_by_id: dict) -> dict:
 def prune_hirc_editor_wems(game_id, kept_wem_ids):
     kept_names = {f"{wem_id}.wem" for wem_id in kept_wem_ids}
     wem_dir = applied_hirc_editor_wem_dir(game_id)
-    for stored_path in wem_dir.glob("*.wem") if wem_dir.exists() else []:
+    for stored_path in wem_dir.glob("*.wem"):
         if stored_path.name not in kept_names:
             stored_path.unlink(missing_ok=True)

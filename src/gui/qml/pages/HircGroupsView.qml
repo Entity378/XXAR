@@ -19,7 +19,15 @@ RowLayout {
     property string dropPosition: ""
     // The first line of a timing check is as tall as its Show button, so the icon, the title and the button share one centre.
     readonly property real checkLineHeight: 26
-    readonly property real wasWidth: (playlist.tree_rows || []).reduce(function(widest, row) { return Math.max(widest, row.was ? Math.ceil(wasMetrics.advanceWidth(row.was)) : 0) }, 0)
+    readonly property real wasWidth: {
+        var widest = 0
+        var rows = playlist.tree_rows || []
+        for (var i = 0; i < rows.length; i++) {
+            if (rows[i].was)
+                widest = Math.max(widest, Math.ceil(wasMetrics.advanceWidth(rows[i].was)))
+        }
+        return widest
+    }
     signal showCheck(var segmentId, real ms)
     signal openMenu(Item anchor, var entries, var handler)
 
@@ -129,70 +137,60 @@ RowLayout {
                 }
             }
 
-            Flickable {
+            UiScrollColumn {
                 id: treeScroll
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                clip: true
-                contentWidth: width
-                contentHeight: treeColumn.implicitHeight
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                spacing: 3
 
-                ColumnLayout {
-                    id: treeColumn
-                    width: treeScroll.width
-                    spacing: 3
+                Repeater {
+                    id: treeRows
+                    model: view.playlist.tree_rows || []
 
-                    Repeater {
-                        id: treeRows
-                        model: view.playlist.tree_rows || []
-
-                        HircTreeRow {
-                            Layout.fillWidth: true
-                            item: modelData
-                            wasWidth: view.wasWidth
-                            stacked: view.narrow
-                            rsOptions: view.options.rs
-                            dropSide: view.dropTargetId === modelData.id ? view.dropPosition : ""
-                            playing: hircEditorBackend.playing && hircEditorBackend.playItemId === modelData.id
-                            onPicked: hircEditorBackend.selectItem(modelData.id)
-                            onMenuRequested: function(anchor) {
-                                var itemId = modelData.id
-                                view.openMenu(anchor, hircEditorBackend.treeMenu(itemId), function(action) { hircEditorBackend.treeAction(itemId, action) })
-                            }
-                            onGripPressed: function(sceneY) { view.dragItemId = modelData.id; view.dropTargetId = 0 }
-                            onGripMoved: function(sceneY) { view.dragTo(sceneY) }
-                            onGripReleased: view.finishDrag()
-                        }
-                    }
-
-                    UiDisclosure {
+                    HircTreeRow {
                         Layout.fillWidth: true
-                        Layout.topMargin: 6
-                        open: view.advancedOpen["item"] === true
-                        note: view.playlist.item ? qsTranslate("Application", "raw fields of %1 %2").arg(view.playlist.item.is_group ? qsTranslate("Application", "group") : qsTranslate("Application", "item")).arg(String(view.playlist.item.id)) : ""
-                        onToggled: function(open) { view.setAdvancedOpen("item", open) }
+                        item: modelData
+                        wasWidth: view.wasWidth
+                        stacked: view.narrow
+                        rsOptions: view.options.rs
+                        dropSide: view.dropTargetId === modelData.id ? view.dropPosition : ""
+                        playing: hircEditorBackend.playing && hircEditorBackend.playItemId === modelData.id
+                        onPicked: hircEditorBackend.selectItem(modelData.id)
+                        onMenuRequested: function(anchor) {
+                            var itemId = modelData.id
+                            view.openMenu(anchor, hircEditorBackend.treeMenu(itemId), function(action) { hircEditorBackend.treeAction(itemId, action) })
+                        }
+                        onGripPressed: function(sceneY) { view.dragItemId = modelData.id; view.dropTargetId = 0 }
+                        onGripMoved: function(sceneY) { view.dragTo(sceneY) }
+                        onGripReleased: view.finishDrag()
+                    }
+                }
 
-                        UiFieldGrid {
+                UiDisclosure {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 6
+                    open: view.advancedOpen["item"] === true
+                    note: view.playlist.item ? qsTranslate("Application", "raw fields of %1 %2").arg(view.playlist.item.is_group ? qsTranslate("Application", "group") : qsTranslate("Application", "item")).arg(String(view.playlist.item.id)) : ""
+                    onToggled: function(open) { view.setAdvancedOpen("item", open) }
+
+                    UiFieldGrid {
+                        Layout.fillWidth: true
+                        minCell: 140
+                        UiLabeledField {
+                            Layout.fillWidth: true; label: qsTranslate("Application", "Loop min")
+                            UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.loop_min : 0); onCommitted: function(text) { hircEditorBackend.setItemField("loop_min", text) } }
+                        }
+                        UiLabeledField {
+                            Layout.fillWidth: true; label: qsTranslate("Application", "Loop max")
+                            UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.loop_max : 0); onCommitted: function(text) { hircEditorBackend.setItemField("loop_max", text) } }
+                        }
+                        UiLabeledField {
+                            Layout.fillWidth: true; label: qsTranslate("Application", "Weight")
+                            UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.weight : 0); onCommitted: function(text) { hircEditorBackend.setItemField("weight", text) } }
+                        }
+                        UiLabeledField {
                             Layout.fillWidth: true
-                            minCell: 140
-                            UiFieldCell {
-                                Layout.fillWidth: true; label: qsTranslate("Application", "Loop min")
-                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.loop_min : 0); onCommitted: function(text) { hircEditorBackend.setItemField("loop_min", text) } }
-                            }
-                            UiFieldCell {
-                                Layout.fillWidth: true; label: qsTranslate("Application", "Loop max")
-                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.loop_max : 0); onCommitted: function(text) { hircEditorBackend.setItemField("loop_max", text) } }
-                            }
-                            UiFieldCell {
-                                Layout.fillWidth: true; label: qsTranslate("Application", "Weight")
-                                UiTextBox { width: parent.width; numeric: true; value: String(view.playlist.item ? view.playlist.item.weight : 0); onCommitted: function(text) { hircEditorBackend.setItemField("weight", text) } }
-                            }
-                            UiFieldCell {
-                                Layout.fillWidth: true
-                                UiCheckLabel { text: qsTranslate("Application", "Use weight"); checked: view.playlist.item ? view.playlist.item.use_weight === true : false; onToggledByUser: function(on) { hircEditorBackend.setItemField("use_weight", on) } }
-                            }
+                            UiCheckLabel { text: qsTranslate("Application", "Use weight"); checked: view.playlist.item ? view.playlist.item.use_weight === true : false; onToggledByUser: function(on) { hircEditorBackend.setItemField("use_weight", on) } }
                         }
                     }
                 }
@@ -224,127 +222,117 @@ RowLayout {
                 onPicked: function(key) { view.pane = key }
             }
 
-            Flickable {
+            UiScrollColumn {
                 id: paneScroll
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                clip: true
-                contentWidth: width
-                contentHeight: paneColumn.implicitHeight
-                boundsBehavior: Flickable.StopAtBounds
-                ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+                spacing: 8
 
-                ColumnLayout {
-                    id: paneColumn
-                    width: paneScroll.width
-                    spacing: 8
-
-                    Repeater {
-                        model: view.pane === "trans" ? (view.playlist.rules || []) : []
-                        HircRuleCard {
-                            Layout.fillWidth: true
-                            rule: modelData
-                            playlistView: view.playlist
-                            advancedOpen: view.advancedOpen["rule-" + view.playlist.id + "-" + modelData.id] === true
-                            onAdvancedToggled: function(open) { view.setAdvancedOpen("rule-" + view.playlist.id + "-" + modelData.id, open) }
-                        }
+                Repeater {
+                    model: view.pane === "trans" ? (view.playlist.rules || []) : []
+                    HircRuleCard {
+                        Layout.fillWidth: true
+                        rule: modelData
+                        playlistView: view.playlist
+                        advancedOpen: view.advancedOpen["rule-" + view.playlist.id + "-" + modelData.id] === true
+                        onAdvancedToggled: function(open) { view.setAdvancedOpen("rule-" + view.playlist.id + "-" + modelData.id, open) }
                     }
+                }
 
-                    UiSmallButton {
-                        visible: view.pane === "trans"
-                        text: qsTranslate("Application", "+ Rule from the open segment")
-                        onClicked: hircEditorBackend.addRule()
-                    }
+                UiSmallButton {
+                    visible: view.pane === "trans"
+                    text: qsTranslate("Application", "+ Rule from the open segment")
+                    onClicked: hircEditorBackend.addRule()
+                }
 
-                    Repeater {
-                        model: view.pane === "checks" ? (view.playlist.checks || []) : []
+                Repeater {
+                    model: view.pane === "checks" ? (view.playlist.checks || []) : []
 
-                        Rectangle {
-                            Layout.fillWidth: true
-                            implicitHeight: checkRow.implicitHeight + 16
-                            radius: 10
-                            color: Theme.editorPanel
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: checkRow.implicitHeight + 16
+                        radius: 10
+                        color: Theme.editorPanel
 
-                            RowLayout {
-                                id: checkRow
-                                anchors.left: parent.left
-                                anchors.right: parent.right
-                                anchors.top: parent.top
-                                anchors.margins: 8
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 10
-                                spacing: 10
+                        RowLayout {
+                            id: checkRow
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.top: parent.top
+                            anchors.margins: 8
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 10
 
-                                Rectangle {
-                                    Layout.alignment: Qt.AlignTop
-                                    Layout.topMargin: (view.checkLineHeight - 20) / 2
-                                    Layout.preferredWidth: 20
-                                    Layout.preferredHeight: 20
-                                    radius: 6
-                                    color: modelData.sev === "warn" ? Theme.withAlpha(Theme.warning, 0.16) : Theme.accentWash
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modelData.sev === "warn" ? "!" : "i"
-                                        color: modelData.sev === "warn" ? Theme.warning : Theme.accent
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 11
-                                    }
+                            Rectangle {
+                                Layout.alignment: Qt.AlignTop
+                                Layout.topMargin: (view.checkLineHeight - 20) / 2
+                                Layout.preferredWidth: 20
+                                Layout.preferredHeight: 20
+                                radius: 6
+                                color: modelData.sev === "warn" ? Theme.withAlpha(Theme.warning, 0.16) : Theme.accentWash
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.sev === "warn" ? "!" : "i"
+                                    color: modelData.sev === "warn" ? Theme.warning : Theme.accent
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
                                 }
-                                ColumnLayout {
+                            }
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 1
+                                Text {
                                     Layout.fillWidth: true
-                                    spacing: 1
-                                    Text {
-                                        Layout.fillWidth: true
-                                        topPadding: (view.checkLineHeight - checkTitleMetrics.height) / 2
-                                        text: modelData.title
-                                        color: Theme.text
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 12
-                                        wrapMode: Text.WordWrap
-                                    }
-                                    Text {
-                                        Layout.fillWidth: true
-                                        text: modelData.detail
-                                        color: Theme.textMuted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 12
-                                        lineHeight: 1.3
-                                        wrapMode: Text.WordWrap
-                                    }
-                                    Text {
-                                        visible: modelData.seg_id !== 0
-                                        Layout.topMargin: 2
-                                        text: modelData.seg_label
-                                        color: Theme.textFaint
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 11
-                                    }
+                                    topPadding: (view.checkLineHeight - checkTitleMetrics.height) / 2
+                                    text: modelData.title
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 12
+                                    wrapMode: Text.WordWrap
                                 }
-                                UiSmallButton {
+                                Text {
+                                    Layout.fillWidth: true
+                                    text: modelData.detail
+                                    color: Theme.textMuted
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 12
+                                    lineHeight: 1.3
+                                    wrapMode: Text.WordWrap
+                                }
+                                Text {
                                     visible: modelData.seg_id !== 0
-                                    Layout.alignment: Qt.AlignTop
-                                    text: qsTranslate("Application", "Show")
-                                    allowDuringWrite: true
-                                    onClicked: view.showCheck(modelData.seg_id, modelData.at)
+                                    Layout.topMargin: 2
+                                    text: modelData.seg_label
+                                    color: Theme.textFaint
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
                                 }
+                            }
+                            UiSmallButton {
+                                visible: modelData.seg_id !== 0
+                                Layout.alignment: Qt.AlignTop
+                                text: qsTranslate("Application", "Show")
+                                allowDuringWrite: true
+                                onClicked: view.showCheck(modelData.seg_id, modelData.at)
                             }
                         }
                     }
+                }
 
-                    FontMetrics {
-                        id: checkTitleMetrics
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 12
-                    }
+                FontMetrics {
+                    id: checkTitleMetrics
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                }
 
-                    Text {
-                        visible: view.pane === "checks" && (view.playlist.checks || []).length === 0
-                        Layout.margins: 10
-                        text: qsTranslate("Application", "No timing issues found in this playlist.")
-                        color: Theme.textMuted
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 12
-                    }
+                Text {
+                    visible: view.pane === "checks" && (view.playlist.checks || []).length === 0
+                    Layout.margins: 10
+                    text: qsTranslate("Application", "No timing issues found in this playlist.")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
                 }
             }
         }

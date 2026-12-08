@@ -61,10 +61,10 @@ DEFAULT_WEIGHTS = {
 
 class AudioMatcher:
 
-    def __init__(self, ffmpeg_path, vgmstream_path, fingerprint_db=None):
+    def __init__(self, ffmpeg_path, vgmstream_path, fingerprint_database=None):
         self.ffmpeg_path = ffmpeg_path
         self.vgmstream_path = vgmstream_path
-        self.fingerprint_db = fingerprint_db
+        self.fingerprint_database = fingerprint_database
 
     def extract_fingerprint(self, audio_path, sample_rate=48000):
         audio_path = Path(audio_path)
@@ -335,17 +335,17 @@ class AudioMatcher:
         try:
 
             candidate_fp = None
-            if self.fingerprint_db:
-                candidate_fp = self.fingerprint_db.get_fingerprint(wem_bytes)
+            if self.fingerprint_database:
+                candidate_fp = self.fingerprint_database.get_fingerprint(wem_bytes)
 
             if candidate_fp is None:
                 candidate_fp = self.extract_fingerprint_from_bytes(wem_bytes)
                 if candidate_fp is None:
                     return None
 
-                if self.fingerprint_db:
+                if self.fingerprint_database:
                     try:
-                        self.fingerprint_db.add_fingerprint(wem_bytes, candidate_fp)
+                        self.fingerprint_database.add_fingerprint(wem_bytes, candidate_fp)
                     except Exception as e:
                         logger.error(f"[AudioMatcher] Failed to cache fingerprint: {e}")
 

@@ -44,10 +44,5 @@ MenuItem {
         }
     }
 
-    MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onPressed: function(mouse) { mouse.accepted = false }
-        hoverEnabled: true
-    }
+    HoverHandler { cursorShape: Qt.PointingHandCursor }
 }

@@ -49,7 +49,7 @@ namespace XXAR.Setup
                 if (session.RemoveOnly)
                 {
                     session.PurgeUserData = purge;
-                    RemoveJob.Run(session, progress: null);
+                    RemovalJob.Run(session, progress: null);
                 }
                 else
                 {

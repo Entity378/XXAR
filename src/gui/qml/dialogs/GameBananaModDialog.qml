@@ -5,11 +5,20 @@ import QtQuick.Effects
 import "../app"
 import "../components"
 
-Rectangle {
+UiOverlayDialog {
     id: modDialog
-    anchors.fill: parent
-    color: "transparent"
-    visible: false
+    cardWidth: Math.min(width - 80, 860)
+    cardHeight: Math.min(height - 80, 720)
+    cardShadow: true
+    // Esc and a click outside close the chooser of files when it shows, else the dialog, which a click outside always closed.
+    onDismissed: {
+        if (modChooser.visible) {
+            modChooser.closing = true
+            chooserHideTimer.start()
+        } else {
+            hide()
+        }
+    }
     z: 1000
 
     property var modData: null
@@ -17,14 +26,11 @@ Rectangle {
     property bool isDownloading: false
     property bool isInstalling: false
     property int previewIndex: 0
-    property bool closing: false
     property bool audioPreviewPlaying: false
 
     property var pendingModNames: []
     property string pendingZipPath: ""
     property string activeDownloadUrl: ""
-    property var installedModNames: []
-    property var installedUrlMap: ({})
     property var installedDownloadUrls: []
     property var installedModsByUrl: ({})
     property var modTotalsByUrl: ({})
@@ -34,18 +40,6 @@ Rectangle {
     signal downloadToPathRequested(string downloadUrl, string filename)
     signal installChosenMod(string zipPath, string modName)
 
-    Timer {
-        id: hideTimer
-        interval: 200
-        onTriggered: {
-            visible = false
-            closing = false
-            if (audioPreviewPlaying) {
-                audioBrowserBackend.stop()
-                audioPreviewPlaying = false
-            }
-        }
-    }
 
     function showModDetails(details) {
         modData = details
@@ -72,869 +66,707 @@ Rectangle {
         pendingZipPath = zipPath
     }
 
-    Rectangle {
+    ColumnLayout {
         anchors.fill: parent
-        color: Theme.withAlpha(Theme.shadow, 0.5)
-        opacity: (!closing && visible) ? 1.0 : 0.0
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        anchors.margins: Theme.spacingMedium
+        spacing: 14
 
-        UiBackdropGradient {}
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 12
 
-        UiOverlayBackdropMouseArea {
-            dialog: dialogPanel
-            onClickedOutside: {
-                modDialog.closing = true
-                hideTimer.start()
+                Text {
+                    Layout.fillWidth: true
+                    text: modData ? modData.name : qsTranslate("Application", "Mod Details")
+                    color: Theme.text
+                    font.family: Theme.fontFamilyTitle
+                    font.pixelSize: 22
+                    elide: Text.ElideRight
+                    verticalAlignment: Text.AlignVCenter
+                }
+
+                Rectangle {
+                    height: 24
+                    width: modDialogBadgeText.implicitWidth + 16
+                    radius: Theme.radiusMedium
+                    color: Theme.accent
+                    visible: modData && modData.mod_supported === true
+
+                    Text {
+                        id: modDialogBadgeText
+                        anchors.centerIn: parent
+                        text: qsTranslate("Application", "%1 Native").arg(appName)
+                        color: Theme.textOnAccent
+                        font.family: Theme.fontFamilyTitle
+                        font.pixelSize: 11
+                    }
+                }
+
             }
-        }
-    }
 
-    Item {
-        id: dialogPanel
-        anchors.centerIn: parent
-        width: Math.min(parent.width - 80, 860)
-        height: Math.min(parent.height - 80, 720)
+            Flickable {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                clip: true
+                contentHeight: contentColumn.height
+                boundsBehavior: Flickable.DragOverBounds
+                flickDeceleration: 5000
 
-        scale: (!closing && visible) ? 1.0 : 0.9
-        opacity: (!closing && visible) ? 1.0 : 0.0
-        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+                ScrollBar.vertical: UiScrollBar {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 0
+                }
 
-        Rectangle {
-            id: dialogInner
-            anchors.fill: parent
-            color: Theme.page
-            radius: 20
-            border.color: Theme.border
-            border.width: 1
+                ColumnLayout {
+                    id: contentColumn
+                    width: parent.width - 12
+                    spacing: Theme.spacingMedium
 
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: Theme.spacingMedium
-                spacing: 14
+                    Rectangle {
+                        id: previewContainer
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 260
+                        color: Theme.card
+                        radius: Theme.radiusMedium
+                        clip: true
+
+                        property var mediaList: {
+                            if (!modData) return []
+                            var list = []
+                            var images = modData.description_images || []
+                            var vids = modData.description_videos || []
+
+                            if (modData.thumbnail && (images.length === 0 || images[0] !== modData.thumbnail))
+                                list.push({ url: modData.thumbnail, type: "image" })
+
+                            for (var i = 0; i < images.length; i++)
+                                list.push({ url: images[i], type: "image" })
+                            for (var j = 0; j < vids.length; j++)
+                                list.push({ url: vids[j], type: "video" })
+
+                            return list
+                        }
+
+                        property var currentMedia: mediaList.length > 0 ? mediaList[modDialog.previewIndex] : null
+
+                        AnimatedImage {
+                            anchors.fill: parent
+                            source: previewContainer.currentMedia && previewContainer.currentMedia.type === "image" ? previewContainer.currentMedia.url : ""
+                            fillMode: Image.PreserveAspectFit
+                            asynchronous: true
+                            playing: visible
+                            visible: !previewContainer.currentMedia || previewContainer.currentMedia.type === "image"
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTranslate("Application", "No Preview Available")
+                                color: Theme.textOnCardMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeNormal
+                                visible: parent.status !== Image.Ready && previewContainer.mediaList.length === 0
+                            }
+                        }
+
+                        Loader {
+                            id: videoLoader
+                            anchors.fill: parent
+                            source: "../components/UiVideoPreview.qml"
+
+                            Binding {
+                                target: videoLoader.item
+                                property: "videoSource"
+                                value: previewContainer.currentMedia && previewContainer.currentMedia.type === "video"
+                                       ? previewContainer.currentMedia.url : ""
+                                when: videoLoader.status === Loader.Ready
+                            }
+
+                            Binding {
+                                target: videoLoader.item
+                                property: "isVideoMedia"
+                                value: !!(previewContainer.currentMedia && previewContainer.currentMedia.type === "video")
+                                when: videoLoader.status === Loader.Ready
+                            }
+                        }
+
+                        UiGlyphButton {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: previewContainer.mediaList.length > 1
+                            text: "<"
+                            fontSize: 18
+                            buttonRadius: 16
+                            buttonColor: Theme.withAlpha(Theme.shadow, 0.6)
+                            hoverColor: Theme.withAlpha(Theme.shadow, 0.8)
+                            allowDuringWrite: true
+                            onClicked: {
+                                var mediaCount = previewContainer.mediaList.length
+                                modDialog.previewIndex = (modDialog.previewIndex - 1 + mediaCount) % mediaCount
+                            }
+                        }
+
+                        UiGlyphButton {
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: previewContainer.mediaList.length > 1
+                            text: ">"
+                            fontSize: 18
+                            buttonRadius: 16
+                            buttonColor: Theme.withAlpha(Theme.shadow, 0.6)
+                            hoverColor: Theme.withAlpha(Theme.shadow, 0.8)
+                            allowDuringWrite: true
+                            onClicked: modDialog.previewIndex = (modDialog.previewIndex + 1) % previewContainer.mediaList.length
+                        }
+
+                        Row {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 8
+                            spacing: 6
+                            visible: previewContainer.mediaList.length > 1
+
+                            Repeater {
+                                model: previewContainer.mediaList.length
+
+                                Rectangle {
+                                    width: 8; height: 8; radius: 4
+                                    color: index === modDialog.previewIndex ? Theme.accent : Theme.withAlpha(Theme.textOnColor, 0.5)
+                                    Behavior on color { ColorAnimation { duration: 150 } }
+                                }
+                            }
+                        }
+                    }
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 12
+                        spacing: 20
 
-                        Text {
-                            Layout.fillWidth: true
-                            text: modData ? modData.name : qsTranslate("Application", "Mod Details")
-                            color: Theme.text
-                            font.family: Theme.fontFamilyTitle
-                            font.pixelSize: 22
-                            elide: Text.ElideRight
-                            verticalAlignment: Text.AlignVCenter
-                        }
-
-                        Rectangle {
-                            height: 24
-                            width: modDialogBadgeText.implicitWidth + 16
-                            radius: Theme.radiusMedium
-                            color: Theme.accent
-                            visible: modData && modData.mod_supported === true
-
-                            Text {
-                                id: modDialogBadgeText
-                                anchors.centerIn: parent
-                                text: qsTranslate("Application", "%1 Native").replace("%1", appName)
-                                color: Theme.textOnAccent
-                                font.family: Theme.fontFamilyTitle
-                                font.pixelSize: 11
-                            }
-                        }
-
-                    }
-
-                    Flickable {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        contentHeight: contentCol.height
-                        boundsBehavior: Flickable.DragOverBounds
-                        flickDeceleration: 5000
-
-                        ScrollBar.vertical: ScrollBar {
-                            policy: ScrollBar.AsNeeded
-                            minimumSize: 0.1
-                            anchors.right: parent.right
-                            anchors.rightMargin: 0
-
-                            contentItem: Rectangle {
-                                implicitWidth: 8
-                                radius: 4
-                                HoverHandler { id: gbDialogScrollHover }
-                                color: parent.pressed ? Theme.accent : (gbDialogScrollHover.hovered ? Theme.accentLight : Theme.scrollHandle)
-                                opacity: parent.active ? 1.0 : 0.5
-
-                                Behavior on color { ColorAnimation { duration: 150 } }
-                                Behavior on opacity { NumberAnimation { duration: 150 } }
-                            }
-
-                            background: Rectangle {
-                                implicitWidth: 8
-                                radius: 4
-                                color: Theme.track
-                                opacity: 0.3
-                            }
-                        }
-
-                        ColumnLayout {
-                            id: contentCol
-                            width: parent.width - 12
-                            spacing: Theme.spacingMedium
+                        RowLayout {
+                            spacing: 10
 
                             Rectangle {
-                                id: previewContainer
-                                Layout.fillWidth: true
-                                Layout.preferredHeight: 260
-                                color: Theme.card
-                                radius: Theme.radiusMedium
-                                clip: true
+                                width: 44
+                                height: 44
+                                radius: 22
+                                color: Theme.frame
 
-                                property var mediaList: {
-                                    if (!modData) return []
-                                    var list = []
-                                    var imgs = modData.description_images || []
-                                    var vids = modData.description_videos || []
-
-                                    if (modData.thumbnail && (imgs.length === 0 || imgs[0] !== modData.thumbnail))
-                                        list.push({ url: modData.thumbnail, type: "image" })
-
-                                    for (var i = 0; i < imgs.length; i++)
-                                        list.push({ url: imgs[i], type: "image" })
-                                    for (var j = 0; j < vids.length; j++)
-                                        list.push({ url: vids[j], type: "video" })
-
-                                    return list
+                                Rectangle {
+                                    id: authorAvatarMask
+                                    anchors.fill: parent
+                                    radius: 22
+                                    visible: false
+                                    layer.enabled: true
                                 }
 
-                                property var currentMedia: mediaList.length > 0 ? mediaList[modDialog.previewIndex] : null
-
-                                AnimatedImage {
+                                Image {
                                     anchors.fill: parent
-                                    source: previewContainer.currentMedia && previewContainer.currentMedia.type === "image" ? previewContainer.currentMedia.url : ""
-                                    fillMode: Image.PreserveAspectFit
+                                    source: modData ? modData.author_avatar : ""
+                                    fillMode: Image.PreserveAspectCrop
                                     asynchronous: true
-                                    playing: visible
-                                    visible: !previewContainer.currentMedia || previewContainer.currentMedia.type === "image"
+                                    layer.enabled: true
+                                    layer.effect: MultiEffect {
+                                        maskEnabled: true
+                                        maskSource: authorAvatarMask
+                                    }
 
                                     Text {
                                         anchors.centerIn: parent
-                                        text: qsTranslate("Application", "No Preview Available")
-                                        color: Theme.textOnCardMuted
+                                        text: modData && modData.author ? modData.author.charAt(0).toUpperCase() : "?"
+                                        color: Theme.text
                                         font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSizeNormal
-                                        visible: parent.status !== Image.Ready && previewContainer.mediaList.length === 0
-                                    }
-                                }
-
-                                Loader {
-                                    id: videoLoader
-                                    anchors.fill: parent
-                                    source: "../components/UiVideoPreview.qml"
-
-                                    Binding {
-                                        target: videoLoader.item
-                                        property: "videoSource"
-                                        value: previewContainer.currentMedia && previewContainer.currentMedia.type === "video"
-                                               ? previewContainer.currentMedia.url : ""
-                                        when: videoLoader.status === Loader.Ready
-                                    }
-
-                                    Binding {
-                                        target: videoLoader.item
-                                        property: "isVideoMedia"
-                                        value: !!(previewContainer.currentMedia && previewContainer.currentMedia.type === "video")
-                                        when: videoLoader.status === Loader.Ready
-                                    }
-                                }
-
-                                Rectangle {
-                                    anchors.left: parent.left
-                                    anchors.leftMargin: 8
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 32; height: 32; radius: 16
-                                    color: prevMouse.containsMouse ? Theme.withAlpha(Theme.shadow, 0.8) : Theme.withAlpha(Theme.shadow, 0.6)
-                                    visible: previewContainer.mediaList.length > 1
-                                    Behavior on color { ColorAnimation { duration: 100 } }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: "<"
-                                        color: Theme.text
                                         font.pixelSize: 18
-                                        width: parent.width
-                                        height: parent.height
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    MouseArea {
-                                        id: prevMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            var len = previewContainer.mediaList.length
-                                            modDialog.previewIndex = (modDialog.previewIndex - 1 + len) % len
-                                        }
-                                    }
-                                }
-
-                                Rectangle {
-                                    anchors.right: parent.right
-                                    anchors.rightMargin: 8
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 32; height: 32; radius: 16
-                                    color: nextMouse.containsMouse ? Theme.withAlpha(Theme.shadow, 0.8) : Theme.withAlpha(Theme.shadow, 0.6)
-                                    visible: previewContainer.mediaList.length > 1
-                                    Behavior on color { ColorAnimation { duration: 100 } }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: ">"
-                                        color: Theme.text
-                                        font.pixelSize: 18
-                                        width: parent.width
-                                        height: parent.height
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    MouseArea {
-                                        id: nextMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            modDialog.previewIndex = (modDialog.previewIndex + 1) % previewContainer.mediaList.length
-                                        }
-                                    }
-                                }
-
-                                Row {
-                                    anchors.horizontalCenter: parent.horizontalCenter
-                                    anchors.bottom: parent.bottom
-                                    anchors.bottomMargin: 8
-                                    spacing: 6
-                                    visible: previewContainer.mediaList.length > 1
-
-                                    Repeater {
-                                        model: previewContainer.mediaList.length
-
-                                        Rectangle {
-                                            width: 8; height: 8; radius: 4
-                                            color: index === modDialog.previewIndex ? Theme.accent : Theme.withAlpha(Theme.textOnColor, 0.5)
-                                            Behavior on color { ColorAnimation { duration: 150 } }
-                                        }
+                                        visible: parent.status !== Image.Ready
                                     }
                                 }
                             }
 
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 20
-
-                                RowLayout {
-                                    spacing: 10
-
-                                    Rectangle {
-                                        width: 44
-                                        height: 44
-                                        radius: 22
-                                        color: Theme.frame
-
-                                        Rectangle {
-                                            id: authorAvatarMask
-                                            anchors.fill: parent
-                                            radius: 22
-                                            visible: false
-                                            layer.enabled: true
-                                        }
-
-                                        Image {
-                                            anchors.fill: parent
-                                            source: modData ? modData.author_avatar : ""
-                                            fillMode: Image.PreserveAspectCrop
-                                            asynchronous: true
-                                            layer.enabled: true
-                                            layer.effect: MultiEffect {
-                                                maskEnabled: true
-                                                maskSource: authorAvatarMask
-                                            }
-
-                                            Text {
-                                                anchors.centerIn: parent
-                                                text: modData && modData.author ? modData.author.charAt(0).toUpperCase() : "?"
-                                                color: Theme.text
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 18
-                                                visible: parent.status !== Image.Ready
-                                            }
-                                        }
-                                    }
-
-                                    Column {
-                                        spacing: 2
-                                        Text {
-                                            text: modData ? modData.author : qsTranslate("Application", "Unknown")
-                                            color: Theme.text
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: Theme.fontSizeNormal
-                                        }
-                                        Text {
-                                            text: qsTranslate("Application", "Mod Author")
-                                            color: Theme.textDescription
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 12
-                                        }
-                                    }
-                                }
-
-                                Connections {
-                                    target: audioBrowserBackend
-                                    function onPlaybackStateUpdate(playing, paused, enabled) {
-                                        if (!playing && !paused)
-                                            modDialog.audioPreviewPlaying = false
-                                    }
-                                }
-
-                                Rectangle {
-                                    visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
-                                    width: 32; height: 32; radius: 16
-                                    color: previewAudioMouse.containsMouse ? Theme.accentLight : Theme.accent
-                                    Behavior on color { ColorAnimation { duration: 100 } }
-
-                                    Text {
-                                        anchors.centerIn: parent
-                                        text: modDialog.audioPreviewPlaying ? "\u25A0" : "\u25B6"
-                                        color: Theme.textOnAccent
-                                        font.pixelSize: modDialog.audioPreviewPlaying ? 13 : 11
-                                    }
-
-                                    MouseArea {
-                                        id: previewAudioMouse
-                                        anchors.fill: parent
-                                        hoverEnabled: true
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: {
-                                            if (modDialog.audioPreviewPlaying) {
-                                                audioBrowserBackend.stop()
-                                                modDialog.audioPreviewPlaying = false
-                                            } else {
-                                                audioBrowserBackend.playUrl(modData.preview_audio_url)
-                                                modDialog.audioPreviewPlaying = true
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Slider {
-                                    id: previewVolumeSlider
-                                    visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
-                                    Layout.preferredWidth: 100
-                                    from: 0; to: 100; value: 50
-                                    onMoved: audioBrowserBackend.setVolume(Math.round(value))
-
-                                    background: Rectangle {
-                                        x: previewVolumeSlider.leftPadding
-                                        y: previewVolumeSlider.bottomPadding + previewVolumeSlider.availableHeight / 2 - height / 2
-                                        width: previewVolumeSlider.availableWidth
-                                        height: 4; radius: 2
-                                        color: Theme.card
-                                        Rectangle {
-                                            width: previewVolumeSlider.visualPosition * parent.width
-                                            height: parent.height; radius: 2
-                                            color: Theme.accent
-                                        }
-                                    }
-                                    handle: Rectangle {
-                                        x: previewVolumeSlider.leftPadding + previewVolumeSlider.visualPosition * (previewVolumeSlider.availableWidth - width)
-                                        y: previewVolumeSlider.bottomPadding + previewVolumeSlider.availableHeight / 2 - height / 2
-                                        width: 12; height: 12; radius: 6
-                                        color: previewVolumeSlider.pressed ? Theme.accentDark : Theme.accent
-                                    }
-                                }
-
+                            Column {
+                                spacing: 2
                                 Text {
-                                    visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
-                                    text: Math.round(previewVolumeSlider.value) + "%"
-                                    color: Theme.textSecondary
+                                    text: modData ? modData.author : qsTranslate("Application", "Unknown")
+                                    color: Theme.text
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: 12
+                                    font.pixelSize: Theme.fontSizeNormal
                                 }
-
-                                Item { Layout.fillWidth: true }
-
                                 Text {
-                                    text: qsTranslate("Application", "View on GameBanana ↗")
-                                    color: gbLinkHover.hovered ? Theme.accent : Theme.textSecondary
-                                    font.family: Theme.fontFamilyTitle
-                                    font.pixelSize: 12
-                                    font.underline: gbLinkHover.hovered
-                                    verticalAlignment: Text.AlignVCenter
-                                    visible: modData && modData.id > 0
-
-                                    Behavior on color { ColorAnimation { duration: 120 } }
-
-                                    HoverHandler { id: gbLinkHover }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-                                        cursorShape: Qt.PointingHandCursor
-                                        onClicked: Qt.openUrlExternally(modData.profile_url || ("https://gamebanana.com/sounds/" + modData.id))
-                                    }
-                                }
-
-                                Row {
-                                    spacing: 10
-
-                                    Repeater {
-                                        model: [
-                                            { label: qsTranslate("Application", "Downloads"), value: modData ? modData.downloads.toLocaleString() : "0" },
-                                            { label: qsTranslate("Application", "Likes"),     value: modData ? modData.likes.toLocaleString()     : "0" },
-                                            { label: qsTranslate("Application", "Views"),     value: modData ? modData.views.toLocaleString()     : "0" }
-                                        ]
-
-                                        Rectangle {
-                                            height: 50
-                                            width: Math.max(statValText.implicitWidth + 28, 70)
-                                            color: Theme.frame
-                                            radius: Theme.radiusMedium
-
-                                            Column {
-                                                anchors.centerIn: parent
-                                                spacing: 2
-
-                                                Text {
-                                                    id: statValText
-                                                    anchors.horizontalCenter: parent.horizontalCenter
-                                                    text: modelData.value
-                                                    color: Theme.accent
-                                                    font.family: Theme.fontFamilyTitle
-                                                    font.pixelSize: 16
-                                                }
-
-                                                Text {
-                                                    anchors.horizontalCenter: parent.horizontalCenter
-                                                    text: modelData.label
-                                                    color: Theme.textDescription
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: 11
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            Column {
-                                Layout.fillWidth: true
-                                spacing: 8
-
-                                Text {
-                                    text: qsTranslate("Application", "Description")
-                                    color: Theme.accent
-                                    font.family: Theme.fontFamilyTitle
-                                    font.pixelSize: 15
-                                }
-
-                                Rectangle {
-                                    width: parent.width
-                                    height: descText.height + 24
-                                    color: Theme.frame
-                                    radius: Theme.radiusMedium
-
-                                    TextEdit {
-                                        id: descText
-                                        anchors.left: parent.left
-                                        anchors.right: parent.right
-                                        anchors.top: parent.top
-                                        anchors.margins: 12
-                                        // The links of a description take the accent, as rich text ignores an item's own link color.
-                                        text: modData ? modData.description.replace(/<a\s/gi, '<a style="color:' + Theme.accent + ';text-decoration:underline;" ')
-                                                      : qsTranslate("Application", "No description available")
-                                        color: Theme.text
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        wrapMode: TextEdit.WordWrap
-                                        textFormat: TextEdit.RichText
-                                        readOnly: true
-                                        selectByMouse: true
-                                        onLinkActivated: Qt.openUrlExternally(link)
-                                        MouseArea {
-                                            anchors.fill: parent
-                                            acceptedButtons: Qt.NoButton
-                                            cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.IBeamCursor
-                                        }
-                                    }
-                                }
-                            }
-
-                            Column {
-                                Layout.fillWidth: true
-                                spacing: 8
-
-                                Text {
-                                    text: qsTranslate("Application", "Available Files")
-                                    color: Theme.accent
-                                    font.family: Theme.fontFamilyTitle
-                                    font.pixelSize: 15
-                                }
-
-                                Row {
-                                    visible: modData && modData.files && modData.files.some(function(f) { return f.has_mod_file })
-                                    spacing: 8
-
-                                    Text {
-                                        text: qsTranslate("Application", "%1 Files").replace("%1", appName)
-                                        color: Theme.accent
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 12
-                                        opacity: 0.7
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-
-                                    Text {
-                                        visible: {
-                                            modDialog.installedVersion
-                                            if (!modData || !modData.files) return false
-                                            var modFiles = modData.files.filter(function(f) { return f.has_mod_file })
-                                            var installedCount = modFiles.filter(function(f) {
-                                                return modDialog.installedDownloadUrls.indexOf(f.download_url) !== -1
-                                            }).length
-                                            return installedCount > 0 && modFiles.length > 1
-                                        }
-                                        text: {
-                                            modDialog.installedVersion
-                                            if (!modData || !modData.files) return ""
-                                            var modFiles = modData.files.filter(function(f) { return f.has_mod_file })
-                                            var installedCount = modFiles.filter(function(f) {
-                                                return modDialog.installedDownloadUrls.indexOf(f.download_url) !== -1
-                                            }).length
-                                            return "(" + qsTranslate("Application", "%1/%2 installed").replace("%1", installedCount).replace("%2", modFiles.length) + ")"
-                                        }
-                                        color: Theme.textLabel
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 12
-                                        anchors.verticalCenter: parent.verticalCenter
-                                    }
-                                }
-
-                                Repeater {
-                                    model: modData ? modData.files.filter(function(f) { return f.has_mod_file }) : []
-
-                                    Rectangle {
-                                        width: parent.width
-                                        height: 72
-                                        color: fileRowMouse.containsMouse ? Theme.cardHover : Theme.card
-                                        radius: Theme.radiusMedium
-                                        Behavior on color { ColorAnimation { duration: 100 } }
-
-                                        property bool isActiveRow: modDialog.activeDownloadUrl === modelData.download_url
-                                        property bool rowDownloading: isActiveRow && modDialog.isDownloading
-                                        property bool rowInstalling: isActiveRow && modDialog.isInstalling
-                                        property bool isInstalled: {
-                                            modDialog.installedVersion
-                                            return modDialog.installedDownloadUrls.indexOf(modelData.download_url) !== -1
-                                        }
-                                        property int modTotal: {
-                                            modDialog.installedVersion
-                                            return modDialog.modTotalsByUrl[modelData.download_url] || 0
-                                        }
-                                        property int modInstalledCount: {
-                                            modDialog.installedVersion
-                                            var arr = modDialog.installedModsByUrl[modelData.download_url]
-                                            return arr ? arr.length : 0
-                                        }
-                                        property bool partiallyInstalled: modTotal > 1 && modInstalledCount > 0 && !isInstalled
-
-                                        MouseArea {
-                                            id: fileRowMouse
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                        }
-
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: 16
-                                            anchors.rightMargin: 12
-                                            anchors.topMargin: 10
-                                            anchors.bottomMargin: 10
-                                            spacing: 14
-
-                                            Column {
-                                                Layout.fillWidth: true
-                                                Layout.alignment: Qt.AlignVCenter
-                                                spacing: 3
-
-                                                Text {
-                                                    width: parent.width
-                                                    text: modelData.name
-                                                    color: Theme.textOnAccent
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: 15
-                                                    elide: Text.ElideRight
-                                                }
-
-                                                Row {
-                                                    spacing: 8
-
-                                                    Text {
-                                                        text: (modelData.size / 1024 / 1024).toFixed(2) + " MB"
-                                                        color: Theme.textOnCardMuted
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: 12
-                                                    }
-                                                    Text {
-                                                        text: "\u2022"
-                                                        color: Theme.textOnCardMuted
-                                                        font.pixelSize: 12
-                                                    }
-                                                    Text {
-                                                        text: qsTranslate("Application", "%1 downloads").replace("%1", modelData.downloads)
-                                                        color: Theme.textOnCardMuted
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: 12
-                                                    }
-                                                }
-                                            }
-
-                                            Item {
-                                                height: Theme.buttonHeightLarge
-                                                width: Math.max(dlBtnLabel.implicitWidth, installingLabel.implicitWidth) + 32
-
-                                                Text { id: installingLabel; text: qsTranslate("Application", "Installing..."); font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeNormal; visible: false }
-
-                                                property bool busy: parent.parent.rowDownloading || parent.parent.rowInstalling
-                                                property bool installed: parent.parent.isInstalled
-                                                property bool partial: parent.parent.partiallyInstalled
-
-                                                Rectangle {
-                                                    id: dlBtnBg
-                                                    anchors.fill: parent
-                                                    color: parent.installed ? Theme.button
-                                                        : dlMouse.pressed ? Theme.accentDark : dlMouse.containsMouse ? Theme.accentLight : Theme.accent
-                                                    radius: Theme.radiusMedium
-                                                    scale: dlMouse.pressed && !parent.installed ? 0.95 : 1.0
-                                                    opacity: parent.installed ? 0.5 : 1.0
-                                                    Behavior on color { ColorAnimation { duration: 100 } }
-                                                    Behavior on scale { NumberAnimation { duration: 100 } }
-                                                    Behavior on opacity { NumberAnimation { duration: 150 } }
-                                                }
-
-                                                Text {
-                                                    id: dlBtnLabel
-                                                    anchors.centerIn: parent
-                                                    text: {
-                                                        var row = parent.parent.parent
-                                                        if (row.rowDownloading) return downloadProgress + "%"
-                                                        if (row.rowInstalling) return qsTranslate("Application", "Installing...")
-                                                        if (parent.installed) return qsTranslate("Application", "Installed")
-                                                        if (parent.partial) return qsTranslate("Application", "%1/%2 installed").replace("%1", row.modInstalledCount).replace("%2", row.modTotal)
-                                                        return "\u2193  " + qsTranslate("Application", "Install")
-                                                    }
-                                                    color: Theme.textOnAccent
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fontSizeNormal
-                                                    font.bold: false
-                                                }
-
-                                                MouseArea {
-                                                    id: dlMouse
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: parent.installed ? Qt.ArrowCursor : Qt.PointingHandCursor
-                                                    enabled: !parent.busy && !parent.installed
-                                                    onClicked: {
-                                                        modDialog.activeDownloadUrl = modelData.download_url
-                                                        modDialog.isDownloading = true
-                                                        modDialog.downloadProgress = 0
-                                                        downloadRequested(
-                                                            modelData.download_url,
-                                                            modelData.name,
-                                                            modData.name,
-                                                            modData.id
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Text {
-                                    visible: modData && modData.files && modData.files.some(function(f) { return f.has_mod_file }) && modData.files.some(function(f) { return !f.has_mod_file })
-                                    text: qsTranslate("Application", "Other Files")
+                                    text: qsTranslate("Application", "Mod Author")
                                     color: Theme.textDescription
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 12
-                                    opacity: 0.7
                                 }
+                            }
+                        }
 
-                                Repeater {
-                                    model: modData ? modData.files.filter(function(f) { return !f.has_mod_file }) : []
+                        Connections {
+                            target: audioBrowserBackend
+                            function onPlaybackStateUpdate(playing, paused, enabled) {
+                                if (!playing && !paused)
+                                    modDialog.audioPreviewPlaying = false
+                            }
+                        }
 
-                                    Rectangle {
-                                        width: parent.width
-                                        height: 72
-                                        color: fileRowMouse2.containsMouse ? Theme.cardHover : Theme.card
-                                        radius: Theme.radiusMedium
-                                        Behavior on color { ColorAnimation { duration: 100 } }
-
-                                        property bool isActiveRow: modDialog.activeDownloadUrl === modelData.download_url
-                                        property bool rowDownloading: isActiveRow && modDialog.isDownloading
-                                        property bool rowInstalling: isActiveRow && modDialog.isInstalling
-                                        property bool isInstalled: {
-                                            modDialog.installedVersion
-                                            return modDialog.installedDownloadUrls.indexOf(modelData.download_url) !== -1
-                                        }
-
-                                        MouseArea {
-                                            id: fileRowMouse2
-                                            anchors.fill: parent
-                                            hoverEnabled: true
-                                        }
-
-                                        RowLayout {
-                                            anchors.fill: parent
-                                            anchors.leftMargin: 16
-                                            anchors.rightMargin: 12
-                                            anchors.topMargin: 10
-                                            anchors.bottomMargin: 10
-                                            spacing: 14
-
-                                            Column {
-                                                Layout.fillWidth: true
-                                                Layout.alignment: Qt.AlignVCenter
-                                                spacing: 3
-
-                                                Text {
-                                                    width: parent.width
-                                                    text: modelData.name
-                                                    color: Theme.textOnAccent
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: 15
-                                                    elide: Text.ElideRight
-                                                }
-
-                                                Row {
-                                                    spacing: 8
-                                                    Text {
-                                                        text: (modelData.size / 1024 / 1024).toFixed(2) + " MB"
-                                                        color: Theme.textOnCardMuted
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: 12
-                                                    }
-                                                    Text {
-                                                        text: "\u2022"
-                                                        color: Theme.textOnCardMuted
-                                                        font.pixelSize: 12
-                                                    }
-                                                    Text {
-                                                        text: qsTranslate("Application", "%1 downloads").replace("%1", modelData.downloads)
-                                                        color: Theme.textOnCardMuted
-                                                        font.family: Theme.fontFamily
-                                                        font.pixelSize: 12
-                                                    }
-                                                }
-                                            }
-
-                                            Item {
-                                                height: Theme.buttonHeightLarge
-                                                width: dlBtnLabel2.implicitWidth + 32
-
-                                                property bool busy: parent.parent.rowDownloading || parent.parent.rowInstalling
-                                                property bool installed: parent.parent.isInstalled
-
-                                                Rectangle {
-                                                    anchors.fill: parent
-                                                    color: parent.installed ? Theme.button
-                                                        : dlMouse2.pressed ? Theme.accentDark : dlMouse2.containsMouse ? Theme.accentLight : Theme.accent
-                                                    radius: Theme.radiusMedium
-                                                    scale: dlMouse2.pressed && !parent.installed ? 0.95 : 1.0
-                                                    opacity: parent.installed ? 0.5 : parent.busy ? 0.7 : 1.0
-                                                    Behavior on color { ColorAnimation { duration: 100 } }
-                                                    Behavior on scale { NumberAnimation { duration: 100 } }
-
-                                                    Rectangle {
-                                                        visible: parent.parent.parent.parent.rowDownloading
-                                                        anchors.left: parent.left
-                                                        anchors.top: parent.top
-                                                        anchors.bottom: parent.bottom
-                                                        width: parent.width * (downloadProgress / 100)
-                                                        radius: Theme.radiusMedium
-                                                        color: Theme.accentDark
-                                                        Behavior on width { NumberAnimation { duration: 100 } }
-                                                    }
-                                                }
-
-                                                Text {
-                                                    id: dlBtnLabel2
-                                                    anchors.centerIn: parent
-                                                    text: parent.parent.parent.rowDownloading ? (downloadProgress + "%")
-                                                        : "\u2193  " + qsTranslate("Application", "Download")
-                                                    color: Theme.textOnAccent
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: Theme.fontSizeNormal
-                                                    font.bold: false
-                                                }
-
-                                                MouseArea {
-                                                    id: dlMouse2
-                                                    anchors.fill: parent
-                                                    hoverEnabled: true
-                                                    cursorShape: Qt.PointingHandCursor
-                                                    enabled: !parent.busy
-                                                    onClicked: {
-                                                        modDialog.activeDownloadUrl = modelData.download_url
-                                                        modDialog.isDownloading = true
-                                                        modDialog.downloadProgress = 0
-                                                        modDialog.downloadToPathRequested(
-                                                            modelData.download_url,
-                                                            modelData.name
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
+                        UiGlyphButton {
+                            visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
+                            text: modDialog.audioPreviewPlaying ? "\u25A0" : "\u25B6"
+                            fontSize: modDialog.audioPreviewPlaying ? 13 : 11
+                            buttonRadius: 16
+                            buttonColor: Theme.accent
+                            hoverColor: Theme.accentLight
+                            textColor: Theme.textOnAccent
+                            allowDuringWrite: true
+                            onClicked: {
+                                if (modDialog.audioPreviewPlaying) {
+                                    audioBrowserBackend.stop()
+                                    modDialog.audioPreviewPlaying = false
+                                } else {
+                                    audioBrowserBackend.playUrl(modData.preview_audio_url)
+                                    modDialog.audioPreviewPlaying = true
                                 }
+                            }
+                        }
+
+                        UiSlider {
+                            id: previewVolumeSlider
+                            handleSize: 12
+                            allowDuringWrite: true
+                            visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
+                            Layout.preferredWidth: 100
+                            from: 0; to: 100; value: 50
+                            onMoved: audioBrowserBackend.setVolume(Math.round(value))
+                        }
+
+                        Text {
+                            visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
+                            text: Math.round(previewVolumeSlider.value) + "%"
+                            color: Theme.textSecondary
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: qsTranslate("Application", "View on GameBanana ↗")
+                            color: gameBananaLinkHover.hovered ? Theme.accent : Theme.textSecondary
+                            font.family: Theme.fontFamilyTitle
+                            font.pixelSize: 12
+                            font.underline: gameBananaLinkHover.hovered
+                            verticalAlignment: Text.AlignVCenter
+                            visible: modData && modData.id > 0
+
+                            Behavior on color { ColorAnimation { duration: 120 } }
+
+                            HoverHandler { id: gameBananaLinkHover }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: Qt.openUrlExternally(modData.profile_url || ("https://gamebanana.com/sounds/" + modData.id))
+                            }
+                        }
+
+                        Row {
+                            spacing: 10
+
+                            Repeater {
+                                model: [
+                                    { label: qsTranslate("Application", "Downloads"), value: modData ? modData.downloads.toLocaleString() : "0" },
+                                    { label: qsTranslate("Application", "Likes"),     value: modData ? modData.likes.toLocaleString()     : "0" },
+                                    { label: qsTranslate("Application", "Views"),     value: modData ? modData.views.toLocaleString()     : "0" }
+                                ]
 
                                 Rectangle {
-                                    width: parent.width
-                                    height: 60
+                                    height: 50
+                                    width: Math.max(statValueText.implicitWidth + 28, 70)
                                     color: Theme.frame
                                     radius: Theme.radiusMedium
-                                    visible: modData && (!modData.files || modData.files.length === 0)
 
-                                    Text {
+                                    Column {
                                         anchors.centerIn: parent
-                                        text: qsTranslate("Application", "No downloadable files available")
-                                        color: Theme.textDescription
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSizeSmall
+                                        spacing: 2
+
+                                        Text {
+                                            id: statValueText
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: modelData.value
+                                            color: Theme.accent
+                                            font.family: Theme.fontFamilyTitle
+                                            font.pixelSize: 16
+                                        }
+
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: modelData.label
+                                            color: Theme.textDescription
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 11
+                                        }
                                     }
                                 }
                             }
-
-                            Item { height: 8 }
                         }
                     }
-                }
-        }
 
-        layer.enabled: true
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowHorizontalOffset: 0
-            shadowVerticalOffset: 8
-            shadowBlur: 1.00
-            shadowColor: Theme.withAlpha(Theme.shadow, 0.63)
+                    Column {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Text {
+                            text: qsTranslate("Application", "Description")
+                            color: Theme.accent
+                            font.family: Theme.fontFamilyTitle
+                            font.pixelSize: 15
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: descriptionText.height + 24
+                            color: Theme.frame
+                            radius: Theme.radiusMedium
+
+                            TextEdit {
+                                id: descriptionText
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.top: parent.top
+                                anchors.margins: 12
+                                // The links of a description take the accent, as rich text ignores an item's own link color.
+                                text: modData ? modData.description.replace(/<a\s/gi, '<a style="color:' + Theme.accent + ';text-decoration:underline;" ')
+                                              : qsTranslate("Application", "No description available")
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                                wrapMode: TextEdit.WordWrap
+                                textFormat: TextEdit.RichText
+                                readOnly: true
+                                selectByMouse: true
+                                onLinkActivated: Qt.openUrlExternally(link)
+                                MouseArea {
+                                    anchors.fill: parent
+                                    acceptedButtons: Qt.NoButton
+                                    cursorShape: parent.hoveredLink ? Qt.PointingHandCursor : Qt.IBeamCursor
+                                }
+                            }
+                        }
+                    }
+
+                    Column {
+                        Layout.fillWidth: true
+                        spacing: 8
+
+                        Text {
+                            text: qsTranslate("Application", "Available Files")
+                            color: Theme.accent
+                            font.family: Theme.fontFamilyTitle
+                            font.pixelSize: 15
+                        }
+
+                        Row {
+                            visible: modData && modData.files && modData.files.some(function(f) { return f.has_mod_file })
+                            spacing: 8
+
+                            Text {
+                                text: qsTranslate("Application", "%1 Files").arg(appName)
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                opacity: 0.7
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Text {
+                                visible: {
+                                    modDialog.installedVersion
+                                    if (!modData || !modData.files) return false
+                                    var modFiles = modData.files.filter(function(f) { return f.has_mod_file })
+                                    var installedCount = modFiles.filter(function(f) {
+                                        return modDialog.installedDownloadUrls.indexOf(f.download_url) !== -1
+                                    }).length
+                                    return installedCount > 0 && modFiles.length > 1
+                                }
+                                text: {
+                                    modDialog.installedVersion
+                                    if (!modData || !modData.files) return ""
+                                    var modFiles = modData.files.filter(function(f) { return f.has_mod_file })
+                                    var installedCount = modFiles.filter(function(f) {
+                                        return modDialog.installedDownloadUrls.indexOf(f.download_url) !== -1
+                                    }).length
+                                    return "(" + qsTranslate("Application", "%1/%2 installed").arg(installedCount).arg(modFiles.length) + ")"
+                                }
+                                color: Theme.textLabel
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                        }
+
+                        Repeater {
+                            model: modData ? modData.files.filter(function(f) { return f.has_mod_file }) : []
+
+                            Rectangle {
+                                width: parent.width
+                                height: 72
+                                color: fileRowMouse.containsMouse ? Theme.cardHover : Theme.card
+                                radius: Theme.radiusMedium
+                                Behavior on color { ColorAnimation { duration: 100 } }
+
+                                property bool isActiveRow: modDialog.activeDownloadUrl === modelData.download_url
+                                property bool rowDownloading: isActiveRow && modDialog.isDownloading
+                                property bool rowInstalling: isActiveRow && modDialog.isInstalling
+                                property bool isInstalled: {
+                                    modDialog.installedVersion
+                                    return modDialog.installedDownloadUrls.indexOf(modelData.download_url) !== -1
+                                }
+                                property int modTotal: {
+                                    modDialog.installedVersion
+                                    return modDialog.modTotalsByUrl[modelData.download_url] || 0
+                                }
+                                property int modInstalledCount: {
+                                    modDialog.installedVersion
+                                    var installedMods = modDialog.installedModsByUrl[modelData.download_url]
+                                    return installedMods ? installedMods.length : 0
+                                }
+                                property bool partiallyInstalled: modTotal > 1 && modInstalledCount > 0 && !isInstalled
+
+                                MouseArea {
+                                    id: fileRowMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 16
+                                    anchors.rightMargin: 12
+                                    anchors.topMargin: 10
+                                    anchors.bottomMargin: 10
+                                    spacing: 14
+
+                                    Column {
+                                        Layout.fillWidth: true
+                                        Layout.alignment: Qt.AlignVCenter
+                                        spacing: 3
+
+                                        Text {
+                                            width: parent.width
+                                            text: modelData.name
+                                            color: Theme.textOnAccent
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 15
+                                            elide: Text.ElideRight
+                                        }
+
+                                        Row {
+                                            spacing: 8
+
+                                            Text {
+                                                text: (modelData.size / 1024 / 1024).toFixed(2) + " MB"
+                                                color: Theme.textOnCardMuted
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 12
+                                            }
+                                            Text {
+                                                text: "\u2022"
+                                                color: Theme.textOnCardMuted
+                                                font.pixelSize: 12
+                                            }
+                                            Text {
+                                                text: qsTranslate("Application", "%1 downloads").arg(modelData.downloads)
+                                                color: Theme.textOnCardMuted
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 12
+                                            }
+                                        }
+                                    }
+
+                                    UiButton {
+                                        property bool busy: parent.parent.rowDownloading || parent.parent.rowInstalling
+                                        property bool installed: parent.parent.isInstalled
+                                        property bool partial: parent.parent.partiallyInstalled
+
+                                        implicitHeight: Theme.buttonHeightLarge
+                                        implicitWidth: Math.max(contentItem.implicitWidth, installingLabel.implicitWidth) + 32
+                                        text: {
+                                            var row = parent.parent
+                                            if (row.rowDownloading) return downloadProgress + "%"
+                                            if (row.rowInstalling) return qsTranslate("Application", "Installing...")
+                                            if (installed) return qsTranslate("Application", "Installed")
+                                            if (partial) return qsTranslate("Application", "%1/%2 installed").arg(row.modInstalledCount).arg(row.modTotal)
+                                            return "\u2193  " + qsTranslate("Application", "Install")
+                                        }
+                                        buttonColor: installed ? Theme.withAlpha(Theme.button, 0.5) : Theme.accent
+                                        fontSize: Theme.fontSizeNormal
+                                        pressedScale: 0.95
+                                        enabled: !busy && !installed
+                                        opacity: 1.0
+                                        allowDuringWrite: true
+                                        onClicked: {
+                                            modDialog.activeDownloadUrl = modelData.download_url
+                                            modDialog.isDownloading = true
+                                            modDialog.downloadProgress = 0
+                                            downloadRequested(
+                                                modelData.download_url,
+                                                modelData.name,
+                                                modData.name,
+                                                modData.id
+                                            )
+                                        }
+
+                                        Text { id: installingLabel; text: qsTranslate("Application", "Installing..."); font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeNormal; visible: false }
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            visible: modData && modData.files && modData.files.some(function(f) { return f.has_mod_file }) && modData.files.some(function(f) { return !f.has_mod_file })
+                            text: qsTranslate("Application", "Other Files")
+                            color: Theme.textDescription
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                            opacity: 0.7
+                        }
+
+                        Repeater {
+                            model: modData ? modData.files.filter(function(f) { return !f.has_mod_file }) : []
+
+                            Rectangle {
+                                width: parent.width
+                                height: 72
+                                color: fileRowMouse2.containsMouse ? Theme.cardHover : Theme.card
+                                radius: Theme.radiusMedium
+                                Behavior on color { ColorAnimation { duration: 100 } }
+
+                                property bool isActiveRow: modDialog.activeDownloadUrl === modelData.download_url
+                                property bool rowDownloading: isActiveRow && modDialog.isDownloading
+                                property bool rowInstalling: isActiveRow && modDialog.isInstalling
+                                property bool isInstalled: {
+                                    modDialog.installedVersion
+                                    return modDialog.installedDownloadUrls.indexOf(modelData.download_url) !== -1
+                                }
+
+                                MouseArea {
+                                    id: fileRowMouse2
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 16
+                                    anchors.rightMargin: 12
+                                    anchors.topMargin: 10
+                                    anchors.bottomMargin: 10
+                                    spacing: 14
+
+                                    Column {
+                                        Layout.fillWidth: true
+                                        Layout.alignment: Qt.AlignVCenter
+                                        spacing: 3
+
+                                        Text {
+                                            width: parent.width
+                                            text: modelData.name
+                                            color: Theme.textOnAccent
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 15
+                                            elide: Text.ElideRight
+                                        }
+
+                                        Row {
+                                            spacing: 8
+                                            Text {
+                                                text: (modelData.size / 1024 / 1024).toFixed(2) + " MB"
+                                                color: Theme.textOnCardMuted
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 12
+                                            }
+                                            Text {
+                                                text: "\u2022"
+                                                color: Theme.textOnCardMuted
+                                                font.pixelSize: 12
+                                            }
+                                            Text {
+                                                text: qsTranslate("Application", "%1 downloads").arg(modelData.downloads)
+                                                color: Theme.textOnCardMuted
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 12
+                                            }
+                                        }
+                                    }
+
+                                    UiButton {
+                                        id: downloadButton
+                                        property bool busy: parent.parent.rowDownloading || parent.parent.rowInstalling
+                                        property bool installed: parent.parent.isInstalled
+                                        // The pill fades to 70% while a download runs and to half once installed, the text never does.
+                                        property real fillOpacity: installed ? 0.5 : busy ? 0.7 : 1.0
+
+                                        implicitHeight: Theme.buttonHeightLarge
+                                        implicitWidth: contentItem.implicitWidth + 32
+                                        text: parent.parent.rowDownloading ? (downloadProgress + "%")
+                                            : "\u2193  " + qsTranslate("Application", "Download")
+                                        buttonColor: Theme.withAlpha(installed ? Theme.button : Theme.accent, fillOpacity)
+                                        hoverColor: installed ? buttonColor : Theme.accentLight
+                                        pressedColor: installed ? buttonColor : Theme.accentDark
+                                        fontSize: Theme.fontSizeNormal
+                                        pressedScale: installed ? 1.0 : 0.95
+                                        enabled: !busy
+                                        opacity: 1.0
+                                        allowDuringWrite: true
+                                        onClicked: {
+                                            modDialog.activeDownloadUrl = modelData.download_url
+                                            modDialog.isDownloading = true
+                                            modDialog.downloadProgress = 0
+                                            modDialog.downloadToPathRequested(
+                                                modelData.download_url,
+                                                modelData.name
+                                            )
+                                        }
+
+                                        Rectangle {
+                                            visible: downloadButton.parent.parent.rowDownloading
+                                            z: -0.5
+                                            anchors.left: parent.left
+                                            anchors.top: parent.top
+                                            anchors.bottom: parent.bottom
+                                            width: parent.width * (downloadProgress / 100)
+                                            radius: Theme.radiusMedium
+                                            color: Theme.withAlpha(Theme.accentDark, downloadButton.fillOpacity)
+                                            Behavior on width { NumberAnimation { duration: 100 } }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 60
+                            color: Theme.frame
+                            radius: Theme.radiusMedium
+                            visible: modData && (!modData.files || modData.files.length === 0)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: qsTranslate("Application", "No downloadable files available")
+                                color: Theme.textDescription
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                            }
+                        }
+                    }
+
+                    Item { height: 8 }
+                }
+            }
         }
-    }
 
     Item {
         id: modChooser
+        // The frame would put it in the card: it stays over the whole dialog, as its backdrop must cover the window.
+        parent: modDialog
         anchors.fill: parent
         visible: modDialog.pendingModNames.length > 0
         z: 2000
@@ -961,13 +793,19 @@ Rectangle {
 
             UiBackdropGradient {}
 
-            UiOverlayBackdropMouseArea {}
+            UiOverlayBackdropMouseArea {
+                dialog: chooserCard
+                onClickedOutside: {
+                    modChooser.closing = true
+                    chooserHideTimer.start()
+                }
+            }
         }
 
         Rectangle {
             id: chooserCard
             width: Math.min(500, parent.width - 40)
-            height: chooserCol.height + 60
+            height: chooserColumn.height + 60
             anchors.centerIn: parent
             color: Theme.page
             radius: 20
@@ -979,7 +817,7 @@ Rectangle {
             Behavior on opacity { NumberAnimation { duration: 200 } }
 
             Column {
-                id: chooserCol
+                id: chooserColumn
                 width: parent.width - 60
                 anchors.centerIn: parent
                 spacing: 16
@@ -996,7 +834,7 @@ Rectangle {
                 }
 
                 Text {
-                    text: qsTranslate("Application", "Multiple %1 files found").replace("%1", modFileExt)
+                    text: qsTranslate("Application", "Multiple %1 files found").arg(modFileExt)
                     color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: 24
@@ -1073,9 +911,9 @@ Rectangle {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: {
                                     var list = modChooser.checkedNames.slice()
-                                    var idx = list.indexOf(modelData)
-                                    if (idx === -1) list.push(modelData)
-                                    else list.splice(idx, 1)
+                                    var position = list.indexOf(modelData)
+                                    if (position === -1) list.push(modelData)
+                                    else list.splice(position, 1)
                                     modChooser.checkedNames = list
                                 }
                             }
@@ -1089,69 +927,45 @@ Rectangle {
 
                     Item { Layout.fillWidth: true }
 
-                    Rectangle {
-                        width: 120
-                        height: 45
-                        color: Theme.secondaryButton
-                        radius: Theme.radiusMedium
-                        scale: closeBtnMouse.pressed ? 0.97 : (closeBtnMouse.containsMouse ? 1.03 : 1.0)
-                        Behavior on scale { NumberAnimation { duration: 150 } }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: qsTranslate("Application", "Cancel")
-                            color: Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 16
-                        }
-
-                        MouseArea {
-                            id: closeBtnMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                modChooser.closing = true
-                                chooserHideTimer.start()
-                            }
+                    UiButton {
+                        implicitWidth: 120
+                        implicitHeight: 45
+                        text: qsTranslate("Application", "Cancel")
+                        buttonColor: Theme.secondaryButton
+                        hoverColor: Theme.secondaryButton
+                        pressedColor: Theme.secondaryButton
+                        textColor: Theme.text
+                        fontSize: 16
+                        hoverScale: 1.03
+                        allowDuringWrite: true
+                        onClicked: {
+                            modChooser.closing = true
+                            chooserHideTimer.start()
                         }
                     }
 
-                    Rectangle {
-                        width: 120
-                        height: 45
-                        color: Theme.accent
-                        radius: Theme.radiusMedium
+                    UiButton {
+                        implicitWidth: 120
+                        implicitHeight: 45
+                        text: modChooser.checkedNames.length > 1
+                              ? qsTranslate("Application", "Install") + " (" + modChooser.checkedNames.length + ")"
+                              : qsTranslate("Application", "Install")
+                        hoverColor: Theme.accent
+                        pressedColor: Theme.accent
+                        fontSize: 16
+                        hoverScale: 1.03
+                        enabled: modChooser.checkedNames.length > 0
                         opacity: modChooser.checkedNames.length === 0 ? 0.4 : 1.0
-                        scale: installSelMouse.pressed ? 0.97 : (installSelMouse.containsMouse ? 1.03 : 1.0)
-                        Behavior on scale   { NumberAnimation { duration: 150 } }
                         Behavior on opacity { NumberAnimation { duration: 150 } }
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: modChooser.checkedNames.length > 1
-                                  ? qsTranslate("Application", "Install") + " (" + modChooser.checkedNames.length + ")"
-                                  : qsTranslate("Application", "Install")
-                            color: Theme.textOnAccent
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 16
-                        }
-
-                        MouseArea {
-                            id: installSelMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            enabled: modChooser.checkedNames.length > 0
-                            onClicked: {
-                                var toInstall = modChooser.checkedNames.slice()
-                                var zip = modDialog.pendingZipPath
-                                modChooser.closing = true
-                                chooserHideTimer.start()
-                                modChooser.checkedNames = []
-                                for (var i = 0; i < toInstall.length; i++)
-                                    modDialog.installChosenMod(zip, toInstall[i])
-                            }
+                        allowDuringWrite: true
+                        onClicked: {
+                            var toInstall = modChooser.checkedNames.slice()
+                            var zip = modDialog.pendingZipPath
+                            modChooser.closing = true
+                            chooserHideTimer.start()
+                            modChooser.checkedNames = []
+                            for (var i = 0; i < toInstall.length; i++)
+                                modDialog.installChosenMod(zip, toInstall[i])
                         }
                     }
 
@@ -1172,6 +986,10 @@ Rectangle {
             pendingModNames = []
             pendingZipPath = ""
             if (videoLoader.item) videoLoader.item.stopVideo()
+            if (audioPreviewPlaying) {
+                audioBrowserBackend.stop()
+                audioPreviewPlaying = false
+            }
         }
     }
 

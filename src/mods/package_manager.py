@@ -16,28 +16,18 @@ from src.mods.applied_changes import MOD_MANAGER, has_changes, page_changes
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.legacy_mods import convert_first_editor_mod
 from src.mods.mod_relinker import GameAudioIndex, relink_metadata
+from src.mods.persistent_originals import canonical_pck_key
+from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import (
-    get_settings_file,
+    get_temp_dir,
+    load_settings,
     normalize_game_id,
     resolve_mod_library_dir,
 )
 from src.system.localization import localized
 from src.system.logger import get_logger
-from src.system.paths import get_temp_dir
 
 logger = get_logger(__name__)
-
-
-def _get_active_game_id():
-    try:
-        settings_file = get_settings_file()
-        if settings_file.exists():
-            with open(settings_file, 'r') as f:
-                settings = json.load(f)
-                return normalize_game_id(settings.get('selected_game', DEFAULT_GAME_ID))
-    except Exception:
-        pass
-    return DEFAULT_GAME_ID
 
 
 class InvalidModPackageError(Exception):
@@ -103,31 +93,31 @@ def is_hirc_mod(metadata):
                 continue
             if value.get('is_add'):
                 return True
-            for info in value.values():
-                if isinstance(info, dict) and info.get('is_add'):
+            for replacement in value.values():
+                if isinstance(replacement, dict) and replacement.get('is_add'):
                     return True
     return False
 
 
-def _extract_audio_settings(file_info):
+def _extract_audio_settings(replacement):
     # Only non-default fields, so old mods stay absent from metadata.json.
     result = {}
-    if not isinstance(file_info, dict):
+    if not isinstance(replacement, dict):
         return result
 
-    loop_point_mode = file_info.get('loop_point_mode', 'disabled')
+    loop_point_mode = replacement.get('loop_point_mode', 'disabled')
     if loop_point_mode != 'disabled':
         result['loop_point_mode'] = loop_point_mode
 
-    manual_ms = int(file_info.get('loop_point_manual_ms', 0))
+    manual_ms = int(replacement.get('loop_point_manual_ms', 0))
     if manual_ms > 0 and loop_point_mode == 'manual':
         result['loop_point_manual_ms'] = manual_ms
 
-    volume_enabled = file_info.get('volume_enabled', False)
+    volume_enabled = replacement.get('volume_enabled', False)
     if volume_enabled:
         result['volume_enabled'] = True
 
-    volume_db = round(float(file_info.get('volume_db', 0.0)), 1)
+    volume_db = round(float(replacement.get('volume_db', 0.0)), 1)
     if volume_db != 0.0 and volume_enabled:
         result['volume_db'] = volume_db
 
@@ -138,7 +128,9 @@ class ModPackageManager:
 
     def __init__(self, mod_library_path=None, game_id=None):
 
-        self.game_id = normalize_game_id(game_id) if game_id else _get_active_game_id()
+        if not game_id:
+            game_id = load_settings().get("selected_game", DEFAULT_GAME_ID)
+        self.game_id = normalize_game_id(game_id)
         if mod_library_path:
             self.mod_library_path = Path(mod_library_path)
         else:
@@ -196,23 +188,23 @@ class ModPackageManager:
                         bnk_id = int(bnk_key.replace('.bnk', ''))
                     except ValueError:
                         bnk_id = None
-                for file_id, file_info in files.items():
+                for file_id, replacement in files.items():
                     # Compound key needed because the same WEM ID can appear in multiple BNKs.
-                    internal_key = f"{bnk_id}|{file_id}" if bnk_id is not None else file_id
+                    key = replacement_key(bnk_id, file_id)
                     entry = {
-                        'wem_file': file_info.get('wem_file', ''),
-                        'sound_name': file_info.get('sound_name', ''),
-                        'lang_id': file_info.get('lang_id', 0),
+                        'wem_file': replacement.get('wem_file', ''),
+                        'sound_name': replacement.get('sound_name', ''),
+                        'lang_id': replacement.get('lang_id', 0),
                         'bnk_id': bnk_id,
-                        'file_type': file_info.get('file_type', 'wem'),
+                        'file_type': replacement.get('file_type', 'wem'),
                         'file_id': file_id,
                     }
-                    for key in _AUDIO_SETTING_KEYS:
-                        if key in file_info:
-                            entry[key] = file_info[key]
-                    if file_info.get('is_add'):
+                    for audio_key in _AUDIO_SETTING_KEYS:
+                        if audio_key in replacement:
+                            entry[audio_key] = replacement[audio_key]
+                    if replacement.get('is_add'):
                         entry['is_add'] = True
-                    normalized[pck_name][internal_key] = entry
+                    normalized[pck_name][key] = entry
         return normalized
 
     def validate_mod_package(self, mod_path):
@@ -226,12 +218,12 @@ class ModPackageManager:
             raise InvalidModPackageError(localized("Not a valid ZIP file: %1", mod_path))
 
         try:
-            with zipfile.ZipFile(mod_path, 'r') as zf:
+            with zipfile.ZipFile(mod_path, 'r') as zip_file:
 
-                if 'metadata.json' not in zf.namelist():
+                if 'metadata.json' not in zip_file.namelist():
                     raise InvalidModPackageError(localized("Missing metadata.json at root of archive"))
 
-                metadata_content = zf.read('metadata.json').decode('utf-8')
+                metadata_content = zip_file.read('metadata.json').decode('utf-8')
                 metadata = json.loads(metadata_content)
 
                 required_fields = ['name', 'author', 'version']
@@ -247,15 +239,15 @@ class ModPackageManager:
                 if 'format_version' not in metadata:
                     metadata['format_version'] = '1.0'
 
-                file_list = zf.namelist()
+                file_list = zip_file.namelist()
                 format_version = metadata.get('format_version', '1.0')
                 replacements = metadata.get('replacements', {}) or {}
 
                 if format_version in ('2.0', '3.0'):
                     for pck_name, bnk_entries in replacements.items():
                         for bnk_key, files in bnk_entries.items():
-                            for file_id, file_info in files.items():
-                                wem_file = file_info.get('wem_file', '')
+                            for file_id, replacement in files.items():
+                                wem_file = replacement.get('wem_file', '')
                                 if wem_file and _escapes_mod_dir(wem_file):
                                     raise InvalidModPackageError(
                                         localized("Referenced WEM file points outside the mod: %1", wem_file)
@@ -266,8 +258,8 @@ class ModPackageManager:
                                     )
                 else:
                     for pck_name, files in replacements.items():
-                        for file_id, file_info in files.items():
-                            wem_file = file_info.get('wem_file', '')
+                        for file_id, replacement in files.items():
+                            wem_file = replacement.get('wem_file', '')
                             if wem_file and _escapes_mod_dir(wem_file):
                                 raise InvalidModPackageError(
                                     localized("Referenced WEM file points outside the mod: %1", wem_file)
@@ -348,8 +340,8 @@ class ModPackageManager:
         mod_dir.mkdir(parents=True, exist_ok=True)
 
         try:
-            with zipfile.ZipFile(mod_path, 'r') as zf:
-                zf.extractall(mod_dir)
+            with zipfile.ZipFile(mod_path, 'r') as zip_file:
+                zip_file.extractall(mod_dir)
         except Exception as e:
 
             if mod_dir.exists():
@@ -419,7 +411,7 @@ class ModPackageManager:
 
         mods = []
 
-        for idx, mod_uuid in enumerate(self.mod_config.get('load_order', [])):
+        for index, mod_uuid in enumerate(self.mod_config.get('load_order', [])):
             if mod_uuid not in self.mod_config['installed_mods']:
                 continue
 
@@ -438,7 +430,7 @@ class ModPackageManager:
             mods.append({
                 'uuid': mod_uuid,
                 'enabled': mod_info.get('enabled', False),
-                'priority': idx,
+                'priority': index,
                 'metadata': mod_info['metadata'],
                 'install_date': mod_info.get('install_date', ''),
                 'thumbnail_path': thumbnail_path
@@ -480,25 +472,25 @@ class ModPackageManager:
 
         self.mod_config['load_order'] = ordered_uuids
 
-        for idx, mod_uuid in enumerate(ordered_uuids):
-            self.mod_config['installed_mods'][mod_uuid]['priority'] = idx
+        for index, mod_uuid in enumerate(ordered_uuids):
+            self.mod_config['installed_mods'][mod_uuid]['priority'] = index
 
         self.save_config()
 
-    def _conflict_pck_key(self, pck_name):
-        # Mods made before 1.1.5 key ZZZ pcks relative to Full/ and newer ones include it, so both must land in one bucket.
-        main_dir = "/".join(get_game(self.game_id).main_audio_subpath)
-        key = pck_name.replace("\\", "/")
-        if main_dir and key.startswith(f"{main_dir}/"):
-            return key[len(main_dir) + 1:]
-        return key
-
-    def resolve_conflicts(self, preferences=None):
+    def resolve_conflicts(self, game_audio_dir, preferences=None):
 
         preferences = preferences or {}
         resolved = {}
-        pck_bucket_by_normalized_name = {}
+        bucket_by_canonical_key = {}
+        canonical_keys = {}
         conflicts_tracker = defaultdict(lambda: defaultdict(list))
+
+        def canonical_key(pck_name, entries=None):
+            # Mods spell one pck in several ways (relative to Full/ before 1.1.5, by its file alone), so each spelling goes to the file it names, as in the rebuild.
+            # A spelling resolves once, so a preference finds the bucket its mods went to.
+            if pck_name not in canonical_keys:
+                canonical_keys[pck_name] = canonical_pck_key(Path(game_audio_dir), pck_name, entries)
+            return canonical_keys[pck_name]
 
         all_replacements = defaultdict(lambda: defaultdict(dict))
 
@@ -531,41 +523,41 @@ class ModPackageManager:
             normalized_replacements = self._normalize_metadata_replacements(metadata)
             for raw_pck_name, files in normalized_replacements.items():
                 # The first spelling seen names the bucket, so mods sharing one key format keep it as written.
-                pck_name = pck_bucket_by_normalized_name.setdefault(self._conflict_pck_key(raw_pck_name), raw_pck_name)
+                pck_name = bucket_by_canonical_key.setdefault(canonical_key(raw_pck_name, files), raw_pck_name)
                 if pck_name not in resolved:
                     resolved[pck_name] = {}
 
-                for file_id, file_info in files.items():
+                for file_id, replacement in files.items():
 
-                    wem_file = file_info.get('wem_file', '')
+                    wem_file = replacement.get('wem_file', '')
                     if wem_file and _escapes_mod_dir(wem_file):
                         logger.warning(f"[Mod Manager] Skipping {wem_file} in '{mod_name}': it points outside the mod folder")
                         continue
                     wem_path = mod_dir / wem_file if wem_file else None
 
-                    bnk_id = file_info.get('bnk_id')
-                    actual_wem_id = file_info.get('file_id') or file_id
+                    bnk_id = replacement.get('bnk_id')
+                    actual_wem_id = replacement.get('file_id') or file_id
                     # Compound key so v1.0 and v2.0 mods targeting the same sound collide correctly.
-                    conflict_key = f"{bnk_id}|{actual_wem_id}" if bnk_id is not None else str(actual_wem_id)
+                    conflict_key = replacement_key(bnk_id, actual_wem_id)
 
-                    replacement_info = {
+                    entry = {
                         'wem_path': str(wem_path) if wem_path else '',
                         'mod_uuid': mod_uuid,
                         'mod_name': mod_name,
-                        'lang_id': file_info.get('lang_id', 0),
+                        'lang_id': replacement.get('lang_id', 0),
                         'bnk_id': bnk_id,
-                        'file_type': file_info.get('file_type', 'wem'),
-                        'sound_name': file_info.get('sound_name', ''),
+                        'file_type': replacement.get('file_type', 'wem'),
+                        'sound_name': replacement.get('sound_name', ''),
                         'file_id': actual_wem_id,
                         'conflicts_with': []
                     }
                     for key in _AUDIO_SETTING_KEYS:
-                        if key in file_info:
-                            replacement_info[key] = file_info[key]
-                    if file_info.get('is_add'):
-                        replacement_info['is_add'] = True
+                        if key in replacement:
+                            entry[key] = replacement[key]
+                    if replacement.get('is_add'):
+                        entry['is_add'] = True
 
-                    all_replacements[pck_name][conflict_key][mod_name] = replacement_info
+                    all_replacements[pck_name][conflict_key][mod_name] = entry
 
                     if conflict_key in resolved[pck_name]:
 
@@ -573,12 +565,12 @@ class ModPackageManager:
                         if prev_uuid != mod_uuid:
                             conflicts_tracker[pck_name][conflict_key].append(prev_uuid)
 
-                    resolved[pck_name][conflict_key] = replacement_info
+                    resolved[pck_name][conflict_key] = entry
 
         for pref_key, preferred_mod in preferences.items():
             try:
                 pck_name, file_id = pref_key.split(':', 1)
-                pck_name = pck_bucket_by_normalized_name.get(self._conflict_pck_key(pck_name), pck_name)
+                pck_name = bucket_by_canonical_key.get(canonical_key(pck_name), pck_name)
                 if pck_name in all_replacements and file_id in all_replacements[pck_name]:
                     if preferred_mod in all_replacements[pck_name][file_id]:
 
@@ -594,20 +586,20 @@ class ModPackageManager:
 
         return resolved
 
-    def get_conflicts_summary(self):
+    def get_conflicts_summary(self, game_audio_dir):
 
-        resolved = self.resolve_conflicts()
+        resolved = self.resolve_conflicts(game_audio_dir)
 
         total_replacements = sum(len(files) for files in resolved.values())
         affected_pcks = list(resolved.keys())
         conflicts = []
 
         for pck_name, files in resolved.items():
-            for file_id, file_info in files.items():
-                if file_info.get('conflicts_with'):
+            for file_id, replacement in files.items():
+                if replacement.get('conflicts_with'):
 
                     loser_names = []
-                    for loser_uuid in file_info['conflicts_with']:
+                    for loser_uuid in replacement['conflicts_with']:
                         if loser_uuid in self.mod_config['installed_mods']:
                             loser_name = self.mod_config['installed_mods'][loser_uuid]['metadata'].get('name', 'Unknown')
                             loser_names.append(loser_name)
@@ -615,8 +607,8 @@ class ModPackageManager:
                     conflicts.append({
                         'pck': pck_name,
                         'file_id': file_id,
-                        'sound_name': file_info.get('sound_name', f'File {file_id}'),
-                        'winner_mod': file_info['mod_name'],
+                        'sound_name': replacement.get('sound_name', f'File {file_id}'),
+                        'winner_mod': replacement['mod_name'],
                         'loser_mods': loser_names
                     })
 
@@ -626,9 +618,9 @@ class ModPackageManager:
             'conflicts': conflicts
         }
 
-    def get_mod_conflicts_summary(self):
+    def get_mod_conflicts_summary(self, game_audio_dir):
 
-        summary = self.get_conflicts_summary()
+        summary = self.get_conflicts_summary(game_audio_dir)
         if not summary['conflicts']:
             return summary
 
@@ -676,7 +668,7 @@ class ModPackageManager:
         if progress_callback:
             progress_callback(localized("Resolving mod conflicts..."), 0, 1)
         mod_changes = page_changes(
-            replacements=self.resolve_conflicts(preferences=conflict_preferences),
+            replacements=self.resolve_conflicts(game_audio_dir, preferences=conflict_preferences),
             hirc_object_patches=self._collect_in_load_order('hirc_object_patches'),
             hirc_node_prop_patches=self._collect_in_load_order('hirc_node_prop_patches'),
             hirc_bank_edits=self._collect_in_load_order('hirc_bank_edits'),
@@ -701,17 +693,17 @@ class ModPackageManager:
             for pck_name, files in current_replacements.items():
                 replacements_data[pck_name] = {}
 
-                for tracker_key, file_info in files.items():
-                    wem_path = Path(file_info['wem_path'])
+                for key, replacement in files.items():
+                    wem_path = Path(replacement['wem_path'])
 
                     if not wem_path.exists():
                         logger.warning(f"Warning: WEM file not found: {wem_path}, skipping...")
                         continue
 
-                    # tracker_key may be "bnk_id|wem_id" or plain "wem_id"
-                    actual_file_id = str(tracker_key).split('|')[1] if '|' in str(tracker_key) else str(tracker_key)
+                    # The key may be "bnk_id|wem_id" or plain "wem_id"
+                    actual_file_id = str(key).split('|')[1] if '|' in str(key) else str(key)
 
-                    bnk_id = file_info.get('bnk_id')
+                    bnk_id = replacement.get('bnk_id')
                     if bnk_id is not None:
                         bnk_key = f"{bnk_id}.bnk"
                         sub_dir = wem_dir / str(bnk_id)
@@ -722,19 +714,19 @@ class ModPackageManager:
                         wem_relative = f'wem_files/direct/{actual_file_id}.wem'
 
                     sub_dir.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(wem_path, sub_dir / f"{actual_file_id}.wem")
+                    shutil.copyfile(wem_path, sub_dir / f"{actual_file_id}.wem")
 
                     if bnk_key not in replacements_data[pck_name]:
                         replacements_data[pck_name][bnk_key] = {}
 
                     entry = {
                         'wem_file': wem_relative,
-                        'sound_name': file_info.get('sound_name', ''),
-                        'lang_id': file_info.get('lang_id', 0),
-                        'file_type': file_info.get('file_type', 'wem')
+                        'sound_name': replacement.get('sound_name', ''),
+                        'lang_id': replacement.get('lang_id', 0),
+                        'file_type': replacement.get('file_type', 'wem')
                     }
-                    entry.update(_extract_audio_settings(file_info))
-                    if file_info.get('is_add'):
+                    entry.update(_extract_audio_settings(replacement))
+                    if replacement.get('is_add'):
                         entry['is_add'] = True
                     replacements_data[pck_name][bnk_key][actual_file_id] = entry
 
@@ -780,11 +772,11 @@ class ModPackageManager:
             with open(temp_dir / 'metadata.json', 'w') as f:
                 json.dump(metadata_content, f, indent=2)
 
-            with zipfile.ZipFile(output_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+            with zipfile.ZipFile(output_path, 'w', zipfile.ZIP_DEFLATED) as zip_file:
                 for file_path in temp_dir.rglob('*'):
                     if file_path.is_file():
                         arcname = file_path.relative_to(temp_dir)
-                        zf.write(file_path, arcname)
+                        zip_file.write(file_path, arcname)
 
             return output_path
 

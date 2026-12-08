@@ -22,7 +22,7 @@ Item {
 
     onPageKindChanged: {
         var tabs = tabsByKind[pageKind] || []
-        if (tabs.indexOf(view) < 0 && tabs.length > 0)
+        if (!tabs.includes(view) && tabs.length > 0)
             view = tabs[0]
     }
 
@@ -33,9 +33,9 @@ Item {
     }
 
     function openMenu(anchor, entries, handler) {
-        popupMenu.handler = handler
-        popupMenu.entries = entries
-        popupMenu.openUnder(anchor)
+        actionMenu.handler = handler
+        actionMenu.entries = entries
+        actionMenu.openUnder(anchor)
     }
 
     Connections {
@@ -43,235 +43,221 @@ Item {
         function onToastRequested(text) { page.toast(text) }
     }
 
-    Rectangle {
-        anchors.fill: parent
-        anchors.margins: 15
-        radius: 36
-        color: Theme.frame
-
-        Rectangle {
+    UiPageFrame {
+        ColumnLayout {
             anchors.fill: parent
-            anchors.margins: 15
-            radius: 36
-            color: Theme.page
+            anchors.margins: 16
+            spacing: 8
 
-            ColumnLayout {
-                anchors.fill: parent
-                anchors.margins: 16
-                spacing: 8
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 31
+                radius: height / 2
+                color: Theme.card
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 31
-                    radius: height / 2
-                    color: Theme.card
-
-                    Row {
-                        anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 14
-                        spacing: 8
-
-                        UiSvgIcon {
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 14
-                            height: 14
-                            name: "search"
-                            color: Theme.text
-                        }
-                        UiTextInput {
-                            id: searchInput
-                            objectName: "musicSearch"
-                            width: parent.width - 22
-                            height: parent.height
-                            verticalAlignment: TextInput.AlignVCenter
-                            color: Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 14
-                            selectByMouse: true
-                            allowDuringWrite: true
-                            clip: true
-                            onTextEdited: searchDelay.restart()
-
-                            Timer {
-                                id: searchDelay
-                                interval: 150
-                                onTriggered: hircEditorBackend.setQuery(searchInput.text)
-                            }
-
-                            Text {
-                                anchors.fill: parent
-                                verticalAlignment: Text.AlignVCenter
-                                text: qsTranslate("Application", "Search music by name, switch, playlist, segment or WEM id")
-                                visible: searchInput.text === ""
-                                color: Theme.textHint
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 14
-                                elide: Text.ElideRight
-                            }
-                        }
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    spacing: 12
-
-                    HircMusicList {
-                        Layout.preferredWidth: Math.max(210, Math.min(300, page.viewportWidth * 0.18))
-                        Layout.fillHeight: true
-                        onRequestSearchReset: searchInput.text = ""
-                    }
-
-                    ColumnLayout {
-                        id: editor
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        spacing: 8
-                        visible: page.pageKind !== ""
-
-                        HircEditorHeader {
-                            Layout.fillWidth: true
-                            Layout.preferredHeight: 26
-                            narrow: page.narrow
-                            onReveal: function(kind) { hircEditorBackend.reveal(kind) }
-                            onSiblingsMenu: function(anchor) {
-                                var entries = []
-                                for (var i = 0; i < page.playlist.siblings.length; i++) {
-                                    var sibling = page.playlist.siblings[i]
-                                    entries.push({ label: sibling.label + (sibling.open ? qsTranslate("Application", " (open)") : ""), action: String(sibling.id), disabled: sibling.open })
-                                }
-                                page.openMenu(anchor, entries, function(action) { hircEditorBackend.selectPlaylist(page.playlist.key, Number(action)) })
-                            }
-                        }
-
-                        UiPillTabs {
-                            Layout.alignment: Qt.AlignLeft
-                            fontSize: 13
-                            tabPadding: 16
-                            tabHeight: 26
-                            current: page.view
-                            items: (page.tabsByKind[page.pageKind] || []).map(function(key) {
-                                var text = qsTranslate("Application", "Properties")
-                                if (key === "groups")
-                                    text = qsTranslate("Application", "Sequence groups")
-                                else if (key === "paths")
-                                    text = qsTranslate("Application", "Paths")
-                                else if (key === "trans")
-                                    text = qsTranslate("Application", "Transitions")
-                                else if (key === "states")
-                                    text = qsTranslate("Application", "States & triggers")
-                                else if (key === "timeline") {
-                                    // A playlist can hold several segments, so its tab names the open one, by its id when it has no audio to be named after.
-                                    text = qsTranslate("Application", "Segment timeline")
-                                    if (page.pageKind === "playlist" && page.segment && page.segment.label)
-                                        text += " · " + (page.segment.label_is_id ? String(page.segment.id) : page.segment.label)
-                                }
-                                return { key: key, text: text }
-                            })
-                            onPicked: function(key) { page.view = key }
-                        }
-
-                        StackLayout {
-                            Layout.fillWidth: true
-                            Layout.fillHeight: true
-                            currentIndex: page.view === "groups" ? 0 : page.view === "timeline" ? 1 : page.view === "properties" ? 3 : 2
-
-                            HircGroupsView {
-                                narrow: page.narrow
-                                viewportWidth: page.viewportWidth
-                                onShowCheck: function(segmentId, ms) {
-                                    hircEditorBackend.openSegment(segmentId)
-                                    page.view = "timeline"
-                                    timelineView.showAt(ms)
-                                }
-                                onOpenMenu: function(anchor, entries, handler) { page.openMenu(anchor, entries, handler) }
-                            }
-                            HircTimelineView {
-                                id: timelineView
-                                narrow: page.narrow
-                                active: page.view === "timeline"
-                            }
-                            HircSwitchView {
-                                pane: page.view === "trans" || page.view === "states" ? page.view : "paths"
-                            }
-                            HircPropertiesView {}
-                        }
-                    }
-
-                    Item {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        visible: !editor.visible
-                        Text {
-                            anchors.centerIn: parent
-                            // While the scan runs the music list tells how far it got, so the middle stays quiet.
-                            text: hircEditorBackend.scanning ? "" : qsTranslate("Application", "Pick a switch, a playlist or a segment in the music list.")
-                            color: Theme.textMuted
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 14
-                        }
-                    }
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: 31
+                Row {
+                    anchors.fill: parent
+                    anchors.leftMargin: 14
+                    anchors.rightMargin: 14
                     spacing: 8
 
-                    UiButton {
-                        text: qsTranslate("Application", "Import %1 for Editing").replace("%1", modFileExt)
-                        onClicked: hircEditorBackend.changesCount > 0 ? importOverlay.open() : hircEditorBackend.importModForEditing()
+                    UiSvgIcon {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 14
+                        height: 14
+                        name: "search"
+                        color: Theme.text
                     }
-                    UiButton {
+                    UiTextInput {
+                        id: searchInput
+                        objectName: "musicSearch"
+                        width: parent.width - 22
+                        height: parent.height
+                        verticalAlignment: TextInput.AlignVCenter
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 14
+                        selectByMouse: true
                         allowDuringWrite: true
-                        text: hircEditorBackend.changesCount > 0 ? qsTranslate("Application", "Show Changes (%1)").arg(hircEditorBackend.changesCount) : qsTranslate("Application", "Show Changes")
-                        onClicked: changesOverlay.open()
-                    }
-                    UiButton {
-                        text: qsTranslate("Application", "Export as Mod Package")
-                        onClicked: {
-                            if (hircEditorBackend.changesCount === 0) {
-                                page.toast(qsTranslate("Application", "Nothing staged to export."))
-                                return
-                            }
-                            exportOverlay.open()
+                        clip: true
+                        onTextEdited: searchDelay.restart()
+
+                        Timer {
+                            id: searchDelay
+                            interval: 150
+                            onTriggered: hircEditorBackend.setQuery(searchInput.text)
+                        }
+
+                        Text {
+                            anchors.fill: parent
+                            verticalAlignment: Text.AlignVCenter
+                            text: qsTranslate("Application", "Search music by name, switch, playlist, segment or WEM id")
+                            visible: searchInput.text === ""
+                            color: Theme.textHint
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 14
+                            elide: Text.ElideRight
                         }
                     }
-                    UiButton {
-                        text: qsTranslate("Application", "Reset All Changes")
-                        buttonColor: Theme.accentDisabled
-                        hoverColor: Theme.accentDisabledHover
-                        pressedColor: Theme.accentDisabledPressed
-                        textColor: Theme.text
-                        onClicked: {
-                            if (hircEditorBackend.changesCount === 0) {
-                                page.toast(qsTranslate("Application", "Nothing to reset."))
-                                return
-                            }
-                            resetOverlay.open()
-                        }
-                    }
-                    Text {
-                        id: statusLine
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                spacing: 12
+
+                HircMusicList {
+                    Layout.preferredWidth: Math.max(210, Math.min(300, page.viewportWidth * 0.18))
+                    Layout.fillHeight: true
+                    onRequestSearchReset: searchInput.text = ""
+                }
+
+                ColumnLayout {
+                    id: editor
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    spacing: 8
+                    visible: page.pageKind !== ""
+
+                    HircEditorHeader {
                         Layout.fillWidth: true
-                        Layout.leftMargin: 12
-                        horizontalAlignment: Text.AlignRight
-                        text: hircEditorBackend.statusText
+                        Layout.preferredHeight: 26
+                        narrow: page.narrow
+                        onReveal: function(kind) { hircEditorBackend.reveal(kind) }
+                        onSiblingsMenu: function(anchor) {
+                            var entries = page.playlist.siblings.map(function(sibling) {
+                                return { label: sibling.label + (sibling.open ? qsTranslate("Application", " (open)") : ""), action: String(sibling.id), disabled: sibling.open }
+                            })
+                            page.openMenu(anchor, entries, function(action) { hircEditorBackend.selectPlaylist(page.playlist.key, Number(action)) })
+                        }
+                    }
+
+                    UiPillTabs {
+                        Layout.alignment: Qt.AlignLeft
+                        fontSize: 13
+                        tabPadding: 16
+                        tabHeight: 26
+                        current: page.view
+                        items: (page.tabsByKind[page.pageKind] || []).map(function(key) {
+                            var text = qsTranslate("Application", "Properties")
+                            if (key === "groups")
+                                text = qsTranslate("Application", "Sequence groups")
+                            else if (key === "paths")
+                                text = qsTranslate("Application", "Paths")
+                            else if (key === "trans")
+                                text = qsTranslate("Application", "Transitions")
+                            else if (key === "states")
+                                text = qsTranslate("Application", "States & triggers")
+                            else if (key === "timeline") {
+                                // A playlist can hold several segments, so its tab names the open one, by its id when it has no audio to be named after.
+                                text = qsTranslate("Application", "Segment timeline")
+                                if (page.pageKind === "playlist" && page.segment && page.segment.label)
+                                    text += " · " + (page.segment.label_is_id ? String(page.segment.id) : page.segment.label)
+                            }
+                            return { key: key, text: text }
+                        })
+                        onPicked: function(key) { page.view = key }
+                    }
+
+                    StackLayout {
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        currentIndex: page.view === "groups" ? 0 : page.view === "timeline" ? 1 : page.view === "properties" ? 3 : 2
+
+                        HircGroupsView {
+                            narrow: page.narrow
+                            viewportWidth: page.viewportWidth
+                            onShowCheck: function(segmentId, ms) {
+                                hircEditorBackend.openSegment(segmentId)
+                                page.view = "timeline"
+                                timelineView.showAt(ms)
+                            }
+                            onOpenMenu: function(anchor, entries, handler) { page.openMenu(anchor, entries, handler) }
+                        }
+                        HircTimelineView {
+                            id: timelineView
+                            narrow: page.narrow
+                            active: page.view === "timeline"
+                        }
+                        HircSwitchView {
+                            pane: page.view === "trans" || page.view === "states" ? page.view : "paths"
+                        }
+                        HircPropertiesView {}
+                    }
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    visible: !editor.visible
+                    Text {
+                        anchors.centerIn: parent
+                        // While the scan runs the music list tells how far it got, so the middle stays quiet.
+                        text: hircEditorBackend.scanning ? "" : qsTranslate("Application", "Pick a switch, a playlist or a segment in the music list.")
                         color: Theme.textMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
-                        elide: Text.ElideRight
-                        UiTipArea { text: statusLine.truncated ? statusLine.text : "" }
                     }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 31
+                spacing: 8
+
+                UiButton {
+                    text: qsTranslate("Application", "Import %1 for Editing").arg(modFileExt)
+                    onClicked: hircEditorBackend.changesCount > 0 ? importOverlay.open() : hircEditorBackend.importModForEditing()
+                }
+                UiButton {
+                    allowDuringWrite: true
+                    text: hircEditorBackend.changesCount > 0 ? qsTranslate("Application", "Show Changes (%1)").arg(hircEditorBackend.changesCount) : qsTranslate("Application", "Show Changes")
+                    onClicked: changesOverlay.open()
+                }
+                UiButton {
+                    text: qsTranslate("Application", "Export as Mod Package")
+                    onClicked: {
+                        if (hircEditorBackend.changesCount === 0) {
+                            page.toast(qsTranslate("Application", "Nothing staged to export."))
+                            return
+                        }
+                        exportOverlay.open()
+                    }
+                }
+                UiButton {
+                    text: qsTranslate("Application", "Reset All Changes")
+                    buttonColor: Theme.accentDisabled
+                    hoverColor: Theme.accentDisabledHover
+                    pressedColor: Theme.accentDisabledPressed
+                    textColor: Theme.text
+                    onClicked: {
+                        if (hircEditorBackend.changesCount === 0) {
+                            page.toast(qsTranslate("Application", "Nothing to reset."))
+                            return
+                        }
+                        resetOverlay.open()
+                    }
+                }
+                Text {
+                    id: statusLine
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 12
+                    horizontalAlignment: Text.AlignRight
+                    text: hircEditorBackend.statusText
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 14
+                    elide: Text.ElideRight
+                    UiTipArea { text: statusLine.truncated ? statusLine.text : "" }
                 }
             }
         }
     }
 
-    UiPopupMenu {
-        id: popupMenu
+    UiActionMenu {
+        id: actionMenu
         property var handler: null
         onChosen: function(action) { if (handler) handler(action) }
     }
@@ -281,8 +267,22 @@ Item {
         onShowRequested: function(tab) { page.view = tab }
     }
     HircExportOverlay { id: exportOverlay }
-    HircResetOverlay { id: resetOverlay }
-    HircImportOverlay { id: importOverlay }
+    UiConfirmDialog {
+        id: resetOverlay
+        title: qsTranslate("Application", "Reset all changes?")
+        message: qsTranslate("Application", "Every staged edit in this draft goes back to the game's values. Applied mods are not touched.")
+        confirmText: qsTranslate("Application", "Reset")
+        onConfirmed: hircEditorBackend.resetAll()
+    }
+    UiConfirmDialog {
+        id: importOverlay
+        title: qsTranslate("Application", "Replace the draft?")
+        message: hircEditorBackend.changesCount === 1
+                 ? qsTranslate("Application", "The imported mod takes the place of this draft, and its 1 change can't come back with Undo.")
+                 : qsTranslate("Application", "The imported mod takes the place of this draft, and its %1 changes can't come back with Undo.").arg(hircEditorBackend.changesCount)
+        confirmText: qsTranslate("Application", "Choose the mod…")
+        onConfirmed: hircEditorBackend.importModForEditing()
+    }
     HircAddWemOverlay { id: addWemOverlay }
     HircSourcePicker {
         id: sourcePicker

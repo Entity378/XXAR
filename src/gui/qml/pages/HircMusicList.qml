@@ -54,6 +54,7 @@ Rectangle {
                     text: modelData.text
                     fontSize: 12
                     boxHeight: refreshButton.implicitHeight
+                    allowDuringWrite: true
                     checked: panel.filter === modelData.key
                     onClicked: {
                         panel.filter = modelData.key

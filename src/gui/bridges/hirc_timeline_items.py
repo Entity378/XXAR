@@ -173,13 +173,13 @@ class WaveformLane(QQuickPaintedItem):
         for channel in range(2):
             painter.fillRect(QRectF(x_start, wave_top + channel_height * channel + channel_height / 2, columns, 1), theme_color(self._colors, "text", 13))
 
-    def paint_fade(self, painter, x0: float, x1: float, curve: int, rising: bool, wave_top: float, wave_height: float):
-        if x1 - x0 < 1:
+    def paint_fade(self, painter, left: float, right: float, curve: int, rising: bool, wave_top: float, wave_height: float):
+        if right - left < 1:
             return
-        fractions = np.linspace(0.0, 1.0, max(2, int(x1 - x0)) + 1)
+        fractions = np.linspace(0.0, 1.0, max(2, int(right - left)) + 1)
         gains = curve_values(curve, fractions) if rising else 1 - curve_values(curve, fractions)
-        points = [QPointF(x0 + (x1 - x0) * fraction, wave_top + (1 - gain) * wave_height) for fraction, gain in zip(fractions, gains)]
-        shade = QPolygonF([QPointF(x0, wave_top)] + points + [QPointF(x1, wave_top)])
+        points = [QPointF(left + (right - left) * fraction, wave_top + (1 - gain) * wave_height) for fraction, gain in zip(fractions, gains)]
+        shade = QPolygonF([QPointF(left, wave_top)] + points + [QPointF(right, wave_top)])
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(theme_color(self._colors, "shadow", 140))
         painter.drawPolygon(shade)

@@ -9,7 +9,7 @@
     <Nullable>disable</Nullable>
     <!-- The app it installs is 64-bit only, so a 32-bit installer would only fail later. -->
     <PlatformTarget>x64</PlatformTarget>
-    <RootNamespace>XXAR.Installer</RootNamespace>
+    <RootNamespace>XXAR.Setup</RootNamespace>
     <AssemblyName>XXAR-Installer</AssemblyName>
     <ApplicationIcon>..\shared\Assets\XXAR-Logo2.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

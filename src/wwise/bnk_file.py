@@ -1,7 +1,5 @@
-import sys
 from collections import OrderedDict
 from io import BytesIO
-from pathlib import Path
 from struct import error as struct_error
 from struct import pack, unpack
 
@@ -280,87 +278,9 @@ class BNKFile:
 
         self.data['DIDX'].setdata(new_wem_offsets)
 
-    def save(self, output_path):
-
-        with open(output_path, 'wb') as f:
-            for section in self.data.values():
-                f.write(section.getdata())
-
-        logger.info(f"  Saved BNK: {output_path}")
-
     def get_bytes(self):
 
         result = bytearray()
         for section in self.data.values():
             result.extend(section.getdata())
         return bytes(result)
-
-
-def extract_bnk_wems(bnk_path, output_dir):
-
-    bnk_path = Path(bnk_path)
-    output_dir = Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    bnk = BNKFile(bnk_path)
-    wem_ids = bnk.list_wems()
-
-    logger.info(f"\nExtracting {len(wem_ids)} WEMs from {bnk_path.name}...")
-
-    for wem_id in wem_ids:
-        output_file = output_dir / f"{wem_id}.wem"
-        bnk.extract_wem(wem_id, output_file)
-        logger.info(f"  Extracted: {wem_id}.wem")
-
-    logger.info(f"\n[OK] Extracted {len(wem_ids)} WEM files to {output_dir}")
-
-
-def main():
-
-    if len(sys.argv) < 3:
-        logger.info("Usage: python bnk_file.py <command> <bnk_file> [options]")
-        logger.info("")
-        logger.info("Commands:")
-        logger.info("  list <bnk_file>                    - List WEM IDs in BNK")
-        logger.info("  extract <bnk_file> <output_dir>    - Extract all WEMs from BNK")
-        logger.info("  replace <bnk_file> <wem_id> <wem_file> <output_bnk>  - Replace WEM in BNK")
-        sys.exit(1)
-
-    command = sys.argv[1]
-    bnk_file = sys.argv[2]
-
-    if command == 'list':
-        bnk = BNKFile(bnk_file)
-        wem_ids = bnk.list_wems()
-        logger.info(f"\nWEM files in {Path(bnk_file).name}:")
-        for wem_id in wem_ids:
-            logger.info(f"  {wem_id}")
-        logger.info(f"\nTotal: {len(wem_ids)} WEM files")
-
-    elif command == 'extract':
-        if len(sys.argv) < 4:
-            logger.error("Error: extract requires <output_dir>")
-            sys.exit(1)
-        output_dir = sys.argv[3]
-        extract_bnk_wems(bnk_file, output_dir)
-
-    elif command == 'replace':
-        if len(sys.argv) < 6:
-            logger.error("Error: replace requires <wem_id> <wem_file> <output_bnk>")
-            sys.exit(1)
-        wem_id = int(sys.argv[3])
-        wem_file = sys.argv[4]
-        output_bnk = sys.argv[5]
-
-        bnk = BNKFile(bnk_file)
-        bnk.replace_wem(wem_id, wem_file)
-        bnk.save(output_bnk)
-        logger.info(f"\n[OK] Created modified BNK: {output_bnk}")
-
-    else:
-        logger.info(f"Unknown command: {command}")
-        sys.exit(1)
-
-
-if __name__ == "__main__":
-    main()

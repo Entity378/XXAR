@@ -6,9 +6,8 @@ from pathlib import Path
 
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
-from src.settings.config_manager import get_tools_dir
+from src.settings.config_manager import get_temp_dir, get_tools_dir
 from src.system.localization import localized
-from src.system.paths import get_temp_dir
 from src.system.subprocess_utils import IS_WINDOWS
 from src.system.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
 
@@ -24,12 +23,11 @@ class AudioPlayer(QObject):
     duration_changed = pyqtSignal('qint64')
     error_occurred = pyqtSignal(str)
 
-    def __init__(self, audio_converter, cache_manager):
+    def __init__(self, audio_converter, playback_cache):
         super().__init__()
         self.audio_converter = audio_converter
-        self.cache_manager = cache_manager
+        self.playback_cache = playback_cache
         self.current_file = None
-        self.temp_files = []
         self._state = "stopped"
 
         if IS_WINDOWS:
@@ -133,7 +131,7 @@ class AudioPlayer(QObject):
         self._kill_ffplay_process()
 
         vol = max(0, min(100, self._volume))
-        cmd = [
+        command = [
             self._ffplay_path,
             '-nodisp',
             '-autoexit',
@@ -141,11 +139,11 @@ class AudioPlayer(QObject):
             '-loglevel', 'quiet',
         ]
         if position_ms > 0:
-            cmd.extend(['-ss', f'{position_ms / 1000:.3f}'])
-        cmd.append(self._current_wav_path)
+            command.extend(['-ss', f'{position_ms / 1000:.3f}'])
+        command.append(self._current_wav_path)
 
         self._ffplay_process = subprocess.Popen(
-            cmd,
+            command,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             **_subprocess_kwargs,
@@ -181,13 +179,12 @@ class AudioPlayer(QObject):
     def play_wem(self, wem_bytes, cache_key):
 
         try:
-            cached_wav = self.cache_manager.get_cached_path(cache_key)
+            cached_wav = self.playback_cache.get_cached_path(cache_key)
 
             if not cached_wav:
 
                 temp_wem = Path(tempfile.mktemp(suffix='.wem', dir=str(get_temp_dir())))
                 temp_wem.write_bytes(wem_bytes)
-                self.temp_files.append(temp_wem)
 
                 wav_path = self.audio_converter.wem_to_wav(str(temp_wem))
 
@@ -196,7 +193,7 @@ class AudioPlayer(QObject):
 
                 if wav_path.exists():
                     wav_bytes = wav_path.read_bytes()
-                    cached_wav = self.cache_manager.add_to_cache(
+                    cached_wav = self.playback_cache.add_to_cache(
                         cache_key, wav_bytes, '.wav'
                     )
                     if temp_wem.exists():
@@ -297,18 +294,6 @@ class AudioPlayer(QObject):
         else:
             self.player.setPosition(position)
 
-    def get_state(self):
-
-        if IS_WINDOWS:
-            return self._state
-        else:
-            state_map = {
-                QMediaPlayer.PlaybackState.PlayingState: "playing",
-                QMediaPlayer.PlaybackState.PausedState: "paused",
-                QMediaPlayer.PlaybackState.StoppedState: "stopped"
-            }
-            return state_map.get(self.player.state(), "stopped")
-
     def _on_state_changed(self, state):
 
         state_map = {
@@ -323,14 +308,3 @@ class AudioPlayer(QObject):
         if error != QMediaPlayer.Error.NoError:
             error_msg = self.player.errorString()
             self.error_occurred.emit(error_msg)
-
-    def cleanup(self):
-
-        self.stop()
-        for temp_file in self.temp_files:
-            if temp_file.exists():
-                try:
-                    temp_file.unlink()
-                except Exception:
-                    pass
-        self.temp_files.clear()

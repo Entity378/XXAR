@@ -49,8 +49,8 @@ def _resolve_log_path() -> Path | None:
     return log_dir / "migration.log"
 
 
-def _log(msg: str) -> None:
-    line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] [XXAR migration] {msg}\n"
+def _log(message: str) -> None:
+    line = f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] [XXAR migration] {message}\n"
     try:
         sys.stderr.write(line)
     except Exception:

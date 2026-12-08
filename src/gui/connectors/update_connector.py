@@ -7,7 +7,8 @@ import src.games.app_config as app_config
 from src.games.app_config import APP_NAME
 from src.gui import themes
 from src.gui.bridges.update_manager_bridge import _get_real_exe_path, _is_managed_install, _prune_stale_update_artifacts
-from src.settings.config_manager import get_updates_dir
+from src.settings.config_manager import get_updates_dir, load_settings
+from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.subprocess_utils import IS_FLATPAK, IS_WINDOWS
 
@@ -25,18 +26,18 @@ class UpdateConnector:
 
         self.settings_page.setProperty("devMode", app_config.DEBUG)
 
-        settings = self.load_settings()
+        settings = load_settings()
         self.settings_page.setProperty("githubToken", settings.get("github_token", ""))
 
-        self.settings_page.checkForUpdatesClicked.connect(self._on_check_for_updates)
-        self.settings_page.downloadUpdateClicked.connect(
+        self.settings_page.checkForUpdatesRequested.connect(self._on_check_for_updates)
+        self.settings_page.downloadUpdateRequested.connect(
             self.update_manager_bridge.downloadAndInstall
         )
-        self.settings_page.restartClicked.connect(self._on_restart_for_update)
+        self.settings_page.restartRequested.connect(self._on_restart_for_update)
         self.settings_page.githubTokenSaved.connect(self._on_github_token_changed)
-        self.settings_page.testUpdateDialogClicked.connect(self._on_test_update_dialog)
-        if hasattr(self.settings_page, 'redoTutorialClicked'):
-            self.settings_page.redoTutorialClicked.connect(self.on_start_tutorial)
+        self.settings_page.testUpdateDialogRequested.connect(self._on_test_update_dialog)
+        if hasattr(self.settings_page, 'redoTutorialRequested'):
+            self.settings_page.redoTutorialRequested.connect(self.on_start_tutorial)
 
         self.update_manager_bridge.updateAvailable.connect(self._on_update_available)
         self.update_manager_bridge.updateNotAvailable.connect(self._on_update_not_available)
@@ -60,51 +61,36 @@ class UpdateConnector:
             self.settings_page.setProperty("isCheckingUpdates", False)
             self.settings_page.setProperty("updateAvailable", True)
             self.settings_page.setProperty("latestVersion", version)
-            self.settings_page.setProperty("updateManualOnly", not self.update_manager_bridge.canAutoUpdate())
+            self.settings_page.setProperty("updateManualOnly", not self.update_manager_bridge.can_auto_update())
 
         if IS_FLATPAK:
             if self._startup_update_check:
-                QMetaObject.invokeMethod(
-                    self.root,
-                    "showAlertDialog",
-                    Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Update Available -- v%1").replace("%1", version)),
-                    Q_ARG("QVariant",
-                           QCoreApplication.translate("Application", "A new version of XXAR is available!\n\n"
-                           "Download the new .flatpak bundle from:")),
-                    Q_ARG("QVariant", ""),
-                    Q_ARG("QVariant", RELEASES_PAGE_URL),
-                    Q_ARG("QVariant", RELEASES_PAGE_LABEL),
+                self.show_alert_dialog(
+                    localized("Update Available -- v%1", version),
+                    localized("A new version of XXAR is available!\n\n"
+                              "Download the new .flatpak bundle from:"),
+                    link_url=RELEASES_PAGE_URL,
+                    link_text=RELEASES_PAGE_LABEL,
                 )
         elif IS_WINDOWS and not _is_managed_install():
             if self._startup_update_check:
-                QMetaObject.invokeMethod(
-                    self.root,
-                    "showAlertDialog",
-                    Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Update Available -- v%1").replace("%1", version)),
-                    Q_ARG("QVariant",
-                           QCoreApplication.translate("Application", "A new version of XXAR is available!\n\n"
-                           "The portable build does not auto-update. Download the latest "
-                           "XXAR-windows-x64.zip from:")),
-                    Q_ARG("QVariant", ""),
-                    Q_ARG("QVariant", RELEASES_PAGE_URL),
-                    Q_ARG("QVariant", RELEASES_PAGE_LABEL),
+                self.show_alert_dialog(
+                    localized("Update Available -- v%1", version),
+                    localized("A new version of XXAR is available!\n\n"
+                              "The portable build does not auto-update. Download the latest "
+                              "XXAR-windows-x64.zip from:"),
+                    link_url=RELEASES_PAGE_URL,
+                    link_text=RELEASES_PAGE_LABEL,
                 )
-        elif not self.update_manager_bridge.canAutoUpdate():
+        elif not self.update_manager_bridge.can_auto_update():
             # The release carries no installer this build can run; the notice with the link is all we can offer.
             if self._startup_update_check:
-                QMetaObject.invokeMethod(
-                    self.root,
-                    "showAlertDialog",
-                    Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Update Available -- v%1").replace("%1", version)),
-                    Q_ARG("QVariant",
-                           QCoreApplication.translate("Application", "A new version of XXAR is available!\n\n"
-                           "This version cannot install it automatically. Download the new installer from:")),
-                    Q_ARG("QVariant", ""),
-                    Q_ARG("QVariant", RELEASES_PAGE_URL),
-                    Q_ARG("QVariant", RELEASES_PAGE_LABEL),
+                self.show_alert_dialog(
+                    localized("Update Available -- v%1", version),
+                    localized("A new version of XXAR is available!\n\n"
+                              "This version cannot install it automatically. Download the new installer from:"),
+                    link_url=RELEASES_PAGE_URL,
+                    link_text=RELEASES_PAGE_LABEL,
                 )
         elif self._startup_update_check and self.update_dialog:
             QMetaObject.invokeMethod(
@@ -124,12 +110,7 @@ class UpdateConnector:
             self.settings_page.setProperty("isCheckingUpdates", False)
             self.settings_page.setProperty("updateAvailable", False)
         if not was_startup:
-            QMetaObject.invokeMethod(
-                self.root,
-                "showSuccessToast",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "You're running the latest version!")),
-            )
+            self.show_success_toast(localized("You're running the latest version!"))
 
     def _on_update_progress(self, percent):
         if self.settings_page:
@@ -158,21 +139,11 @@ class UpdateConnector:
             self.update_dialog.setProperty("isDownloading", False)
             QMetaObject.invokeMethod(self.update_dialog, "hide", Qt.ConnectionType.QueuedConnection)
         if not was_startup:
-            QMetaObject.invokeMethod(
-                self.root,
-                "showErrorToast",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", QCoreApplication.translate("Application", "Update error: %1").replace("%1", message)),
-            )
+            self.show_error_toast("", localized("Update error: %1", message))
 
     def _on_github_token_changed(self, token):
         self.update_manager_bridge.setGithubToken(token)
-        QMetaObject.invokeMethod(
-            self.root,
-            "showSuccessToast",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", QCoreApplication.translate("Application", "GitHub token saved")),
-        )
+        self.show_success_toast(localized("GitHub token saved"))
 
     def _on_test_update_dialog(self):
         logger.info(f"[{APP_NAME}]Test update dialog triggered")
@@ -230,13 +201,6 @@ class UpdateConnector:
                     logger.warning(f"[{APP_NAME}]Update did not complete, still on {new_version}")
                     return
                 logger.info(f"[{APP_NAME}]Update success! {old_version} -> {new_version}")
-                QMetaObject.invokeMethod(
-                    self.root,
-                    "showSuccessDialog",
-                    Qt.ConnectionType.QueuedConnection,
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "Update Successful!")),
-                    Q_ARG("QVariant", QCoreApplication.translate("Application", "XXAR has been updated to version %1.").replace("%1", new_version)),
-                    Q_ARG("QVariant", themes.asset_path("VivianHappy.png")),
-                )
+                self.show_success_dialog(localized("Update Successful!"), localized("XXAR has been updated to version %1.", new_version), themes.asset_path("VivianHappy.png"))
         except Exception as e:
             logger.error(f"[{APP_NAME}]Error checking update success flag: {e}")

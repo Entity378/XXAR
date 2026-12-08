@@ -7,23 +7,23 @@ import "../components"
 Item {
     id: view
 
-    readonly property var props: hircEditorBackend.propertiesView
-    readonly property bool hasObject: props && props.id !== undefined
-    readonly property string shownObject: hasObject ? props.selected + ":" + props.id : ""
+    readonly property var properties: hircEditorBackend.propertiesView
+    readonly property bool hasObject: properties && properties.id !== undefined
+    readonly property string shownObject: hasObject ? properties.selected + ":" + properties.id : ""
     onShownObjectChanged: cardsScroll.contentY = 0
 
     function copiesNote() {
         if (!view.hasObject)
             return ""
         var parts = []
-        if (view.props.copy_count > 1)
-            parts.push(qsTranslate("Application", "Wwise put this object in %1 banks; an edit goes to all of them.").arg(view.props.copy_count))
-        if (view.props.override_pck !== "")
-            parts.push(qsTranslate("Application", "The game loads this bank from %1 instead, so an edit here is not heard.").arg(view.props.override_pck))
-        else if (view.props.overridden_count === 1)
+        if (view.properties.copy_count > 1)
+            parts.push(qsTranslate("Application", "Wwise put this object in %1 banks; an edit goes to all of them.").arg(view.properties.copy_count))
+        if (view.properties.override_pck !== "")
+            parts.push(qsTranslate("Application", "The game loads this bank from %1 instead, so an edit here is not heard.").arg(view.properties.override_pck))
+        else if (view.properties.overridden_count === 1)
             parts.push(qsTranslate("Application", "1 of those banks is loaded from Patch.pck instead: that copy keeps the game's values."))
-        else if (view.props.overridden_count > 1)
-            parts.push(qsTranslate("Application", "%1 of those banks are loaded from Patch.pck instead: those copies keep the game's values.").arg(view.props.overridden_count))
+        else if (view.properties.overridden_count > 1)
+            parts.push(qsTranslate("Application", "%1 of those banks are loaded from Patch.pck instead: those copies keep the game's values.").arg(view.properties.overridden_count))
         return parts.join(" ")
     }
 
@@ -43,43 +43,32 @@ Item {
 
         UiPillTabs {
             Layout.alignment: Qt.AlignLeft
-            visible: view.hasObject && view.props.chips.length > 1
-            current: view.hasObject ? view.props.selected : ""
-            items: view.hasObject ? view.props.chips.map(function(chip) { return { key: chip.key, text: chip.label } }) : []
-            onPicked: function(key) { hircEditorBackend.setPropsTarget(key) }
+            visible: view.hasObject && view.properties.chips.length > 1
+            current: view.hasObject ? view.properties.selected : ""
+            items: view.hasObject ? view.properties.chips.map(function(chip) { return { key: chip.key, text: chip.label } }) : []
+            onPicked: function(key) { hircEditorBackend.setPropertiesTarget(key) }
         }
 
         Text {
             Layout.fillWidth: true
             visible: view.copiesNote() !== ""
             text: view.copiesNote()
-            color: view.hasObject && (view.props.override_pck !== "" || view.props.overridden_count > 0) ? Theme.warning : Theme.textMuted
+            color: view.hasObject && (view.properties.override_pck !== "" || view.properties.overridden_count > 0) ? Theme.warning : Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 12
             wrapMode: Text.WordWrap
         }
 
-        Flickable {
+        UiScrollColumn {
             id: cardsScroll
             Layout.fillWidth: true
             Layout.fillHeight: true
-            clip: true
-            contentWidth: width
-            contentHeight: cardsColumn.implicitHeight
-            boundsBehavior: Flickable.StopAtBounds
-            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
-            ColumnLayout {
-                id: cardsColumn
-                width: cardsScroll.width
-                spacing: 10
-
-                Repeater {
-                    model: view.hasObject ? view.props.cards : []
-                    HircFieldCard {
-                        Layout.fillWidth: true
-                        card: modelData
-                    }
+            Repeater {
+                model: view.hasObject ? view.properties.cards : []
+                HircFieldCard {
+                    Layout.fillWidth: true
+                    card: modelData
                 }
             }
         }

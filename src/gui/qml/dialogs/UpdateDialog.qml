@@ -4,302 +4,201 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-Item {
+UiOverlayDialog {
     id: root
-    visible: false
-    anchors.fill: parent
-    z: 2000
+    cardWidth: Math.min(550, width - 40)
+    cardHeight: Math.min(contentColumn.height + 60, height - 80)
+    // Esc and a click outside answer as Later does, except while the update downloads.
+    onDismissed: {
+        if (!isDownloading) {
+            hide()
+            updateDismissed()
+        }
+    }
 
     property string version: ""
     property string changelog: ""
-    property bool closing: false
     property bool isDownloading: false
     property int downloadPercent: 0
 
     signal updateAccepted()
     signal updateDismissed()
 
-    property int randomSticker: Math.floor(Math.random() * 3)
-
     onVisibleChanged: {
         if (visible) {
-            randomSticker = Math.floor(Math.random() * 3)
             isDownloading = false
             downloadPercent = 0
         }
     }
 
-    Timer {
-        id: hideTimer
-        interval: 200
-        onTriggered: {
-            visible = false
-            closing = false
+
+
+    Column {
+        id: contentColumn
+        width: parent.width - 60
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        anchors.topMargin: 30
+        spacing: 20
+
+        Image {
+            source: Theme.asset("VivianScribble.png")
+            width: 120
+            height: 120
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
+            anchors.horizontalCenter: parent.horizontalCenter
         }
-    }
 
-    Rectangle {
-        anchors.fill: parent
-        color: Theme.withAlpha(Theme.shadow, 0.5)
-        opacity: (!closing && visible) ? 1.0 : 0.0
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Text {
+            text: qsTranslate("Application", "Update Available!")
+            color: Theme.accent
+            font.family: Theme.fontFamily
+            font.pixelSize: 24
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+        }
 
-        UiBackdropGradient {}
-
-        UiOverlayBackdropMouseArea {}
-    }
-
-    Rectangle {
-        id: dialog
-        width: Math.min(550, parent.width - 40)
-        height: Math.min(contentCol.height + 60, parent.height - 80)
-        anchors.centerIn: parent
-        color: Theme.page
-        radius: 20
-        border.color: Theme.border
-        border.width: 1
-        scale: (!closing && visible) ? 1.0 : 0.9
-        opacity: (!closing && visible) ? 1.0 : 0.0
-        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Text {
+            text: qsTranslate("Application", "Version %1 is ready to download.").arg(root.version)
+            color: Theme.text
+            font.family: Theme.fontFamily
+            font.pixelSize: 16
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+        }
 
         Column {
-            id: contentCol
-            width: parent.width - 60
-            anchors.horizontalCenter: parent.horizontalCenter
-            anchors.top: parent.top
-            anchors.topMargin: 30
-            spacing: 20
-
-            Image {
-                source: Theme.asset("VivianScribble.png")
-                width: 120
-                height: 120
-                fillMode: Image.PreserveAspectFit
-                mipmap: true
-                anchors.horizontalCenter: parent.horizontalCenter
-            }
+            width: parent.width
+            spacing: 8
+            visible: root.changelog.length > 0
 
             Text {
-                text: qsTranslate("Application", "Update Available!")
+                text: qsTranslate("Application", "What's New")
                 color: Theme.accent
                 font.family: Theme.fontFamily
-                font.pixelSize: 24
+                font.pixelSize: 16
+            }
+
+            Rectangle {
                 width: parent.width
-                horizontalAlignment: Text.AlignHCenter
+                height: Math.min(changelogText.contentHeight + 20, 200)
+                color: Theme.field
+                radius: 10
+                border.color: Theme.border
+                border.width: 1
+
+                Flickable {
+                    id: changelogFlickable
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    contentHeight: changelogText.contentHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    ScrollBar.vertical: ScrollBar {
+                        active: true
+                        policy: changelogFlickable.contentHeight > changelogFlickable.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+
+                        contentItem: Rectangle {
+                            implicitWidth: 4
+                            radius: 2
+                            color: Theme.scrollHandle
+                        }
+                    }
+
+                    Text {
+                        id: changelogText
+                        width: changelogFlickable.width - 10
+                        text: root.changelog
+                        color: Theme.textBody
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 13
+                        wrapMode: Text.WordWrap
+                        lineHeight: 1.4
+                    }
+                }
+            }
+        }
+
+        Column {
+            width: parent.width
+            spacing: 8
+            visible: root.isDownloading
+
+            Rectangle {
+                width: parent.width
+                height: 6
+                radius: 3
+                color: Theme.field
+
+                Rectangle {
+                    width: parent.width * (root.downloadPercent / 100)
+                    height: parent.height
+                    radius: 3
+                    color: Theme.accent
+                    Behavior on width { NumberAnimation { duration: 150 } }
+                }
             }
 
             Text {
-                text: qsTranslate("Application", "Version %1 is ready to download.").arg(root.version)
-                color: Theme.text
+                text: qsTranslate("Application", "Downloading... %1%").arg(root.downloadPercent)
+                color: Theme.textDescription
                 font.family: Theme.fontFamily
-                font.pixelSize: 16
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
+                font.pixelSize: 13
+                anchors.horizontalCenter: parent.horizontalCenter
             }
-
-            Column {
-                width: parent.width
-                spacing: 8
-                visible: root.changelog.length > 0
-
-                Text {
-                    text: qsTranslate("Application", "What's New")
-                    color: Theme.accent
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 16
-                }
-
-                Rectangle {
-                    width: parent.width
-                    height: Math.min(changelogText.contentHeight + 20, 200)
-                    color: Theme.field
-                    radius: 10
-                    border.color: Theme.border
-                    border.width: 1
-
-                    Flickable {
-                        id: changelogFlickable
-                        anchors.fill: parent
-                        anchors.margins: 10
-                        contentHeight: changelogText.contentHeight
-                        clip: true
-                        boundsBehavior: Flickable.StopAtBounds
-
-                        ScrollBar.vertical: ScrollBar {
-                            active: true
-                            policy: changelogFlickable.contentHeight > changelogFlickable.height ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-
-                            contentItem: Rectangle {
-                                implicitWidth: 4
-                                radius: 2
-                                color: Theme.scrollHandle
-                            }
-                        }
-
-                        Text {
-                            id: changelogText
-                            width: changelogFlickable.width - 10
-                            text: root.changelog
-                            color: Theme.textBody
-                            font.family: Theme.fontFamily
-                            font.pixelSize: 13
-                            wrapMode: Text.WordWrap
-                            lineHeight: 1.4
-                        }
-                    }
-                }
-            }
-
-            Column {
-                width: parent.width
-                spacing: 8
-                visible: root.isDownloading
-
-                Rectangle {
-                    width: parent.width
-                    height: 6
-                    radius: 3
-                    color: Theme.field
-
-                    Rectangle {
-                        width: parent.width * (root.downloadPercent / 100)
-                        height: parent.height
-                        radius: 3
-                        color: Theme.accent
-                        Behavior on width { NumberAnimation { duration: 150 } }
-                    }
-                }
-
-                Text {
-                    text: qsTranslate("Application", "Downloading... %1%").arg(root.downloadPercent)
-                    color: Theme.textDescription
-                    font.family: Theme.fontFamily
-                    font.pixelSize: 13
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-            }
-
-            RowLayout {
-                spacing: 20
-                width: parent.width
-
-                Item { Layout.fillWidth: true }
-
-                Rectangle {
-                    width: 120
-                    height: 45
-                    color: Theme.accentDisabled
-                    radius: Theme.radiusMedium
-                    visible: !root.isDownloading
-                    scale: laterMouse.pressed ? 0.97 : (laterMouse.containsMouse ? 1.03 : 1.0)
-                    Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: qsTranslate("Application", "Later")
-                        color: Theme.text
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeNormal
-                    }
-
-                    MouseArea {
-                        id: laterMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            root.closing = true
-                            hideTimer.start()
-                            root.updateDismissed()
-                        }
-                    }
-                }
-
-                Rectangle {
-                    width: 140
-                    height: 45
-                    color: root.isDownloading ? Theme.buttonDisabled : (updateMouse.pressed ? Theme.accentDark : updateMouse.containsMouse ? Theme.accentLight : Theme.accent)
-                    radius: Theme.radiusMedium
-                    opacity: root.isDownloading ? 0.7 : 1.0
-                    scale: (!root.isDownloading && updateMouse.pressed) ? 0.97 : ((!root.isDownloading && updateMouse.containsMouse) ? 1.03 : 1.0)
-                    Behavior on scale { NumberAnimation { duration: Theme.animationDuration } }
-                    Behavior on color { ColorAnimation { duration: 100 } }
-
-                    Row {
-                        anchors.centerIn: parent
-                        spacing: 8
-
-                        Item {
-                            width: 18
-                            height: 18
-                            visible: root.isDownloading
-
-                            RotationAnimation on rotation {
-                                from: 0
-                                to: 360
-                                duration: 1000
-                                loops: Animation.Infinite
-                                running: root.isDownloading
-                            }
-
-                            Canvas {
-                                id: updateDialogSpinnerCanvas
-                                anchors.fill: parent
-                                onPaint: {
-                                    var ctx = getContext("2d");
-                                    ctx.reset();
-                                    ctx.beginPath();
-                                    ctx.arc(9, 9, 7, 0, Math.PI * 1.5);
-                                    ctx.strokeStyle = Theme.accentDark;
-                                    ctx.lineWidth = 2;
-                                    ctx.stroke();
-                                }
-
-                                Connections {
-                                    target: uiTheme
-                                    function onThemeChanged() { updateDialogSpinnerCanvas.requestPaint() }
-                                }
-                            }
-                        }
-
-                        Text {
-                            text: root.isDownloading ? qsTranslate("Application", "Updating...") : qsTranslate("Application", "Update Now")
-                            color: Theme.textOnAccent
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeNormal
-                        }
-                    }
-
-                    UiMouseArea {
-                        id: updateMouse
-                        anchors.fill: parent
-                        hoverEnabled: !root.isDownloading
-                        cursorShape: root.isDownloading ? Qt.ArrowCursor : Qt.PointingHandCursor
-                        onClicked: {
-                            if (!root.isDownloading) {
-                                root.isDownloading = true
-                                root.updateAccepted()
-                            }
-                        }
-                    }
-                }
-
-                Item { Layout.fillWidth: true }
-            }
-
-            Item { height: 5; width: 1 }
         }
+
+        RowLayout {
+            spacing: 20
+            width: parent.width
+
+            Item { Layout.fillWidth: true }
+
+            UiButton {
+                visible: !root.isDownloading
+                implicitWidth: 120
+                implicitHeight: 45
+                text: qsTranslate("Application", "Later")
+                buttonColor: Theme.accentDisabled
+                hoverColor: Theme.accentDisabled
+                pressedColor: Theme.accentDisabled
+                textColor: Theme.text
+                fontSize: Theme.fontSizeNormal
+                hoverScale: 1.03
+                allowDuringWrite: true
+                onClicked: {
+                    root.hide()
+                    root.updateDismissed()
+                }
+            }
+
+            UiButton {
+                implicitWidth: 140
+                implicitHeight: 45
+                text: root.isDownloading ? qsTranslate("Application", "Updating...") : qsTranslate("Application", "Update Now")
+                buttonColor: root.isDownloading ? Theme.buttonDisabled : Theme.accent
+                fontSize: Theme.fontSizeNormal
+                hoverScale: 1.03
+                busy: root.isDownloading
+                enabled: !root.isDownloading
+                opacity: writeLocked ? 0.55 : root.isDownloading ? 0.7 : 1.0
+                onClicked: {
+                    root.isDownloading = true
+                    root.updateAccepted()
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+        }
+
+        Item { height: 5; width: 1 }
     }
 
     function show(ver, notes) {
         version = ver
         changelog = notes
         visible = true
-    }
-
-    function hide() {
-        closing = true
-        hideTimer.start()
     }
 }

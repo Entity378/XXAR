@@ -48,7 +48,7 @@ namespace XXAR.Setup
                 Machine = machine,
                 // Without a payload there is nothing to install, so removal is the only thing left to offer.
                 RemoveOnly = forceRemove || !machine.CarriesPayload,
-                TargetRoot = (machine.InstalledRoot ?? InstallLocations.DefaultRoot).TrimEnd('\\'),
+                TargetRoot = (machine.InstalledRoot ?? InstallLocations.DefaultInstallRoot).TrimEnd('\\'),
             };
 
             Journal.Info($"exe={machine.ExecutablePath} payload={(machine.CarriesPayload ? "yes" : "no")} " +

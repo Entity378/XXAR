@@ -37,8 +37,6 @@ def copy_file_atomically(source, target):
 
 def remove_partial_files(root) -> int:
     root = Path(root)
-    if not root.is_dir():
-        return 0
     return sum(_remove(partial) for partial in root.rglob(f"*{PARTIAL_SUFFIX}"))
 
 

@@ -4,6 +4,7 @@
 from pathlib import Path
 
 from src.mods import patch_backup
+from src.mods.replacement_keys import replacement_wem_id
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
 from src.wwise.bnk_indexer import BNKIndexer
@@ -36,21 +37,10 @@ def find_patch_pck_sources(persistent_root: Path, game):
     return sources
 
 
-def plain_wem_id(info, key):
-    # The bare integer WEM id from an entry's file_id, or the tail of a "bnk_id|wem_id" key.
-    raw = info.get("file_id")
-    if raw is None:
-        raw = str(key).split("|")[-1] if "|" in str(key) else key
-    try:
-        return int(raw)
-    except (TypeError, ValueError):
-        return None
-
-
 def canonicalize_pck_keys(resolved, streaming_root: Path, game):
     # Rekeys every non-protected bucket to the pck locate_pck_paths rebuilds, so aliases of one pck merge instead of clobbering each other.
     # The import is local because persistent_originals imports this module.
-    from src.mods.persistent_originals import locate_pck_paths
+    from src.mods.persistent_originals import canonical_pck_key
 
     if not streaming_root or not streaming_root.exists():
         return 0
@@ -59,21 +49,18 @@ def canonicalize_pck_keys(resolved, streaming_root: Path, game):
         if game.is_protected_pck(pck_name):
             continue
         try:
-            source_pck, _ = locate_pck_paths(streaming_root, streaming_root, pck_name, entries=resolved[pck_name])
-            if source_pck is None:
-                continue
-            canonical = source_pck.relative_to(streaming_root).as_posix()
-        except (OSError, ValueError):
+            canonical = canonical_pck_key(streaming_root, pck_name, entries=resolved[pck_name])
+        except OSError:
             continue
         if canonical == pck_name:
             continue
         alias_entries = resolved.pop(pck_name)
         dest = resolved.setdefault(canonical, {})
-        for key, info in alias_entries.items():
+        for key, replacement in alias_entries.items():
             if key in dest:
                 logger.info(f"[Patch Resolver] Duplicate key {key} while merging {pck_name} into {canonical}, keeping existing (load order precedence)")
                 continue
-            dest[key] = info
+            dest[key] = replacement
         merged_buckets += 1
         logger.info(f"[Patch Resolver] Merged pck bucket {pck_name} into canonical {canonical}")
     return merged_buckets
@@ -119,10 +106,10 @@ def add_streamed_duplicates(resolved, streaming_root, game, streamed_index=None)
         return 0
     mirrored = 0
     for pck_name in list(resolved.keys()):
-        for key, info in list(resolved[pck_name].items()):
-            if str(info.get("file_type", "wem")).lower() != "bnk":
+        for key, replacement in list(resolved[pck_name].items()):
+            if str(replacement.get("file_type", "wem")).lower() != "bnk":
                 continue
-            wem_id = plain_wem_id(info, key)
+            wem_id = replacement_wem_id(key, replacement)
             if wem_id is None:
                 continue
             match = streamed_index.get(wem_id)
@@ -134,7 +121,7 @@ def add_streamed_duplicates(resolved, streaming_root, game, streamed_index=None)
             if dup_key in dest:
                 continue
             # A plain streamed copy of the same mod WEM: keep wem_path, drop the bnk binding.
-            dup = dict(info)
+            dup = dict(replacement)
             dup["file_type"] = "wem"
             dup["bnk_id"] = None
             dup["file_id"] = wem_id
@@ -296,19 +283,19 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
 
     for pck_name in [n for n in list(resolved.keys()) if game.is_protected_pck(n)]:
         entries = resolved.pop(pck_name)
-        for key, info in entries.items():
-            file_type = str(info.get("file_type", "wem")).lower()
+        for key, replacement in entries.items():
+            file_type = str(replacement.get("file_type", "wem")).lower()
             target_pck = None
             is_whole = False
 
             if file_type == "bnk":
-                bnk_id = info.get("bnk_id")
+                bnk_id = replacement.get("bnk_id")
                 if bnk_id is None:
                     logger.info(f"[Patch Resolver] Entry {key} in {pck_name} has no bnk_id, dropping")
                     dropped += 1
                     continue
                 bnk_id = int(bnk_id)
-                wem_id = plain_wem_id(info, key)
+                wem_id = replacement_wem_id(key, replacement)
 
                 if soundbank_bnk_index is None:
                     soundbank_bnk_index = _build_bnk_index()
@@ -332,7 +319,10 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
                         (counterpart for counterpart in counterparts if counterpart[0].parent.name == folder),
                         None,
                     )
-                    target_pck = counterpart_in_folder[0].relative_to(streaming_root).as_posix() if counterpart_in_folder else _pick_host_soundbank(folder)
+                    if counterpart_in_folder:
+                        target_pck = counterpart_in_folder[0].relative_to(streaming_root).as_posix()
+                    else:
+                        target_pck = _pick_host_soundbank(folder)
                     if not target_pck:
                         logger.info(f"[Patch Resolver] BNK {bnk_id} has no host SoundBank, dropping entry {key}")
                         dropped += 1
@@ -340,7 +330,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
                     whole_bnk_targets.add((target_pck, bnk_id))
                     is_whole = True
             else:
-                wem_id = plain_wem_id(info, key)
+                wem_id = replacement_wem_id(key, replacement)
                 if wem_id is None:
                     logger.info(f"[Patch Resolver] Cannot parse WEM id for {key}, dropping")
                     dropped += 1
@@ -358,10 +348,10 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
             if key in dest:
                 logger.info(f"[Patch Resolver] Conflict on key {key}: entry already exists in {target_pck}, keeping existing (load order precedence)")
                 continue
-            dest[key] = info
+            dest[key] = replacement
             if is_whole:
                 orphan_added += 1
-                logger.info(f"[Patch Resolver] BNK {info.get('bnk_id')} -> whole BNK into {target_pck}")
+                logger.info(f"[Patch Resolver] BNK {replacement.get('bnk_id')} -> whole BNK into {target_pck}")
             else:
                 remapped += 1
 
@@ -372,8 +362,8 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
     # Take pristine WEMs per (target pck, bnk_id) from the language that owns the WEM.
     # So an En SoundBank never gets Jp audio under the same colliding bnk_id, and En+Jp mods feed each rebuild.
     for pck_name, entries in resolved.items():
-        for key, info in entries.items():
-            bnk_id = info.get("bnk_id")
+        for key, replacement in entries.items():
+            bnk_id = replacement.get("bnk_id")
             if bnk_id is None:
                 continue
             try:
@@ -382,7 +372,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
                 continue
             if bnk_id in patch_bnk_content.get(pck_name, {}):
                 continue
-            winner = _winning_override(bnk_id, plain_wem_id(info, key))
+            winner = _winning_override(bnk_id, replacement_wem_id(key, replacement))
             if winner is None:
                 continue
             override_pck, bank, bnk_bytes = winner

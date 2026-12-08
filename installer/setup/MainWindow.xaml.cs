@@ -18,20 +18,20 @@ namespace XXAR.Setup
             Session = session;
             InitializeComponent();
             SourceInitialized += (sender, e) => UseDarkTitleBar();
-            Show(updating ? new ProgressStep(this, removing: false, updating: true) : FirstStep());
+            ShowStep(updating ? new ProgressStep(this, removing: false, updating: true) : FirstStep());
         }
 
-        public void Show(object step)
+        public void ShowStep(object step)
         {
             StepHost.Content = step;
         }
 
         public void Abandon()
         {
-            Close(1);
+            Exit(1);
         }
 
-        public void Close(int exitCode)
+        public void Exit(int exitCode)
         {
             base.Close();
             Application.Current.Shutdown(exitCode);
@@ -46,7 +46,7 @@ namespace XXAR.Setup
                 return new FinishStep(this, FinishOutcome.NothingToDo, removing: true);
 
             if (Session.RemoveOnly)
-                return new RemoveOptionsStep(this, allowBack: false);
+                return new RemovalOptionsStep(this, allowBack: false);
 
             if (machine.IsSameVersionInstalled)
                 return new MaintenanceStep(this);

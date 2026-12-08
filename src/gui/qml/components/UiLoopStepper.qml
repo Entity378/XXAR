@@ -12,6 +12,7 @@ Rectangle {
     implicitHeight: 26
     radius: 13
     color: Theme.card
+    opacity: infMouse.writeLocked ? 0.55 : 1.0
 
     Row {
         id: row

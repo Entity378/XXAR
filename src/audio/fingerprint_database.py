@@ -2,7 +2,6 @@ import hashlib
 import json
 import threading
 from datetime import datetime
-from pathlib import Path
 
 from src.settings.config_manager import get_fingerprint_database_file
 from src.system.logger import get_logger
@@ -14,12 +13,12 @@ class FingerprintDatabase:
 
     FINGERPRINT_VERSION = "2.0"
 
-    def __init__(self, db_path=None):
+    def __init__(self, path=None):
 
-        if db_path is None:
-            self.db_path = get_fingerprint_database_file()
+        if path is None:
+            self.path = get_fingerprint_database_file()
         else:
-            self.db_path = db_path
+            self.path = path
 
         self.database = {}
         self.lock = threading.Lock()
@@ -67,18 +66,11 @@ class FingerprintDatabase:
                 return entry['fingerprint']
         return None
 
-    def has_fingerprint(self, file_bytes):
-        self.ensure_loaded()
-        sound_hash = self.calculate_hash(file_bytes)
-        with self.lock:
-            entry = self.database.get(sound_hash)
-        return entry is not None and entry.get('version') == self.FINGERPRINT_VERSION
-
     def load(self):
 
         try:
-            if self.db_path.exists():
-                with open(self.db_path, 'r') as f:
+            if self.path.exists():
+                with open(self.path, 'r') as f:
                     self.database = json.load(f)
         except Exception as e:
             logger.error(f"[FingerprintDB] Failed to load: {e}")
@@ -87,11 +79,11 @@ class FingerprintDatabase:
     def _save_unlocked(self):
 
         try:
-            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
 
-            db_snapshot = dict(self.database)
-            with open(self.db_path, 'w') as f:
-                json.dump(db_snapshot, f, indent=2)
+            database_snapshot = dict(self.database)
+            with open(self.path, 'w') as f:
+                json.dump(database_snapshot, f, indent=2)
         except Exception as e:
             logger.error(f"[FingerprintDB] Failed to save: {e}")
 
@@ -100,16 +92,3 @@ class FingerprintDatabase:
         with self.lock:
             self._save_unlocked()
             self._pending_saves = 0
-
-    def get_stats(self):
-        self.ensure_loaded()
-        with self.lock:
-            total = len(self.database)
-            current_version = sum(1 for e in self.database.values()
-                                 if e.get('version') == self.FINGERPRINT_VERSION)
-
-        return {
-            'total_fingerprints': total,
-            'current_version_count': current_version,
-            'outdated_count': total - current_version
-        }

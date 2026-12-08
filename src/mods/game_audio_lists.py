@@ -1,5 +1,6 @@
 # The game takes a file from StreamingAssets only while audio_version gives it the tag audio_version_persist gives it.
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -42,7 +43,7 @@ def _list_entries(list_path: Path) -> dict:
 def _entries_below(entries, audio_root, top):
     # A list names each file by its path from the list's own folder, so the part up to the audio root is cut off.
     prefix = Path(audio_root).relative_to(top).as_posix() + "/"
-    return {name[len(prefix):]: entry for name, entry in entries.items() if name.startswith(prefix)}
+    return {name.removeprefix(prefix): entry for name, entry in entries.items() if name.startswith(prefix)}
 
 
 def persistent_list(persistent_root, game) -> dict:
@@ -77,8 +78,8 @@ def register_in_streaming_list(streaming_root, persistent_root, game, entries_by
     prefix = Path(streaming_root).relative_to(list_path.parent).as_posix() + "/"
     files = data.setdefault("files", [])
     positions = {entry.get("remoteName"): position for position, entry in enumerate(files)}
-    for rel, entry in entries_by_rel.items():
-        name = prefix + rel
+    for relative_path, entry in entries_by_rel.items():
+        name = prefix + relative_path
         registered = dict(entry, remoteName=name)
         if name in positions:
             files[positions[name]] = registered
@@ -105,8 +106,6 @@ def register_in_streaming_list(streaming_root, persistent_root, game, entries_by
 
 def xxh64_tag(path) -> str:
     # The tag both lists give a file: the xxh64 of its content, in decimal, in a field named "md5".
-    digest = xxhash.xxh64()
     with open(path, "rb") as source:
-        for block in iter(lambda: source.read(1 << 20), b""):
-            digest.update(block)
+        digest = hashlib.file_digest(source, xxhash.xxh64)
     return str(digest.intdigest())

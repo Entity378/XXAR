@@ -7,9 +7,9 @@ def count_didx_wems(file_handle, bnk_offset, bnk_size):
     # How many WEMs a bank embeds, without reading its DATA payload.
     # DIDX holds 12 bytes per entry, so walking the chunk headers is enough.
     end = bnk_offset + bnk_size
-    pos = bnk_offset
-    while pos + 8 <= end:
-        file_handle.seek(pos)
+    position = bnk_offset
+    while position + 8 <= end:
+        file_handle.seek(position)
         header = file_handle.read(8)
         if len(header) < 8:
             return 0
@@ -17,7 +17,7 @@ def count_didx_wems(file_handle, bnk_offset, bnk_size):
         size = unpack('<I', header[4:])[0]
         if tag == b'DIDX':
             return size // 12
-        pos += 8 + size
+        position += 8 + size
     return 0
 
 
@@ -96,10 +96,6 @@ class BNKIndexer:
         wem_bytes = self.bnk_bytes[absolute_offset:absolute_offset + wem_info['size']]
 
         return wem_bytes
-
-    def get_wem_count(self):
-
-        return len(self.wem_list)
 
     def get_wem_ids(self):
 

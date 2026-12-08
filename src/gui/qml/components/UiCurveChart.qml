@@ -10,13 +10,27 @@ Item {
     property string xLabel: ""
     property var points: []
     // A game parameter can go below 0, while the time of a clip curve starts at 0.
-    readonly property real minX: Math.min.apply(null, points.map(function(point) { return point.x }).concat([0]))
-    readonly property real maxX: Math.max(Math.max.apply(null, points.map(function(point) { return point.x }).concat([0])), minX + 1)
-    readonly property real minY: Math.min.apply(null, points.map(function(point) { return point.y }).concat([0]))
-    readonly property real maxY: Math.max.apply(null, points.map(function(point) { return point.y }).concat([0]))
+    readonly property real minX: lowest("x")
+    readonly property real maxX: Math.max(highest("x"), minX + 1)
+    readonly property real minY: lowest("y")
+    readonly property real maxY: highest("y")
     readonly property real spanY: Math.max(maxY - minY, 1)
 
     implicitHeight: 150
+
+    function lowest(axis) {
+        var value = 0
+        for (var i = 0; i < points.length; i++)
+            value = Math.min(value, points[i][axis])
+        return value
+    }
+
+    function highest(axis) {
+        var value = 0
+        for (var i = 0; i < points.length; i++)
+            value = Math.max(value, points[i][axis])
+        return value
+    }
 
     function axisText(value) { return String(Math.round(value * 100) / 100) }
     function valueText(value) { return (Math.round(value * 100) / 100) + (chart.unit ? " " + chart.unit : "") }

@@ -1,0 +1,355 @@
+import QtQuick 2.15
+import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
+import "../app"
+import "../components"
+
+UiOverlayDialog {
+    id: root
+    cardWidth: Math.min(700, width - 80)
+    cardHeight: Math.min(650, height - 80)
+    cardRadius: Theme.radiusMedium
+    cardBorderColor: Theme.frame
+    onDismissed: {
+        closing = true
+        cancelled()
+        Qt.callLater(function() {
+            visible = false
+            closing = false
+        })
+    }
+    objectName: "conflictDialog"
+    z: 2500
+
+    property var conflicts: []
+
+    signal resolved()
+    signal cancelled()
+
+    function updateConflictWinner(conflictIndex, newWinner) {
+        var conflict = conflicts[conflictIndex]
+        var oldWinner = conflict.winner_mod
+
+        var newLosers = []
+        for (var i = 0; i < conflict.loser_mods.length; i++) {
+            if (conflict.loser_mods[i] !== newWinner) {
+                newLosers.push(conflict.loser_mods[i])
+            }
+        }
+        newLosers.push(oldWinner)
+
+        conflict.winner_mod = newWinner
+        conflict.loser_mods = newLosers
+
+        var temp = conflicts
+        conflicts = []
+        conflicts = temp
+    }
+
+    function randomizeWinners() {
+        for (var i = 0; i < conflicts.length; i++) {
+            var conflict = conflicts[i]
+            var allMods = conflict.loser_mods.slice()
+            allMods.push(conflict.winner_mod)
+            var randomMod = allMods[Math.floor(Math.random() * allMods.length)]
+            if (randomMod !== conflict.winner_mod) {
+                updateConflictWinner(i, randomMod)
+            }
+        }
+    }
+
+
+    Column {
+        id: mainColumn
+        anchors.fill: parent
+        anchors.margins: 30
+        spacing: 20
+
+        Row {
+            width: parent.width
+            spacing: 15
+
+            Column {
+                width: parent.width - 100
+                spacing: 4
+                anchors.verticalCenter: parent.verticalCenter
+
+                Text {
+                    text: qsTranslate("Application", "Mod Conflicts Detected")
+                    color: Theme.accent
+                    font.family: Theme.fontFamilyTitle
+                    font.pixelSize: 22
+                }
+
+                Text {
+                    text: (root.conflicts.length !== 1 ? qsTranslate("Application", "%1 conflicts found") : qsTranslate("Application", "%1 conflict found")).arg(root.conflicts.length)
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 15
+                }
+
+                Text {
+                    text: qsTranslate("Application", "Select which mod should be used for each sound")
+                    color: Theme.textSecondary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 13
+                    width: parent.width
+                    wrapMode: Text.WordWrap
+                }
+            }
+        }
+
+        Rectangle {
+            width: parent.width
+            height: mainColumn.height - 170
+            color: Theme.window
+            radius: 12
+            border.color: Theme.frame
+            border.width: 1
+
+            ListView {
+                id: conflictsList
+                anchors.fill: parent
+                anchors.margins: 10
+                clip: true
+                spacing: 10
+                model: root.conflicts
+
+                ScrollBar.vertical: ScrollBar {
+                    policy: ScrollBar.AsNeeded
+                    contentItem: Rectangle {
+                        implicitWidth: 6
+                        radius: 3
+                        color: parent.pressed ? Theme.accent : (parent.hovered ? Theme.accentDark : Theme.textSecondary)
+                    }
+                }
+
+                delegate: Rectangle {
+                    id: conflictCard
+                    width: conflictsList.width - 16
+                    height: cardColumn.implicitHeight + 24
+                    color: Theme.page
+                    radius: 12
+                    border.color: Theme.frame
+                    border.width: 1
+
+                    property int conflictIndex: index
+
+                    Column {
+                        id: cardColumn
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.top: parent.top
+                        anchors.margins: 12
+                        spacing: 10
+
+                        Row {
+                            width: parent.width
+                            spacing: 10
+
+                            Rectangle {
+                                width: 3
+                                height: 32
+                                color: Theme.accent
+                                radius: 2
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Column {
+                                spacing: 2
+                                width: parent.width - 20
+
+                                Text {
+                                    text: modelData.sound_name || qsTranslate("Application", "File ID: ") + modelData.file_id
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 15
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                    width: parent.width
+                                }
+
+                                Text {
+                                    text: modelData.pck
+                                    color: Theme.textSecondary
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 40
+                            color: Theme.withAlpha(Theme.accentDark, 0.1)
+                            radius: 8
+                            border.color: Theme.accentDark
+                            border.width: 1
+
+                            Row {
+                                anchors.fill: parent
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
+                                spacing: 8
+
+                                Text {
+                                    text: "●"
+                                    color: Theme.accentDark
+                                    font.pixelSize: 14
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Text {
+                                    text: modelData.winner_mod
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 14
+                                    font.bold: true
+                                    anchors.verticalCenter: parent.verticalCenter
+                                }
+
+                                Item { width: 1; height: 1; Layout.fillWidth: true }
+
+                            }
+                        }
+
+                        Repeater {
+                            model: modelData.loser_mods
+
+                            Rectangle {
+                                width: cardColumn.width
+                                height: 38
+                                color: altMouse.containsMouse ? Theme.withAlpha(Theme.accent, 0.08) : Theme.withAlpha(Theme.accent, 0)
+                                radius: 8
+                                border.color: altMouse.containsMouse ? Theme.accent : Theme.textSecondary
+                                border.width: 1
+
+                                Behavior on color { ColorAnimation { duration: 150 } }
+                                Behavior on border.color { ColorAnimation { duration: 150 } }
+
+                                Row {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    spacing: 8
+
+                                    Text {
+                                        text: "○"
+                                        color: altMouse.containsMouse ? Theme.accent : Theme.textSecondary
+                                        font.pixelSize: 14
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        Behavior on color { ColorAnimation { duration: 150 } }
+                                    }
+
+                                    Text {
+                                        text: modelData
+                                        color: altMouse.containsMouse ? Theme.text : Theme.textSecondary
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 14
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        Behavior on color { ColorAnimation { duration: 150 } }
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: altMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        root.updateConflictWinner(conflictCard.conflictIndex, modelData)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Item {
+            width: parent.width
+            height: Theme.buttonHeightLarge
+
+            UiButton {
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                implicitWidth: 140
+                implicitHeight: Theme.buttonHeightLarge
+                text: qsTranslate("Application", "Randomize")
+                borderColor: Theme.accent
+                borderWidth: 1
+                fontBold: true
+                buttonColor: "transparent"
+                hoverColor: "transparent"
+                pressedColor: "transparent"
+                textColor: Theme.accent
+                fontSize: Theme.fontSizeNormal
+                hoverScale: 1.03
+                allowDuringWrite: true
+                onClicked: {
+                    root.randomizeWinners()
+                }
+            }
+
+            Row {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 15
+                layoutDirection: Qt.RightToLeft
+
+                UiButton {
+                    implicitWidth: 160
+                    implicitHeight: Theme.buttonHeightLarge
+                    text: qsTranslate("Application", "Apply & Save")
+                    fontBold: true
+                    hoverColor: Theme.accent
+                    pressedColor: Theme.accent
+                    fontSize: Theme.fontSizeNormal
+                    hoverScale: 1.03
+                    onClicked: {
+                        var prefs = []
+                        for (var i = 0; i < root.conflicts.length; i++) {
+                            var conflict = root.conflicts[i]
+                            prefs.push({
+                                pck: conflict.pck,
+                                file_id: String(conflict.file_id),
+                                winner_mod: conflict.winner_mod
+                            })
+                        }
+
+                        if (modManager) {
+                            modManager.saveConflictPreferences(JSON.stringify(prefs))
+                        }
+
+                        root.closing = true
+                        root.resolved()
+                        Qt.callLater(function() {
+                            root.visible = false
+                            root.closing = false
+                        })
+                    }
+                }
+
+                UiButton {
+                    implicitWidth: 120
+                    implicitHeight: Theme.buttonHeightLarge
+                    text: qsTranslate("Application", "Cancel")
+                    buttonColor: Theme.accentDisabled
+                    hoverColor: Theme.accentDisabled
+                    pressedColor: Theme.accentDisabled
+                    textColor: Theme.text
+                    fontSize: Theme.fontSizeNormal
+                    hoverScale: 1.03
+                    allowDuringWrite: true
+                    onClicked: root.dismissed()
+                }
+            }
+        }
+    }
+
+    function show(conflictList) {
+        conflicts = conflictList
+        visible = true
+    }
+}

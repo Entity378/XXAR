@@ -58,13 +58,13 @@ namespace XXAR.Setup.Steps
             // Absolute path: a bare name would be searched for next to the downloaded installer first.
             var notepad = Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.System), "notepad.exe");
-            try { Process.Start(notepad, $"\"{Journal.Path}\""); }
+            try { Process.Start(notepad, $"\"{Journal.FilePath}\""); }
             catch (Exception ex) { Journal.Error("could not open the log", ex); }
         }
 
         private void Leave_Click(object sender, RoutedEventArgs e)
         {
-            wizard.Close(outcome == FinishOutcome.Success ? 0 : 1);
+            wizard.Exit(outcome == FinishOutcome.Success ? 0 : 1);
         }
     }
 }

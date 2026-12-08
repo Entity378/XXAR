@@ -12,8 +12,13 @@ Rectangle {
     property bool advancedOpen: false
     // The advanced fields are made the first time the section opens, and then stay, so most cards never make them.
     property bool advancedMade: false
-    property var endChoices: [{ text: playlistView.any_label || qsTranslate("Application", "Any segment"), value: "any" }]
-        .concat((playlistView.segments || []).map(function(segment) { return { text: segment.label, value: String(segment.id) } }))
+    property var endChoices: {
+        var choices = [{ text: playlistView.any_label || qsTranslate("Application", "Any segment"), value: "any" }]
+        var segments = playlistView.segments || []
+        for (var i = 0; i < segments.length; i++)
+            choices.push({ text: segments[i].label, value: String(segments[i].id) })
+        return choices
+    }
     readonly property string repeatsText: qsTranslate("Application", "Applies when %1 repeats").arg(playlistView.seg_name || "")
     readonly property bool twoColumns: column.width >= 412
     signal advancedToggled(bool open)
@@ -28,7 +33,11 @@ Rectangle {
     // An end that is not one of the choices, like an object of another bank, is offered by its id.
     function endOptions(current) {
         var known = current === "multi" || endChoices.some(function(choice) { return choice.value === current })
-        return known ? endChoices : endChoices.concat([{ text: qsTranslate("Application", "Object %1").arg(String(current)), value: current }])
+        if (known)
+            return endChoices
+        var options = endChoices.slice()
+        options.push({ text: qsTranslate("Application", "Object %1").arg(String(current)), value: current })
+        return options
     }
 
     function set(key, value) {
@@ -175,18 +184,18 @@ Rectangle {
 
             RuleColumn {
                 title: qsTranslate("Application", "Leaving (source)")
-                UiFieldCell {
+                UiLabeledField {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Exit source at")
                     tip: qsTranslate("Application", "When the game leaves this playlist, for example on a state change, the playing segment goes on until this point. Between the items of the playlist the segment changes at its Exit cue.")
                     UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.options.exit_at; value: card.rule.exit_at; onPicked: function(value) { card.set("exit_at", value) } }
                 }
-                UiFieldCell {
+                UiLabeledField {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Fade-out (ms)")
                     UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.fade_out); onCommitted: function(text) { card.set("fade_out", text) } }
                 }
-                UiFieldCell {
+                UiLabeledField {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Tail")
                     tip: qsTranslate("Application", "Play post-exit: the old pass rings on past its Exit, over the start of the next one.")
@@ -195,17 +204,17 @@ Rectangle {
             }
             RuleColumn {
                 title: qsTranslate("Application", "Entering (destination)")
-                UiFieldCell {
+                UiLabeledField {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Sync to")
                     UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.options.sync_to; value: card.rule.sync_to; onPicked: function(value) { card.set("sync_to", value) } }
                 }
-                UiFieldCell {
+                UiLabeledField {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Fade-in (ms)")
                     UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.fade_in); onCommitted: function(text) { card.set("fade_in", text) } }
                 }
-                UiFieldCell {
+                UiLabeledField {
                     Layout.fillWidth: true
                     label: qsTranslate("Application", "Pickup")
                     tip: qsTranslate("Application", "Play pre-entry: the next pass starts early, so that its Entry lands on the Exit and the part before the Entry is heard.")
@@ -231,17 +240,17 @@ Rectangle {
 
                     RuleColumn {
                         title: qsTranslate("Application", "Leaving")
-                        UiFieldCell {
+                        UiLabeledField {
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Cue filter")
                             UiTextBox { width: parent.width; color: Theme.window; value: card.rule.cue_filter || ""; placeholder: qsTranslate("Application", "any cue"); onCommitted: function(text) { card.set("cue_filter", text) } }
                         }
-                        UiFieldCell {
+                        UiLabeledField {
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Fade-out offset (ms)")
                             UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.fade_out_offset); onCommitted: function(text) { card.set("fade_out_offset", text) } }
                         }
-                        UiFieldCell {
+                        UiLabeledField {
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Fade-out curve")
                             UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.options.curves; value: card.rule.curve_out; onPicked: function(value) { card.set("curve_out", value) } }
@@ -249,23 +258,29 @@ Rectangle {
                     }
                     RuleColumn {
                         title: qsTranslate("Application", "Entering")
-                        UiFieldCell {
+                        UiLabeledField {
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Jump to")
                             UiSelectBox {
                                 width: parent.width
                                 boxColor: Theme.window
-                                options: [{ text: qsTranslate("Application", "Start of playlist"), value: 0 }].concat((card.playlistView.leaves || []).map(function(leaf) { return { text: leaf.label, value: leaf.id } }))
+                                options: {
+                                    var choices = [{ text: qsTranslate("Application", "Start of playlist"), value: 0 }]
+                                    var leaves = card.playlistView.leaves || []
+                                    for (var i = 0; i < leaves.length; i++)
+                                        choices.push({ text: leaves[i].label, value: leaves[i].id })
+                                    return choices
+                                }
                                 value: card.rule.jump_to
                                 onPicked: function(value) { card.set("jump_to", value) }
                             }
                         }
-                        UiFieldCell {
+                        UiLabeledField {
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Fade-in offset (ms)")
                             UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.fade_in_offset); onCommitted: function(text) { card.set("fade_in_offset", text) } }
                         }
-                        UiFieldCell {
+                        UiLabeledField {
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Fade-in curve")
                             UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.options.curves; value: card.rule.curve_in; onPicked: function(value) { card.set("curve_in", value) } }
@@ -273,37 +288,43 @@ Rectangle {
                     }
                     RuleColumn {
                         title: qsTranslate("Application", "Transition segment")
-                        UiFieldCell {
+                        UiLabeledField {
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Segment")
                             tip: qsTranslate("Application", "Optional segment played between the source and the destination. It has its own fades, pre-entry and post-exit, separate from the source and destination ones.")
                             UiSelectBox {
                                 width: parent.width
                                 boxColor: Theme.window
-                                options: [{ text: qsTranslate("Application", "None"), value: 0 }].concat((card.playlistView.all_segments || []).map(function(segment) { return { text: segment.label, value: segment.id } }))
+                                options: {
+                                    var choices = [{ text: qsTranslate("Application", "None"), value: 0 }]
+                                    var segments = card.playlistView.all_segments || []
+                                    for (var i = 0; i < segments.length; i++)
+                                        choices.push({ text: segments[i].label, value: segments[i].id })
+                                    return choices
+                                }
                                 value: card.rule.trans_seg
                                 onPicked: function(value) { card.set("trans_seg", value) }
                             }
                         }
-                        UiFieldCell {
+                        UiLabeledField {
                             visible: card.rule.trans_seg !== 0
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Transition fade-in (ms)")
                             UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.trans_fade_in); onCommitted: function(text) { card.set("trans_fade_in", text) } }
                         }
-                        UiFieldCell {
+                        UiLabeledField {
                             visible: card.rule.trans_seg !== 0
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Transition fade-out (ms)")
                             UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.trans_fade_out); onCommitted: function(text) { card.set("trans_fade_out", text) } }
                         }
-                        UiFieldCell {
+                        UiLabeledField {
                             visible: card.rule.trans_seg !== 0
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Transition pickup")
                             UiCheckLabel { text: qsTranslate("Application", "Play its pre-entry"); checked: card.rule.trans_pre_entry === true; onToggledByUser: function(on) { card.set("trans_pre_entry", on) } }
                         }
-                        UiFieldCell {
+                        UiLabeledField {
                             visible: card.rule.trans_seg !== 0
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Transition tail")

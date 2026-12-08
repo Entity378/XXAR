@@ -24,7 +24,14 @@ ColumnLayout {
     // An entry read twice can be two objects, since it comes from Python as a map, so the count stands in for comparing them.
     property int entryVersion: 0
     readonly property int flexibleMinimum: 150
-    readonly property real fixedTotal: columns.reduce(function(total, column) { return total + (column.width > 0 ? column.width : 0) }, 0)
+    readonly property real fixedTotal: {
+        var total = 0
+        for (var i = 0; i < columns.length; i++) {
+            if (columns[i].width > 0)
+                total += columns[i].width
+        }
+        return total
+    }
     readonly property int flexibleCount: columns.filter(function(column) { return !(column.width > 0) }).length
     readonly property bool anyLink: rows.some(function(row) { return !!row.link })
     readonly property real actionsWidth: (anyLink ? 24 : 0) + (anyLink && entry.remove === true ? 4 : 0) + (entry.remove === true ? 24 : 0)
@@ -164,7 +171,7 @@ ColumnLayout {
                 width: rowsArea.width
                 height: fieldTable.rowHeight
                 radius: 6
-                color: rowMouse.containsMouse ? Theme.editorRowHover : "transparent"
+                color: rowHover.hovered ? Theme.editorRowHover : "transparent"
 
                 Rectangle {
                     visible: tableRow.rowData.edited === true
@@ -182,14 +189,7 @@ ColumnLayout {
                     height: 2
                     color: Theme.accent
                 }
-                UiMouseArea {
-                    id: rowMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    allowDuringWrite: true
-                    dimParentWhileLocked: false
-                    acceptedButtons: Qt.NoButton
-                }
+                HoverHandler { id: rowHover }
 
                 RowLayout {
                     anchors.fill: parent

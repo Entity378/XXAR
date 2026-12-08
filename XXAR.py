@@ -18,7 +18,8 @@ import os
 import sys
 from pathlib import Path
 
-from src.system.subprocess_utils import IS_FLATPAK, IS_LINUX, IS_WINDOWS, is_frozen
+from src.system.bundle_paths import get_base_path
+from src.system.subprocess_utils import IS_FLATPAK, IS_LINUX, IS_WINDOWS
 
 if IS_LINUX and 'QT_QPA_PLATFORM' not in os.environ:
     os.environ['QT_QPA_PLATFORM'] = 'wayland;xcb'
@@ -75,8 +76,6 @@ os.environ['QT_LOGGING_RULES'] = '*.debug=false;qt.gui.icc=false;qt.text.font.db
 from src.games.app_config import APP_VERSION
 
 __version__ = APP_VERSION
-
-from src.system.paths import get_base_path, get_temp_dir
 
 base_dir = get_base_path()
 

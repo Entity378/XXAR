@@ -1,10 +1,9 @@
-import json
 import os
 import sys
 from pathlib import Path
 
 from src.system.logger import get_logger
-from src.system.subprocess_utils import IS_WINDOWS, is_frozen
+from src.system.subprocess_utils import IS_WINDOWS
 
 logger = get_logger(__name__)
 
@@ -54,7 +53,7 @@ from src.gui.bridges.gamebanana_bridge import GameBananaBridge
 from src.gui.bridges.hirc_editor_bridge import HircEditorBridge
 from src.gui.bridges.hirc_timeline_items import register_timeline_types
 from src.gui.bridges.mod_manager_bridge import ModManagerBridge
-from src.gui.bridges.translation_manager import TranslationManager
+from src.gui.bridges.translation_bridge import TranslationBridge
 from src.gui.bridges.ui_theme_bridge import UIThemeBridge
 from src.gui.bridges.update_manager_bridge import UpdateManagerBridge
 from src.gui.connectors.audio_browser_connector import AudioBrowserConnector
@@ -64,10 +63,11 @@ from src.gui.connectors.import_wizard_connector import ImportWizardConnector
 from src.gui.connectors.mod_manager_connector import ModManagerConnector
 from src.gui.connectors.settings_connector import SettingsConnector
 from src.gui.connectors.update_connector import UpdateConnector
-from src.gui.native_dialogs import NativeDialogs
+from src.gui.file_dialogs import FileDialogs
 from src.mods.legacy_mods import upgrade_legacy_state_of_every_game
-from src.settings.config_manager import get_settings_file, normalize_game_id
+from src.settings.config_manager import load_settings, normalize_game_id, save_settings
 from src.system.localization import localized
+from src.system.bundle_paths import is_frozen
 
 
 class AutoDetectWorker(BaseWorker):
@@ -75,7 +75,7 @@ class AutoDetectWorker(BaseWorker):
     found = pyqtSignal(str)
     notFound = pyqtSignal()
 
-    def __init__(self, install_dir_name=None, data_dir_name=None):
+    def __init__(self, install_dir_name, data_dir_name):
         super().__init__()
         self._install_dir = install_dir_name
         self._data_dir = data_dir_name
@@ -91,23 +91,16 @@ class AutoDetectWorker(BaseWorker):
     def _run_detect(self):
         install_dir = self._install_dir
         data_dir = self._data_dir
-
-        if install_dir and data_dir:
-            install_subdirs = [
-                f"Program Files/HoYoPlay/games/{install_dir}",
-                f"Program Files (x86)/HoYoPlay/games/{install_dir}",
-            ]
-            home_subdir = f"Games/{install_dir}"
-        else:
-            install_subdirs = app_config.GAME_INSTALL_SUBDIRS
-            home_subdir = app_config.GAME_INSTALL_HOME_SUBDIR
-            install_dir = Path(home_subdir).name
-            data_dir = app_config.GAME_DATA_FOLDER
+        install_subdirs = [
+            f"Program Files/HoYoPlay/games/{install_dir}",
+            f"Program Files (x86)/HoYoPlay/games/{install_dir}",
+        ]
+        home_subdir = f"Games/{install_dir}"
 
         if IS_WINDOWS:
 
             search_paths = (
-                [Path(f"{drive}:/{sub}") for drive in "CDEFGH" for sub in install_subdirs]
+                [Path(f"{drive}:/{subdir}") for drive in "CDEFGH" for subdir in install_subdirs]
                 + [Path.home() / home_subdir]
             )
 
@@ -170,14 +163,14 @@ class AutoDetectWorker(BaseWorker):
             ]
             for heroic_root in heroic_prefix_roots:
                 if heroic_root.is_dir():
-                    for pfx in heroic_root.rglob("pfx"):
-                        drive_c = pfx / "drive_c"
+                    for wine_prefix in heroic_root.rglob("pfx"):
+                        drive_c = wine_prefix / "drive_c"
                         if drive_c.is_dir():
                             drive_c_candidates.append(drive_c)
 
             for drive_c in drive_c_candidates:
-                for sub in install_subdirs:
-                    game_data_dir = drive_c / sub / data_dir
+                for subdir in install_subdirs:
+                    game_data_dir = drive_c / subdir / data_dir
                     if game_data_dir.exists() and (game_data_dir / "StreamingAssets").exists():
                         logger.info(f"[{APP_NAME}] Found game install at: {game_data_dir}")
                         self.found.emit(str(game_data_dir))
@@ -219,7 +212,6 @@ class Application(
         self.audio_conversion_bridge = None
         self.gamebanana_bridge = None
         self.ui_theme_bridge = None
-        self.settings_file = get_settings_file()
         self.settings_page = None
         self.mod_page = None
         self.audio_page = None
@@ -243,8 +235,7 @@ class Application(
             return
         logger.error(f"[{APP_NAME}] Unhandled error", exc_info=(error_type, error, error_traceback))
         if self.root is not None:
-            QMetaObject.invokeMethod(self.root, "showErrorToast", Qt.ConnectionType.QueuedConnection,
-                                     Q_ARG("QVariant", localized("Something went wrong; the details are in the log.")))
+            self.show_error_toast("", localized("Something went wrong; the details are in the log."))
 
     def run(self):
         sys.excepthook = self.report_uncaught_error
@@ -275,9 +266,6 @@ class Application(
         icon_path = ui_path / "qml" / "assets" / "XXAR" / "XXAR-Logo2-256.png"
         if icon_path.exists():
             self.app.setWindowIcon(QIcon(str(icon_path)))
-
-        # splash disabled
-        self._splash = None
 
         fonts_dir = ui_path / "qml" / "assets" / "fonts"
 
@@ -314,10 +302,10 @@ class Application(
 
         self.engine = QQmlApplicationEngine()
         # The saved language is installed before the bridges, so the texts they make while starting are translated too.
-        self.translation_manager = TranslationManager(self.engine)
-        saved_lang = self.load_settings().get("language", "en")
+        self.translation_bridge = TranslationBridge(self.engine)
+        saved_lang = load_settings().get("language", "en")
         if saved_lang != "en":
-            self.translation_manager.changeLanguage(saved_lang)
+            self.translation_bridge.changeLanguage(saved_lang)
         # Before any bridge reads them, so the Mod Manager and the Browser agree on every game's audio root.
         self._refresh_stored_audio_dirs()
         # Then data an older XXAR left becomes today's, so no page reads it in its old layout.
@@ -329,10 +317,10 @@ class Application(
         self.audio_conversion_bridge = AudioConversionBridge()
         self.gamebanana_bridge = GameBananaBridge()
         self.update_manager_bridge = UpdateManagerBridge()
-        self.update_manager_bridge.setCurrentVersion(QCoreApplication.applicationVersion())
+        self.update_manager_bridge.set_current_version(QCoreApplication.applicationVersion())
 
         context = self.engine.rootContext()
-        startup_settings = self.load_settings()
+        startup_settings = load_settings()
         startup_game = normalize_game_id(
             startup_settings.get("selected_game", DEFAULT_GAME_ID)
         )
@@ -368,20 +356,20 @@ class Application(
             "supportedGames",
             [
                 {
-                    "id": g.id,
-                    "displayName": g.display_name,
-                    "shortLabel": g.short_label,
-                    "dataDirName": g.data_dir_name,
-                    "logo": themes.game_asset_path(g.id, themes.LOGO_FILE),
-                    "accent": themes.GAME_THEMES[g.id]["accent"],
+                    "id": game.id,
+                    "displayName": game.display_name,
+                    "shortLabel": game.short_label,
+                    "dataDirName": game.data_dir_name,
+                    "logo": themes.game_asset_path(game.id, themes.LOGO_FILE),
+                    "accent": themes.GAME_THEMES[game.id]["accent"],
                 }
-                for g in get_supported_games()
+                for game in get_supported_games()
             ],
         )
 
-        context.setContextProperty("translationManager", self.translation_manager)
-        self.translation_manager.languageChanged.connect(self.audio_browser_bridge.retranslate)
-        self.translation_manager.languageChanged.connect(self.hirc_editor_bridge.retranslate)
+        context.setContextProperty("translationManager", self.translation_bridge)
+        self.translation_bridge.languageChanged.connect(self.audio_browser_bridge.retranslate)
+        self.translation_bridge.languageChanged.connect(self.hirc_editor_bridge.retranslate)
 
         ui_path = Path(__file__).parent
         self.engine.addImportPath(str(ui_path / "qml"))
@@ -426,10 +414,6 @@ class Application(
         root.setProperty("y", win_y)
         logger.info(f"[{APP_NAME}] Window positioned: {win_w}x{win_h} at ({win_x},{win_y}), available: {avail_w}x{avail_h}")
 
-        if self._splash is not None:
-            self._splash.close()
-            self._splash = None
-
         self._connect_mod_manager()
         self._connect_audio_browser()
         self._connect_gamebanana()
@@ -452,29 +436,29 @@ class Application(
             self.update_dialog.updateDismissed.connect(self._on_update_dialog_dismissed)
             logger.info(f"[{APP_NAME}] Update dialog connected")
 
-        self.conflict_resolution_dialog = root.findChild(QObject, "conflictResolutionDialog")
-        if self.conflict_resolution_dialog:
-            self.conflict_resolution_dialog.setProperty("modManager", self.mod_manager_bridge)
-            logger.info(f"[{APP_NAME}] Conflict resolution dialog connected")
+        self.conflict_dialog = root.findChild(QObject, "conflictDialog")
+        if self.conflict_dialog:
+            self.conflict_dialog.setProperty("modManager", self.mod_manager_bridge)
+            logger.info(f"[{APP_NAME}] Conflict dialog connected")
 
         self.mod_conflict_dialog = root.findChild(QObject, "modConflictDialog")
         if self.mod_conflict_dialog:
             self.mod_conflict_dialog.setProperty("modManager", self.mod_manager_bridge)
             logger.info(f"[{APP_NAME}] Mod conflict dialog connected")
 
-        self.audio_match_dialog = root.findChild(QObject, "audioMatchDialog")
-        if self.audio_match_dialog:
-            self.audio_match_dialog.fileSelectionRequested.connect(
+        self.audio_browser_match_dialog = root.findChild(QObject, "audioBrowserMatchDialog")
+        if self.audio_browser_match_dialog:
+            self.audio_browser_match_dialog.fileSelectionRequested.connect(
                 self.audio_browser_bridge.selectRecordingFile
             )
-            self.audio_match_dialog.matchStartRequested.connect(
+            self.audio_browser_match_dialog.matchStartRequested.connect(
                 self.audio_browser_bridge.startMatchingWithFile
             )
-            self.audio_match_dialog.matchCancelled.connect(
+            self.audio_browser_match_dialog.matchCancelled.connect(
                 self.audio_browser_bridge.cancelMatchingSound
             )
-            self.audio_browser_bridge.audio_match_dialog = self.audio_match_dialog
-            logger.info(f"[{APP_NAME}] Audio match dialog connected")
+            self.audio_browser_bridge.audio_browser_match_dialog = self.audio_browser_match_dialog
+            logger.info(f"[{APP_NAME}] Audio Browser match dialog connected")
 
         self._connect_welcome_dialog()
 
@@ -486,7 +470,7 @@ class Application(
         self._check_update_success_flag()
 
         if is_frozen():
-            if self.load_settings().get("auto_check_updates", True):
+            if load_settings().get("auto_check_updates", True):
                 logger.info(f"[{APP_NAME}] Frozen build detected, checking for updates...")
                 self._startup_update_check = True
                 self.update_manager_bridge.checkForUpdates()
@@ -500,85 +484,78 @@ class Application(
         if not self.conversion_page:
             return
 
-        ac = self.audio_conversion_bridge
+        conversion_bridge = self.audio_conversion_bridge
 
-        self.conversion_page.browseInputFileClicked.connect(
+        self.conversion_page.browseInputFileRequested.connect(
             self.on_conversion_browse_input_file
         )
-        self.conversion_page.browseInputDirectoryClicked.connect(
+        self.conversion_page.browseInputDirectoryRequested.connect(
             self.on_conversion_browse_input_dir
         )
-        self.conversion_page.browseOutputDirectoryClicked.connect(
+        self.conversion_page.browseOutputDirectoryRequested.connect(
             self.on_conversion_browse_output_dir
         )
-        self.conversion_page.convertAudioClicked.connect(ac.convertAudio)
+        self.conversion_page.convertAudioRequested.connect(conversion_bridge.convertAudio)
 
-        ac.inputPathSelected.connect(
+        conversion_bridge.inputPathSelected.connect(
             lambda path: QMetaObject.invokeMethod(
                 self.conversion_page, "setInputPath",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", path)
             )
         )
-        ac.outputPathSelected.connect(
+        conversion_bridge.outputPathSelected.connect(
             lambda path: QMetaObject.invokeMethod(
                 self.conversion_page, "setOutputPath",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", path)
             )
         )
-        ac.conversionStarted.connect(
+        conversion_bridge.conversionStarted.connect(
             lambda: QMetaObject.invokeMethod(
                 self.conversion_page, "setConvertingState",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", True)
             )
         )
-        ac.conversionFinished.connect(
+        conversion_bridge.conversionFinished.connect(
             lambda: QMetaObject.invokeMethod(
                 self.conversion_page, "setConvertingState",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", False)
             )
         )
-        ac.logMessage.connect(
-            lambda msg: QMetaObject.invokeMethod(
+        conversion_bridge.logMessage.connect(
+            lambda message: QMetaObject.invokeMethod(
                 self.conversion_page, "appendLog",
-                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", msg)
+                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", message)
             )
         )
-        ac.errorOccurred.connect(self.on_error_occurred)
-        ac.conversionSuccess.connect(self.on_conversion_success)
-        ac.conversionErrorDialog.connect(self.on_conversion_error_dialog)
+        conversion_bridge.errorOccurred.connect(self.show_error_toast)
+        conversion_bridge.conversionSuccess.connect(self.show_success_dialog)
+        conversion_bridge.conversionErrorDialog.connect(self.show_alert_dialog)
 
-        ab = self.audio_browser_bridge
-        self.conversion_page.normalizeAudioToggled.connect(ab.setNormalizeAudio)
-        self.conversion_page.normalizeTargetLufsSet.connect(ab.setNormalizeTargetLufs)
-        ab.normalizeAudioChanged.connect(
+        browser_bridge = self.audio_browser_bridge
+        self.conversion_page.normalizeAudioToggled.connect(browser_bridge.setNormalizeAudio)
+        self.conversion_page.normalizeTargetLufsSet.connect(browser_bridge.setNormalizeTargetLufs)
+        browser_bridge.normalizeAudioChanged.connect(
             lambda enabled: self.conversion_page.setProperty("normalizeChecked", enabled)
         )
-        self.conversion_page.setProperty("normalizeChecked", ab.normalize_audio_enabled)
-        self.conversion_page.setProperty("normalizeTargetLufs", ab.normalize_target_lufs)
+        browser_bridge.normalizeTargetLufsChanged.connect(
+            lambda lufs: self.conversion_page.setProperty("normalizeTargetLufs", lufs)
+        )
+        self.conversion_page.setProperty("normalizeChecked", browser_bridge.normalize_audio_enabled)
+        self.conversion_page.setProperty("normalizeTargetLufs", browser_bridge.normalize_target_lufs)
 
         logger.info(f"[{APP_NAME}] Audio conversion page connected")
 
-    def load_settings(self):
-        try:
-            if self.settings_file.exists():
-                with open(self.settings_file, "r") as f:
-                    return json.load(f)
-        except Exception as e:
-            logger.error(f"Warning: Failed to load settings: {e}")
-        return {}
-
     def _refresh_stored_audio_dirs(self):
-        settings = self.load_settings()
+        settings = load_settings()
         if not refresh_stored_audio_dirs(settings):
             return
         try:
-            with open(self.settings_file, "w") as f:
-                json.dump(settings, f, indent=2)
+            save_settings(settings)
             logger.info(f"[{APP_NAME}] Re-pointed the stored audio folders to the current game layout")
-        except Exception as e:
+        except OSError as e:
             logger.error(f"[{APP_NAME}] Failed to save the re-pointed audio folders: {e}")
 
-    def on_apply_succeeded(self, message):
+    def show_success_toast(self, message):
         QMetaObject.invokeMethod(
             self.root,
             "showSuccessToast",
@@ -586,7 +563,8 @@ class Application(
             Q_ARG("QVariant", message),
         )
 
-    def on_error_occurred(self, title, message):
+    def show_error_toast(self, title, message):
+        # One red banner, title: message, and no title when the message already says what failed.
         full_message = f"{title}: {message}" if title else message
         QMetaObject.invokeMethod(
             self.root,
@@ -595,7 +573,7 @@ class Application(
             Q_ARG("QVariant", full_message),
         )
 
-    def on_alert_dialog_requested(self, title, message, sticker_path=""):
+    def show_alert_dialog(self, title, message, sticker_path="", link_url="", link_text=""):
         QMetaObject.invokeMethod(
             self.root,
             "showAlertDialog",
@@ -603,50 +581,18 @@ class Application(
             Q_ARG("QVariant", title),
             Q_ARG("QVariant", message),
             Q_ARG("QVariant", sticker_path),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
+            Q_ARG("QVariant", link_url),
+            Q_ARG("QVariant", link_text),
         )
 
-    def on_wip_dialog_requested(self):
-        QMetaObject.invokeMethod(
-            self.root,
-            "showSuccessDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", QCoreApplication.translate("Application", "Work in Progress")),
-            Q_ARG("QVariant", QCoreApplication.translate("Application", "This feature is not yet implemented.\n\nThis will be added in a future update. (i hope)")),
-            Q_ARG("QVariant", themes.asset_path("YuzuhaSilly.png"))
-        )
-
-    def on_audio_success_dialog(self, title, message, image_path):
+    def show_success_dialog(self, title, message, sticker_path=""):
         QMetaObject.invokeMethod(
             self.root,
             "showSuccessDialog",
             Qt.ConnectionType.QueuedConnection,
             Q_ARG("QVariant", title),
             Q_ARG("QVariant", message),
-            Q_ARG("QVariant", image_path),
-        )
-
-    def on_conversion_success(self, title, message):
-        QMetaObject.invokeMethod(
-            self.root,
-            "showSuccessDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", title),
-            Q_ARG("QVariant", message),
-            Q_ARG("QVariant", ""),
-        )
-
-    def on_conversion_error_dialog(self, title, message):
-        QMetaObject.invokeMethod(
-            self.root,
-            "showAlertDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", title),
-            Q_ARG("QVariant", message),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
-            Q_ARG("QVariant", ""),
+            Q_ARG("QVariant", sticker_path),
         )
 
     def on_conversion_browse_input_file(self):
@@ -656,16 +602,16 @@ class Application(
         mode = self.conversion_page.property("currentMode")
 
         if mode == 0:
-            filter_str = QCoreApplication.translate("Application", "WEM Files (%1);;All Files (*)").replace("%1", "*.wem")
-            title = QCoreApplication.translate("Application", "Select WEM File")
+            filter_str = localized("WEM Files (%1);;All Files (*)", "*.wem")
+            title = localized("Select WEM File")
         elif mode == 1:
-            filter_str = QCoreApplication.translate("Application", "Audio Files (%1);;All Files (*)").replace("%1", "*.mp3 *.flac *.ogg *.m4a *.aac")
-            title = QCoreApplication.translate("Application", "Select Audio File")
+            filter_str = localized("Audio Files (%1);;All Files (*)", "*.mp3 *.flac *.ogg *.m4a *.aac")
+            title = localized("Select Audio File")
         else:
-            filter_str = QCoreApplication.translate("Application", "WAV Files (%1);;All Files (*)").replace("%1", "*.wav")
-            title = QCoreApplication.translate("Application", "Select WAV File")
+            filter_str = localized("WAV Files (%1);;All Files (*)", "*.wav")
+            title = localized("Select WAV File")
 
-        file_path = NativeDialogs.get_open_file(
+        file_path = FileDialogs.get_open_file(
             title, filter_str=filter_str, remember_key="audio_convert_input_file"
         )
 
@@ -673,16 +619,16 @@ class Application(
             self.audio_conversion_bridge.inputPathSelected.emit(file_path)
 
     def on_conversion_browse_input_dir(self):
-        dirname = NativeDialogs.get_directory(
-            QCoreApplication.translate("Application", "Select Input Directory"), remember_key="audio_convert_input_dir"
+        dirname = FileDialogs.get_directory(
+            localized("Select Input Directory"), remember_key="audio_convert_input_dir"
         )
 
         if dirname:
             self.audio_conversion_bridge.inputPathSelected.emit(dirname)
 
     def on_conversion_browse_output_dir(self):
-        dirname = NativeDialogs.get_directory(
-            QCoreApplication.translate("Application", "Select Output Directory"), remember_key="audio_convert_output_dir"
+        dirname = FileDialogs.get_directory(
+            localized("Select Output Directory"), remember_key="audio_convert_output_dir"
         )
 
         if dirname:

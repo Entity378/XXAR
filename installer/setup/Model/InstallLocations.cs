@@ -16,8 +16,11 @@ namespace XXAR.Setup
         // Machine-local data the app writes itself; the installer never ships any of it.
         public static readonly string[] RuntimeDataFolders = { "tools", "cache", "state", "updates", "logs" };
 
-        public static string DefaultRoot =>
+        public static string LocalDataRoot =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), ProductName);
+
+        // The app goes into the local data folder unless the user picks another one.
+        public static string DefaultInstallRoot => LocalDataRoot;
 
         public static string UserDataRoot =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), ProductName);
