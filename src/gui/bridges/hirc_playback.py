@@ -636,7 +636,7 @@ class AudioOutputWorker(BaseWorker):
         audio_format.setSampleFormat(QAudioFormat.SampleFormat.Int16)
         device = QMediaDevices.defaultAudioOutput()
         if not device.isFormatSupported(audio_format):
-            logger.warning("[HIRC Editor] The audio output does not take 48 kHz stereo")
+            logger.warning("The audio output does not take 48 kHz stereo")
             return
         sink = QAudioSink(device, audio_format)
         sink.setBufferSize(int(OUTPUT_RATE * 4 * 0.12))

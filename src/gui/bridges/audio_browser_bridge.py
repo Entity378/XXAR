@@ -99,7 +99,6 @@ def _staging_pck_key(metadata, audio_root):
 
 
 class ReplaceAudioWorker(BaseWorker):
-
     progress = pyqtSignal(str)
     finished = pyqtSignal(bool, str)
 
@@ -166,7 +165,6 @@ class ReplaceAudioWorker(BaseWorker):
 
 
 class DownloadTagDatabaseWorker(BaseWorker):
-
     downloadFinished = pyqtSignal(str)
     errorOccurred = pyqtSignal(str)
 
@@ -207,7 +205,6 @@ class DownloadTagDatabaseWorker(BaseWorker):
 
 
 class CheckTagDatabaseWorker(BaseWorker):
-
     newTagsFound = pyqtSignal(int, str)
 
     def __init__(self, last_seen_hash):
@@ -237,11 +234,10 @@ class CheckTagDatabaseWorker(BaseWorker):
             self.newTagsFound.emit(entry_count, content_hash)
 
         except Exception:
-            logger.exception("[Tag DB] Update check failed")
+            logger.exception("Tag database update check failed")
 
 
 class AudioBrowserBridge(QObject):
-
     statusUpdate = pyqtSignal(str, arguments=["message"])
     nowPlayingUpdate = pyqtSignal(str, arguments=["text"])
     playbackStateUpdate = pyqtSignal(bool, bool, bool, arguments=["playing", "paused", "enabled"])
@@ -446,7 +442,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def loadFromSettings(self):
-
         try:
             settings = load_settings()
 
@@ -482,7 +477,7 @@ class AudioBrowserBridge(QObject):
             self._emit_changes_count()
 
         except Exception as e:
-            logger.error(f"[Audio Browser] Error loading settings: {e}")
+            logger.error(f"Error loading settings: {e}")
 
     @pyqtSlot(str)
     def scanLanguageFolders(self, selected_dir):
@@ -533,15 +528,15 @@ class AudioBrowserBridge(QObject):
             soundbank_files = sorted(full_folder.glob(game.soundbank_pck_glob))
             streamed_files = sorted(full_folder.glob(game.streamed_pck_glob))
 
-            logger.info(f"[File Check] Found {len(soundbank_files)} soundbank PCK(s), "
+            logger.info(f"Found {len(soundbank_files)} soundbank PCK(s), "
                   f"{len(streamed_files)} streamed PCK(s) in {full_folder.name}/")
 
             if not soundbank_files:
-                logger.info("[File Check] No soundbank files found, skipping check")
+                logger.info("No soundbank files found, skipping check")
                 return
 
             if not streamed_files:
-                logger.warning("[File Check] WARNING: Missing all streamed PCK files!")
+                logger.warning("Missing all streamed PCK files!")
                 title, message, _ = alert_dialogs.no_streamed_pcks()
                 QMetaObject.invokeMethod(
                     self, "_emitStreamingAlert",
@@ -559,7 +554,7 @@ class AudioBrowserBridge(QObject):
                 expected_streamed = f"{game.streamed_pck_prefix}{suffix}"
                 if expected_streamed not in streamed_names:
                     missing_pairs.append((sb_file.name, expected_streamed))
-                    logger.warning(f"[File Check] WARNING: {sb_file.name} has no matching {expected_streamed}")
+                    logger.warning(f"{sb_file.name} has no matching {expected_streamed}")
 
             empty_pcks = []
             corrupt_pcks = []
@@ -570,7 +565,7 @@ class AudioBrowserBridge(QObject):
                     file_size = streamed_pck.stat().st_size
                     if file_size < 16:
                         empty_pcks.append(streamed_pck.name)
-                        logger.warning(f"[File Check] WARNING: {streamed_pck.name} is empty ({file_size} bytes)")
+                        logger.warning(f"{streamed_pck.name} is empty ({file_size} bytes)")
                         continue
 
                     streamed_indexer = PCKIndexer(str(streamed_pck))
@@ -580,15 +575,15 @@ class AudioBrowserBridge(QObject):
 
                     if wem_count == 0:
                         empty_pcks.append(streamed_pck.name)
-                        logger.warning(f"[File Check] WARNING: {streamed_pck.name} contains 0 WEM files")
+                        logger.warning(f"{streamed_pck.name} contains 0 WEM files")
                     else:
-                        logger.info(f"[File Check] {streamed_pck.name}: {wem_count} WEM(s)")
+                        logger.info(f"{streamed_pck.name}: {wem_count} WEM(s)")
 
                 except Exception as e:
                     corrupt_pcks.append(streamed_pck.name)
-                    logger.error(f"[File Check] ERROR: {streamed_pck.name} could not be parsed: {e}")
+                    logger.error(f"{streamed_pck.name} could not be parsed: {e}")
 
-            logger.info(f"[File Check] Total streaming WEMs: {total_streaming_wems}")
+            logger.info(f"Total streaming WEMs: {total_streaming_wems}")
 
             problems = []
             if missing_pairs:
@@ -608,7 +603,7 @@ class AudioBrowserBridge(QObject):
 
             if problems:
                 detail = "\n\n".join(problems)
-                logger.warning("[File Check] WARNING: Issues found with streaming PCK files")
+                logger.warning("Issues found with streaming PCK files")
                 title, message, _ = alert_dialogs.damaged_streamed_pcks(detail)
                 QMetaObject.invokeMethod(
                     self, "_emitStreamingAlert",
@@ -617,10 +612,10 @@ class AudioBrowserBridge(QObject):
                     Q_ARG(str, message),
                 )
             else:
-                logger.info(f"[File Check] All {len(streamed_files)} Streamed PCK files look healthy - all clear")
+                logger.info(f"All {len(streamed_files)} Streamed PCK files look healthy - all clear")
 
         except Exception as e:
-            logger.error(f"[File Check] Error during check: {e}")
+            logger.error(f"Streamed pck check failed: {e}")
 
     @pyqtSlot(str, str)
     def _emitStreamingAlert(self, title, message):
@@ -628,7 +623,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(int)
     def onLanguageTabChanged(self, index):
-
         self._load_language_tab(index)
 
     def _load_language_tab(self, index):
@@ -649,7 +643,6 @@ class AudioBrowserBridge(QObject):
         self._load_pck_files(folder_path)
 
     def _load_pck_files(self, directory: Path):
-
         cache_key = str(directory)
 
         if cache_key == self._current_tree_key and self.index_ready:
@@ -674,7 +667,7 @@ class AudioBrowserBridge(QObject):
                     self._merge_patch_entries_into_index(self.file_id_index, self._current_directory)
                     self._index_cache[cache_key] = self.file_id_index
                 except Exception as e:
-                    logger.error(f"[Browser] Patch.pck index merge on restore failed: {e}")
+                    logger.error(f"Patch.pck index merge on restore failed: {e}")
                 self.index_ready = True
                 self.statusUpdate.emit(localized("Index ready - %1 unique file IDs", len(self.file_id_index)))
             else:
@@ -723,11 +716,11 @@ class AudioBrowserBridge(QObject):
 
         # Surface Patch.pck/Hotfix.pck (which live in Persistent) carrying orphan BNKs with no SoundBank counterpart.
         # Only the override for the tab being listed, mirroring how SoundBank pcks are listed per language folder.
-        persistent_dir = os.path.normcase(str(directory).replace("StreamingAssets", "Persistent"))
-        orphan_sources = {}  # pristine_path -> override_name
+        persistent_dir = Path(str(directory).replace("StreamingAssets", "Persistent"))
+        orphan_sources = {}
         for info in self._get_orphan_patch_bnks().values():
             src = Path(info["path"])
-            if os.path.normcase(str(src.parent)) == persistent_dir:
+            if src.parent == persistent_dir:
                 orphan_sources.setdefault(str(src), info["override"])
         for src_path, override_name in orphan_sources.items():
             items.append({
@@ -757,16 +750,13 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str)
     def onItemCollapsed(self, item_id, item_type):
-
         if item_type == "PCK":
-
             self._pck_loaded.pop(item_id, None)
 
             to_remove = [k for k in self._bnk_loaded if k.startswith(item_id + ":")]
             for k in to_remove:
                 self._bnk_loaded.pop(k, None)
         elif item_type == "BNK":
-
             to_remove = [k for k in self._bnk_loaded if k.endswith(f":{item_id}")]
             for k in to_remove:
                 self._bnk_loaded.pop(k, None)
@@ -904,11 +894,10 @@ class AudioBrowserBridge(QObject):
             )
 
         except Exception as e:
-            logger.error(f"[ExpandPCK] Error during expansion: {e}")
+            logger.error(f"Expanding the pck failed: {e}")
             self.statusUpdate.emit(localized("Error loading %1: %2", Path(pck_path).name, e))
 
     def _expand_bnk_item(self, bnk_id: str):
-
         bnk_data = None
         for key, data in self._item_data.items():
             if key.startswith("bnk:") and str(data.get("file_id")) == bnk_id:
@@ -916,7 +905,7 @@ class AudioBrowserBridge(QObject):
                 break
 
         if not bnk_data:
-            logger.warning(f"[ExpandBNK] BNK {bnk_id} not found in loaded items; cannot expand")
+            logger.warning(f"BNK {bnk_id} not found in loaded items; cannot expand")
             return
 
         load_key = f"{bnk_data['pck_path']}:{bnk_id}"
@@ -933,7 +922,7 @@ class AudioBrowserBridge(QObject):
 
             bnk_indexer = BNKIndexer(bnk_bytes)
             wem_list = bnk_indexer.parse_didx()
-            logger.info(f"[ExpandBNK] BNK {bnk_id}: loaded {len(wem_list)} embedded WEM(s)")
+            logger.info(f"BNK {bnk_id}: loaded {len(wem_list)} embedded WEM(s)")
 
             # Pair against the shared streamed index so merge works for SoundBank and orphan Patch.pck BNKs alike.
             streaming_wem_data = self._get_streaming_streamed_wem_index() if self.merge_wem_enabled else {}
@@ -975,13 +964,11 @@ class AudioBrowserBridge(QObject):
                 display_name = f"{wem_id}.wem"
                 try:
                     if streaming:
-
                         streamed_wem, streamed_pck_path = streaming
                         streaming_indexer = PCKIndexer(streamed_pck_path)
                         streaming_indexer.build_index()
                         wem_bytes = streaming_indexer.extract_single_file(streamed_wem["id"], "wem", streamed_wem["lang_id"])
                     else:
-
                         wem_bytes = bnk_indexer.extract_wem(wem_id)
 
                     duration_text = self._get_wem_duration(wem_bytes)
@@ -1041,7 +1028,7 @@ class AudioBrowserBridge(QObject):
                             patch_bnk_indexer = BNKIndexer(patch_bnk_bytes)
                             patch_wem_list = patch_bnk_indexer.parse_didx()
                         except Exception as e:
-                            logger.error(f"[Browser] Failed reading {override_name} BNK {bnk_data['file_id']}: {e}")
+                            logger.error(f"Failed reading {override_name} BNK {bnk_data['file_id']}: {e}")
                             continue
 
                         for p_wem_info in patch_wem_list:
@@ -1114,7 +1101,7 @@ class AudioBrowserBridge(QObject):
                                 "parentBnk": str(bnk_data["file_id"]),
                             })
             except Exception as e:
-                logger.error(f"[Browser] Patch.pck merge in BNK view failed: {e}")
+                logger.error(f"Patch.pck merge in BNK view failed: {e}")
 
             self.treeItemsReady.emit(items)
 
@@ -1139,7 +1126,6 @@ class AudioBrowserBridge(QObject):
             self._play_wem_from_bnk(metadata)
 
     def _play_wem_from_pck(self, metadata):
-
         try:
             self.statusUpdate.emit(localized("Loading audio..."))
             indexer = PCKIndexer(self._pristine_read_path(metadata["pck_path"]))
@@ -1153,15 +1139,14 @@ class AudioBrowserBridge(QObject):
             )
             self.audio_player.play_wem(wem_bytes, cache_key)
 
-            self.nowPlayingUpdate.emit(localized("Playing: %1.wem", metadata['file_id']))
+            self.nowPlayingUpdate.emit(localized("Playing: %1.wem", metadata["file_id"]))
             self.playbackStateUpdate.emit(True, False, True)
-            self.statusUpdate.emit(localized("Playing %1.wem", metadata['file_id']))
+            self.statusUpdate.emit(localized("Playing %1.wem", metadata["file_id"]))
 
         except Exception as e:
             self.errorOccurred.emit(localized("Playback Error"), str(e))
 
     def _play_wem_from_bnk(self, metadata):
-
         try:
             if "streaming_wem" in metadata and "streaming_pck_path" in metadata:
                 streaming_wem = metadata["streaming_wem"]
@@ -1193,7 +1178,7 @@ class AudioBrowserBridge(QObject):
 
             self.audio_player.play_wem(wem_bytes, cache_key)
             self.nowPlayingUpdate.emit(
-                localized("Playing: %1.wem (from BNK %2)", wem_id, metadata.get('bnk_id', ''))
+                localized("Playing: %1.wem (from BNK %2)", wem_id, metadata.get("bnk_id", ""))
             )
             self.playbackStateUpdate.emit(True, False, True)
             self.statusUpdate.emit(localized("Playing %1.wem from BNK", wem_id))
@@ -1229,7 +1214,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(float)
     def seekTo(self, position):
-
         if self._playback_duration > 0:
             self.audio_player.set_position(int(position * self._playback_duration))
 
@@ -1262,7 +1246,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(bool)
     def setMergeWem(self, enabled):
-
         if self.merge_wem_enabled != enabled:
             self.merge_wem_enabled = enabled
             self._invalidate_caches()
@@ -1274,7 +1257,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(bool)
     def setHideUselessPck(self, enabled):
-
         if self.hide_useless_pck_enabled != enabled:
             self.hide_useless_pck_enabled = enabled
             self._invalidate_caches()
@@ -1299,7 +1281,7 @@ class AudioBrowserBridge(QObject):
             try:
                 save_setting("hide_empty_bnk", enabled)
             except OSError as e:
-                logger.error(f"[Audio Browser] Error saving hide_empty_bnk setting: {e}")
+                logger.error(f"Error saving hide_empty_bnk setting: {e}")
 
     @pyqtSlot(bool)
     def setNormalizeAudio(self, enabled):
@@ -1308,7 +1290,7 @@ class AudioBrowserBridge(QObject):
         try:
             save_setting("normalize_audio", enabled)
         except OSError as e:
-            logger.error(f"[Audio Browser] Error saving normalize setting: {e}")
+            logger.error(f"Error saving normalize setting: {e}")
 
     @pyqtSlot(int)
     def setNormalizeTargetLufs(self, lufs):
@@ -1317,7 +1299,7 @@ class AudioBrowserBridge(QObject):
         try:
             save_setting("normalize_target_lufs", lufs)
         except OSError as e:
-            logger.error(f"[Audio Browser] Error saving normalize_target_lufs setting: {e}")
+            logger.error(f"Error saving normalize_target_lufs setting: {e}")
 
     @pyqtSlot(str, str, str)
     def setChangeLoopPointMode(self, pck_key: str, replacement_key: str, mode):
@@ -1464,7 +1446,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str)
     def search(self, query):
-
         query = query.strip()
         if not query:
             return
@@ -1595,12 +1576,11 @@ class AudioBrowserBridge(QObject):
         try:
             return wem_format_tag_and_channels(self._original_wem_bytes(metadata)) or (None, None)
         except Exception as e:
-            logger.warning(f"[Audio Browser] The format of the WEM being replaced could not be read, so the replacement keeps the app's own: {e}")
+            logger.warning(f"The format of the WEM being replaced could not be read, so the replacement keeps the app's own: {e}")
             return None, None
 
     @pyqtSlot(str, str, str, bool, str)
     def replaceAudio(self, item_id, item_type, pck_path, normalize=True, parent_bnk=""):
-
         if self._refuse_if_writing():
             return
         metadata = self._find_item_meta(item_id, item_type, pck_path, parent_bnk)
@@ -1649,7 +1629,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str, str, str)
     def exportAsWav(self, item_id, item_type, pck_path, parent_bnk=""):
-
         metadata = self._find_item_meta(item_id, item_type, pck_path, parent_bnk)
         if not metadata:
             return
@@ -1685,7 +1664,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str, str, str)
     def muteAudio(self, item_id, item_type, pck_path, parent_bnk=""):
-
         if self._refuse_if_writing():
             return
         metadata = self._find_item_meta(item_id, item_type, pck_path, parent_bnk)
@@ -1711,12 +1689,12 @@ class AudioBrowserBridge(QObject):
             sample_rate = 48000
             duration_samples = int(0.1 * sample_rate)
 
-            with wave.open(str(silent_wav), 'w') as wav_file:
+            with wave.open(str(silent_wav), "w") as wav_file:
                 wav_file.setnchannels(2)
                 wav_file.setsampwidth(2)
                 wav_file.setframerate(sample_rate)
 
-                silent_data = struct.pack('<h', 0) * (duration_samples * 2)
+                silent_data = struct.pack("<h", 0) * (duration_samples * 2)
                 wav_file.writeframes(silent_data)
 
             self.statusUpdate.emit(localized("Converting silent audio to WEM..."))
@@ -1762,7 +1740,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def showChanges(self):
-
         replacements = self._get_user_replacements()
         if not replacements:
             self.alertDialogRequested.emit(*alert_dialogs.no_changes_to_show())
@@ -1773,10 +1750,10 @@ class AudioBrowserBridge(QObject):
             for replacement_key, replacement in files.items():
                 display_file_id = str(replacement_wem_id(replacement_key, replacement))
 
-                if replacement['file_type'] == 'bnk' and replacement.get('bnk_id'):
+                if replacement["file_type"] == "bnk" and replacement.get("bnk_id"):
                     display_type = localized("WEM (in BNK)")
                     item_type = "wem_embedded"
-                    bnk_id = str(replacement['bnk_id'])
+                    bnk_id = str(replacement["bnk_id"])
                 else:
                     display_type = "WEM"
                     item_type = "wem"
@@ -1791,8 +1768,8 @@ class AudioBrowserBridge(QObject):
                 except Exception:
                     pass
 
-                wem_path = replacement.get('wem_path', '')
-                source_file = Path(wem_path).name if wem_path else ''
+                wem_path = replacement.get("wem_path", "")
+                source_file = Path(wem_path).name if wem_path else ""
                 change_entry = {
                     "fileId": display_file_id,
                     "replacementKey": replacement_key,
@@ -1801,7 +1778,7 @@ class AudioBrowserBridge(QObject):
                     "fileType": display_type,
                     "itemType": item_type,
                     "bnkId": bnk_id,
-                    "dateModified": replacement.get('date_modified', 'Unknown'),
+                    "dateModified": replacement.get("date_modified", "Unknown"),
                     "taggedName": tagged_name,
                     "sourceFile": source_file,
                     "wemPath": wem_path,
@@ -1842,7 +1819,7 @@ class AudioBrowserBridge(QObject):
             self.alertDialogRequested.emit(*dialog)
         else:
             self.errorOccurred.emit("", fallback_message)
-        logger.exception("[Audio Browser] Game write failed")
+        logger.exception("Game write failed")
 
     def _after_game_write(self):
         self._reload_language_tab_if_repointed()
@@ -1851,7 +1828,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def applyChanges(self):
-
         replacements = self._get_user_replacements()
         if not self.game_data_dir:
             if replacements:
@@ -1878,7 +1854,7 @@ class AudioBrowserBridge(QObject):
                 try:
                     relink_browser_draft(draft, streaming_root, game, status_callback=lambda message: self.statusUpdate.emit(message))
                 except Exception:
-                    logger.exception("[Audio Browser] Relink before apply failed")
+                    logger.exception("Relink before apply failed")
                 staged = copy.deepcopy(self._get_user_replacements(draft))
                 change_count = str(sum(len(files) for files in staged.values()))
                 self.statusUpdate.emit(localized("Applying %1 change(s)...", change_count))
@@ -1909,7 +1885,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def exportMod(self):
-
         replacements = self._get_user_replacements()
         if not replacements:
             self.errorOccurred.emit("", localized("No audio replacements found. Replace some audio files first."))
@@ -1919,7 +1894,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def browseThumbnail(self):
-
         filename = FileDialogs.get_open_file(
             localized("Select Thumbnail Image"),
             filter_str=localized("Images (%1);;All Files (*)", "*.png *.jpg *.jpeg *.bmp"),
@@ -1930,7 +1904,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str, str, str, str)
     def createModPackage(self, name, author, version, description, thumbnail_path):
-
         replacements = self._get_user_replacements()
         if not replacements:
             self.errorOccurred.emit("", localized("No audio replacements found."))
@@ -1967,7 +1940,7 @@ class AudioBrowserBridge(QObject):
                     relink_browser_draft(draft, streaming_base, active_game)
                     replacements = self._get_user_replacements(draft)
                 except Exception:
-                    logger.exception("[Audio Browser] Relink before export failed")
+                    logger.exception("Relink before export failed")
             try:
                 self.statusUpdate.emit(localized("Creating mod package..."))
                 mod_pkg = ModPackageManager(game_id=game_id)
@@ -1999,7 +1972,7 @@ class AudioBrowserBridge(QObject):
             wem_path_to_delete = None
 
             if pck_key in replacements and replacement_key in replacements[pck_key]:
-                wem_path = replacements[pck_key][replacement_key].get('wem_path', '')
+                wem_path = replacements[pck_key][replacement_key].get("wem_path", "")
 
                 if wem_path:
                     permanent_storage = get_config_dir() / "imported_mods"
@@ -2009,7 +1982,6 @@ class AudioBrowserBridge(QObject):
                         if wem_file.is_relative_to(permanent_storage):
                             wem_path_to_delete = wem_file
                     except (ValueError, AttributeError):
-
                         if str(permanent_storage) in str(wem_file):
                             wem_path_to_delete = wem_file
 
@@ -2029,11 +2001,9 @@ class AudioBrowserBridge(QObject):
 
                 replacements = self.draft.get_all_replacements()
                 if not replacements:
-
                     self.closeChangesDialog.emit()
                     self.statusUpdate.emit(localized("All changes have been removed"))
                 else:
-
                     self.showChanges()
             else:
                 self.statusUpdate.emit(localized("Could not find replacement for file %1", display_id))
@@ -2043,13 +2013,11 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str)
     def playReplacementAudio(self, wem_path):
-
         if not wem_path or not Path(wem_path).exists():
             self.statusUpdate.emit(localized("Replacement audio file not found: %1", wem_path))
             return
 
         try:
-
             wem_bytes = Path(wem_path).read_bytes()
 
             cache_key = f"replacement_{Path(wem_path).name}"
@@ -2084,7 +2052,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str, str, str)
     def navigateToChange(self, pck_key, file_id: str, item_type, bnk_id: str):
-
         if not self.game_data_dir:
             self.statusUpdate.emit(localized("Cannot navigate: no game directory selected"))
             return
@@ -2107,7 +2074,6 @@ class AudioBrowserBridge(QObject):
                 break
 
         if not pck_path:
-
             game = self._active_game()
             if self._audio_root:
                 base_path = Path(self._audio_root)
@@ -2160,14 +2126,12 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str, str)
     def tagSound(self, item_id, item_type, pck_path):
-
         metadata = self._find_item_meta(item_id, item_type, pck_path)
         if not metadata:
             self.errorOccurred.emit(localized("Error"), localized("Could not find item data"))
             return
 
         try:
-
             wem_bytes = self._original_wem_bytes(metadata)
             file_id = metadata["file_id"] if metadata["type"] == "wem" else metadata.get("wem_id", metadata.get("file_id"))
 
@@ -2197,8 +2161,7 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str, str, str, str, str)
     def saveTag(self, item_id, item_type, pck_path, name, tags_text, notes):
-
-        if not hasattr(self, '_tag_context'):
+        if not hasattr(self, "_tag_context"):
             self.errorOccurred.emit(localized("Error"), localized("No tagging context available"))
             return
 
@@ -2206,7 +2169,7 @@ class AudioBrowserBridge(QObject):
             wem_bytes = self._tag_context["wem_bytes"]
             file_id = self._tag_context["file_id"]
 
-            tags = [t.strip() for t in tags_text.split(',') if t.strip()]
+            tags = [t.strip() for t in tags_text.split(",") if t.strip()]
 
             self.sound_tags.add_sound(wem_bytes, name, tags, notes, file_id)
 
@@ -2230,7 +2193,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def selectRecordingFile(self):
-
         recording_path = FileDialogs.get_open_file(
             localized("Select Audio Recording"),
             filter_str=localized("Audio Files (%1);;All Files (*)", "*.wav *.mp3 *.m4a *.ogg *.flac"),
@@ -2244,7 +2206,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, bool)
     def startMatchingWithFile(self, recording_path, language_only=False):
-
         if not self.game_data_dir:
             self.errorOccurred.emit(localized("No Directory"), localized("Please select a game directory first."))
             return
@@ -2266,9 +2227,7 @@ class AudioBrowserBridge(QObject):
         self._workers.start("match", worker)
 
     def _run_matching_threaded(self, recording_path, cancel_event, language_only=False):
-
         try:
-
             converter = AudioConverter()
             ffmpeg_path = converter._find_ffmpeg()
             vgmstream_path = converter._find_vgmstream()
@@ -2357,7 +2316,7 @@ class AudioBrowserBridge(QObject):
                     index_stats["indexed"] += 1
                 except Exception as e:
                     index_stats["skipped"] += 1
-                    logger.debug(f"[AudioMatch] Failed to index wem: {e}")
+                    logger.debug(f"Failed to index a WEM for the audio match: {e}")
 
             QMetaObject.invokeMethod(
                 self, "_onMatchStatus",
@@ -2466,7 +2425,7 @@ class AudioBrowserBridge(QObject):
 
             if index_stats["indexed"] > 0 or index_stats["skipped"] > 0:
                 summary = localized("Indexed %1 new sounds (%2 skipped)", index_stats["indexed"], index_stats["skipped"])
-                logger.info(f"[AudioMatch] {summary}")
+                logger.info(f"Audio match: {summary}")
                 QMetaObject.invokeMethod(
                     self, "_onMatchStatus",
                     Qt.ConnectionType.QueuedConnection,
@@ -2486,7 +2445,7 @@ class AudioBrowserBridge(QObject):
                         if not shortlist_candidates:
                             shortlist_candidates = candidates
                 except Exception as e:
-                    logger.error(f"[AudioMatch] Constellation query failed: {e}")
+                    logger.error(f"Constellation query failed: {e}")
                     shortlist_candidates = candidates
 
             QMetaObject.invokeMethod(
@@ -2528,7 +2487,7 @@ class AudioBrowserBridge(QObject):
                         location = locs[0]
 
                 score_val = float(round(score, 1))
-                logger.info(f"[Match] ID {file_id}: score={score_val}")
+                logger.info(f"Match {file_id}: score={score_val}")
 
                 pck_path = info.get("pck_path", location["pck_path"] if location else "")
                 item_type = info.get("type", location["type"] if location else "wem")
@@ -2572,7 +2531,7 @@ class AudioBrowserBridge(QObject):
     @pyqtSlot(str)
     def _onMatchStatus(self, message):
         self.statusUpdate.emit(message)
-        if hasattr(self, 'audio_browser_match_dialog') and self.audio_browser_match_dialog:
+        if hasattr(self, "audio_browser_match_dialog") and self.audio_browser_match_dialog:
             QMetaObject.invokeMethod(
                 self.audio_browser_match_dialog, "setStatus",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", message)
@@ -2581,7 +2540,7 @@ class AudioBrowserBridge(QObject):
     @pyqtSlot(int, int)
     def _onMatchProgress(self, current, total):
         self.statusUpdate.emit(localized("Matching... %1/%2 sounds", current, total))
-        if hasattr(self, 'audio_browser_match_dialog') and self.audio_browser_match_dialog:
+        if hasattr(self, "audio_browser_match_dialog") and self.audio_browser_match_dialog:
             QMetaObject.invokeMethod(
                 self.audio_browser_match_dialog, "setProgress",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", current), Q_ARG("QVariant", total)
@@ -2592,13 +2551,13 @@ class AudioBrowserBridge(QObject):
         self.matchResultsReady.emit(results)
         count = len(results)
         if count > 0:
-            status_msg = localized("Found %1 match(es) -- best score: %2%", count, results[0]['score'])
+            status_msg = localized("Found %1 match(es) -- best score: %2%", count, results[0]["score"])
             self.statusUpdate.emit(status_msg)
         else:
             status_msg = localized("No matches found")
             self.statusUpdate.emit(status_msg)
 
-        if hasattr(self, 'audio_browser_match_dialog') and self.audio_browser_match_dialog:
+        if hasattr(self, "audio_browser_match_dialog") and self.audio_browser_match_dialog:
             QMetaObject.invokeMethod(
                 self.audio_browser_match_dialog, "setMatching",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", False)
@@ -2616,7 +2575,7 @@ class AudioBrowserBridge(QObject):
     def _onMatchError(self, message):
         self.errorOccurred.emit(localized("Match Error"), message)
 
-        if hasattr(self, 'audio_browser_match_dialog') and self.audio_browser_match_dialog:
+        if hasattr(self, "audio_browser_match_dialog") and self.audio_browser_match_dialog:
             QMetaObject.invokeMethod(
                 self.audio_browser_match_dialog, "setMatching",
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", False)
@@ -2627,7 +2586,6 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot()
     def importModForEditing(self):
-
         mod_path = FileDialogs.get_open_file(
             localized("Select %1 Mod to Import for Editing", app_config.MOD_FILE_EXT),
             filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
@@ -2639,7 +2597,6 @@ class AudioBrowserBridge(QObject):
         self._import_mod_for_editing(mod_path)
 
     def _import_mod_for_editing(self, mod_path):
-
         if self._refuse_if_writing():
             return
         draft = self.draft
@@ -2666,30 +2623,27 @@ class AudioBrowserBridge(QObject):
                     return
 
                 if draft.get_all_replacements():
-                    logger.info("[Audio Browser] Clearing existing changes before importing new mod")
+                    logger.info("Clearing existing changes before importing new mod")
                     draft.clear_all_replacements()
 
-                mod_name = metadata.get('name', 'Unknown')
-                mod_author = metadata.get('author', 'Unknown')
-                mod_version = metadata.get('version', '1.0.0')
-                mod_description = metadata.get('description', '')
+                mod_name = metadata.get("name", "Unknown")
+                mod_author = metadata.get("author", "Unknown")
+                mod_version = metadata.get("version", "1.0.0")
+                mod_description = metadata.get("description", "")
 
-                logger.info(f"[Audio Browser] Importing mod: {mod_name} v{mod_version} by {mod_author}")
+                logger.info(f"Importing mod: {mod_name} v{mod_version} by {mod_author}")
 
-                with zipfile.ZipFile(mod_path, 'r') as zip_file:
-
-                    temp_dir = Path(tempfile.mkdtemp(prefix='mod_import_', dir=str(get_temp_dir())))
+                with zipfile.ZipFile(mod_path, "r") as zip_file:
+                    temp_dir = Path(tempfile.mkdtemp(prefix="mod_import_", dir=str(get_temp_dir())))
 
                     try:
-
                         zip_file.extractall(temp_dir)
 
                         thumbnail_path = ""
-                        thumbnail_filename = metadata.get('thumbnail', '')
+                        thumbnail_filename = metadata.get("thumbnail", "")
                         if thumbnail_filename:
                             source_thumbnail = temp_dir / thumbnail_filename
                             if source_thumbnail.exists():
-
                                 permanent_storage = get_config_dir() / "imported_mods"
                                 permanent_storage.mkdir(parents=True, exist_ok=True)
 
@@ -2698,14 +2652,14 @@ class AudioBrowserBridge(QObject):
 
                                 shutil.copyfile(source_thumbnail, permanent_thumbnail)
                                 thumbnail_path = str(permanent_thumbnail)
-                                logger.info(f"[Audio Browser] Saved thumbnail to: {thumbnail_path}")
+                                logger.info(f"Saved thumbnail to: {thumbnail_path}")
 
                         result["imported_mod_metadata"] = {
-                            'name': mod_name,
-                            'author': mod_author,
-                            'version': mod_version,
-                            'description': mod_description,
-                            'thumbnail': thumbnail_path
+                            "name": mod_name,
+                            "author": mod_author,
+                            "version": mod_version,
+                            "description": mod_description,
+                            "thumbnail": thumbnail_path
                         }
 
                         replacement_count = 0
@@ -2713,13 +2667,13 @@ class AudioBrowserBridge(QObject):
                         for pck_name, files in normalized_replacements.items():
                             for replacement_key, replacement in files.items():
                                 file_id = replacement_wem_id(replacement_key, replacement)
-                                wem_file = replacement.get('wem_file', '')
+                                wem_file = replacement.get("wem_file", "")
                                 if not wem_file:
                                     continue
 
                                 wem_path = temp_dir / wem_file
                                 if not wem_path.exists():
-                                    logger.warning(f"[Audio Browser] Warning: WEM file not found: {wem_file}")
+                                    logger.warning(f"WEM file not found: {wem_file}")
                                     continue
 
                                 permanent_storage = get_config_dir() / "imported_mods"
@@ -2728,13 +2682,13 @@ class AudioBrowserBridge(QObject):
                                 permanent_wem = permanent_storage / f"imported_{pck_name.replace('/','_')}_{file_id}_{replacement_count}.wem"
                                 shutil.copyfile(wem_path, permanent_wem)
 
-                                file_type = replacement.get('file_type', 'wem')
-                                lang_id = replacement.get('lang_id', 0)
-                                bnk_id = replacement.get('bnk_id')
-                                loop_point_mode = replacement.get('loop_point_mode', 'disabled')
-                                loop_point_manual_ms = replacement.get('loop_point_manual_ms', 0)
-                                volume_enabled = replacement.get('volume_enabled', False)
-                                volume_db = replacement.get('volume_db', 0.0)
+                                file_type = replacement.get("file_type", "wem")
+                                lang_id = replacement.get("lang_id", 0)
+                                bnk_id = replacement.get("bnk_id")
+                                loop_point_mode = replacement.get("loop_point_mode", "disabled")
+                                loop_point_manual_ms = replacement.get("loop_point_manual_ms", 0)
+                                volume_enabled = replacement.get("volume_enabled", False)
+                                volume_db = replacement.get("volume_db", 0.0)
                                 draft.add_replacement(
                                     pck_name,
                                     int(file_id),
@@ -2765,7 +2719,7 @@ class AudioBrowserBridge(QObject):
                                     status_callback=lambda message: self.statusUpdate.emit(message),
                                 )
                         except Exception:
-                            logger.exception("[Audio Browser] Mod target relink failed")
+                            logger.exception("Mod target relink failed")
 
                         self.statusUpdate.emit(
                             localized("Imported '%1' - %2 replacement(s) loaded. You can now view, edit, or add more replacements.", mod_name, replacement_count)
@@ -2785,7 +2739,6 @@ class AudioBrowserBridge(QObject):
                         )
 
                     except Exception:
-
                         if temp_dir.exists():
                             shutil.rmtree(temp_dir, ignore_errors=True)
                         raise
@@ -2841,7 +2794,7 @@ class AudioBrowserBridge(QObject):
                             wem["wem_id"], (override_name, bank["lang_id"])
                         )
         except Exception as e:
-            logger.error(f"[Browser] Patch.pck BNK scan failed: {e}")
+            logger.error(f"Patch.pck BNK scan failed: {e}")
         self._patch_pck_cache_key = cache_key
         self._patch_pck_wems_by_bnk = result
         return result
@@ -2872,7 +2825,7 @@ class AudioBrowserBridge(QObject):
                         continue
                     result[bank_key] = {"path": patch_path, "bnk_id": bank["id"], "lang_id": bank.get("lang_id", 0), "override": override_name}
         except Exception as e:
-            logger.error(f"[Browser] Orphan Patch.pck scan failed: {e}")
+            logger.error(f"Orphan Patch.pck scan failed: {e}")
         self._orphan_bnks_cache_key = cache_key
         self._orphan_patch_bnks = result
         return result
@@ -2908,7 +2861,7 @@ class AudioBrowserBridge(QObject):
                 for streamed_wem in index.get("sounds", []) + index.get("externals", []):
                     result.setdefault(streamed_wem["id"], (streamed_wem, read_path))
         except Exception as e:
-            logger.error(f"[Browser] Streamed WEM index scan failed: {e}")
+            logger.error(f"Streamed WEM index scan failed: {e}")
         self._streaming_streamed_index_key = cache_key
         self._streaming_streamed_wem_index = result
         return result
@@ -2918,7 +2871,7 @@ class AudioBrowserBridge(QObject):
         # Persistent mirrors StreamingAssets, so a Patch.pck merges only into the tab whose folder it shares.
         patch_map = self._get_patch_pck_wems_by_bnk()
         if not patch_map:
-            logger.warning("[Search Index] No Patch.pck banks found (patch_map empty) - Patch.pck sounds will NOT be searchable")
+            logger.warning("No Patch.pck banks found (patch_map empty) - Patch.pck sounds will NOT be searchable")
             return
         game = self._active_game()
         # Normalised streaming/persistent audio roots; a folder is identified by its subpath under whichever root holds it.
@@ -2980,14 +2933,13 @@ class AudioBrowserBridge(QObject):
                     "lang_id": lang_id,
                     "source_override": override_name,
                 })
-        logger.info(f"[Search Index] Merged '{tab_folder}' Patch.pck into search: {len(patch_map)} bank(s), {len(orphan_bnks)} orphan(s) scanned")
+        logger.info(f"Merged '{tab_folder}' Patch.pck into search: {len(patch_map)} bank(s), {len(orphan_bnks)} orphan(s) scanned")
 
     def cancel_indexing(self):
         # Public stop for the file-index build (called on game switch / directory change).
         self._index_cancel.set()
 
     def _build_file_index(self, pck_files):
-
         self._index_cancel.set()
 
         self.file_id_index = {}
@@ -3000,8 +2952,8 @@ class AudioBrowserBridge(QObject):
         # Snapshot the tab's folder now so a mid-build tab switch can't scope the merge to the wrong folder.
         tab_directory = self._current_directory
 
-        # Unique key per rebuild so a superseding index is never refused; the prior run sees its
-        # cancel event set above and exits.
+        # A new key per rebuild keeps a superseding index from being refused.
+        # The prior run sees its cancel event set above and exits.
         self._index_seq = getattr(self, "_index_seq", 0) + 1
         worker = FunctionWorker(
             lambda: self._build_index_threaded(pck_paths, cancel, tab_directory),
@@ -3010,7 +2962,6 @@ class AudioBrowserBridge(QObject):
         self._workers.start(f"index:{self._index_seq}", worker)
 
     def _build_index_threaded(self, pck_paths, cancel_event, tab_directory):
-
         temp_index = {}
         for i, pck_path in enumerate(pck_paths):
             if cancel_event.is_set():
@@ -3060,7 +3011,7 @@ class AudioBrowserBridge(QObject):
             try:
                 self._merge_patch_entries_into_index(temp_index, tab_directory)
             except Exception as e:
-                logger.error(f"[Browser] Patch.pck index merge failed: {e}")
+                logger.error(f"Patch.pck index merge failed: {e}")
 
         if cancel_event.is_set():
             return
@@ -3080,7 +3031,7 @@ class AudioBrowserBridge(QObject):
         self.file_id_index = index_data
         self.index_ready = True
 
-        if hasattr(self, '_indexing_directory') and self._indexing_directory:
+        if hasattr(self, "_indexing_directory") and self._indexing_directory:
             self._index_cache[self._indexing_directory] = index_data
 
         self.statusUpdate.emit(localized("Index ready - %1 unique file IDs", len(self.file_id_index)))
@@ -3120,7 +3071,6 @@ class AudioBrowserBridge(QObject):
         return ""
 
     def _find_item_meta(self, item_id, item_type, pck_path, parent_bnk=""):
-
         for key, data in self._item_data.items():
             if data.get("type") == "wem" and str(data.get("file_id")) == item_id:
                 if not pck_path or data.get("pck_path") == pck_path:
@@ -3189,7 +3139,7 @@ class AudioBrowserBridge(QObject):
         try:
             if len(wem_bytes) < 12:
                 return ""
-            if wem_bytes[:4] != b'RIFF':
+            if wem_bytes[:4] != b"RIFF":
                 return ""
 
             position = 12
@@ -3200,25 +3150,25 @@ class AudioBrowserBridge(QObject):
 
             while position < len(wem_bytes) - 8:
                 chunk_id = wem_bytes[position:position + 4]
-                chunk_size = struct.unpack_from('<I', wem_bytes, position + 4)[0]
+                chunk_size = struct.unpack_from("<I", wem_bytes, position + 4)[0]
                 chunk_data = position + 8
 
-                if chunk_id == b'fmt ':
+                if chunk_id == b"fmt ":
                     if chunk_size >= 16:
-                        fmt_tag = struct.unpack_from('<H', wem_bytes, chunk_data)[0]
-                        sample_rate = struct.unpack_from('<I', wem_bytes, chunk_data + 4)[0]
-                        avg_bytes = struct.unpack_from('<I', wem_bytes, chunk_data + 8)[0]
+                        fmt_tag = struct.unpack_from("<H", wem_bytes, chunk_data)[0]
+                        sample_rate = struct.unpack_from("<I", wem_bytes, chunk_data + 4)[0]
+                        avg_bytes = struct.unpack_from("<I", wem_bytes, chunk_data + 8)[0]
 
                         if fmt_tag == 0xFFFF and chunk_size >= 0x1C:
-                            total_samples = struct.unpack_from('<I', wem_bytes, chunk_data + 0x18)[0]
+                            total_samples = struct.unpack_from("<I", wem_bytes, chunk_data + 0x18)[0]
 
-                elif chunk_id == b'vorb':
+                elif chunk_id == b"vorb":
                     if chunk_size >= 4 and not total_samples:
-                        total_samples = struct.unpack_from('<I', wem_bytes, chunk_data)[0]
+                        total_samples = struct.unpack_from("<I", wem_bytes, chunk_data)[0]
 
-                elif chunk_id == b'data' and fmt_tag == 1 and sample_rate > 0 and not total_samples:
-                    channels = struct.unpack_from('<H', wem_bytes, 12 + 8 + 2)[0] if len(wem_bytes) > 24 else 1
-                    bits = struct.unpack_from('<H', wem_bytes, 12 + 8 + 14)[0] if len(wem_bytes) > 34 else 16
+                elif chunk_id == b"data" and fmt_tag == 1 and sample_rate > 0 and not total_samples:
+                    channels = struct.unpack_from("<H", wem_bytes, 12 + 8 + 2)[0] if len(wem_bytes) > 24 else 1
+                    bits = struct.unpack_from("<H", wem_bytes, 12 + 8 + 14)[0] if len(wem_bytes) > 34 else 16
                     frame_size = max(bits // 8, 1) * max(channels, 1)
                     total_samples = chunk_size // frame_size
 
@@ -3294,7 +3244,7 @@ class AudioBrowserBridge(QObject):
                 try:
                     save_setting("tag_db_last_seen_hash", self._tag_database_latest_hash)
                 except OSError as e:
-                    logger.warning(f"[Audio Browser] Could not save the tag database hash: {e}")
+                    logger.warning(f"Could not save the tag database hash: {e}")
         except Exception as e:
             self.tagDatabaseDownloadError.emit(localized("Failed to apply tag database: %1", e))
             self.statusUpdate.emit(localized("Failed to apply tag database: %1", e))
@@ -3337,16 +3287,14 @@ class AudioBrowserBridge(QObject):
 
             save_settings(settings)
         except OSError as e:
-            logger.error(f"[Audio Browser] Error saving tag DB notify preference: {e}")
+            logger.error(f"Error saving tag DB notify preference: {e}")
 
     @pyqtSlot()
     def refresh_audio_tools(self):
-
         self.audio_player.refresh_tools()
-        logger.info("[Audio Browser] Audio tools refreshed")
+        logger.info("Audio tools refreshed")
 
     def cleanup(self):
-
         self.audio_player.stop()
         self.playback_cache.cleanup()
         # Stop background work before closing the SQLite-backed index those threads write to.

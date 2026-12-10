@@ -22,10 +22,7 @@ UiOverlayDialog {
     property var modReplacements: ({})
     property string modGameBananaUrl: ""
 
-
     signal exportRequested(string uuid)
-
-
 
     Rectangle {
         anchors.fill: parent
@@ -52,9 +49,9 @@ UiOverlayDialog {
                 height: 100
                 radius: 36.44
                 source: {
-                    if (!modThumbnailPath) return "";
-                    if (modThumbnailPath.startsWith("file:///")) return modThumbnailPath;
-                    return "file:///" + modThumbnailPath.replace(/\\/g, "/");
+                    if (!modThumbnailPath) return ""
+                    if (modThumbnailPath.startsWith("file:///")) return modThumbnailPath
+                    return "file:///" + modThumbnailPath.replace(/\\/g, "/")
                 }
                 name: modName
                 initialSize: 42
@@ -279,7 +276,6 @@ UiOverlayDialog {
                 }
             }
         }
-
     }
 
     Row {

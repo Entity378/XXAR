@@ -447,7 +447,7 @@ Item {
                     font.pixelSize: 14
                 }
 
-                // Fixed-width dot area sized to "..."
+                // Fixed-width dot area sized to "...".
                 Item {
                     width: callDotRef.implicitWidth
                     height: callDotRef.implicitHeight

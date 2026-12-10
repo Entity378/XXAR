@@ -17,10 +17,9 @@ if not IS_WINDOWS:
 
 
 class AudioPlayer(QObject):
-
     state_changed = pyqtSignal(str)
-    position_changed = pyqtSignal('qint64')
-    duration_changed = pyqtSignal('qint64')
+    position_changed = pyqtSignal("qint64")
+    duration_changed = pyqtSignal("qint64")
     error_occurred = pyqtSignal(str)
 
     def __init__(self, audio_converter, playback_cache):
@@ -54,14 +53,12 @@ class AudioPlayer(QObject):
             self.player.errorOccurred.connect(self._on_error)
 
     def refresh_tools(self):
-
         self.audio_converter.refresh_tools()
         if IS_WINDOWS:
             self._ffplay_path = self._find_ffplay()
             self._ffprobe_path = self._find_ffprobe()
 
     def _find_ffplay(self):
-
         tools_root = get_tools_dir()
         possible_paths = [
             tools_root / "audio" / "ffmpeg" / "ffmpeg-master-latest-win64-gpl" / "bin" / "ffplay.exe",
@@ -70,11 +67,10 @@ class AudioPlayer(QObject):
         for p in possible_paths:
             if p.exists():
                 return str(p)
-        found = shutil.which('ffplay')
+        found = shutil.which("ffplay")
         return found
 
     def _find_ffprobe(self):
-
         tools_root = get_tools_dir()
         possible_paths = [
             tools_root / "audio" / "ffmpeg" / "ffmpeg-master-latest-win64-gpl" / "bin" / "ffprobe.exe",
@@ -83,20 +79,19 @@ class AudioPlayer(QObject):
         for p in possible_paths:
             if p.exists():
                 return str(p)
-        found = shutil.which('ffprobe')
+        found = shutil.which("ffprobe")
         return found
 
     def _get_duration_ffprobe(self, filepath):
-
         if not self._ffprobe_path:
             return 0
         try:
             result = subprocess.run(
                 [
                     self._ffprobe_path,
-                    '-v', 'quiet',
-                    '-show_entries', 'format=duration',
-                    '-of', 'default=noprint_wrappers=1:nokey=1',
+                    "-v", "quiet",
+                    "-show_entries", "format=duration",
+                    "-of", "default=noprint_wrappers=1:nokey=1",
                     str(filepath)
                 ],
                 capture_output=True, text=True, timeout=5, **_subprocess_kwargs
@@ -108,9 +103,7 @@ class AudioPlayer(QObject):
         return 0
 
     def _poll_ffplay_status(self):
-
         if self._ffplay_process and self._ffplay_process.poll() is not None:
-
             self._ffplay_process = None
             self._state = "stopped"
             self._paused = False
@@ -127,19 +120,18 @@ class AudioPlayer(QObject):
             self.position_changed.emit(elapsed)
 
     def _start_ffplay_at(self, position_ms):
-
         self._kill_ffplay_process()
 
         vol = max(0, min(100, self._volume))
         command = [
             self._ffplay_path,
-            '-nodisp',
-            '-autoexit',
-            '-volume', str(vol),
-            '-loglevel', 'quiet',
+            "-nodisp",
+            "-autoexit",
+            "-volume", str(vol),
+            "-loglevel", "quiet",
         ]
         if position_ms > 0:
-            command.extend(['-ss', f'{position_ms / 1000:.3f}'])
+            command.extend(["-ss", f"{position_ms / 1000:.3f}"])
         command.append(self._current_wav_path)
 
         self._ffplay_process = subprocess.Popen(
@@ -156,7 +148,6 @@ class AudioPlayer(QObject):
         self._poll_timer.start()
 
     def _kill_ffplay_process(self):
-
         if self._ffplay_process:
             try:
                 self._ffplay_process.terminate()
@@ -170,20 +161,17 @@ class AudioPlayer(QObject):
         self._poll_timer.stop()
 
     def _stop_ffplay(self):
-
         self._kill_ffplay_process()
         self._play_start_time = 0
         self._pause_elapsed_ms = 0
         self._paused = False
 
     def play_wem(self, wem_bytes, cache_key):
-
         try:
             cached_wav = self.playback_cache.get_cached_path(cache_key)
 
             if not cached_wav:
-
-                temp_wem = Path(tempfile.mktemp(suffix='.wem', dir=str(get_temp_dir())))
+                temp_wem = Path(tempfile.mktemp(suffix=".wem", dir=str(get_temp_dir())))
                 temp_wem.write_bytes(wem_bytes)
 
                 wav_path = self.audio_converter.wem_to_wav(str(temp_wem))
@@ -194,7 +182,7 @@ class AudioPlayer(QObject):
                 if wav_path.exists():
                     wav_bytes = wav_path.read_bytes()
                     cached_wav = self.playback_cache.add_to_cache(
-                        cache_key, wav_bytes, '.wav'
+                        cache_key, wav_bytes, ".wav"
                     )
                     if temp_wem.exists():
                         temp_wem.unlink()
@@ -241,7 +229,6 @@ class AudioPlayer(QObject):
             self.player.play()
 
     def play(self):
-
         if IS_WINDOWS:
             if self._paused and self._current_wav_path and self._ffplay_path:
                 self._start_ffplay_at(self._pause_elapsed_ms)
@@ -253,7 +240,6 @@ class AudioPlayer(QObject):
             self.player.play()
 
     def pause(self):
-
         if IS_WINDOWS:
             if self._ffplay_process and self._ffplay_process.poll() is None and not self._paused:
                 elapsed = int((time.monotonic() - self._play_start_time) * 1000)
@@ -267,7 +253,6 @@ class AudioPlayer(QObject):
             self.player.pause()
 
     def stop(self):
-
         if IS_WINDOWS:
             self._stop_ffplay()
             self._state = "stopped"
@@ -277,7 +262,6 @@ class AudioPlayer(QObject):
             self.player.stop()
 
     def set_volume(self, volume):
-
         if IS_WINDOWS:
             self._volume = volume
             if self._state == "playing" and self._current_wav_path and self._ffplay_path:
@@ -287,7 +271,6 @@ class AudioPlayer(QObject):
             self.audio_output.setVolume(volume / 100)
 
     def set_position(self, position):
-
         if IS_WINDOWS:
             if self._current_wav_path and self._ffplay_path:
                 self._start_ffplay_at(position)
@@ -295,7 +278,6 @@ class AudioPlayer(QObject):
             self.player.setPosition(position)
 
     def _on_state_changed(self, state):
-
         state_map = {
             QMediaPlayer.PlaybackState.PlayingState: "playing",
             QMediaPlayer.PlaybackState.PausedState: "paused",
@@ -304,7 +286,6 @@ class AudioPlayer(QObject):
         self.state_changed.emit(state_map.get(state, "stopped"))
 
     def _on_error(self, error):
-
         if error != QMediaPlayer.Error.NoError:
             error_msg = self.player.errorString()
             self.error_occurred.emit(error_msg)

@@ -166,7 +166,7 @@ class MediaStore:
         try:
             audio = self.decode(wem_id)
         except Exception as e:
-            logger.warning(f"[HIRC Editor] WEM {wem_id} not decoded: {e}")
+            logger.warning(f"WEM {wem_id} not decoded: {e}")
             self.failed.add(wem_id)
             return False
         step = max(1, round(audio.sample_rate * PEAK_STEP_MS / 1000))

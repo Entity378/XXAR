@@ -51,7 +51,7 @@ class _WemHeads:
             wem_format = riff_format(io.BytesIO(head)) if head else None
             self.plugin_ids[wem_id] = CODEC_PLUGIN_IDS.get(wem_format[0]) if wem_format else None
             if self.plugin_ids[wem_id] is None:
-                logger.warning(f"[HIRC mod] WEM {wem_id} has no codec XXAR knows, so its new source keeps the codec of the entry it replaces")
+                logger.warning(f"WEM {wem_id} has no codec XXAR knows, so its new source keeps the codec of the entry it replaces")
         return self.plugin_ids[wem_id]
 
     def media_size(self, wem_id):
@@ -65,7 +65,7 @@ class _WemHeads:
                 with open(replaced_path, "rb") as wem_file:
                     return wem_file.read(_WEM_HEAD_SIZE)
             except OSError as e:
-                logger.warning(f"[HIRC mod] Could not read WEM {wem_id} at {replaced_path}: {e}")
+                logger.warning(f"Could not read WEM {wem_id} at {replaced_path}: {e}")
                 return None
         if self.loose_wem_starts is None:
             loose_wem_starts = {}
@@ -75,7 +75,7 @@ class _WemHeads:
                 try:
                     index = PCKIndexer(str(pck_path)).build_index()
                 except Exception as e:
-                    logger.warning(f"[HIRC mod] Could not index {pck_path.name}: {e}")
+                    logger.warning(f"Could not index {pck_path.name}: {e}")
                     continue
                 for entry in index.get("sounds", []) + index.get("externals", []):
                     loose_wem_starts.setdefault(entry["id"], (pck_path, entry["offset"]))
@@ -99,7 +99,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
     streaming_root = Path(streaming_root) if streaming_root else None
     persistent_root = Path(persistent_root) if persistent_root else None
     if not streaming_root or not streaming_root.exists() or not persistent_root:
-        logger.warning("[HIRC mod] Missing streaming/persistent root; skipping HIRC patches")
+        logger.warning("Missing streaming/persistent root; skipping HIRC patches")
         return apply_summary
     game = get_game(detect_game_id_from_path(streaming_root, default=DEFAULT_GAME_ID))
     wem_heads = _WemHeads(streaming_root, game, replaced_wem_paths or {})
@@ -138,7 +138,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
         object_bnk_ids_here = {bnk_id for bnk_id, group_pck, _ in object_groups if group_pck == pck_name} if named_here else set()
         unresolved_named_pcks.discard(pck_name)
         for bnk_id in (set(node_patches_here) | set(bank_edits_here) | object_bnk_ids_here) - bnk_ids_in_pck:
-            logger.warning(f"[HIRC mod] bnk {bnk_id} is not in {pck_name}, the patches that name that pck are skipped")
+            logger.warning(f"bnk {bnk_id} is not in {pck_name}, the patches that name that pck are skipped")
             missing_bnk_ids.add(bnk_id)
         matched_bnk_ids = unresolved_bnk_ids & bnk_ids_in_pck
         named_bnk_ids = (set(node_patches_here) | set(bank_edits_here) | object_bnk_ids_here) & bnk_ids_in_pck
@@ -183,7 +183,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
                     modified[bnk_id] = (bank_info["lang_id"], bytes(new_bytes))
                     if len(new_bytes) != bank_info["size"]:
                         resized = True
-                    logger.info(f"[HIRC mod] {pck_name}:{bnk_id} -> {object_count} object(s)")
+                    logger.info(f"{pck_name}:{bnk_id} -> {object_count} object(s)")
 
             if not modified:
                 continue
@@ -210,16 +210,16 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
             apply_summary["patched_bnks"] += len(modified)
             apply_summary["patched_files"] += 1
         except Exception:
-            logger.exception(f"[HIRC mod] Failed to patch {pck_name}")
+            logger.exception(f"Failed to patch {pck_name}")
             apply_summary["failed_pcks"].append(pck_name)
 
     if unresolved_bnk_ids:
-        logger.warning(f"[HIRC mod] bnk(s) not found in any pck, skipped: {sorted(unresolved_bnk_ids)}")
+        logger.warning(f"bnk(s) not found in any pck, skipped: {sorted(unresolved_bnk_ids)}")
     if unresolved_named_pcks:
-        logger.warning(f"[HIRC mod] pck(s) of property patches and state edits not found, skipped: {sorted(unresolved_named_pcks)}")
+        logger.warning(f"pck(s) of property patches and state edits not found, skipped: {sorted(unresolved_named_pcks)}")
     missing_bnk_ids |= unresolved_bnk_ids | {bnk_id for patches_by_pck in (node_patches_by_pck, bank_edits_by_pck)
                                              for pck_name in unresolved_named_pcks for bnk_id in patches_by_pck.get(pck_name, {})}
     apply_summary["missing_bnk_ids"] = sorted(missing_bnk_ids)
     if status_callback and apply_summary["patched_files"]:
-        status_callback(localized("HIRC patches applied in %1 bank file(s).", apply_summary['patched_files']))
+        status_callback(localized("HIRC patches applied in %1 bank file(s).", apply_summary["patched_files"]))
     return apply_summary

@@ -11,9 +11,7 @@ logger = get_logger(__name__)
 
 # The Browser's staged replacements, one file per game, which its Apply puts in the game.
 class BrowserDraft:
-
     def __init__(self, path=None, game_id=None):
-
         if path:
             self.path = path
         else:
@@ -23,22 +21,21 @@ class BrowserDraft:
 
         self.load()
 
-    def add_replacement(self, pck_key, file_id, wem_path: str, file_type='wem', lang_id=0, bnk_id=None, loop_point_mode='auto', loop_point_manual_ms=0, volume_enabled=True, volume_db=0.0):
-
+    def add_replacement(self, pck_key, file_id, wem_path: str, file_type="wem", lang_id=0, bnk_id=None, loop_point_mode="auto", loop_point_manual_ms=0, volume_enabled=True, volume_db=0.0):
         if pck_key not in self.replacements:
             self.replacements[pck_key] = {}
 
         key = replacement_key(bnk_id, file_id)
         self.replacements[pck_key][key] = {
-            'wem_path': wem_path,
-            'file_type': file_type,
-            'lang_id': lang_id,
-            'bnk_id': bnk_id,
-            'loop_point_mode': loop_point_mode,
-            'loop_point_manual_ms': loop_point_manual_ms,
-            'volume_enabled': volume_enabled,
-            'volume_db': volume_db,
-            'date_modified': datetime.now().isoformat()
+            "wem_path": wem_path,
+            "file_type": file_type,
+            "lang_id": lang_id,
+            "bnk_id": bnk_id,
+            "loop_point_mode": loop_point_mode,
+            "loop_point_manual_ms": loop_point_manual_ms,
+            "volume_enabled": volume_enabled,
+            "volume_db": volume_db,
+            "date_modified": datetime.now().isoformat()
         }
 
         self.save()
@@ -72,28 +69,24 @@ class BrowserDraft:
         return True
 
     def load(self):
-
         try:
             if self.path.exists():
-                with open(self.path, 'r') as f:
+                with open(self.path, "r", encoding="utf-8") as f:
                     self.replacements = json.load(f)
         except Exception as e:
-            logger.error(f"Warning: Failed to load the Browser draft: {e}")
+            logger.warning(f"Failed to load the Browser draft: {e}")
             self.replacements = {}
 
     def save(self):
-
         try:
-            with open(self.path, 'w') as f:
+            with open(self.path, "w", encoding="utf-8") as f:
                 json.dump(self.replacements, f, indent=2)
         except Exception as e:
-            logger.error(f"Warning: Failed to save the Browser draft: {e}")
+            logger.warning(f"Failed to save the Browser draft: {e}")
 
     def get_all_replacements(self):
-
         return self.replacements
 
     def clear_all_replacements(self):
-
         self.replacements = {}
         self.save()

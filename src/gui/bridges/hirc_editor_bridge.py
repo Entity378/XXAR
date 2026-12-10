@@ -96,7 +96,7 @@ class ScanLibraryWorker(BaseWorker):
         try:
             library = scan_music_library(self.game_id, self.is_cancelled, self.progress.emit)
         except Exception as e:
-            logger.exception("[HIRC Editor] Library scan failed")
+            logger.exception("Library scan failed")
             self.failed.emit(str(e))
             return
         if self.is_cancelled():
@@ -104,7 +104,7 @@ class ScanLibraryWorker(BaseWorker):
         try:
             upgrade_first_editor_draft(self.game_id, {summary["key"]: summary for summary in library["summaries"]})
         except Exception:
-            logger.exception("[HIRC Editor] The first editor's draft could not be converted")
+            logger.exception("The first editor's draft could not be converted")
         self.finished_ok.emit(dict(library, game_id=self.game_id))
 
 
@@ -131,7 +131,7 @@ class ConvertWemWorker(BaseWorker):
                 return
             self.finished_ok.emit(MEDIA.get_pcm(self.wem_id).length_ms)
         except Exception as e:
-            logger.exception("[HIRC Editor] WEM conversion failed")
+            logger.exception("WEM conversion failed")
             self.failed.emit(str(e))
 
 
@@ -379,7 +379,7 @@ class HircEditorBridge(QObject):
             try:
                 state = json.loads(draft_file.read_text(encoding="utf-8")) if draft_file.exists() else {}
             except (OSError, ValueError) as e:
-                logger.warning(f"[HIRC Editor] Draft not loaded: {e}")
+                logger.warning(f"Draft not loaded: {e}")
             else:
                 self.restore_editor_draft(state)
                 # A WEM the saved draft no longer lists is left over from a reset or an undone add, so it goes before any new undo history can want it.
@@ -438,7 +438,7 @@ class HircEditorBridge(QObject):
             draft_file.parent.mkdir(parents=True, exist_ok=True)
             draft_file.write_text(json.dumps(self.editor_draft_state(), indent=1), encoding="utf-8")
         except OSError as e:
-            logger.warning(f"[HIRC Editor] Draft not saved: {e}")
+            logger.warning(f"Draft not saved: {e}")
 
     @pyqtSlot()
     def retranslate(self):
@@ -480,7 +480,7 @@ class HircEditorBridge(QObject):
             try:
                 cards = property_cards(self._objects, bank, object_id, session.object_label)
             except Exception:
-                logger.exception(f"[HIRC Editor] Properties of {object_id} not built")
+                logger.exception(f"Properties of {object_id} not built")
                 cards = []
             chips = session.properties_chips()
             selected = next((chip["key"] for chip in chips if chip["id"] == object_id), "")
@@ -1312,7 +1312,7 @@ class HircEditorBridge(QObject):
                 keys = self.switch_keys(bank, patch["id"], patch["fields"])
                 for key in self._objects.banks_of(patch["id"], bank.key):
                     if key not in keys:
-                        logger.warning(f"[HIRC Editor] The copy of switch {patch['id']} in {key} differs where the edit writes, so it keeps the game's values")
+                        logger.warning(f"The copy of switch {patch['id']} in {key} differs where the edit writes, so it keeps the game's values")
                 for key in keys:
                     patches_by_key[key].append(patch)
         piece_keys_by_object_id = self.piece_keys_by_object_id()
@@ -1528,7 +1528,7 @@ class HircEditorBridge(QObject):
             try:
                 result["state"] = draft or older_mod_draft_state(metadata, summary_by_key, added, streaming_root, game)
             except Exception:
-                logger.exception("[HIRC Editor] The mod's edits could not be read")
+                logger.exception("The mod's edits could not be read")
 
         def on_done():
             try:

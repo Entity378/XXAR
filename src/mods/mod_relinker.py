@@ -19,7 +19,7 @@ def _is_broken(index, pck, file_type, bnk_id, wem_id):
     try:
         return not index.entry_is_valid(pck, file_type, bnk_id, wem_id)
     except Exception as e:
-        logger.warning(f"[Relink] Could not verify {wem_id} in {pck}: {e}")
+        logger.warning(f"Could not verify {wem_id} in {pck}: {e}")
         return False
 
 
@@ -89,7 +89,7 @@ class GameAudioIndex:
                         for wem_id in didx.get_wem_ids():
                             self._patch_index.setdefault(wem_id, (override_name, bank["id"]))
             except Exception as e:
-                logger.warning(f"[Relink] Could not scan {Path(read_path).name}: {e}")
+                logger.warning(f"Could not scan {Path(read_path).name}: {e}")
 
     def patch_home(self, wem_id: int):
         # (override_name, bnk_id) if the wem is embedded in a Patch.pck BNK, else None.
@@ -127,7 +127,7 @@ class GameAudioIndex:
             try:
                 data = self._indexer(pck).index_data
             except Exception as e:
-                logger.warning(f"[Relink] Could not index {pck.name}: {e}")
+                logger.warning(f"Could not index {pck.name}: {e}")
                 continue
             for entry in data["sounds"] + data["externals"]:
                 self._direct_index.setdefault(entry["id"], []).append(pck.relative_to(self.game_audio_dir).as_posix())
@@ -151,7 +151,7 @@ class GameAudioIndex:
                     for wem_id in wem_ids:
                         self._embedded_index.setdefault(wem_id, []).append((pck.relative_to(self.game_audio_dir).as_posix(), bank["id"]))
             except Exception as e:
-                logger.warning(f"[Relink] Could not scan bnks in {pck.name}: {e}")
+                logger.warning(f"Could not scan bnks in {pck.name}: {e}")
 
     def _folder_name(self, pck_name):
         # Folder name of the pck a broken entry pointed at, so a relink stays in that language (or in the SFX folder).
@@ -181,9 +181,8 @@ class GameAudioIndex:
         return names[0]
 
     def locate(self, wem_id, status_callback=None, near_pck=None):
-        # Returns {'pck_name','file_type','bnk_id'} for the id's current home, or None.
-        # Priority Patch.pck > SoundBank > Streamed: a Patch-embedded copy is what the game plays, so it wins.
-        # The target stays Patch.pck/bnk; the apply remaps it (add whole BNK to a host SoundBank + null).
+        # A Patch.pck copy wins over SoundBank and Streamed, since it is what the game plays.
+        # The target stays Patch.pck and its bnk, which the apply moves whole to a host SoundBank before nulling the override.
         home = self.patch_home(wem_id)
         if home is not None:
             override_name, patch_bnk_id = home
@@ -237,7 +236,7 @@ def relink_replacements(replacements, game_audio_dir, game, status_callback=None
         location = index.locate(wem_id, status_callback, near_pck=old_pck)
         if not location:
             unresolved.append((old_pck, wem_id))
-            logger.debug(f"[Relink] WEM {wem_id} not found in any PCK, leaving unchanged")
+            logger.debug(f"WEM {wem_id} not found in any PCK, leaving unchanged")
             continue
 
         replacement = replacements[old_pck].pop(key)
@@ -249,13 +248,13 @@ def relink_replacements(replacements, game_audio_dir, game, status_callback=None
         replacements.setdefault(location["pck_name"], {})[new_key] = replacement
         relinked += 1
         logger.info(
-            f"[Relink] WEM {wem_id}: {old_pck} ({file_type}/{old_bnk_id}) -> "
+            f"WEM {wem_id}: {old_pck} ({file_type}/{old_bnk_id}) -> "
             f"{location['pck_name']} ({location['file_type']}/{location['bnk_id']})"
         )
 
     if unresolved:
         sample = ", ".join(str(w) for _, w in unresolved[:5])
-        logger.warning(f"[Relink] {len(unresolved)} WEM(s) not found in any PCK, left unchanged (e.g. {sample})")
+        logger.warning(f"{len(unresolved)} WEM(s) not found in any PCK, left unchanged (e.g. {sample})")
     return {"relinked": relinked, "unresolved": unresolved}
 
 
@@ -352,7 +351,7 @@ def relink_metadata(metadata, game_audio_dir, game, status_callback=None, index=
         location = index.locate(wem_id, status_callback, near_pck=old_pck)
         if not location:
             unresolved.append((old_pck, wem_id))
-            logger.debug(f"[Relink] WEM {wem_id} not found in any PCK, leaving unchanged")
+            logger.debug(f"WEM {wem_id} not found in any PCK, leaving unchanged")
             continue
 
         _relocate_metadata_entry(
@@ -361,11 +360,11 @@ def relink_metadata(metadata, game_audio_dir, game, status_callback=None, index=
         )
         relinked += 1
         logger.info(
-            f"[Relink] WEM {wem_id}: {old_pck} ({file_type}/{old_bnk_id}) -> "
+            f"WEM {wem_id}: {old_pck} ({file_type}/{old_bnk_id}) -> "
             f"{location['pck_name']} ({location['file_type']}/{location['bnk_id']})"
         )
 
     if unresolved:
         sample = ", ".join(str(w) for _, w in unresolved[:5])
-        logger.warning(f"[Relink] {len(unresolved)} WEM(s) not found in any PCK, left unchanged (e.g. {sample})")
+        logger.warning(f"{len(unresolved)} WEM(s) not found in any PCK, left unchanged (e.g. {sample})")
     return {"relinked": relinked, "unresolved": unresolved}

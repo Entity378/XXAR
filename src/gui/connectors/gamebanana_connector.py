@@ -1,8 +1,7 @@
-import os
+from pathlib import Path
 
 from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
-from src.games.app_config import APP_NAME
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.subprocess_utils import open_folder
@@ -11,12 +10,10 @@ logger = get_logger(__name__)
 
 
 class GameBananaConnector:
-
     def _connect_gamebanana(self):
-
         self.gamebanana_page = self.root.findChild(QObject, "gameBananaPage")
         if not self.gamebanana_page:
-            logger.info(f"[{APP_NAME}] GameBanana page not found")
+            logger.info("GameBanana page not found")
             return
 
         gamebanana_bridge = self.gamebanana_bridge
@@ -106,7 +103,7 @@ class GameBananaConnector:
 
         self._non_native_saved_path = ""
 
-        logger.info(f"[{APP_NAME}] GameBanana page connected")
+        logger.info("GameBanana page connected")
 
     def on_non_native_download_complete(self, file_path):
         self._non_native_saved_path = file_path
@@ -121,16 +118,16 @@ class GameBananaConnector:
 
     def on_gamebanana_dialog_confirmed(self, action_id):
         if action_id == "open_non_native_folder" and self._non_native_saved_path:
-            open_folder(os.path.dirname(self._non_native_saved_path))
+            open_folder(Path(self._non_native_saved_path).parent)
             self._non_native_saved_path = ""
 
     def on_gamebanana_download_complete(self, file_path):
-        logger.info(f"[{APP_NAME}] Mod downloaded to: {file_path}")
+        logger.info(f"Mod downloaded to: {file_path}")
 
     def on_gamebanana_install_complete(self, message):
         self.show_success_toast(message)
         self.mod_manager_bridge.refreshMods()
-        logger.info(f"[{APP_NAME}] {message}")
+        logger.info(message)
 
     def on_gamebanana_multiple_mods(self, mod_names, zip_path):
         QMetaObject.invokeMethod(

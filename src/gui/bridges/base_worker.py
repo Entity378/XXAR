@@ -1,5 +1,5 @@
 import weakref
-from typing import Callable, Dict, Optional
+from collections.abc import Callable
 
 from PyQt6.QtCore import QObject, QThread, pyqtProperty, pyqtSignal
 
@@ -32,7 +32,7 @@ class BaseWorker(QThread):
         try:
             self.work()
         except Exception as e:
-            logger.exception("[%s] unhandled worker error", type(self).__name__)
+            logger.exception(f"[{type(self).__name__}] unhandled worker error")
             self.error.emit(str(e))
         finally:
             self.workerFinished.emit()
@@ -53,7 +53,7 @@ class BaseWorker(QThread):
                 if process.poll() is None:
                     process.terminate()
             except Exception:
-                logger.exception("[%s] failed to terminate child process", type(self).__name__)
+                logger.exception(f"[{type(self).__name__}] failed to terminate child process")
 
 
 class FunctionWorker(BaseWorker):
@@ -80,9 +80,9 @@ class WorkerRegistry(QObject):
     def __init__(self, owner_name: str = ""):
         super().__init__()
         self._owner_name = owner_name or "workers"
-        self._workers: Dict[str, QThread] = {}
+        self._workers: dict[str, QThread] = {}
         self._game_lock_holders: set = set()
-        self._on_done: Dict[str, Callable] = {}
+        self._on_done: dict[str, Callable] = {}
         _registries.append(weakref.ref(self))
 
     def is_running(self, name: str) -> bool:
@@ -96,29 +96,25 @@ class WorkerRegistry(QObject):
             self._workers.pop(name, None)
             return False
 
-    def get(self, name: str) -> Optional[QThread]:
+    def get(self, name: str) -> QThread | None:
         return self._workers.get(name)
 
-    def start(self, name: str, worker: QThread, holds_game_lock: bool = False, on_done: Optional[Callable] = None) -> bool:
+    def start(self, name: str, worker: QThread, holds_game_lock: bool = False, on_done: Callable | None = None) -> bool:
         # Refuse to start over a still-running worker; the caller should report "busy".
         # Returns True if the worker was started; on_done then runs on the GUI thread once it has finished.
 
         # A worker born on another thread cannot be reparented here, so Qt leaves it unowned.
         # Dropping the Python reference then frees a live QThread: qFatal, process gone, no log.
         if QThread.currentThread() is not self.thread():
-            logger.error(
-                "[%s] worker '%s' started from a foreign thread; it will run unparented",
-                self._owner_name,
-                name,
-            )
+            logger.error(f"[{self._owner_name}] worker '{name}' started from a foreign thread; it will run unparented")
 
         if self.is_running(name):
-            logger.debug("[%s] worker '%s' already running; start refused", self._owner_name, name)
+            logger.debug(f"[{self._owner_name}] worker '{name}' already running; start refused")
             return False
         if holds_game_lock and game_lock_holder(skip_current_thread=False) is not None:
-            logger.debug("[%s] worker '%s' refused; game lock held by '%s'", self._owner_name, name, game_lock_holder(False))
+            logger.debug(f"[{self._owner_name}] worker '{name}' refused; game lock held by '{game_lock_holder(False)}'")
             return False
-        # Set parent of worker so it doesn't get destroyed while it's still running
+        # Set the worker's parent so it is not destroyed while it is still running.
         worker.setParent(self)
         worker.setObjectName(name)
         # Let Qt free the C++ object once run() returns, then drop our Python reference.
@@ -154,16 +150,16 @@ class WorkerRegistry(QObject):
                 if on_done is not None:
                     on_done()
             except Exception:
-                logger.exception("[%s] completion of '%s' failed", self._owner_name, name)
+                logger.exception(f"[{self._owner_name}] completion of '{name}' failed")
             finally:
                 # Unconditional: a game_lock_holder() call may already have dropped this holder as finished.
                 game_write_state().refresh()
 
-    def start_write(self, name: str, worker: QThread, notify: Callable, on_done: Optional[Callable] = None) -> bool:
+    def start_write(self, name: str, worker: QThread, notify: Callable, on_done: Callable | None = None) -> bool:
         # A game-file write holds the game lock, and a refused one tells the user through notify(title, message, sticker).
         if self.start(name, worker, holds_game_lock=True, on_done=on_done):
             return True
-        logger.warning("[%s] write '%s' refused: game lock held by '%s'", self._owner_name, name, game_lock_holder(False))
+        logger.warning(f"[{self._owner_name}] write '{name}' refused: game lock held by '{game_lock_holder(False)}'")
         notify(*alert_dialogs.write_in_progress())
         return False
 
@@ -176,7 +172,7 @@ class WorkerRegistry(QObject):
         except RuntimeError:
             self._workers.pop(name, None)
 
-    def running_game_lock_holder(self, skip_current_thread: bool = True) -> Optional[str]:
+    def running_game_lock_holder(self, skip_current_thread: bool = True) -> str | None:
         # A holder never blocks itself: what it calls on its own thread is part of that same operation.
         # Taking the lock ignores that, so a holder's thread can never open a second one.
         current = QThread.currentThread() if skip_current_thread else None
@@ -190,24 +186,21 @@ class WorkerRegistry(QObject):
 
     def shutdown(self, timeout_ms: int = 3000):
         # Cancel, quit, and join every live worker so none is destroyed mid-run.
-        # A game-file write is never cancelled and is waited out with no deadline: cutting it
-        # short would leave a truncated pck in the game folder. Only killing the process stops it.
+        # A game-file write is waited out with no deadline, since a cut Apply leaves only some of its pcks rewritten.
         for name, worker in list(self._workers.items()):
             try:
                 if not worker.isRunning():
                     continue
                 if name in self._game_lock_holders:
-                    logger.info("[%s] waiting for '%s' to finish writing game files", self._owner_name, name)
+                    logger.info(f"[{self._owner_name}] waiting for '{name}' to finish writing game files")
                     worker.quit()
                     while not worker.wait(5000):
-                        logger.info("[%s] '%s' is still writing, waiting", self._owner_name, name)
+                        logger.info(f"[{self._owner_name}] '{name}' is still writing, waiting")
                     continue
                 worker.cancel() if hasattr(worker, "cancel") else worker.requestInterruption()
                 worker.quit()
                 if not worker.wait(timeout_ms):
-                    logger.warning(
-                        "[%s] worker '%s' did not stop within %dms", self._owner_name, name, timeout_ms
-                    )
+                    logger.warning(f"[{self._owner_name}] worker '{name}' did not stop within {timeout_ms}ms")
             except RuntimeError:
                 pass
         self._workers.clear()
@@ -235,7 +228,7 @@ def refuse_if_writing(notify: Callable) -> bool:
     return True
 
 
-def game_lock_holder(skip_current_thread: bool = True) -> Optional[str]:
+def game_lock_holder(skip_current_thread: bool = True) -> str | None:
     # Name of the live worker holding the game lock, or None.
     # Game switches and game-file writes hold it, so they can never interleave.
     for ref in list(_registries):

@@ -2,7 +2,6 @@ import bisect
 import struct
 from collections import defaultdict
 from io import BytesIO
-from typing import List, Optional
 
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
@@ -66,7 +65,7 @@ def _find_hirc_sections(bnk_bytes: bytes):
 
 def _parse_music_track_fields(
     bnk_bytes: bytes, data_start: int, data_end: int, absolute_offset_base: int
-) -> Optional[dict]:
+) -> dict | None:
     # Extract MusicTrack obj_id + AkBankSourceData/TrackSrcInfo entries with absolute pck offsets.
     # Also returns the current loop_ms (TrackSrcInfo[0].fSrcDuration).
     if data_start + 9 > data_end:
@@ -76,7 +75,7 @@ def _parse_music_track_fields(
     if num_sources < 0 or num_sources > 100:
         return None
 
-    sources: List[dict] = []
+    sources: list[dict] = []
     p = data_start + 9
     for k in range(num_sources):
         if p + _SOURCE_DATA_SIZE > data_end:
@@ -90,7 +89,7 @@ def _parse_music_track_fields(
         })
         p += _SOURCE_DATA_SIZE
 
-    playlist: List[dict] = []
+    playlist: list[dict] = []
     if p + 4 <= data_end:
         num_playlist = struct.unpack_from("<I", bnk_bytes, p)[0]
         p += 4
@@ -107,12 +106,13 @@ def _parse_music_track_fields(
                 })
                 p += _TRACK_SRC_INFO_SIZE
 
-    loop_ms: Optional[float] = None
-    loop_clear_offset_abs: Optional[int] = None
-    loop_duration_offset_abs: Optional[int] = None
+    loop_ms: float | None = None
+    loop_clear_offset_abs: int | None = None
+    loop_duration_offset_abs: int | None = None
     if playlist:
         first_track_source_id_offset = playlist[0]["abs_offset_in_pck"] - absolute_offset_base
-        track_source_info_start = first_track_source_id_offset - 4  # back up to trackID
+        # The source info starts at the trackID, 4 bytes before the first source id.
+        track_source_info_start = first_track_source_id_offset - 4
         clear_offset = track_source_info_start + 8
         duration_offset = track_source_info_start + 36
         if 0 <= duration_offset + 8 <= len(bnk_bytes):
@@ -137,9 +137,8 @@ def _parse_music_track_fields(
         "volume_offset_abs": None,
         "has_volume": False,
         "volume_insertable": False,
-        # Internal: bnk-relative bounds used to disambiguate per-track volumes.
-        # They matter when multiple tracks share the same source_id.
-        # Stripped before leaving the parse.
+        # Bnk-relative bounds that tell apart the volumes of tracks sharing a source_id.
+        # They are stripped before leaving the parse.
         "_ds_local": data_start,
         "_de_local": data_end,
     }
@@ -147,7 +146,7 @@ def _parse_music_track_fields(
 
 def _parse_music_object_basic(
     object_type: int, bnk_bytes: bytes, data_start: int, data_end: int
-) -> Optional[dict]:
+) -> dict | None:
     if data_start + 4 > data_end:
         return None
     object_id = struct.unpack_from("<I", bnk_bytes, data_start)[0]
@@ -166,20 +165,15 @@ def _parse_music_object_basic(
         "has_volume": False,
         "volume_insertable": False,
     }
-    # NOTE: container-type AkPropBundle parsing is unreliable for Genshin's Wwise variant.
-    # Both alignments (with/without bOverrideAttachmentParams) produce garbage prop_ids/values.
-    # This affects MusicSegment, MusicRanSeqCntr and MusicSwitchCntr.
-    # The Volume offset for these nodes most likely lives elsewhere.
-    # Candidates: StateGroup attenuations, RTPC bindings or CAkBus volumes.
-    # None of those are reachable from a simple AkPropBundle scan.
-    # We deliberately do NOT expose volume editing for these types to avoid corrupting the bnk.
+    # In Genshin a container's AkPropBundle reads as garbage with or without bOverrideAttachmentParams, in segments, playlists and switches.
+    # So containers expose no volume editing, which would corrupt the bnk.
     return music_object
 
 
 def _scan_bnk_music_objects(
     bnk_bytes: bytes, bnk_abs_offset_in_pck: int
-) -> List[dict]:
-    music_objects: List[dict] = []
+) -> list[dict]:
+    music_objects: list[dict] = []
     for hirc_start, hirc_size in _find_hirc_sections(bnk_bytes):
         section_end = hirc_start + hirc_size
         if hirc_start + 4 > section_end:
@@ -206,12 +200,8 @@ def _scan_bnk_music_objects(
                     music_objects.append(parsed)
             object_offset = data_end
 
-    # Second pass: lift AkPropBundle Volume offsets via hirc_replacement_patcher.
-    # Single call with all source_ids.
-    # Then attribute each VolumePatchInfo to its owning MusicTrack.
-    # Match is done by checking which track's body range contains volume_value_offset.
-    # Multiple tracks can share the same source_id but each carries its own AkPropBundle.
-    # Per-source dict-mapping was wrong.
+    # Second pass: hirc_replacement_patcher finds the Volume offsets in one call, and each goes to the track whose body holds it.
+    # Tracks can share a source_id but each has its own AkPropBundle, so mapping by source was wrong.
     all_source_ids: set = set()
     for music_object in music_objects:
         if music_object.get("type") == "MusicTrack":
@@ -258,7 +248,7 @@ def _scan_bnk_music_objects(
         if not volume_patch.has_existing_volume:
             continue
         if owner["obj_id"] in seen_track_ids:
-            continue  # one volume per track
+            continue
         seen_track_ids.add(owner["obj_id"])
         value_offset = volume_patch.volume_value_offset
         if 0 <= value_offset + 4 <= len(bnk_bytes):
@@ -366,7 +356,7 @@ def apply_track_patches_to_bnk(bnk_bytes: bytearray, patches_for_bnk: list) -> d
         track = music_objects_by_id.get(int(patch.get("track_obj_id")))
         if track is None:
             logger.warning(
-                f"[HIRC patch] track obj_id {patch.get('track_obj_id')} not found in bnk; skipping remaps"
+                f"track obj_id {patch.get('track_obj_id')} not found in bnk; skipping remaps"
             )
             continue
         for remap in patch.get("source_remaps", []) or []:
@@ -379,10 +369,11 @@ def apply_track_patches_to_bnk(bnk_bytes: bytearray, patches_for_bnk: list) -> d
             slot_entries = track.get("sources") if slot == "src" else track.get("playlist")
             if not slot_entries or index < 0 or index >= len(slot_entries):
                 logger.warning(
-                    f"[HIRC patch] remap slot {slot}[{index}] out of range for track {track['obj_id']}"
+                    f"remap slot {slot}[{index}] out of range for track {track['obj_id']}"
                 )
                 continue
-            offset = slot_entries[index]["abs_offset_in_pck"]  # base 0 -> bnk-relative
+            # The bank was parsed with base 0, so this offset is relative to the bnk.
+            offset = slot_entries[index]["abs_offset_in_pck"]
             if offset + 4 > len(bnk_bytes):
                 continue
             current_id = struct.unpack_from("<I", bnk_bytes, offset)[0]
@@ -390,7 +381,7 @@ def apply_track_patches_to_bnk(bnk_bytes: bytearray, patches_for_bnk: list) -> d
             if old_expected is not None and current_id != int(old_expected):
                 # Already remapped (idempotent re-apply) or stale descriptor: skip safely.
                 logger.info(
-                    f"[HIRC patch] remap skip {slot}[{index}] track {track['obj_id']}: "
+                    f"remap skip {slot}[{index}] track {track['obj_id']}: "
                     f"expected {old_expected}, found {current_id}"
                 )
                 continue
@@ -400,8 +391,8 @@ def apply_track_patches_to_bnk(bnk_bytes: bytearray, patches_for_bnk: list) -> d
     # Pass 2: re-parse so source_ids / volume offsets reflect the remaps just written.
     reparsed_objects = _scan_bnk_music_objects(bnk_bytes, 0)
     reparsed_objects_by_id = {music_object["obj_id"]: music_object for music_object in reparsed_objects}
-    loop_map = {}  # source_id -> loop_ms
-    volume_insert_map = {}  # source_id -> db, for tracks without an existing Volume prop
+    loop_map = {}
+    volume_insert_map = {}
     for patch in patches_for_bnk:
         track = reparsed_objects_by_id.get(int(patch.get("track_obj_id")))
         if track is None:
@@ -429,14 +420,14 @@ def apply_track_patches_to_bnk(bnk_bytes: bytearray, patches_for_bnk: list) -> d
             duration_result = apply_duration_patches(bnk_bytes, targets, loop_map)
             result["loops"] = duration_result.get("patched_offsets", 0)
         except Exception as e:
-            logger.warning(f"[HIRC patch] loop duration patch failed: {e}")
+            logger.warning(f"loop duration patch failed: {e}")
 
     # Volume inserts grow the bnk, so they run last after the size-preserving passes.
     if volume_insert_map:
         try:
             result["volumes"] += _insert_track_volumes(bnk_bytes, volume_insert_map)
         except Exception as e:
-            logger.warning(f"[HIRC patch] volume insert failed: {e}")
+            logger.warning(f"volume insert failed: {e}")
 
     return result
 
@@ -469,7 +460,7 @@ def apply_playlist_patches_to_bnk(bnk_bytes: bytearray, playlist_patches_for_bnk
             except (TypeError, ValueError):
                 continue
             if item is None:
-                logger.warning(f"[HIRC patch] playlist {playlist_id} has no item {item_edit.get('item_id')}; skipping its edit")
+                logger.warning(f"playlist {playlist_id} has no item {item_edit.get('item_id')}; skipping its edit")
                 continue
             if (rs_type is not None and item["num_children"] > 0 and rs_type != item["rs_type"]
                     and RS_TYPE_CONTINUOUS_SEQUENCE <= rs_type <= RS_TYPE_STEP_RANDOM):
@@ -480,7 +471,7 @@ def apply_playlist_patches_to_bnk(bnk_bytes: bytearray, playlist_patches_for_bnk
                 changed_fields += 1
 
     for playlist_id in item_edits_by_playlist_id:
-        logger.warning(f"[HIRC patch] playlist {playlist_id} not found or unreadable; skipping its edits")
+        logger.warning(f"playlist {playlist_id} not found or unreadable; skipping its edits")
     return changed_fields
 
 

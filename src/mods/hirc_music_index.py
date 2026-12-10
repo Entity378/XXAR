@@ -64,9 +64,9 @@ def load_music_track_pcks(game, streaming_root, cancel_event=None):
                             for wem_id in music_track_source_ids(hirc_chunk):
                                 found_pck_keys.setdefault(wem_id, set()).add(pck_key)
                 except Exception as e:
-                    logger.warning(f"[Music index] Skipping {pck_key}: {e}")
+                    logger.warning(f"Skipping {pck_key}: {e}")
             pck_keys_by_wem_id = {wem_id: sorted(pck_keys) for wem_id, pck_keys in found_pck_keys.items()}
-            logger.info(f"[Music index] {game.id}: {len(pck_keys_by_wem_id)} music WEMs")
+            logger.info(f"{game.id}: {len(pck_keys_by_wem_id)} music WEMs")
             try:
                 cache_file.parent.mkdir(parents=True, exist_ok=True)
                 cache_file.write_text(json.dumps({
@@ -74,6 +74,6 @@ def load_music_track_pcks(game, streaming_root, cancel_event=None):
                     "pck_keys_by_wem_id": {str(wem_id): pck_keys for wem_id, pck_keys in pck_keys_by_wem_id.items()},
                 }), encoding="utf-8")
             except OSError as e:
-                logger.warning(f"[Music index] Cache not saved: {e}")
+                logger.warning(f"Cache not saved: {e}")
         _loaded_indexes[str(streaming_root)] = (fingerprint, pck_keys_by_wem_id)
         return pck_keys_by_wem_id

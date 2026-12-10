@@ -12,5 +12,5 @@ def open_url(request, timeout):
         return urllib.request.urlopen(request, timeout=timeout)
     except urllib.error.URLError as error:
         if "CERTIFICATE_VERIFY_FAILED" in str(error):
-            logger.error(f"[Network] The certificate of {getattr(request, 'full_url', request)} could not be verified")
+            logger.error(f"The certificate of {getattr(request, 'full_url', request)} could not be verified")
         raise

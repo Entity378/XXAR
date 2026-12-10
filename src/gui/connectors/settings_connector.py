@@ -4,7 +4,7 @@ from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt, QTimer
 from PyQt6.QtWidgets import QApplication
 
 import src.games.app_config as app_config
-from src.games.app_config import APP_NAME, switch_active_game
+from src.games.app_config import switch_active_game
 from src.games.game_registry import (
     DEFAULT_GAME_ID,
     build_audio_paths,
@@ -118,7 +118,7 @@ class SettingsConnector:
             try:
                 self.hirc_editor_bridge.unloadAll()
             except Exception as e:
-                logger.warning(f"[Settings] HIRC Editor unload failed: {e}")
+                logger.warning(f"HIRC Editor unload failed: {e}")
 
         self._request_bridge_reload(target_game_id, game_data_dir)
 
@@ -153,7 +153,7 @@ class SettingsConnector:
             if hirc_editor_active and getattr(self, "hirc_editor_bridge", None) is not None and game_data_dir:
                 QMetaObject.invokeMethod(self.hirc_editor_bridge, "refresh", Qt.ConnectionType.QueuedConnection)
         except Exception as e:
-            logger.error(f"[Settings] Background game switch error: {e}")
+            logger.error(f"Background game switch error: {e}")
 
     def on_select_game(self, game_id):
         current = load_settings().get("selected_game", DEFAULT_GAME_ID)
@@ -183,7 +183,7 @@ class SettingsConnector:
 
             self.show_success_toast(message)
         except Exception as e:
-            logger.error(f"[Settings] Failed to swap active game: {e}")
+            logger.error(f"Failed to swap active game: {e}")
             self.show_error_toast("", localized("Failed to swap game: %1", e))
 
     def _request_bridge_reload(self, target_game_id, game_data_dir):
@@ -319,12 +319,12 @@ class SettingsConnector:
         )
 
         self.load_settings_to_ui()
-        logger.info(f"[{APP_NAME}] Settings page connected")
+        logger.info("Settings page connected")
 
     def _connect_welcome_dialog(self):
         self.welcome_dialog = self.root.findChild(QObject, "welcomeDialog")
         if not self.welcome_dialog:
-            logger.warning(f"[{APP_NAME}] WARNING: Welcome dialog not found!")
+            logger.warning("Welcome dialog not found!")
             return
 
         self.welcome_dialog.modeSelected.connect(self.on_welcome_mode_selected)
@@ -344,14 +344,14 @@ class SettingsConnector:
 
         self.welcome_dialog.welcomeLanguageChanged.connect(self.on_language_changed)
 
-        if hasattr(self.welcome_dialog, 'startTutorialRequested'):
+        if hasattr(self.welcome_dialog, "startTutorialRequested"):
             self.welcome_dialog.startTutorialRequested.connect(self.on_start_tutorial)
 
         settings = load_settings()
         selected_game = settings.get("selected_game", DEFAULT_GAME_ID)
         self._set_root_active_game_props(selected_game)
 
-        logger.info(f"[{APP_NAME}] Welcome dialog connected")
+        logger.info("Welcome dialog connected")
 
     def load_settings_to_ui(self):
         settings = load_settings()
@@ -419,9 +419,9 @@ class SettingsConnector:
 
         try:
             save_setting("language", lang_code)
-            logger.info(f"[{APP_NAME}] Language changed to: {lang_code}")
+            logger.info(f"Language changed to: {lang_code}")
         except OSError as e:
-            logger.error(f"[{APP_NAME}] Error saving language preference: {e}")
+            logger.error(f"Error saving language preference: {e}")
 
     def on_auto_check_updates_toggled(self, enabled):
         enabled = bool(enabled)
@@ -429,9 +429,9 @@ class SettingsConnector:
             self.settings_page.setProperty("autoCheckUpdatesEnabled", enabled)
         try:
             save_setting("auto_check_updates", enabled)
-            logger.info(f"[{APP_NAME}] Automatic update check toggled: {enabled}")
+            logger.info(f"Automatic update check toggled: {enabled}")
         except OSError as e:
-            logger.error(f"[{APP_NAME}] Error saving update check preference: {e}")
+            logger.error(f"Error saving update check preference: {e}")
 
     def on_hirc_editor_toggled(self, enabled):
         enabled = bool(enabled)
@@ -440,9 +440,9 @@ class SettingsConnector:
             self.settings_page.setProperty("hircEditorEnabled", enabled)
         try:
             save_setting("hirc_editor_enabled", enabled)
-            logger.info(f"[{APP_NAME}] HIRC Editor toggled: {enabled}")
+            logger.info(f"HIRC Editor toggled: {enabled}")
         except OSError as e:
-            logger.error(f"[{APP_NAME}] Error saving HIRC Editor preference: {e}")
+            logger.error(f"Error saving HIRC Editor preference: {e}")
         self.scan_hirc_editor()
 
     def scan_hirc_editor(self):
@@ -451,15 +451,15 @@ class SettingsConnector:
         try:
             QMetaObject.invokeMethod(self.hirc_editor_bridge, "ensureMusicScanned", Qt.ConnectionType.QueuedConnection)
         except Exception as e:
-            logger.warning(f"[{APP_NAME}] HIRC Editor refresh failed: {e}")
+            logger.warning(f"HIRC Editor refresh failed: {e}")
 
     def on_ui_scale_changed(self, scale):
         try:
             save_setting("ui_scale", scale)
-            logger.info(f"[{APP_NAME}] UI scale changed to: {scale}")
+            logger.info(f"UI scale changed to: {scale}")
             self.show_success_toast(localized("UI scale saved. Restart to apply."))
         except Exception as e:
-            logger.error(f"[{APP_NAME}] Error saving UI scale: {e}")
+            logger.error(f"Error saving UI scale: {e}")
 
     def on_mod_creation_mode_changed(self, enabled):
         # The HIRC Editor tab shows only in mod creation mode, so turning the mode on can show it.
@@ -472,14 +472,14 @@ class SettingsConnector:
             self.scan_hirc_editor()
 
     def on_audio_tools_status_changed(self, installed):
-        logger.info(f"[{APP_NAME}] on_audio_tools_status_changed called: installed={installed}")
+        logger.info(f"on_audio_tools_status_changed called: installed={installed}")
         if self.settings_page:
-            logger.info(f"[{APP_NAME}] Setting audioToolsInstalled={installed}, isInstallingAudioTools=False")
+            logger.info(f"Setting audioToolsInstalled={installed}, isInstallingAudioTools=False")
             self.settings_page.setProperty("audioToolsInstalled", installed)
             self.settings_page.setProperty("isInstallingAudioTools", False)
-            logger.info(f"[{APP_NAME}] Properties set successfully")
+            logger.info("Properties set successfully")
         else:
-            logger.warning(f"[{APP_NAME}] WARNING: settings_page is None!")
+            logger.warning("settings_page is None!")
 
     def on_audio_tools_setup_success(self, title, message):
         if self.audio_browser_bridge:
@@ -557,7 +557,7 @@ class SettingsConnector:
         self.show_alert_dialog(localized("Not Found"), localized("Could not auto-detect game directory.\n\nPlease select the %1 folder manually using the Browse button.", game_data_folder))
 
     def on_save_settings(self, game_path):
-        logger.info(f"[Settings] Saving settings with game path: {game_path}")
+        logger.info(f"Saving settings with game path: {game_path}")
         # Saving swaps the bridge managers and can switch game, which a running write still reads.
         if self._blocking_write() is not None:
             self.show_alert_dialog(*alert_dialogs.write_in_progress())
@@ -594,23 +594,23 @@ class SettingsConnector:
             settings[custom_mods_key] = custom_mods_dir
             if current_game == DEFAULT_GAME_ID:
                 settings["custom_mod_library_dir"] = custom_mods_dir
-            logger.info(f"[Settings] Active game saved: {saved_game}")
+            logger.info(f"Active game saved: {saved_game}")
         elif game_path:
             expected_folder = get_game(target_game_id).data_dir_name
             self.show_alert_dialog(localized("Invalid Directory"), localized("The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.", get_game(target_game_id).display_name, expected_folder))
         elif "selected_game" not in settings:
             settings["selected_game"] = DEFAULT_GAME_ID
-        logger.info(f"[Settings] Mod Creation Mode: {mod_creation_mode}")
-        logger.info(f"[Settings] Custom mods dir: {custom_mods_dir or '(default)'}")
+        logger.info(f"Mod Creation Mode: {mod_creation_mode}")
+        logger.info(f"Custom mods dir: {custom_mods_dir or '(default)'}")
 
         try:
             save_settings(settings)
-            logger.info(f"[Settings] Settings saved to: {get_settings_file()}")
+            logger.info(f"Settings saved to: {get_settings_file()}")
 
             self.show_success_toast(localized("Settings have been saved successfully!"))
 
             if self.mod_manager_bridge:
-                logger.info("[Settings] Reloading mod manager with new paths...")
+                logger.info("Reloading mod manager with new paths...")
                 self.mod_manager_bridge.reload_settings()
                 self.mod_manager_bridge.refreshMods()
 
@@ -629,13 +629,13 @@ class SettingsConnector:
                 self.audio_browser_bridge.scanLanguageFolders(active_data_dir)
 
         except Exception as e:
-            logger.error(f"[Settings] ERROR: Failed to save settings: {e}")
+            logger.error(f"Failed to save settings: {e}")
             self.show_alert_dialog(localized("Error"), localized("Failed to save settings:\n\n%1", e))
 
     def check_first_launch(self):
         try:
             if not get_settings_file().exists():
-                logger.info(f"[{APP_NAME}] First launch detected - showing welcome dialog")
+                logger.info("First launch detected - showing welcome dialog")
                 QMetaObject.invokeMethod(
                     self.root,
                     "showWelcomeDialog",
@@ -643,14 +643,14 @@ class SettingsConnector:
                 )
                 return True
             else:
-                logger.info(f"[{APP_NAME}] Settings file exists, skipping welcome dialog")
+                logger.info("Settings file exists, skipping welcome dialog")
                 return False
         except Exception as e:
-            logger.error(f"[{APP_NAME}] Error checking first launch: {e}")
+            logger.error(f"Error checking first launch: {e}")
             return False
 
     def on_welcome_game_selected(self, game_id):
-        logger.info(f"[{APP_NAME}] User selected game: {game_id}")
+        logger.info(f"User selected game: {game_id}")
         if self._blocking_write() is not None:
             self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
@@ -662,7 +662,7 @@ class SettingsConnector:
             )
 
     def on_welcome_mode_selected(self, mode):
-        logger.info(f"[{APP_NAME}] User selected mode: {mode}")
+        logger.info(f"User selected mode: {mode}")
         if self._blocking_write() is not None:
             self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
@@ -733,11 +733,11 @@ class SettingsConnector:
             self.show_success_toast(localized("Welcome setup complete! Settings have been saved."))
 
         except Exception as e:
-            logger.error(f"[{APP_NAME}] Error saving welcome mode: {e}")
+            logger.error(f"Error saving welcome mode: {e}")
             self.show_error_toast("", localized("Error saving settings: %1", e))
 
     def on_start_tutorial(self):
-        logger.info(f"[{APP_NAME}] Starting tutorial...")
+        logger.info("Starting tutorial...")
         self.root.setProperty("tutorialActive", True)
         QMetaObject.invokeMethod(
             self.root,
@@ -746,7 +746,7 @@ class SettingsConnector:
         )
 
     def on_welcome_browse_game_dir(self):
-        logger.info(f"[{APP_NAME}] Welcome browse button clicked!")
+        logger.info("Welcome browse button clicked!")
         current = self.welcome_dialog.property("gameDirectory")
         start_dir = current if current and Path(current).exists() else str(Path.home())
         welcome_game = self.welcome_dialog.property("selectedGame") if self.welcome_dialog else ""
@@ -782,7 +782,7 @@ class SettingsConnector:
             )
 
     def on_welcome_auto_detect(self):
-        logger.info(f"[{APP_NAME}] Welcome auto-detect button clicked!")
+        logger.info("Welcome auto-detect button clicked!")
 
         if self._app_workers.is_running("auto_detect"):
             return
@@ -835,11 +835,11 @@ class SettingsConnector:
         self.show_alert_dialog(localized("Not Found"), localized("Could not auto-detect game directory.\n\nPlease select the %1 folder manually using the Browse button.", game_data_folder))
 
     def on_welcome_audio_tools_status_changed(self, installed):
-        logger.info(f"[{APP_NAME}] on_welcome_audio_tools_status_changed called: installed={installed}")
+        logger.info(f"on_welcome_audio_tools_status_changed called: installed={installed}")
         if self.welcome_dialog:
-            logger.info(f"[{APP_NAME}] Setting welcome dialog audioToolsInstalled={installed}, isInstallingAudioTools=False")
+            logger.info(f"Setting welcome dialog audioToolsInstalled={installed}, isInstallingAudioTools=False")
             self.welcome_dialog.setProperty("audioToolsInstalled", installed)
             self.welcome_dialog.setProperty("isInstallingAudioTools", False)
-            logger.info(f"[{APP_NAME}] Welcome dialog properties set successfully")
+            logger.info("Welcome dialog properties set successfully")
         else:
-            logger.warning(f"[{APP_NAME}] WARNING: welcome_dialog is None!")
+            logger.warning("welcome_dialog is None!")

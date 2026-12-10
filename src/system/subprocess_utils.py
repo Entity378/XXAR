@@ -5,12 +5,10 @@ from pathlib import Path
 
 from src.system.bundle_paths import is_frozen
 
-# Platform identification
 IS_WINDOWS = sys.platform == "win32"
 IS_LINUX = sys.platform.startswith("linux")
 
-# Two independent signals so neither a missing env var nor a stripped
-# /.flatpak-info gives a false negative.
+# Two independent signals, so neither a missing env var nor a stripped /.flatpak-info gives a false negative.
 IS_FLATPAK = (
     os.environ.get("XXAR_FLATPAK") == "1"
     or Path("/.flatpak-info").exists()
@@ -22,7 +20,7 @@ if IS_WINDOWS:
     _si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     SUBPROCESS_KWARGS = {"startupinfo": _si}
     # Drop PyInstaller's _MEIPASS from PATH, since Windows scans it when resolving child executables.
-    if hasattr(sys, '_MEIPASS'):
+    if hasattr(sys, "_MEIPASS"):
         _clean_env = os.environ.copy()
         _meipass = sys._MEIPASS
         _clean_env["PATH"] = os.pathsep.join(
@@ -51,18 +49,18 @@ def clean_child_env() -> dict:
     # PyInstaller's LD_LIBRARY_PATH points at bundled libs and crashes system GTK apps.
     # Restore the original so zenity etc. find their own libs.
     env = os.environ.copy()
-    orig_scale = os.environ.get('QT_SCALE_FACTOR_ORIG', False)
+    orig_scale = os.environ.get("QT_SCALE_FACTOR_ORIG", False)
     if orig_scale:
-        env['QT_SCALE_FACTOR'] = orig_scale
+        env["QT_SCALE_FACTOR"] = orig_scale
     else:
-        env.pop('QT_SCALE_FACTOR', None)
-    env.pop('QT_SCALE_FACTOR_ORIG', None)
+        env.pop("QT_SCALE_FACTOR", None)
+    env.pop("QT_SCALE_FACTOR_ORIG", None)
     if is_frozen():
-        orig = env.get('LD_LIBRARY_PATH_ORIG')
+        orig = env.get("LD_LIBRARY_PATH_ORIG")
         if orig is not None:
-            env['LD_LIBRARY_PATH'] = orig
+            env["LD_LIBRARY_PATH"] = orig
         else:
-            env.pop('LD_LIBRARY_PATH', None)
+            env.pop("LD_LIBRARY_PATH", None)
     return env
 
 

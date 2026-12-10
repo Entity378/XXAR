@@ -953,7 +953,6 @@ Item {
                                         contextMenu.visible = true
                                     }
                                 } else if (mouse.button === Qt.LeftButton && (model.hasChildren || false)) {
-
                                     treeItem.expanded = !treeItem.expanded
                                     treeModel.setProperty(index, "expanded", treeItem.expanded)
                                     if (treeItem.expanded) {
@@ -963,7 +962,6 @@ Item {
                                             treeItemExpanded(model.itemId, model.itemType)
                                         }
                                     } else {
-
                                         var parentDepth = model.depth || 0
                                         var removeStart = index + 1
                                         var removeCount = 0
@@ -1277,7 +1275,6 @@ Item {
         var insertIndex = -1
 
         if (firstItem.parentBnk) {
-
             for (var k = 0; k < treeModel.count; k++) {
                 if (treeModel.get(k).itemId === firstItem.parentBnk &&
                     treeModel.get(k).pckPath === firstItem.pckPath) {
@@ -1291,7 +1288,6 @@ Item {
                 }
             }
         } else if (firstItem.parentPck) {
-
             for (var j = 0; j < treeModel.count; j++) {
                 if (treeModel.get(j).pckPath === firstItem.parentPck &&
                     treeModel.get(j).itemType === "PCK") {
@@ -1367,7 +1363,6 @@ Item {
     }
 
     function showTagDialog(soundInfo) {
-
         tagNameInput.text = soundInfo.name || ""
         tagTagsInput.text = soundInfo.tags || ""
         tagNotesInput.text = soundInfo.notes || ""
@@ -1383,7 +1378,6 @@ Item {
     }
 
     function showMetadataDialog(metadata) {
-
         if (metadata && Object.keys(metadata).length > 0) {
             metadataNameInput.text = metadata.name || ""
             metadataAuthorInput.text = metadata.author || ""
@@ -1391,7 +1385,6 @@ Item {
             metadataDescriptionInput.text = metadata.description || ""
             metadataThumbnailPathInput.text = metadata.thumbnail || ""
         } else {
-
             metadataNameInput.text = ""
             metadataAuthorInput.text = ""
             metadataVersionInput.text = "1.0.0"
@@ -1484,7 +1477,6 @@ Item {
     }
 
     function updateTreeItemTag(itemId, itemType, pckPath, tagText) {
-
         for (var i = 0; i < treeModel.count; i++) {
             var item = treeModel.get(i)
             if (item.itemId === itemId && item.itemType === itemType && item.pckPath === pckPath) {
@@ -1520,7 +1512,6 @@ Item {
     }
 
     function sortTreeBySize() {
-
         function parseSizeToBytes(sizeText) {
             if (!sizeText || sizeText === "") return 0
             var parts = sizeText.trim().split(' ')
@@ -1598,7 +1589,6 @@ Item {
     }
 
     function sortTreeByDuration() {
-
         function parseDurationToSeconds(durationText) {
             if (!durationText || durationText === "") return -1
             var clean = durationText.replace("~", "")
@@ -1790,9 +1780,7 @@ Item {
         backdropGradient: false
         onDismissed: hide()
 
-
         ListModel { id: searchResultsModel }
-
 
         ColumnLayout {
             anchors.fill: parent
@@ -1875,7 +1863,6 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-
                             audioBrowserBackend.navigateToSearchResult(
                                 model.fileId, model.itemType, model.pckPath, model.bnkId)
                             searchResultsOverlay.hide()
@@ -1916,9 +1903,7 @@ Item {
         backdropGradient: false
         onDismissed: hide()
 
-
         ListModel { id: matchResultsModel }
-
 
         ColumnLayout {
             anchors.fill: parent
@@ -2067,13 +2052,11 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         propagateComposedEvents: true
                         onPressed: function(mouse) {
-
                             if (mouse.x <= 70) {
                                 mouse.accepted = false
                             }
                         }
                         onClicked: function(mouse) {
-
                             if (mouse.x > 70) {
                                 audioBrowserBackend.navigateToSearchResult(
                                     model.fileId, model.itemType, model.pckPath, model.bnkId)
@@ -2119,9 +2102,7 @@ Item {
         property bool loopColumnVisible: false
         property bool volumeColumnVisible: false
 
-
         ListModel { id: changesModel }
-
 
         ColumnLayout {
             id: changesColumns
@@ -2129,7 +2110,6 @@ Item {
             anchors.margins: 20
             spacing: 12
 
-            // Column width definitions
             // Fixed columns
             property int fileIdColumnWidth: 86
             property int taggedNameColumnWidth: 150
@@ -2142,7 +2122,8 @@ Item {
             // Flexible "Replaced By" gets whatever is left
             property int _fixedTotal: fileIdColumnWidth + taggedNameColumnWidth + typeColumnWidth + modifiedColumnWidth + actionsColumnWidth + loopColumnWidth + volumeColumnWidth
             property int _rowSpacing: 8
-            property int _rowPadding: 24  // 12 left + 12 right
+            // Row padding: 12 left + 12 right
+            property int _rowPadding: 24
             property int _gaps: 7 * _rowSpacing
             property int _availableWidth: changesOverlay.cardWidth - 40 - _rowPadding - _gaps
             property int replacedByColumnWidth: Math.max(80, _availableWidth - _fixedTotal)
@@ -2483,7 +2464,6 @@ Item {
                                         }
                                     }
                                 }
-
                             }
 
                             Text {
@@ -2671,7 +2651,6 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-
                             navigateToChangeRequested(model.pckKey, model.fileId, model.itemType, model.bnkId)
 
                             closeChangesDialog()
@@ -2742,8 +2721,6 @@ Item {
         property string currentItemType: ""
         property string currentPckPath: ""
         z: 2001
-
-
 
         ColumnLayout {
             anchors.fill: parent
@@ -2900,7 +2877,6 @@ Item {
                     onClicked: {
                         var name = tagNameInput.text.trim()
                         if (!name) {
-
                             return
                         }
 
@@ -2940,8 +2916,6 @@ Item {
         cardBorderColor: Theme.card
         onDismissed: hide()
         z: 2001
-
-
 
         ColumnLayout {
             anchors.fill: parent
@@ -3165,7 +3139,6 @@ Item {
                         var author = metadataAuthorInput.text.trim()
 
                         if (!name || !author) {
-
                             return
                         }
 
@@ -3188,8 +3161,6 @@ Item {
         cardHeight: tagDatabaseColumn.height + 60
         onDismissed: hide()
         z: 2003
-
-
 
         Column {
             id: tagDatabaseColumn
@@ -3321,7 +3292,6 @@ Item {
                 tagDatabaseNoticeOverlay.closing = false
             }
         }
-
 
         Column {
             id: notifyColumn

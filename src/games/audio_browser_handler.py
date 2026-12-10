@@ -463,7 +463,7 @@ class AudioBrowserHandler:
         if not has_duration and not has_volume:
             return False
 
-        logger.info(f"[HIRC Patch] {target_path.name}: {len(targets.tracks)} track(s), {len(targets.segments)} seg(s), {len(targets.volume_patches)} vol target(s), has_volume={has_volume}")
+        logger.info(f"{target_path.name}: {len(targets.tracks)} track(s), {len(targets.segments)} seg(s), {len(targets.volume_patches)} vol target(s), has_volume={has_volume}")
 
         # Inserting a missing Volume grows the bnk and shifts every pck offset.
         # The in-place poke below can't do that, so escalate to a per-bnk rebuild.
@@ -474,7 +474,7 @@ class AudioBrowserHandler:
         if needs_insert and not allow_grow:
             # Protected override PCKs (Patch.pck/Hotfix.pck) must keep their on-disk size, or the game re-downloads them.
             # So a volume insert is skipped here; loop points and existing-volume overwrites below stay size-preserving.
-            logger.info(f"[HIRC Patch] {target_path.name}: skipping volume insert on protected PCK (size must stay fixed)")
+            logger.info(f"{target_path.name}: skipping volume insert on protected PCK (size must stay fixed)")
             needs_insert = False
         if needs_insert:
             return AudioBrowserHandler._rebuild_pck_with_hirc_patches(
@@ -491,7 +491,7 @@ class AudioBrowserHandler:
             vol_result = apply_volume_patches(
                 content, targets.volume_patches, volume_db_by_track,
             )
-            logger.info(f"[HIRC Patch] Volume: {vol_result['patched']} in-place, {vol_result['inserted']} inserted, size {original_size} -> {len(content)}")
+            logger.info(f"Volume: {vol_result['patched']} in-place, {vol_result['inserted']} inserted, size {original_size} -> {len(content)}")
 
         # If volume insertions shifted bytes, re-scan for duration offsets.
         if vol_result["inserted"] > 0 and has_duration:
@@ -502,7 +502,7 @@ class AudioBrowserHandler:
             dur_result = apply_duration_patches(
                 content, targets, duration_ms_by_track,
             )
-            logger.info(f"[HIRC Patch] Duration: {dur_result['patched_offsets']} offset(s), {len(dur_result['patched_source_ids'])} source(s)")
+            logger.info(f"Duration: {dur_result['patched_offsets']} offset(s), {len(dur_result['patched_source_ids'])} source(s)")
 
         if vol_result["patched"] + vol_result["inserted"] + dur_result["patched_offsets"] <= 0:
             return False
@@ -511,7 +511,7 @@ class AudioBrowserHandler:
         with replaced_when_written(target_path) as partial_pck:
             partial_pck.write_bytes(content)
         patched_track_ids.update(dur_result["patched_source_ids"])
-        logger.info(f"[HIRC Patch] Wrote {len(content)} bytes to {target_path}")
+        logger.info(f"Wrote {len(content)} bytes to {target_path}")
         return True
 
     @staticmethod
@@ -566,14 +566,14 @@ class AudioBrowserHandler:
         try:
             index = PCKIndexer(base_file).build_index()
         except Exception:
-            logger.exception(f"[HIRC Patch] rebuild: failed to index {base_file}")
+            logger.exception(f"rebuild: failed to index {base_file}")
             return False
 
         banks = index.get("banks", [])
         if not banks:
             return False
 
-        patches = []  # (bnk_id, lang_id, new_bytes, patched_source_ids)
+        patches = []
         for bank in banks:
             off, size = bank["offset"], bank["size"]
             new_bytes, psids = AudioBrowserHandler._patch_bnk_bytes(
@@ -599,9 +599,9 @@ class AudioBrowserHandler:
                 finally:
                     packer.close()
         except Exception:
-            logger.exception(f"[HIRC Patch] rebuild failed for {target_path.name}")
+            logger.exception(f"rebuild failed for {target_path.name}")
             return False
-        logger.info(f"[HIRC Patch] Rebuilt {target_path.name}: {len(patches)} bnk(s) patched (volume-insert path)")
+        logger.info(f"Rebuilt {target_path.name}: {len(patches)} bnk(s) patched (volume-insert path)")
         return True
 
     def _find_titlescreen_pcks(self, audio_root: Path):

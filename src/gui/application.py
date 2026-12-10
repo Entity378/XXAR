@@ -71,7 +71,6 @@ from src.system.bundle_paths import is_frozen
 
 
 class AutoDetectWorker(BaseWorker):
-
     found = pyqtSignal(str)
     notFound = pyqtSignal()
 
@@ -85,7 +84,7 @@ class AutoDetectWorker(BaseWorker):
         try:
             self._run_detect()
         except Exception:
-            logger.exception(f"[{APP_NAME}] Auto-detect failed")
+            logger.exception("Auto-detect failed")
             self.notFound.emit()
 
     def _run_detect(self):
@@ -98,7 +97,6 @@ class AutoDetectWorker(BaseWorker):
         home_subdir = f"Games/{install_dir}"
 
         if IS_WINDOWS:
-
             search_paths = (
                 [Path(f"{drive}:/{subdir}") for drive in "CDEFGH" for subdir in install_subdirs]
                 + [Path.home() / home_subdir]
@@ -110,10 +108,9 @@ class AutoDetectWorker(BaseWorker):
                     self.found.emit(str(game_data_dir))
                     return
         else:
-
             # Iterate every known Wine prefix (manual, Steam Proton, Lutris, Bottles, Heroic).
             # `find /` is slow and can't see the host FS from a Flatpak sandbox.
-            logger.info(f"[{APP_NAME}] Scanning Wine prefixes for {data_dir}...")
+            logger.info(f"Scanning Wine prefixes for {data_dir}...")
 
             home = Path.home()
             drive_c_candidates: list[Path] = []
@@ -172,16 +169,16 @@ class AutoDetectWorker(BaseWorker):
                 for subdir in install_subdirs:
                     game_data_dir = drive_c / subdir / data_dir
                     if game_data_dir.exists() and (game_data_dir / "StreamingAssets").exists():
-                        logger.info(f"[{APP_NAME}] Found game install at: {game_data_dir}")
+                        logger.info(f"Found game install at: {game_data_dir}")
                         self.found.emit(str(game_data_dir))
                         return
 
             logger.info(
-                f"[{APP_NAME}] No game install found in {len(drive_c_candidates)} Wine prefixes"
+                f"No game install found in {len(drive_c_candidates)} Wine prefixes"
             )
 
         for game_data_dir in steam_game_data_dirs(install_dir, data_dir):
-            logger.info(f"[{APP_NAME}] Found the Steam install at: {game_data_dir}")
+            logger.info(f"Found the Steam install at: {game_data_dir}")
             self.found.emit(str(game_data_dir))
             return
 
@@ -198,7 +195,6 @@ class Application(
     HircEditorConnector,
     QObject,
 ):
-
     def __init__(self, version):
         super().__init__()
 
@@ -233,7 +229,7 @@ class Application(
         if issubclass(error_type, KeyboardInterrupt):
             QApplication.instance().quit()
             return
-        logger.error(f"[{APP_NAME}] Unhandled error", exc_info=(error_type, error, error_traceback))
+        logger.error("Unhandled error", exc_info=(error_type, error, error_traceback))
         if self.root is not None:
             self.show_error_toast("", localized("Something went wrong; the details are in the log."))
 
@@ -250,7 +246,7 @@ class Application(
         format.setSamples(4)
         QSurfaceFormat.setDefaultFormat(format)
 
-        # don't set organizationName: Qt would nest cache as XXAR\XXAR\cache\
+        # organizationName stays unset, since Qt would nest the cache as XXAR\XXAR\cache.
         QCoreApplication.setOrganizationDomain(f"{APP_NAME.lower()}.local")
         QCoreApplication.setApplicationName(APP_NAME)
 
@@ -275,28 +271,28 @@ class Application(
 
         if audiowide_font.exists():
             if QFontDatabase.addApplicationFont(str(audiowide_font)) == -1:
-                logger.error(f"[{APP_NAME}] WARNING: Failed to load Audiowide font")
+                logger.warning("Failed to load Audiowide font")
         else:
-            logger.warning(f"[{APP_NAME}] WARNING: Audiowide font not found at {audiowide_font}")
+            logger.warning(f"Audiowide font not found at {audiowide_font}")
 
         if alatsi_font.exists():
             if QFontDatabase.addApplicationFont(str(alatsi_font)) == -1:
-                logger.error(f"[{APP_NAME}] WARNING: Failed to load Alatsi font")
+                logger.warning("Failed to load Alatsi font")
         else:
-            logger.warning(f"[{APP_NAME}] WARNING: Alatsi font not found at {alatsi_font}")
+            logger.warning(f"Alatsi font not found at {alatsi_font}")
 
         if stretch_pro_font.exists():
             if QFontDatabase.addApplicationFont(str(stretch_pro_font)) == -1:
-                logger.error(f"[{APP_NAME}] WARNING: Failed to load Stretch Pro font")
+                logger.warning("Failed to load Stretch Pro font")
         else:
-            logger.warning(f"[{APP_NAME}] WARNING: Stretch Pro font not found at {stretch_pro_font}")
+            logger.warning(f"Stretch Pro font not found at {stretch_pro_font}")
 
         zzz_font = fonts_dir / "ZZZ-Font" / "ZZZ-Font.ttf"
         if zzz_font.exists():
             if QFontDatabase.addApplicationFont(str(zzz_font)) == -1:
-                logger.error(f"[{APP_NAME}] WARNING: Failed to load ZZZ font")
+                logger.warning("Failed to load ZZZ font")
         else:
-            logger.warning(f"[{APP_NAME}] WARNING: ZZZ font not found at {zzz_font}")
+            logger.warning(f"ZZZ font not found at {zzz_font}")
 
         register_timeline_types()
 
@@ -372,22 +368,22 @@ class Application(
         self.engine.addImportPath(str(ui_path / "qml"))
         self.engine.addImportPath(str(ui_path / "qml" / "components"))
 
-        if hasattr(sys, '_MEIPASS'):
-            qml_base = Path(sys._MEIPASS) / 'PyQt6' / 'Qt6' / 'qml'
+        if hasattr(sys, "_MEIPASS"):
+            qml_base = Path(sys._MEIPASS) / "PyQt6" / "Qt6" / "qml"
             if qml_base.exists():
                 self.engine.addImportPath(str(qml_base))
-                logger.info(f"[{APP_NAME}] Added PyInstaller QML path: {qml_base}")
+                logger.info(f"Added PyInstaller QML path: {qml_base}")
 
         qml_file = ui_path / "qml" / "app" / "MainWindow.qml"
         logger.info(f"Loading QML from: {qml_file}")
         self.engine.load(QUrl.fromLocalFile(str(qml_file)))
 
         if not self.engine.rootObjects():
-            logger.error("Error: Failed to load QML")
+            logger.error("Failed to load QML")
             sys.exit(1)
 
-        logger.info(f"[{APP_NAME}] QML loaded successfully!")
-        logger.info(f"[{APP_NAME}] Initializing mod manager...")
+        logger.info("QML loaded successfully!")
+        logger.info("Initializing mod manager...")
 
         root = self.engine.rootObjects()[0]
         self.root = root
@@ -409,7 +405,7 @@ class Application(
         root.setProperty("height", win_h)
         root.setProperty("x", win_x)
         root.setProperty("y", win_y)
-        logger.info(f"[{APP_NAME}] Window positioned: {win_w}x{win_h} at ({win_x},{win_y}), available: {avail_w}x{avail_h}")
+        logger.info(f"Window positioned: {win_w}x{win_h} at ({win_x},{win_y}), available: {avail_w}x{avail_h}")
 
         self._connect_mod_manager()
         self._connect_audio_browser()
@@ -425,23 +421,23 @@ class Application(
             self.mod_info_dialog.exportRequested.connect(
                 self.mod_manager_bridge.exportMod
             )
-            logger.info(f"[{APP_NAME}] Mod info dialog connected")
+            logger.info("Mod info dialog connected")
 
         self.update_dialog = root.findChild(QObject, "updateDialog")
         if self.update_dialog:
             self.update_dialog.updateAccepted.connect(self._on_update_dialog_accepted)
             self.update_dialog.updateDismissed.connect(self._on_update_dialog_dismissed)
-            logger.info(f"[{APP_NAME}] Update dialog connected")
+            logger.info("Update dialog connected")
 
         self.conflict_dialog = root.findChild(QObject, "conflictDialog")
         if self.conflict_dialog:
             self.conflict_dialog.setProperty("modManager", self.mod_manager_bridge)
-            logger.info(f"[{APP_NAME}] Conflict dialog connected")
+            logger.info("Conflict dialog connected")
 
         self.mod_conflict_dialog = root.findChild(QObject, "modConflictDialog")
         if self.mod_conflict_dialog:
             self.mod_conflict_dialog.setProperty("modManager", self.mod_manager_bridge)
-            logger.info(f"[{APP_NAME}] Mod conflict dialog connected")
+            logger.info("Mod conflict dialog connected")
 
         self.audio_browser_match_dialog = root.findChild(QObject, "audioBrowserMatchDialog")
         if self.audio_browser_match_dialog:
@@ -455,11 +451,11 @@ class Application(
                 self.audio_browser_bridge.cancelMatchingSound
             )
             self.audio_browser_bridge.audio_browser_match_dialog = self.audio_browser_match_dialog
-            logger.info(f"[{APP_NAME}] Audio Browser match dialog connected")
+            logger.info("Audio Browser match dialog connected")
 
         self._connect_welcome_dialog()
 
-        logger.info(f"[{APP_NAME}] Application ready!")
+        logger.info("Application ready!")
         logger.info("-" * 50)
 
         self.check_first_launch()
@@ -468,11 +464,11 @@ class Application(
 
         if is_frozen():
             if load_settings().get("auto_check_updates", True):
-                logger.info(f"[{APP_NAME}] Frozen build detected, checking for updates...")
+                logger.info("Frozen build detected, checking for updates...")
                 self._startup_update_check = True
                 self.update_manager_bridge.checkForUpdates()
             else:
-                logger.info(f"[{APP_NAME}] Automatic update check disabled by the user")
+                logger.info("Automatic update check disabled by the user")
 
         return self.app.exec()
 
@@ -540,7 +536,7 @@ class Application(
         self.conversion_page.setProperty("normalizeChecked", browser_bridge.normalize_audio_enabled)
         self.conversion_page.setProperty("normalizeTargetLufs", browser_bridge.normalize_target_lufs)
 
-        logger.info(f"[{APP_NAME}] Audio conversion page connected")
+        logger.info("Audio conversion page connected")
 
     def _refresh_stored_audio_dirs(self):
         settings = load_settings()
@@ -548,9 +544,9 @@ class Application(
             return
         try:
             save_settings(settings)
-            logger.info(f"[{APP_NAME}] Re-pointed the stored audio folders to the current game layout")
+            logger.info("Re-pointed the stored audio folders to the current game layout")
         except OSError as e:
-            logger.error(f"[{APP_NAME}] Failed to save the re-pointed audio folders: {e}")
+            logger.error(f"Failed to save the re-pointed audio folders: {e}")
 
     def show_success_toast(self, message):
         QMetaObject.invokeMethod(
@@ -633,7 +629,6 @@ class Application(
 
 
 def main():
-
     app = Application(version=APP_VERSION)
     return app.run()
 

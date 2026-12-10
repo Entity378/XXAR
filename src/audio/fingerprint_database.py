@@ -10,11 +10,9 @@ logger = get_logger(__name__)
 
 
 class FingerprintDatabase:
-
     FINGERPRINT_VERSION = "2.0"
 
     def __init__(self, path=None):
-
         if path is None:
             self.path = get_fingerprint_database_file()
         else:
@@ -36,7 +34,6 @@ class FingerprintDatabase:
             self._loaded = True
 
     def calculate_hash(self, file_bytes):
-
         return hashlib.sha256(file_bytes).hexdigest()
 
     def add_fingerprint(self, file_bytes, fingerprint):
@@ -44,9 +41,9 @@ class FingerprintDatabase:
         sound_hash = self.calculate_hash(file_bytes)
         with self.lock:
             self.database[sound_hash] = {
-                'fingerprint': fingerprint,
-                'version': self.FINGERPRINT_VERSION,
-                'generated': datetime.now().isoformat()
+                "fingerprint": fingerprint,
+                "version": self.FINGERPRINT_VERSION,
+                "generated": datetime.now().isoformat()
             }
             self._pending_saves += 1
 
@@ -60,35 +57,31 @@ class FingerprintDatabase:
 
         with self.lock:
             entry = self.database.get(sound_hash)
-        if entry and 'fingerprint' in entry:
-
-            if entry.get('version') == self.FINGERPRINT_VERSION:
-                return entry['fingerprint']
+        if entry and "fingerprint" in entry:
+            if entry.get("version") == self.FINGERPRINT_VERSION:
+                return entry["fingerprint"]
         return None
 
     def load(self):
-
         try:
             if self.path.exists():
-                with open(self.path, 'r') as f:
+                with open(self.path, "r", encoding="utf-8") as f:
                     self.database = json.load(f)
         except Exception as e:
-            logger.error(f"[FingerprintDB] Failed to load: {e}")
+            logger.error(f"Failed to load: {e}")
             self.database = {}
 
     def _save_unlocked(self):
-
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
 
             database_snapshot = dict(self.database)
-            with open(self.path, 'w') as f:
+            with open(self.path, "w", encoding="utf-8") as f:
                 json.dump(database_snapshot, f, indent=2)
         except Exception as e:
-            logger.error(f"[FingerprintDB] Failed to save: {e}")
+            logger.error(f"Failed to save: {e}")
 
     def save(self):
-
         with self.lock:
             self._save_unlocked()
             self._pending_saves = 0

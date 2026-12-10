@@ -11,5 +11,4 @@ UiButton {
     fontSize: 12
     buttonRadius: height / 2
     opacity: !enabled ? 0.7 : writeLocked ? 0.55 : 1.0
-
 }

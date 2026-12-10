@@ -481,7 +481,7 @@ def parse_music_bank(bnk_bytes: bytes):
         if "true_flag" in layout and not layout["true_flag"]:
             layout["true_flag"] = true_flag
     if model["unreadable"]:
-        logger.info(f"[Music bank] {len(model['unreadable'])} music objects not readable")
+        logger.info(f"{len(model['unreadable'])} music objects not readable")
     return model, layouts
 
 
@@ -682,7 +682,7 @@ def apply_patches_to_model(model: dict, patches: list) -> set:
         kind, object_id = patch.get("kind"), patch.get("id")
         music_object = model_object(model, kind, object_id) if kind in PATCH_FIELDS else None
         if music_object is None:
-            logger.warning(f"[Music bank] No readable {kind} {object_id} in this bnk, its patch is skipped")
+            logger.warning(f"No readable {kind} {object_id} in this bnk, its patch is skipped")
             continue
         for field, value in (patch.get("fields") or {}).items():
             if field in PATCH_FIELDS[kind]:

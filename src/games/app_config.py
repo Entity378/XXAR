@@ -9,7 +9,7 @@ FLATPAK_BUILD_ENV_VAR = "XXAR_FLATPAK_BUILD"
 
 DEBUG = False
 
-# active game (mutable at runtime, updated by switch_active_game)
+# The active game, which switch_active_game changes at runtime.
 
 _active_game = get_game(DEFAULT_GAME_ID)
 
@@ -19,7 +19,7 @@ GAME_SHORT = _active_game.short_label
 GAME_DATA_FOLDER = _active_game.data_dir_name
 GAMEBANANA_GAME_ID = _active_game.gamebanana_game_id
 
-# game-specific branding (updates with active game)
+# Game-specific branding, which follows the active game.
 APP_FULL_NAME = _active_game.app_full_name
 APP_SHORT_NAME = _active_game.app_short_name
 MOD_FILE_EXT = _active_game.mod_file_ext

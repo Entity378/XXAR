@@ -10,11 +10,9 @@ logger = get_logger(__name__)
 
 
 class PCKPacker:
-
-    MAGIC = b'AKPK'
+    MAGIC = b"AKPK"
 
     def __init__(self, original_pck_path, output_pck_path):
-
         self.original_pck_path = Path(original_pck_path)
         self.output_pck_path = Path(output_pck_path)
 
@@ -23,11 +21,11 @@ class PCKPacker:
         self.stream_files = {}
 
         self.language_def = {
-            'SFX': 0,
-            'ENGLISH': 1,
-            'CHINESE': 2,
-            'JAPANESE': 3,
-            'KOREAN': 4
+            "SFX": 0,
+            "ENGLISH": 1,
+            "CHINESE": 2,
+            "JAPANESE": 3,
+            "KOREAN": 4
         }
 
         self.language_names = {}
@@ -36,12 +34,10 @@ class PCKPacker:
 
     @staticmethod
     def _read_uint32(f):
-        return struct.unpack('<I', f.read(4))[0]
+        return struct.unpack("<I", f.read(4))[0]
 
     def load_original_pck(self):
-
-        with open(self.original_pck_path, 'rb') as f:
-
+        with open(self.original_pck_path, "rb") as f:
             magic = f.read(4)
             if magic != self.MAGIC:
                 raise ValueError(f"Invalid PCK file: expected {self.MAGIC}, got {magic}")
@@ -77,17 +73,17 @@ class PCKPacker:
                     lang_name = ""
                     while True:
                         char_bytes = f.read(2)
-                        if char_bytes == b'\x00\x00' or len(char_bytes) < 2:
+                        if char_bytes == b"\x00\x00" or len(char_bytes) < 2:
                             break
                         try:
-                            lang_name += char_bytes.decode('utf-16-le')
+                            lang_name += char_bytes.decode("utf-16-le")
                         except Exception:
                             break
 
                     if lang_name:
                         lang_name_upper = lang_name.upper()
 
-                        lang_name_base = lang_name_upper.split('(')[0]
+                        lang_name_base = lang_name_upper.split("(")[0]
 
                         if lang_name_base in self.language_def:
                             lang_id_for_name = self.language_def[lang_name_base]
@@ -108,14 +104,13 @@ class PCKPacker:
             self._load_section(f, sec4_size, self.stream_files, use_8byte_id=True)
 
         file_index = len(self.file_list)
-        self.file_list.append(open(self.original_pck_path, 'rb'))
+        self.file_list.append(open(self.original_pck_path, "rb"))
 
         logger.info(f"  Loaded: {self._get_all_files(self.soundbank_titles)} banks, "
               f"{self._get_all_files(self.soundbank_files)} bank files, "
               f"{self._get_all_files(self.stream_files)} stream files")
 
     def _get_all_files(self, section_map):
-
         total = 0
         for lang_id in section_map:
             if isinstance(section_map[lang_id], dict):
@@ -123,11 +118,10 @@ class PCKPacker:
         return total
 
     def _load_section(self, f, section_size, target_map, use_8byte_id=False):
-
         if section_size == 0:
             return
 
-        file_count = struct.unpack('<I', f.read(4))[0]
+        file_count = struct.unpack("<I", f.read(4))[0]
         if file_count == 0:
             return
 
@@ -135,14 +129,14 @@ class PCKPacker:
 
         for i in range(file_count):
             if use_8byte_id:
-                file_id = struct.unpack('<Q', f.read(8))[0]
+                file_id = struct.unpack("<Q", f.read(8))[0]
             else:
-                file_id = struct.unpack('<I', f.read(4))[0]
+                file_id = struct.unpack("<I", f.read(4))[0]
 
-            blocksize = struct.unpack('<I', f.read(4))[0]
-            size = struct.unpack('<I', f.read(4))[0]
-            offset_block = struct.unpack('<I', f.read(4))[0]
-            lang_id = struct.unpack('<I', f.read(4))[0]
+            blocksize = struct.unpack("<I", f.read(4))[0]
+            size = struct.unpack("<I", f.read(4))[0]
+            offset_block = struct.unpack("<I", f.read(4))[0]
+            lang_id = struct.unpack("<I", f.read(4))[0]
 
             if blocksize != 0:
                 offset = offset_block * blocksize
@@ -154,15 +148,14 @@ class PCKPacker:
 
             target_map[lang_id][file_id] = [(file_index, size, offset)]
 
-    def replace_file(self, file_id, replacement_file_path, lang_id=0, target_section='soundbank_files'):
-
+    def replace_file(self, file_id, replacement_file_path, lang_id=0, target_section="soundbank_files"):
         replacement_file_path = Path(replacement_file_path)
 
         if not replacement_file_path.exists():
             raise FileNotFoundError(f"Replacement file not found: {replacement_file_path}")
 
         file_index = len(self.file_list)
-        file_obj = open(replacement_file_path, 'rb')
+        file_obj = open(replacement_file_path, "rb")
         self.file_list.append(file_obj)
 
         file_obj.seek(0, 2)
@@ -171,9 +164,9 @@ class PCKPacker:
 
         found_section = None
         for section_name, section_map in [
-            ('soundbank_titles', self.soundbank_titles),
-            ('soundbank_files', self.soundbank_files),
-            ('stream_files', self.stream_files)
+            ("soundbank_titles", self.soundbank_titles),
+            ("soundbank_files", self.soundbank_files),
+            ("stream_files", self.stream_files)
         ]:
             if lang_id in section_map and file_id in section_map[lang_id]:
                 found_section = section_map
@@ -181,9 +174,9 @@ class PCKPacker:
 
         if found_section is None:
             section_map_dict = {
-                'soundbank_titles': self.soundbank_titles,
-                'soundbank_files': self.soundbank_files,
-                'stream_files': self.stream_files
+                "soundbank_titles": self.soundbank_titles,
+                "soundbank_files": self.soundbank_files,
+                "stream_files": self.stream_files
             }
             if file_id > 0xFFFFFFFF:
                 found_section = self.stream_files
@@ -199,10 +192,9 @@ class PCKPacker:
         logger.info(f"  Replaced ID {file_id} with {replacement_file_path.name} ({file_size} bytes)")
 
     def merge_bnk_wems(self, bnk_id, mod_wem_map, patch_bnk_wems=None, lang_id=0):
-        # mod_wem_map {wem_id: path_or_bytes}; patch_bnk_wems {wem_id: bytes} = pristine override WEMs from Patch.pck.
-        # Transport override WEMs missing from the BNK so the override-null trick doesn't drop audio, then apply mods.
-        # Precedence: mod > streaming pristine > Patch.pck pristine (missing only).
-        lang_name = self.language_names.get(lang_id, f'lang_{lang_id}')
+        # The pristine Patch.pck WEMs the bnk lacks come over from patch_bnk_wems, so nulling the override drops no audio.
+        # A mod WEM wins over the StreamingAssets original, which wins over the Patch.pck one.
+        lang_name = self.language_names.get(lang_id, f"lang_{lang_id}")
         logger.info(f"\n  Merging BNK {bnk_id} (lang_id={lang_id}, {lang_name})...")
 
         if lang_id not in self.soundbank_titles or bnk_id not in self.soundbank_titles[lang_id]:
@@ -237,7 +229,7 @@ class PCKPacker:
             if isinstance(mod_data, (bytes, bytearray)):
                 mod_bytes = bytes(mod_data)
             else:
-                with open(mod_data, 'rb') as mod_file:
+                with open(mod_data, "rb") as mod_file:
                     mod_bytes = mod_file.read()
             if wem_id in bnk.list_wems():
                 try:
@@ -256,7 +248,7 @@ class PCKPacker:
 
         self.soundbank_titles[lang_id][bnk_id] = [(new_file_index, len(modified_bnk_bytes), 0)]
 
-        logger.info(f"[OK] Merged BNK {bnk_id}: {replaced} mod WEM(s), {transported} transported, new size: {len(modified_bnk_bytes)} bytes")
+        logger.info(f"Merged BNK {bnk_id}: {replaced} mod WEM(s), {transported} transported, new size: {len(modified_bnk_bytes)} bytes")
 
     def _append_bnk_raw(self, bnk_id, bnk_bytes, lang_id):
         # Append the bytes as a new file and point soundbank_titles at them.
@@ -291,11 +283,9 @@ class PCKPacker:
         return self.add_bnk_raw(bnk_id, bnk_bytes, fallback_lang)
 
     def pack(self):
-
         logger.info(f"\nBuilding PCK file: {self.output_pck_path}")
 
-        with open(self.output_pck_path, 'wb') as f:
-
+        with open(self.output_pck_path, "wb") as f:
             f.write(self.MAGIC)
 
             bt_size, bt_langid, bt_hash, bt_file_size = self._precalculate_section(self.soundbank_titles, base_count=5)
@@ -308,7 +298,7 @@ class PCKPacker:
 
             header_size = language_map_size + bt_size + bf_size + sf_size + 20
 
-            f.write(struct.pack('<6I', header_size, 1, language_map_size, bt_size, bf_size, sf_size))
+            f.write(struct.pack("<6I", header_size, 1, language_map_size, bt_size, bf_size, sf_size))
 
             f.write(language_map)
             header_size += 8
@@ -325,11 +315,10 @@ class PCKPacker:
             self._write_audio_data(f, bf_write_info)
             self._write_audio_data(f, sf_write_info)
 
-        logger.info(f"[OK] PCK file created: {self.output_pck_path}")
+        logger.info(f"PCK file created: {self.output_pck_path}")
         logger.info(f"  Size: {self.output_pck_path.stat().st_size:,} bytes")
 
     def _precalculate_section(self, section_map, base_count):
-
         size = 1
         hash_data = {}
         files_size = 0
@@ -353,16 +342,13 @@ class PCKPacker:
         return size * 4, lang_id, sorted_hash, files_size
 
     def _build_language_map(self, lang_ids):
-
         lang_str = []
         lang_ids_sorted = sorted(lang_ids, reverse=True)
 
         for lang_id in lang_ids_sorted:
             if lang_id in self.language_names:
-
                 lang_name = self.language_names[lang_id]
             else:
-
                 langdel = {self.language_def[name]: name.lower() for name in self.language_def}
                 if lang_id in langdel:
                     lang_name = langdel[lang_id]
@@ -372,17 +358,17 @@ class PCKPacker:
             encoded = ""
             for char in lang_name:
                 encoded += char
-            lang_bytes = (encoded.encode('utf-16-le') + b'\x00\x00')
+            lang_bytes = (encoded.encode("utf-16-le") + b"\x00\x00")
             lang_str.append(lang_bytes)
 
         fbuf = BytesIO()
         lens = len(lang_ids_sorted)
-        fbuf.write(struct.pack('<I', lens))
+        fbuf.write(struct.pack("<I", lens))
 
         lang_str_offset = 8 * lens + 4
         for i, lang_id in enumerate(lang_ids_sorted):
-            fbuf.write(struct.pack('<I', lang_str_offset))
-            fbuf.write(struct.pack('<I', lang_id))
+            fbuf.write(struct.pack("<I", lang_str_offset))
+            fbuf.write(struct.pack("<I", lang_id))
             lang_str_offset += len(lang_str[i])
 
         for lang_bytes in lang_str:
@@ -391,13 +377,12 @@ class PCKPacker:
         return fbuf.getvalue()
 
     def _build_file_table(self, f, map_data, init_offset, use_8byte_id=False):
-
         file_list = []
 
         # One row is emitted per (file_id, lang) pair, so the count is the total rows.
         # A unique-id count would undercount when an id repeats across languages.
         total_rows = sum(len(lang_dict) for _, lang_dict in map_data)
-        f.write(struct.pack('<I', total_rows))
+        f.write(struct.pack("<I", total_rows))
 
         for hash_info in map_data:
             file_id, lang_dict = hash_info
@@ -414,21 +399,20 @@ class PCKPacker:
                 file_list.append((package_id, file_size, origin_offset, fill_bytes))
 
                 if use_8byte_id:
-                    f.write(struct.pack('<Q', file_id))
+                    f.write(struct.pack("<Q", file_id))
                 else:
-                    f.write(struct.pack('<I', file_id))
+                    f.write(struct.pack("<I", file_id))
 
-                f.write(struct.pack('<4I', offset_multiplicand, file_size, offset_multiplier, lang_id))
+                f.write(struct.pack("<4I", offset_multiplicand, file_size, offset_multiplier, lang_id))
 
                 init_offset += (fill_bytes + file_size)
 
         return file_list
 
     def _write_audio_data(self, f, file_list):
-
         for package_id, file_size, origin_offset, fill_bytes in file_list:
             if fill_bytes:
-                f.write(b'\xFF' * fill_bytes)
+                f.write(b"\xFF" * fill_bytes)
 
             file_obj = self.file_list[package_id]
             file_obj.seek(origin_offset)
@@ -436,11 +420,9 @@ class PCKPacker:
             f.write(data)
 
     def close(self):
-
         for f in self.file_list:
             f.close()
         self.file_list = []
 
     def __del__(self):
-
         self.close()

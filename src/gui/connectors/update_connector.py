@@ -4,7 +4,6 @@ from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, Qt
 from PyQt6.QtWidgets import QApplication
 
 import src.games.app_config as app_config
-from src.games.app_config import APP_NAME
 from src.gui import themes
 from src.gui.bridges.update_manager_bridge import _get_real_exe_path, _is_managed_install, _prune_stale_update_artifacts
 from src.settings.config_manager import get_updates_dir, load_settings
@@ -19,7 +18,6 @@ RELEASES_PAGE_LABEL = "github.com/Entity378/XXAR/releases"
 
 
 class UpdateConnector:
-
     def _connect_updates(self):
         if not self.settings_page:
             return
@@ -36,7 +34,7 @@ class UpdateConnector:
         self.settings_page.restartRequested.connect(self._on_restart_for_update)
         self.settings_page.githubTokenSaved.connect(self._on_github_token_changed)
         self.settings_page.testUpdateDialogRequested.connect(self._on_test_update_dialog)
-        if hasattr(self.settings_page, 'redoTutorialRequested'):
+        if hasattr(self.settings_page, "redoTutorialRequested"):
             self.settings_page.redoTutorialRequested.connect(self.on_start_tutorial)
 
         self.update_manager_bridge.updateAvailable.connect(self._on_update_available)
@@ -46,7 +44,7 @@ class UpdateConnector:
         self.update_manager_bridge.updateError.connect(self._on_update_error)
         self.update_manager_bridge.updateApplied.connect(self._on_update_applied)
 
-        logger.info(f"[{APP_NAME}]Settings page connected")
+        logger.info("Settings page connected")
 
     def _on_check_for_updates(self):
         if self.settings_page:
@@ -56,7 +54,7 @@ class UpdateConnector:
         self.update_manager_bridge.checkForUpdates()
 
     def _on_update_available(self, version, release_notes):
-        logger.info(f"[{APP_NAME}]Update available: {version}")
+        logger.info(f"Update available: {version}")
         if self.settings_page:
             self.settings_page.setProperty("isCheckingUpdates", False)
             self.settings_page.setProperty("updateAvailable", True)
@@ -103,7 +101,7 @@ class UpdateConnector:
         self._startup_update_check = False
 
     def _on_update_not_available(self):
-        logger.info(f"[{APP_NAME}]Already up to date")
+        logger.info("Already up to date")
         was_startup = self._startup_update_check
         self._startup_update_check = False
         if self.settings_page:
@@ -119,7 +117,7 @@ class UpdateConnector:
             self.update_dialog.setProperty("downloadPercent", percent)
 
     def _on_update_downloaded(self):
-        logger.info(f"[{APP_NAME}]Update downloaded, ready to install")
+        logger.info("Update downloaded, ready to install")
         if self.settings_page:
             self.settings_page.setProperty("isDownloadingUpdate", False)
             self.settings_page.setProperty("updateDownloaded", True)
@@ -129,7 +127,7 @@ class UpdateConnector:
             self._on_restart_for_update()
 
     def _on_update_error(self, message):
-        logger.error(f"[{APP_NAME}]Update error: {message}")
+        logger.error(f"Update error: {message}")
         was_startup = self._startup_update_check
         self._startup_update_check = False
         if self.settings_page:
@@ -146,7 +144,7 @@ class UpdateConnector:
         self.show_success_toast(localized("GitHub token saved"))
 
     def _on_test_update_dialog(self):
-        logger.info(f"[{APP_NAME}]Test update dialog triggered")
+        logger.info("Test update dialog triggered")
         if self.update_dialog:
             QMetaObject.invokeMethod(
                 self.root,
@@ -157,31 +155,31 @@ class UpdateConnector:
             )
 
     def _on_update_dialog_accepted(self):
-        logger.info(f"[{APP_NAME}]User accepted update from dialog")
+        logger.info("User accepted update from dialog")
         self.update_manager_bridge.downloadAndInstall()
 
     def _on_update_dialog_dismissed(self):
-        logger.info(f"[{APP_NAME}]User dismissed update dialog")
+        logger.info("User dismissed update dialog")
 
     def _on_restart_for_update(self):
-        logger.info(f"[{APP_NAME}]Applying update and restarting...")
+        logger.info("Applying update and restarting...")
         self.update_manager_bridge.applyUpdate()
 
     def _on_update_applied(self):
-        logger.info(f"[{APP_NAME}]Update handed off, quitting")
+        logger.info("Update handed off, quitting")
         try:
             flag_file = get_updates_dir() / "update_success"
             flag_file.parent.mkdir(parents=True, exist_ok=True)
-            flag_file.write_text(QCoreApplication.applicationVersion())
-            logger.info(f"[{APP_NAME}]Update success flag written: {flag_file}")
+            flag_file.write_text(QCoreApplication.applicationVersion(), encoding="utf-8")
+            logger.info(f"Update success flag written: {flag_file}")
         except Exception as e:
-            logger.error(f"[{APP_NAME}]Failed to write update success flag: {e}")
+            logger.error(f"Failed to write update success flag: {e}")
 
         if IS_WINDOWS:
             QApplication.quit()
         else:
             exe = _get_real_exe_path()
-            logger.info(f"[{APP_NAME}]Launching updated binary: {exe}")
+            logger.info(f"Launching updated binary: {exe}")
             subprocess.Popen(
                 [exe],
                 start_new_session=True,
@@ -192,15 +190,15 @@ class UpdateConnector:
         try:
             flag_file = get_updates_dir() / "update_success"
             if flag_file.exists():
-                old_version = flag_file.read_text().strip()
+                old_version = flag_file.read_text(encoding="utf-8").strip()
                 flag_file.unlink()
                 new_version = QCoreApplication.applicationVersion()
                 _prune_stale_update_artifacts(get_updates_dir())
                 # The flag is written before the installer runs, so an unchanged version means the update never landed.
                 if old_version == new_version:
-                    logger.warning(f"[{APP_NAME}]Update did not complete, still on {new_version}")
+                    logger.warning(f"Update did not complete, still on {new_version}")
                     return
-                logger.info(f"[{APP_NAME}]Update success! {old_version} -> {new_version}")
+                logger.info(f"Update success! {old_version} -> {new_version}")
                 self.show_success_dialog(localized("Update Successful!"), localized("XXAR has been updated to version %1.", new_version), themes.asset_path("VivianHappy.png"))
         except Exception as e:
-            logger.error(f"[{APP_NAME}]Error checking update success flag: {e}")
+            logger.error(f"Error checking update success flag: {e}")

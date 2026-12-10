@@ -3,7 +3,6 @@ from pathlib import Path
 from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
 import src.games.app_config as app_config
-from src.games.app_config import APP_NAME
 from src.gui.file_dialogs import FileDialogs
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -13,7 +12,6 @@ logger = get_logger(__name__)
 
 
 class ModManagerConnector:
-
     def _connect_mod_manager(self):
         root = self.root
         mod_page = root.findChild(QObject, "modManagerPage")
@@ -53,10 +51,10 @@ class ModManagerConnector:
         root.dialogCancelled.connect(self.on_dialog_cancelled)
         root.conflictsResolved.connect(self.on_conflicts_resolved)
 
-        logger.info(f"[{APP_NAME}] Mod manager page connected")
+        logger.info("Mod manager page connected")
 
     def on_install_mod_clicked(self):
-        logger.info("[Mod Manager] Opening file dialog for mod installation...")
+        logger.info("Opening file dialog for mod installation...")
 
         file_paths = FileDialogs.get_open_files(
             localized("Select %1 Mod Package(s)", app_config.MOD_FILE_EXT),
@@ -65,17 +63,17 @@ class ModManagerConnector:
         )
 
         if file_paths:
-            logger.info(f"[Mod Manager] Installing {len(file_paths)} mod(s)...")
+            logger.info(f"Installing {len(file_paths)} mod(s)...")
             self.mod_manager_bridge.installMods(list(file_paths))
         else:
-            logger.info("[Mod Manager] Installation cancelled")
+            logger.info("Installation cancelled")
 
     def on_import_mod_clicked(self):
-        logger.info("[Import Wizard] Opening import wizard...")
+        logger.info("Opening import wizard...")
         if self.import_wizard:
             QMetaObject.invokeMethod(self.import_wizard, "show", Qt.ConnectionType.QueuedConnection)
         else:
-            logger.error("[Import Wizard] ERROR: Import wizard not found")
+            logger.error("Import wizard not found")
             self.mod_manager_bridge.errorOccurred.emit(
                 localized("Error"), localized("Import wizard component not found")
             )
@@ -83,7 +81,7 @@ class ModManagerConnector:
     def on_remove_mods_clicked(self, mod_uuids):
         uuids = mod_uuids.toVariant()
         if not uuids:
-            logger.info("[Mod Manager] No mods selected for removal")
+            logger.info("No mods selected for removal")
             self.mod_manager_bridge.progressUpdate.emit(
                 localized("Select one or more mods from the list first")
             )
@@ -91,7 +89,7 @@ class ModManagerConnector:
 
         self.pending_remove_uuids = uuids
         count = len(uuids)
-        logger.info(f"[Mod Manager] Requesting removal of {count} mod(s)")
+        logger.info(f"Requesting removal of {count} mod(s)")
 
         if count == 1:
             title = localized("Remove Mod?")
@@ -111,22 +109,22 @@ class ModManagerConnector:
         )
 
     def on_dialog_confirmed(self, action_id):
-        logger.info(f"[Dialog] Confirmed action: {action_id}")
+        logger.info(f"Confirmed action: {action_id}")
 
         if action_id == "remove_mod":
-            uuids = getattr(self, 'pending_remove_uuids', [])
+            uuids = getattr(self, "pending_remove_uuids", [])
             if uuids:
-                logger.info(f"[Mod Manager] Removing {len(uuids)} mod(s)")
+                logger.info(f"Removing {len(uuids)} mod(s)")
                 self.mod_manager_bridge.removeMods(uuids)
                 self.pending_remove_uuids = []
             else:
-                logger.error("[Mod Manager] Error: No mods pending for removal")
+                logger.error("No mods pending for removal")
 
     def on_dialog_cancelled(self, action_id):
-        logger.info(f"[Dialog] Cancelled action: {action_id}")
+        logger.info(f"Cancelled action: {action_id}")
 
     def on_conflicts_detected(self, conflicts):
-        logger.info(f"[Mod Manager] Showing per-file conflict resolution dialog with {len(conflicts)} conflicts")
+        logger.info(f"Showing per-file conflict resolution dialog with {len(conflicts)} conflicts")
         QMetaObject.invokeMethod(
             self.root,
             "showConflictDialog",
@@ -135,7 +133,7 @@ class ModManagerConnector:
         )
 
     def on_mod_conflicts_detected(self, mod_conflicts, file_conflicts):
-        logger.info(f"[Mod Manager] Showing per-mod conflict dialog with {len(mod_conflicts)} mod conflict(s)")
+        logger.info(f"Showing per-mod conflict dialog with {len(mod_conflicts)} mod conflict(s)")
         QMetaObject.invokeMethod(
             self.root,
             "showModConflictDialog",
@@ -145,38 +143,38 @@ class ModManagerConnector:
         )
 
     def on_conflicts_resolved(self):
-        logger.info("[Mod Manager] Conflicts resolved by user, continuing with mod application")
+        logger.info("Conflicts resolved by user, continuing with mod application")
         self.mod_manager_bridge.applyResolvedMods()
 
     def on_open_folder_clicked(self):
         mod_folder = Path(self.mod_manager_bridge.getModLibraryPath())
         mod_folder.mkdir(parents=True, exist_ok=True)
-        logger.info(f"[Mod Manager] Opening mod folder: {mod_folder}")
+        logger.info(f"Opening mod folder: {mod_folder}")
 
         try:
             open_folder(mod_folder)
 
-            logger.info(f"[Mod Manager] Opened: {mod_folder}")
+            logger.info(f"Opened: {mod_folder}")
             self.mod_manager_bridge.progressUpdate.emit(localized("Opened: %1", mod_folder))
         except Exception as e:
-            logger.error(f"[Mod Manager] ERROR: Could not open folder: {e}")
+            logger.error(f"Could not open folder: {e}")
             self.mod_manager_bridge.errorOccurred.emit(
                 localized("Error"), localized("Could not open folder: %1", e)
             )
 
     def on_mod_toggled(self, mod_uuid, enabled):
         state = "enabled" if enabled else "disabled"
-        logger.info(f"[Mod Manager] Mod {state}: {mod_uuid}")
+        logger.info(f"Mod {state}: {mod_uuid}")
         self.mod_manager_bridge.setModEnabled(mod_uuid, enabled)
 
     def on_mod_selected(self, mod_uuid):
-        logger.info(f"[Mod Manager] Mod clicked: {mod_uuid}")
+        logger.info(f"Mod clicked: {mod_uuid}")
 
     def on_more_info_clicked(self, mod_uuid):
-        logger.info(f"[Mod Manager] More info clicked for: {mod_uuid}")
+        logger.info(f"More info clicked for: {mod_uuid}")
 
         if not self.mod_info_dialog:
-            logger.error("[Mod Manager] ERROR: Mod info dialog not found")
+            logger.error("Mod info dialog not found")
             return
 
         mod_info = self.mod_manager_bridge.getModInfo(mod_uuid)
@@ -190,4 +188,4 @@ class ModManagerConnector:
             )
             QMetaObject.invokeMethod(self.mod_info_dialog, "show", Qt.ConnectionType.QueuedConnection)
         else:
-            logger.error(f"[Mod Manager] ERROR: Could not find mod info for {mod_uuid}")
+            logger.error(f"Could not find mod info for {mod_uuid}")

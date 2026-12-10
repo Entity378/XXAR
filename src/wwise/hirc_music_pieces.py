@@ -119,17 +119,17 @@ def with_music_pieces(bnk_bytes: bytes, pieces: list, plugin_id_of_wem=None, med
         if new_ids[0] in taken:
             continue
         if any(new_id in taken for new_id in new_ids) or len(set(new_ids)) < len(new_ids):
-            logger.warning(f"[Music piece] The ids {new_ids} of piece {piece['fields'].get('name', '')!r} are taken in this bank, so it is skipped")
+            logger.warning(f"The ids {new_ids} of piece {piece['fields'].get('name', '')!r} are taken in this bank, so it is skipped")
             continue
         if (HIRC_TYPE_MUSIC_SWITCH, switch_id) not in spans:
-            logger.warning(f"[Music piece] Switch {switch_id} is not in this bank, so piece {new_ids[0]} is skipped")
+            logger.warning(f"Switch {switch_id} is not in this bank, so piece {new_ids[0]} is skipped")
             continue
         try:
             switch = switches.get(switch_id) or read_hirc_object(HIRC_TYPE_MUSIC_SWITCH, version, bnk_bytes, *spans[(HIRC_TYPE_MUSIC_SWITCH, switch_id)])
             bodies = [(object_type, write_hirc_object(object_type, version, fields))
                       for object_type, fields in _piece_objects(version, switch_id, piece, true_flag, plugin_id_of_wem, media_size_of_wem)]
         except (ValueError, KeyError) as e:
-            logger.warning(f"[Music piece] Piece {new_ids[0]} could not be built: {e}")
+            logger.warning(f"Piece {new_ids[0]} could not be built: {e}")
             continue
         music_node = switch["transition_node"]["music_node"]
         music_node["children"] = sorted(set(music_node["children"]) | {new_ids[0]})

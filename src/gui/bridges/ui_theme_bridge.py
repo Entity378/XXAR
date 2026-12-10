@@ -42,7 +42,7 @@ class UIThemeBridge(QObject):
     @pyqtSlot(str, result=bool)
     def setCustomTheme(self, theme_id):
         if not themes.set_custom_theme(theme_id):
-            logger.warning(f"[Theme] No custom theme {theme_id!r} could be read")
+            logger.warning(f"No custom theme {theme_id!r} could be read")
             return False
         settings = load_settings()
         if themes.custom_theme:
@@ -52,7 +52,7 @@ class UIThemeBridge(QObject):
         try:
             save_settings(settings)
         except OSError as e:
-            logger.error(f"[Theme] Could not save the custom theme: {e}")
+            logger.error(f"Could not save the custom theme: {e}")
         self.set_theme_for_game(self._game_id)
         return True
 

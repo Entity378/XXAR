@@ -6,12 +6,11 @@ logger = get_logger(__name__)
 
 
 class HircEditorConnector:
-
     def _connect_hirc_editor(self):
         # The page talks to hircEditorBackend directly, so this only starts the first scan, and only while the tab shows.
         if not self.root.findChild(QObject, "hircEditorPage"):
-            logger.info("[HIRC Editor] hircEditorPage not present (page disabled)")
+            logger.info("hircEditorPage not present (page disabled)")
             return
         if bool(self.root.property("hircEditorTabShown")):
             self.hirc_editor_bridge.refresh()
-        logger.info("[HIRC Editor] Page connected")
+        logger.info("Page connected")

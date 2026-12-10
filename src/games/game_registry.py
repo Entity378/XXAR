@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 from src.system.localization import translatable
 
@@ -15,7 +14,7 @@ class GameDefinition:
     game_audio_subpath: tuple[str, ...]
     persistent_audio_subpath: tuple[str, ...]
     main_audio_subpath: tuple[str, ...] = ()
-    gamebanana_game_id: Optional[int] = None
+    gamebanana_game_id: int | None = None
     soundbank_pck_glob: str = "*.pck"
     streamed_pck_glob: str = "*.pck"
     streamed_pck_prefix: str = "Streamed"
@@ -186,7 +185,7 @@ def is_valid_game_data_dir(path) -> bool:
     return (candidate / "StreamingAssets").exists()
 
 
-def detect_game_id_from_path(path, default: Optional[str] = DEFAULT_GAME_ID):
+def detect_game_id_from_path(path, default: str | None = DEFAULT_GAME_ID):
     if not path:
         return default
 

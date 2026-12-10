@@ -17,7 +17,6 @@ from src.system.localization import localized
 
 
 class ConversionWorker(BaseWorker):
-
     progress = pyqtSignal(str)
     # Named conversionDone (not finished) so it never shadows QThread.finished.
     conversionDone = pyqtSignal(bool, str)
@@ -33,14 +32,12 @@ class ConversionWorker(BaseWorker):
         self.converter = None
 
     def work(self):
-
         try:
             self.converter = AudioConverter()
             input_p = Path(self.input_path)
             output_p = Path(self.output_path) if self.output_path else None
 
             if self.mode == 0:
-
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting WEM files in directory..."))
                     result = self.converter.batch_wem_to_wav(
@@ -49,12 +46,11 @@ class ConversionWorker(BaseWorker):
                     self.conversionDone.emit(True, localized("Converted %1 WEM files to WAV", len(result)))
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
-                    output_file = self._single_output(input_p, output_p, '.wav')
+                    output_file = self._single_output(input_p, output_p, ".wav")
                     result = self.converter.wem_to_wav(str(input_p), output_file)
                     self.conversionDone.emit(True, localized("Converted to: %1", result))
 
             elif self.mode == 1:
-
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting audio files in directory..."))
                     result = self.converter.batch_any_to_wav(
@@ -64,7 +60,7 @@ class ConversionWorker(BaseWorker):
                     self.conversionDone.emit(True, localized("Converted %1 files to WAV", len(result)))
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
-                    output_file = self._single_output(input_p, output_p, '.wav')
+                    output_file = self._single_output(input_p, output_p, ".wav")
                     result = self.converter.any_to_wav(
                         str(input_p), output_file, sample_rate=self.sample_rate,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
@@ -72,7 +68,6 @@ class ConversionWorker(BaseWorker):
                     self.conversionDone.emit(True, localized("Converted to: %1", result))
 
             else:
-
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting WAV files to WEM..."))
                     result = self.converter.batch_wav_to_vorbis_wem(
@@ -82,7 +77,7 @@ class ConversionWorker(BaseWorker):
                     self.conversionDone.emit(True, localized("Converted %1 WAV files to WEM", len(result)))
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
-                    output_file = self._single_output(input_p, output_p, '.wem')
+                    output_file = self._single_output(input_p, output_p, ".wem")
                     result = self.converter.any_to_vorbis_wem(
                         str(input_p), output_file,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
@@ -102,7 +97,6 @@ class ConversionWorker(BaseWorker):
 
 
 class AudioConversionBridge(QObject):
-
     inputPathSelected = pyqtSignal(str)
     outputPathSelected = pyqtSignal(str)
     conversionStarted = pyqtSignal()
@@ -118,8 +112,7 @@ class AudioConversionBridge(QObject):
 
     @pyqtSlot(int, str, str, int, bool, int)
     def convertAudio(self, mode, input_path, output_path, sample_rate, normalize, lufs=-9):
-
-        logger.info(f"[Audio Conversion] Starting conversion - Mode: {mode}, Input: {input_path}")
+        logger.info(f"Starting conversion - Mode: {mode}, Input: {input_path}")
 
         if not input_path:
             self.errorOccurred.emit(localized("Error"), localized("Please select an input file or directory"))
@@ -136,7 +129,7 @@ class AudioConversionBridge(QObject):
         self.conversionStarted.emit()
         self.logMessage.emit(localized("Input: %1", input_path))
         self.logMessage.emit(localized("Output: %1", output_path or localized("Auto (same as input)")))
-        self.logMessage.emit(localized("Mode: %1", ['WEM -> WAV', 'Audio -> WAV', 'WAV -> WEM'][mode]))
+        self.logMessage.emit(localized("Mode: %1", ["WEM -> WAV", "Audio -> WAV", "WAV -> WEM"][mode]))
         self.logMessage.emit(localized("Normalize: %1", localized("On (%1 LUFS)", lufs) if normalize else localized("Off")))
         self.logMessage.emit(localized("Starting conversion...\n"))
 
@@ -146,18 +139,15 @@ class AudioConversionBridge(QObject):
         self._workers.start("convert", worker)
 
     def _on_progress(self, message):
-
-        logger.info(f"[Audio Conversion] {message}")
+        logger.info(message)
         self.logMessage.emit(message)
 
     def _onFinished(self, success, message):
-
-        logger.info(f"[Audio Conversion] Finished - Success: {success}, Message: {message}")
+        logger.info(f"Finished - Success: {success}, Message: {message}")
         self.logMessage.emit("\n" + message)
         self.conversionFinished.emit()
 
         if success:
             self.conversionSuccess.emit(localized("Conversion Complete"), message)
         else:
-
             self.conversionErrorDialog.emit(localized("Conversion Error"), message)

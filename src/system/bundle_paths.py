@@ -8,20 +8,20 @@ _PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def get_base_path():
-    if hasattr(sys, '_MEIPASS'):
+    if hasattr(sys, "_MEIPASS"):
         return Path(sys._MEIPASS)
     return _PROJECT_ROOT
 
 
 def is_frozen() -> bool:
-    return hasattr(sys, '_MEIPASS') or getattr(sys, 'frozen', False)
+    return hasattr(sys, "_MEIPASS") or getattr(sys, "frozen", False)
 
 
 def get_bundle_root() -> Path:
-    meipass = getattr(sys, '_MEIPASS', None)
+    meipass = getattr(sys, "_MEIPASS", None)
     if meipass:
         return Path(meipass)
-    if getattr(sys, 'frozen', False):
+    if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
     return Path(__file__).resolve().parent.parent.parent
 

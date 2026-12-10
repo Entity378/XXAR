@@ -58,7 +58,6 @@ UiOverlayDialog {
         }
     }
 
-
     Column {
         id: mainColumn
         anchors.fill: parent
@@ -209,7 +208,6 @@ UiOverlayDialog {
                                 }
 
                                 Item { width: 1; height: 1; Layout.fillWidth: true }
-
                             }
                         }
 

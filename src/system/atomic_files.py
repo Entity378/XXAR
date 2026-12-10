@@ -68,5 +68,5 @@ def _remove(path) -> bool:
     except FileNotFoundError:
         return False
     except OSError as error:
-        logger.warning(f"[Atomic files] Could not remove {path}: {error}")
+        logger.warning(f"Could not remove {path}: {error}")
         return False

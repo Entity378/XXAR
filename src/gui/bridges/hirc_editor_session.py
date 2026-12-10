@@ -1507,7 +1507,7 @@ class EditorSession:
         for entry in state.get("banks") or []:
             key = self.find_bank_key(entry.get("pck", ""), int(entry["bnk"]))
             if key is None:
-                logger.warning(f"[HIRC Editor] bnk {entry['bnk']} of {entry.get('pck')} is not in the game right now, its edits wait in the draft")
+                logger.warning(f"bnk {entry['bnk']} of {entry.get('pck')} is not in the game right now, its edits wait in the draft")
                 self.waiting_banks.entries.append(entry)
                 continue
             bank = self.ensure_bank(key)
@@ -1517,7 +1517,7 @@ class EditorSession:
                 try:
                     created = created_piece_objects(self.bnk_bytes(bank.key), piece)
                 except (OSError, ValueError) as e:
-                    logger.warning(f"[HIRC Editor] Piece of music {piece.get('id')} could not be made again: {e}")
+                    logger.warning(f"Piece of music {piece.get('id')} could not be made again: {e}")
                     continue
                 if created is not None:
                     bank.add_piece(piece, *created)

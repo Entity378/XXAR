@@ -36,9 +36,6 @@ UiOverlayDialog {
     property int importPercent: 0
     property string importStatus: ""
 
-
-
-
     Rectangle {
         anchors.fill: parent
         anchors.topMargin: 5
@@ -642,7 +639,6 @@ UiOverlayDialog {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideMiddle
                 }
-
             }
         }
 
@@ -748,7 +744,6 @@ UiOverlayDialog {
 
     function goNext() {
         if (currentPage === 2 && selectedFiles.length === 0) {
-
             return
         }
 
@@ -767,7 +762,6 @@ UiOverlayDialog {
     }
 
     function finishWizard() {
-
         if (!modName || modName.trim() === "") {
             return
         }

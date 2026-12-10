@@ -47,20 +47,19 @@ def _mel_filterbank(sample_rate, n_fft, n_mels=40):
 
 
 DEFAULT_WEIGHTS = {
-    'mfcc':     0.30,
-    'chroma':   0.15,
-    'contrast': 0.10,
-    'centroid': 0.10,
-    'energy':   0.05,
-    'zcr':      0.05,
-    'rolloff':  0.10,
-    'flatness': 0.05,
-    'onset':    0.10,
+    "mfcc":     0.30,
+    "chroma":   0.15,
+    "contrast": 0.10,
+    "centroid": 0.10,
+    "energy":   0.05,
+    "zcr":      0.05,
+    "rolloff":  0.10,
+    "flatness": 0.05,
+    "onset":    0.10,
 }
 
 
 class AudioMatcher:
-
     def __init__(self, ffmpeg_path, vgmstream_path, fingerprint_database=None):
         self.ffmpeg_path = ffmpeg_path
         self.vgmstream_path = vgmstream_path
@@ -68,7 +67,7 @@ class AudioMatcher:
 
     def extract_fingerprint(self, audio_path, sample_rate=48000):
         audio_path = Path(audio_path)
-        if audio_path.suffix.lower() == '.wem':
+        if audio_path.suffix.lower() == ".wem":
             audio_data = constellation.decode_wem_bytes(
                 self.ffmpeg_path, audio_path.read_bytes(), self.vgmstream_path,
                 sample_rate=sample_rate,
@@ -88,7 +87,6 @@ class AudioMatcher:
         return self._build_fingerprint(audio_data, sample_rate)
 
     def _build_fingerprint(self, audio_data, sample_rate):
-
         if len(audio_data) < sample_rate * 0.1:
             return None
 
@@ -101,64 +99,60 @@ class AudioMatcher:
 
         f, t, Sxx = signal.spectrogram(
             audio_data, sample_rate, nperseg=n_fft, noverlap=n_fft - hop,
-            window='hann', mode='magnitude'
+            window="hann", mode="magnitude"
         )
 
         power = Sxx ** 2
 
         fingerprint = {
-            'mfcc': self._extract_mfcc(power, sample_rate, n_fft),
-            'spectral_centroid': self._spectral_centroid(f, power),
-            'energy': self._energy_profile(audio_data),
-            'chroma': self._extract_chroma(f, power),
-            'spectral_contrast': self._spectral_contrast(power, n_bands=6),
-            'zero_crossing_rate': self._zero_crossing_rate(audio_data),
-            'spectral_rolloff': self._spectral_rolloff(f, power),
-            'spectral_flatness': self._spectral_flatness(power),
-            'onset_strength': self._onset_strength(power),
-            'duration': len(audio_data) / sample_rate,
-            'sample_rate': sample_rate
+            "mfcc": self._extract_mfcc(power, sample_rate, n_fft),
+            "spectral_centroid": self._spectral_centroid(f, power),
+            "energy": self._energy_profile(audio_data),
+            "chroma": self._extract_chroma(f, power),
+            "spectral_contrast": self._spectral_contrast(power, n_bands=6),
+            "zero_crossing_rate": self._zero_crossing_rate(audio_data),
+            "spectral_rolloff": self._spectral_rolloff(f, power),
+            "spectral_flatness": self._spectral_flatness(power),
+            "onset_strength": self._onset_strength(power),
+            "duration": len(audio_data) / sample_rate,
+            "sample_rate": sample_rate
         }
 
         return fingerprint
 
     def _extract_mfcc(self, power_spectrogram, sample_rate, n_fft, n_mfcc=13, n_mels=40):
-
         filterbank = _mel_filterbank(sample_rate, n_fft, n_mels)
 
         mel_spec = filterbank @ power_spectrogram
         mel_spec = np.log(mel_spec + 1e-10)
 
-        mfcc = dct(mel_spec, type=2, axis=0, norm='ortho')[:n_mfcc, :]
+        mfcc = dct(mel_spec, type=2, axis=0, norm="ortho")[:n_mfcc, :]
 
         mfcc_mean = np.mean(mfcc, axis=1)
         mfcc_std = np.std(mfcc, axis=1)
 
-        return {'mean': mfcc_mean.tolist(), 'std': mfcc_std.tolist()}
+        return {"mean": mfcc_mean.tolist(), "std": mfcc_std.tolist()}
 
     def _spectral_centroid(self, f, power_spectrogram):
-
         centroid = np.sum(f[:, np.newaxis] * power_spectrogram, axis=0) / (np.sum(power_spectrogram, axis=0) + 1e-10)
 
         return {
-            'mean': float(np.mean(centroid)),
-            'std': float(np.std(centroid))
+            "mean": float(np.mean(centroid)),
+            "std": float(np.std(centroid))
         }
 
     def _energy_profile(self, audio_data):
-
         chunk_size = 2048
         chunks = [audio_data[i:i+chunk_size] for i in range(0, len(audio_data), chunk_size)]
         energy = [np.sqrt(np.mean(chunk**2)) for chunk in chunks if len(chunk) > 0]
 
         return {
-            'mean': float(np.mean(energy)),
-            'std': float(np.std(energy)),
-            'max': float(np.max(energy))
+            "mean": float(np.mean(energy)),
+            "std": float(np.std(energy)),
+            "max": float(np.max(energy))
         }
 
     def _extract_chroma(self, f, power_spectrogram):
-
         chroma = np.zeros(12)
         for i, freq in enumerate(f):
             if 40.0 <= freq <= 4000.0:
@@ -175,7 +169,6 @@ class AudioMatcher:
         return chroma.tolist()
 
     def _spectral_contrast(self, power_spectrogram, n_bands=6):
-
         n_freq = power_spectrogram.shape[0]
         band_size = max(1, n_freq // n_bands)
         contrasts = []
@@ -197,13 +190,11 @@ class AudioMatcher:
         return contrasts
 
     def _zero_crossing_rate(self, audio_data):
-
         zero_crossings = np.sum(np.abs(np.diff(np.sign(audio_data)))) / 2
         zcr = zero_crossings / len(audio_data)
         return float(zcr)
 
     def _spectral_rolloff(self, f, power_spectrogram, rolloff_percent=0.85):
-
         total_energy = np.sum(power_spectrogram, axis=0)
         cumulative = np.cumsum(power_spectrogram, axis=0)
         threshold = rolloff_percent * total_energy
@@ -212,23 +203,21 @@ class AudioMatcher:
         rolloff_freq = f[np.clip(rolloff_idx, 0, len(f) - 1)]
 
         return {
-            'mean': float(np.mean(rolloff_freq)),
-            'std': float(np.std(rolloff_freq))
+            "mean": float(np.mean(rolloff_freq)),
+            "std": float(np.std(rolloff_freq))
         }
 
     def _spectral_flatness(self, power_spectrogram):
-
         geo_mean = np.exp(np.mean(np.log(power_spectrogram + 1e-10), axis=0))
         arith_mean = np.mean(power_spectrogram, axis=0) + 1e-10
         flatness = geo_mean / arith_mean
 
         return {
-            'mean': float(np.mean(flatness)),
-            'std': float(np.std(flatness))
+            "mean": float(np.mean(flatness)),
+            "std": float(np.std(flatness))
         }
 
     def _onset_strength(self, power_spectrogram):
-
         log_spec = np.log(power_spectrogram + 1e-10)
 
         diff = np.diff(log_spec, axis=1)
@@ -237,78 +226,77 @@ class AudioMatcher:
         onset = np.mean(diff, axis=0)
 
         if len(onset) == 0:
-            return {'mean': 0.0, 'std': 0.0, 'max': 0.0}
+            return {"mean": 0.0, "std": 0.0, "max": 0.0}
 
         return {
-            'mean': float(np.mean(onset)),
-            'std': float(np.std(onset)),
-            'max': float(np.max(onset))
+            "mean": float(np.mean(onset)),
+            "std": float(np.std(onset)),
+            "max": float(np.max(onset))
         }
 
     def compare_fingerprints(self, fp1, fp2, weights=None):
-
         if fp1 is None or fp2 is None:
             return 0.0
 
         w = weights if weights is not None else DEFAULT_WEIGHTS
 
-        mfcc1 = np.array(fp1['mfcc']['mean'])
-        mfcc2 = np.array(fp2['mfcc']['mean'])
+        mfcc1 = np.array(fp1["mfcc"]["mean"])
+        mfcc2 = np.array(fp2["mfcc"]["mean"])
         mfcc_cos = self._cosine_similarity(mfcc1, mfcc2)
-        mfcc_std1 = np.array(fp1['mfcc']['std'])
-        mfcc_std2 = np.array(fp2['mfcc']['std'])
+        mfcc_std1 = np.array(fp1["mfcc"]["std"])
+        mfcc_std2 = np.array(fp2["mfcc"]["std"])
         mfcc_std_cos = self._cosine_similarity(mfcc_std1, mfcc_std2)
         mfcc_score = 100 * (0.7 * max(0, mfcc_cos) + 0.3 * max(0, mfcc_std_cos))
 
-        chroma1 = np.array(fp1['chroma'])
-        chroma2 = np.array(fp2['chroma'])
+        chroma1 = np.array(fp1["chroma"])
+        chroma2 = np.array(fp2["chroma"])
         chroma_cos = self._cosine_similarity(chroma1, chroma2)
         chroma_score = 100 * max(0, chroma_cos)
 
-        contrast1 = np.array(fp1['spectral_contrast'])
-        contrast2 = np.array(fp2['spectral_contrast'])
+        contrast1 = np.array(fp1["spectral_contrast"])
+        contrast2 = np.array(fp2["spectral_contrast"])
         contrast_cos = self._cosine_similarity(contrast1, contrast2)
         contrast_score = 100 * max(0, contrast_cos)
 
-        centroid_diff = abs(fp1['spectral_centroid']['mean'] - fp2['spectral_centroid']['mean'])
-        max_centroid = max(fp1['spectral_centroid']['mean'], fp2['spectral_centroid']['mean'], 1.0)
+        centroid_diff = abs(fp1["spectral_centroid"]["mean"] - fp2["spectral_centroid"]["mean"])
+        max_centroid = max(fp1["spectral_centroid"]["mean"], fp2["spectral_centroid"]["mean"], 1.0)
         centroid_score = 100 * np.exp(-centroid_diff / (max_centroid * 0.3))
 
-        energy_mean_diff = abs(fp1['energy']['mean'] - fp2['energy']['mean'])
-        max_energy = max(fp1['energy']['mean'], fp2['energy']['mean'], 0.001)
+        energy_mean_diff = abs(fp1["energy"]["mean"] - fp2["energy"]["mean"])
+        max_energy = max(fp1["energy"]["mean"], fp2["energy"]["mean"], 0.001)
         energy_score = 100 * np.exp(-energy_mean_diff / (max_energy * 0.5))
 
-        zcr_diff = abs(fp1['zero_crossing_rate'] - fp2['zero_crossing_rate'])
-        max_zcr = max(fp1['zero_crossing_rate'], fp2['zero_crossing_rate'], 0.001)
+        zcr_diff = abs(fp1["zero_crossing_rate"] - fp2["zero_crossing_rate"])
+        max_zcr = max(fp1["zero_crossing_rate"], fp2["zero_crossing_rate"], 0.001)
         zcr_score = 100 * np.exp(-zcr_diff / (max_zcr * 0.5))
 
-        rolloff_diff = abs(fp1['spectral_rolloff']['mean'] - fp2['spectral_rolloff']['mean'])
-        max_rolloff = max(fp1['spectral_rolloff']['mean'], fp2['spectral_rolloff']['mean'], 1.0)
+        rolloff_diff = abs(fp1["spectral_rolloff"]["mean"] - fp2["spectral_rolloff"]["mean"])
+        max_rolloff = max(fp1["spectral_rolloff"]["mean"], fp2["spectral_rolloff"]["mean"], 1.0)
         rolloff_score = 100 * np.exp(-rolloff_diff / (max_rolloff * 0.3))
 
-        flatness_diff = abs(fp1['spectral_flatness']['mean'] - fp2['spectral_flatness']['mean'])
+        flatness_diff = abs(fp1["spectral_flatness"]["mean"] - fp2["spectral_flatness"]["mean"])
         flatness_score = 100 * np.exp(-flatness_diff / 0.15)
 
-        onset1 = fp1.get('onset_strength', {'mean': 0, 'std': 0})
-        onset2 = fp2.get('onset_strength', {'mean': 0, 'std': 0})
-        onset_mean_diff = abs(onset1['mean'] - onset2['mean'])
-        max_onset = max(onset1['mean'], onset2['mean'], 0.001)
+        onset1 = fp1.get("onset_strength", {"mean": 0, "std": 0})
+        onset2 = fp2.get("onset_strength", {"mean": 0, "std": 0})
+        onset_mean_diff = abs(onset1["mean"] - onset2["mean"])
+        max_onset = max(onset1["mean"], onset2["mean"], 0.001)
         onset_score = 100 * np.exp(-onset_mean_diff / (max_onset * 0.5))
 
         total_score = (
-            w['mfcc']     * mfcc_score
-            + w['chroma']   * chroma_score
-            + w['contrast'] * contrast_score
-            + w['centroid'] * centroid_score
-            + w['energy']   * energy_score
-            + w['zcr']      * zcr_score
-            + w['rolloff']  * rolloff_score
-            + w['flatness'] * flatness_score
-            + w['onset']    * onset_score
+            w["mfcc"]     * mfcc_score
+            + w["chroma"]   * chroma_score
+            + w["contrast"] * contrast_score
+            + w["centroid"] * centroid_score
+            + w["energy"]   * energy_score
+            + w["zcr"]      * zcr_score
+            + w["rolloff"]  * rolloff_score
+            + w["flatness"] * flatness_score
+            + w["onset"]    * onset_score
         )
 
-        dur1 = fp1['duration']
-        dur2 = fp2['duration']
+        dur1 = fp1["duration"]
+        dur2 = fp2["duration"]
         if max(dur1, dur2) > 0:
             duration_ratio = min(dur1, dur2) / max(dur1, dur2)
         else:
@@ -333,7 +321,6 @@ class AudioMatcher:
 
     def _process_candidate(self, recording_fp, wem_bytes, file_info):
         try:
-
             candidate_fp = None
             if self.fingerprint_database:
                 candidate_fp = self.fingerprint_database.get_fingerprint(wem_bytes)
@@ -347,16 +334,15 @@ class AudioMatcher:
                     try:
                         self.fingerprint_database.add_fingerprint(wem_bytes, candidate_fp)
                     except Exception as e:
-                        logger.error(f"[AudioMatcher] Failed to cache fingerprint: {e}")
+                        logger.error(f"Failed to cache fingerprint: {e}")
 
             score = self.compare_fingerprints(recording_fp, candidate_fp)
             return (score, file_info)
         except Exception as e:
-            logger.error(f"[AudioMatcher] Error processing {file_info.get('id', '?')}: {e}")
+            logger.error(f"Error processing {file_info.get('id', '?')}: {e}")
             return None
 
     def find_matches(self, recording_fp, candidate_files, top_n=10, progress_callback=None, cancel_event=None, max_workers=None):
-
         total = len(candidate_files)
         if total == 0:
             return []

@@ -297,7 +297,7 @@ def _migrate_legacy_mod_tracker(legacy: Path, target: Path, game: str, roaming: 
                 wem_path = info.get("wem_path")
                 if not isinstance(wem_path, str):
                     continue
-                # case-insensitive: Windows path casing varies
+                # Case-insensitive, since Windows path casing varies.
                 if wem_path.lower().startswith(local_games_prefix.lower()):
                     info["wem_path"] = roaming_games_prefix + wem_path[len(local_games_prefix):]
                     rewritten += 1
@@ -464,13 +464,13 @@ def _migrate_old_layout() -> None:
         return
 
     try:
-        # games/ : Local -> Roaming
+        # games/ moves from Local to Roaming.
         _migrate_dir(localappdata / "games", appdata / "games")
 
         # pre-0.8 top-level mod_config/tracker -> games/<active_game>/; run after games/ move so wem_paths resolve.
         _migrate_legacy_mod_state(appdata)
 
-        # tools/ : Roaming -> Local
+        # tools/ moves from Roaming to Local.
         _migrate_dir(appdata / "tools", localappdata / "tools")
 
         # temp/ : just delete the stale Roaming copy (lazy-recreated on demand).
@@ -479,11 +479,10 @@ def _migrate_old_layout() -> None:
         # pre-0.8 Qt nested paths under %LOCALAPPDATA%\XXAR\XXAR\ (org+app both "XXAR"); only regenerable QML cache lives there.
         _delete_dir(localappdata / "XXAR")
 
-        # backup/ -> state/ : the dir now holds only the small originals_index ledger; rename for honesty.
+        # backup/ becomes state/, since it no longer holds the multi-GB VO backups.
         _migrate_dir(localappdata / "backup", localappdata / "state")
 
-        # launcher/ : folded into top-level cache/ + updates/. Its contents (QML cache, stale update
-        # archives) all regenerate or re-download, so just drop the old tree.
+        # launcher/ was folded into cache/ and updates/, whose contents regenerate or download again, so the old tree goes.
         _delete_dir(localappdata / "launcher")
 
         # XXAR.lnk : install-root shortcut left by pre-0.9.x MSI installs; the installer no longer creates it.

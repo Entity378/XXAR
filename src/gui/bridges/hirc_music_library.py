@@ -52,7 +52,7 @@ def load_sound_names(game_id: str) -> dict:
                 except (TypeError, ValueError):
                     continue
     except Exception as e:
-        logger.warning(f"[HIRC Editor] Sound names not loaded: {e}")
+        logger.warning(f"Sound names not loaded: {e}")
     return names
 
 
@@ -137,7 +137,7 @@ def collect_music_objects(bnk_bytes: bytes, key: str, object_banks: dict, event_
                 event = read_hirc_object(HIRC_TYPE_EVENT, version, bnk_bytes, data_start, data_end)
                 event_actions.extend([key, event["id"], *actions[action_id]] for action_id in event["action_ids"] if action_id in actions)
         except HircLayoutError as e:
-            logger.warning(f"[HIRC Editor] Events of {key} not read: {e}")
+            logger.warning(f"Events of {key} not read: {e}")
     return digest.hexdigest()
 
 
@@ -152,7 +152,7 @@ def list_override_banks(game_id: str) -> dict:
         try:
             index = PCKIndexer(live_path).build_index()
         except Exception as e:
-            logger.warning(f"[HIRC Editor] Skipping the override {live_path}: {e}")
+            logger.warning(f"Skipping the override {live_path}: {e}")
             continue
         for bank_entry in index.get("banks") or []:
             override_banks[(folder, bank_entry["id"])] = override_name
@@ -189,7 +189,7 @@ def save_cached_library(game_id: str, library: dict):
         with open(cache_file, "w", encoding="utf-8") as cache_handle:
             json.dump(data, cache_handle)
     except OSError as e:
-        logger.warning(f"[HIRC Editor] Library cache not saved: {e}")
+        logger.warning(f"Library cache not saved: {e}")
 
 
 def scan_music_library(game_id: str, is_cancelled, report) -> dict:
@@ -216,7 +216,7 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
         try:
             index = PCKIndexer(str(pck_path)).build_index()
         except Exception as e:
-            logger.warning(f"[HIRC Editor] Skipping {pck_name}: {e}")
+            logger.warning(f"Skipping {pck_name}: {e}")
             continue
         for entry in (index.get("sounds") or []) + (index.get("externals") or []):
             media_entries.append((int(entry["id"]), pck_name, str(pck_path), entry["offset"], entry["size"]))

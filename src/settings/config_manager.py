@@ -60,9 +60,8 @@ class ConfigManager:
         if self._cache_dir:
             return self._cache_dir
 
-        # Local: regenerable caches (Qt scenegraph pipeline + QML bytecode).
-        # Qt's QStandardPaths::CacheLocation already resolves to data_dir/cache, so co-locating
-        # our QML cache here keeps a single cache/ root instead of a second launcher/cache.
+        # Qt's QStandardPaths::CacheLocation already resolves to data_dir/cache.
+        # Keeping the QML cache there too leaves a single cache/ root.
         self._cache_dir = self.data_dir / "cache"
         self._cache_dir.mkdir(parents=True, exist_ok=True)
         return self._cache_dir
@@ -82,7 +81,7 @@ class ConfigManager:
         if self._games_dir:
             return self._games_dir
 
-        # User content in Roaming so it follows the user across machines
+        # User content in Roaming so it follows the user across machines.
         self._games_dir = self.config_dir / "games"
         self._games_dir.mkdir(parents=True, exist_ok=True)
         return self._games_dir
@@ -101,7 +100,7 @@ class ConfigManager:
         if self._tools_dir:
             return self._tools_dir
 
-        # Local: binaries are arch-specific and large, must not roam
+        # Local: binaries are arch-specific and large, so they must not roam.
         self._tools_dir = self.data_dir / "tools"
         self._tools_dir.mkdir(parents=True, exist_ok=True)
         return self._tools_dir
@@ -111,7 +110,7 @@ class ConfigManager:
         if self._state_dir:
             return self._state_dir
 
-        # Local: per-game originals ledger (originals_index.json), machine-local.
+        # Local: the per-game state belongs to this machine's game install (originals ledger, Patch.pck backups, applied changes).
         self._state_dir = self.data_dir / "state"
         self._state_dir.mkdir(parents=True, exist_ok=True)
         return self._state_dir
@@ -163,13 +162,13 @@ def get_updates_dir():
 
 def get_temp_dir():
     if IS_FLATPAK:
-        base = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local' / 'share')) / CONFIG_DIR_NAME
+        base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / CONFIG_DIR_NAME
     elif is_frozen():
-        localappdata = Path(os.environ.get('LOCALAPPDATA', Path.home() / 'AppData' / 'Local'))
+        localappdata = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local"))
         base = localappdata / CONFIG_DIR_NAME
     else:
         base = get_base_path()
-    temp = base / 'temp'
+    temp = base / "temp"
     temp.mkdir(parents=True, exist_ok=True)
     return temp
 
@@ -219,7 +218,7 @@ def get_game_hirc_draft_wem_dir(game_id=DEFAULT_GAME_ID):
 
 
 def load_settings():
-    # Never raise on a missing/malformed settings.json
+    # Never raise on a missing or malformed settings.json.
     try:
         settings_file = get_settings_file()
         if settings_file.exists():
@@ -266,7 +265,7 @@ def get_custom_mod_library_root(game_id=DEFAULT_GAME_ID, settings=None):
 
 
 def resolve_mod_library_dir(game_id=DEFAULT_GAME_ID, settings=None):
-    # Effective mod library Path, honoring the user's custom dir or the per-game default
+    # The mod library in use: the user's custom folder, else the per-game default.
     custom_root = get_custom_mod_library_root(game_id, settings=settings)
     if custom_root:
         return Path(custom_root)

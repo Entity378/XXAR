@@ -1,6 +1,5 @@
 from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
-from src.games.app_config import APP_NAME
 from src.games.game_registry import DEFAULT_GAME_ID, build_audio_paths
 from src.settings.config_manager import get_game_sound_database_file
 from src.system.localization import localized
@@ -11,7 +10,6 @@ logger = get_logger(__name__)
 
 
 class AudioBrowserConnector:
-
     def _connect_audio_browser(self):
         self.audio_page = self.root.findChild(QObject, "audioBrowserPage")
         if not self.audio_page:
@@ -160,7 +158,7 @@ class AudioBrowserConnector:
 
         browser_bridge.loadFromSettings()
         browser_bridge.checkForNewTagDatabase()
-        logger.info(f"[{APP_NAME}] Audio browser page connected")
+        logger.info("Audio browser page connected")
 
     def _on_new_tag_database_available(self, count):
         self.root.setProperty("pendingTagDatabaseCount", count)
@@ -202,9 +200,9 @@ class AudioBrowserConnector:
             )
 
     def _on_audio_navigate_to_item(self, file_id, pck_path, bnk_id=""):
-        logger.info(f"[Connector] _on_audio_navigate_to_item called: file_id={file_id}, pck_path={pck_path}, bnk_id={bnk_id}")
+        logger.info(f"_on_audio_navigate_to_item called: file_id={file_id}, pck_path={pck_path}, bnk_id={bnk_id}")
         if self.audio_page:
-            logger.info("[Connector] audio_page exists, invoking scrollToItem")
+            logger.info("audio_page exists, invoking scrollToItem")
             result = QMetaObject.invokeMethod(
                 self.audio_page, "scrollToItem",
                 Qt.ConnectionType.QueuedConnection,
@@ -212,9 +210,9 @@ class AudioBrowserConnector:
                 Q_ARG("QVariant", pck_path),
                 Q_ARG("QVariant", bnk_id),
             )
-            logger.info(f"[Connector] invokeMethod returned: {result}")
+            logger.info(f"invokeMethod returned: {result}")
         else:
-            logger.info("[Connector] audio_page is None!")
+            logger.info("audio_page is None!")
 
     def _on_audio_changes(self, changes):
         if self.audio_page:
@@ -302,26 +300,26 @@ class AudioBrowserConnector:
             folder = persistent_dir
 
         if not folder.exists():
-            logger.info(f"[Audio Browser] Folder does not exist: {folder}")
+            logger.info(f"Folder does not exist: {folder}")
             self.show_error_toast("", localized("Folder does not exist:\n%1", folder))
             return
 
-        logger.info(f"[Audio Browser] Opening folder: {folder}")
+        logger.info(f"Opening folder: {folder}")
         try:
             open_folder(folder)
         except Exception as e:
-            logger.error(f"[Audio Browser] ERROR: Could not open folder: {e}")
+            logger.error(f"Could not open folder: {e}")
 
     def on_open_tag_database_folder(self):
         game_id = getattr(self.audio_browser_bridge, "game_id", DEFAULT_GAME_ID)
         folder = get_game_sound_database_file(game_id).parent
         folder.mkdir(parents=True, exist_ok=True)
 
-        logger.info(f"[Audio Browser] Opening tag DB folder: {folder}")
+        logger.info(f"Opening tag DB folder: {folder}")
         try:
             open_folder(folder)
         except Exception as e:
-            logger.error(f"[Audio Browser] ERROR: Could not open tag DB folder: {e}")
+            logger.error(f"Could not open tag DB folder: {e}")
 
     def _on_match_results(self, results):
         if self.audio_page:

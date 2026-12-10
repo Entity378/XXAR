@@ -83,7 +83,7 @@ def reunite_sidecars(s_folder, p_folder, pck_name):
                 shutil.move(str(h), str(s_folder / h.name))
             moved += 1
         except OSError as e:
-            logger.error(f"[Persistent Originals] Failed to relocate sidecar {h.name}: {e}")
+            logger.error(f"Failed to relocate sidecar {h.name}: {e}")
     return moved
 
 
@@ -127,7 +127,7 @@ def load_manifest_md5s(streaming_root: Path):
                     size_val = -1
                 entries[name[len(prefix):]] = (md5_val, size_val)
         if entries:
-            logger.info(f"[Persistent Originals] Loaded {len(entries)} pck hash(es) "
+            logger.info(f"Loaded {len(entries)} pck hash(es) "
                 f"from {len(manifests)} manifest(s) in {d}")
         return entries
     return {}
@@ -234,7 +234,7 @@ class _DigestCache:
             )
             self.dirty = False
         except Exception as e:
-            logger.error(f"[Persistent Originals] Failed to save md5 cache: {e}")
+            logger.error(f"Failed to save md5 cache: {e}")
 
 
 def _matches_listed(path, listed, cache, cache_key):
@@ -266,7 +266,7 @@ def _promote(pck, s_path, relative_path, cache, stats, keep, status_callback):
         os.replace(pck, s_path)
     except OSError as e:
         keep.add(relative_path)
-        logger.error(f"[Persistent Originals] Failed to move {relative_path} into StreamingAssets: {e}")
+        logger.error(f"Failed to move {relative_path} into StreamingAssets: {e}")
         return
     try:
         sidecars = _sidecars_for_pck(pck.parent, pck.name)
@@ -278,10 +278,10 @@ def _promote(pck, s_path, relative_path, cache, stats, keep, status_callback):
             for h in sidecars:
                 os.replace(h, s_path.parent / h.name)
     except OSError as e:
-        logger.error(f"[Persistent Originals] Failed to move the .hash files of {relative_path}: {e}")
+        logger.error(f"Failed to move the .hash files of {relative_path}: {e}")
     cache.move(f"persistent/{relative_path}", f"streaming/{relative_path}")
     stats[outcome] += 1
-    logger.info(f"[Persistent Originals] Moved the original {relative_path} into StreamingAssets")
+    logger.info(f"Moved the original {relative_path} into StreamingAssets")
     if status_callback:
         status_callback(localized("Secured original: %1", relative_path))
 
@@ -309,7 +309,7 @@ def _save_written_overlays(game_id, overlay_rels):
     try:
         written_overlays_path(game_id).write_text(json.dumps(sorted(overlay_rels), indent=2), encoding="utf-8")
     except Exception as e:
-        logger.error(f"[Persistent Originals] Failed to save the written overlays list: {e}")
+        logger.error(f"Failed to save the written overlays list: {e}")
 
 
 def record_written_overlays(game_id, persistent_root: Path, written_paths):
@@ -348,9 +348,9 @@ def _register_streaming_originals(game, streaming_root, persistent_root, origina
     try:
         register_in_streaming_list(streaming_root, persistent_root, game, registered)
     except (OSError, ValueError) as e:
-        logger.error(f"[Persistent Originals] Failed to name {len(registered)} original(s) in audio_version: {e}")
+        logger.error(f"Failed to name {len(registered)} original(s) in audio_version: {e}")
         return 0
-    logger.info(f"[Persistent Originals] Named {len(registered)} StreamingAssets original(s) in audio_version")
+    logger.info(f"Named {len(registered)} StreamingAssets original(s) in audio_version")
     return len(registered)
 
 
@@ -426,7 +426,7 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
             # Never adopt it into StreamingAssets; the misplaced-copy sweep handles our own leftovers.
             keep.add(relative_path)
             stats["conflict"] += 1
-            logger.warning(f"[Persistent Originals] {relative_path} has no manifest entry; not promoting")
+            logger.warning(f"{relative_path} has no manifest entry; not promoting")
             continue
         if not s_path.is_file():
             # Without ground truth a pck only fills a gap in StreamingAssets, never replaces a file there.
@@ -442,7 +442,7 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
         if not same:
             stats["conflict"] += 1
             keep.add(relative_path)
-            logger.warning(f"[Persistent Originals] {relative_path} differs from StreamingAssets "
+            logger.warning(f"{relative_path} differs from StreamingAssets "
                 f"and has no ground truth; leaving both in place")
 
     if streaming_list is not None:
@@ -484,7 +484,7 @@ def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, m
             pck.unlink()
             result["deleted"] += 1
         except Exception as e:
-            logger.error(f"[Persistent Originals] Failed to delete {relative_path}: {e}")
+            logger.error(f"Failed to delete {relative_path}: {e}")
             continue
         result["sidecars_moved"] += reunite_sidecars((streaming_root / relative_path).parent, pck.parent, pck.name)
 
@@ -494,6 +494,6 @@ def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, m
     try:
         result["override_restored"] = restore_override_pck_backups(persistent_root, get_game(game_id))
     except Exception as e:
-        logger.error(f"[Persistent Originals] Failed to restore override backups: {e}")
+        logger.error(f"Failed to restore override backups: {e}")
 
     return result

@@ -33,7 +33,6 @@ VGMSTREAM_DIR = TOOLS_DIR / "vgmstream"
 
 
 class WindowsAudioToolsSetup:
-
     def __init__(self):
         self.tools_dir = TOOLS_DIR
         self.ffmpeg_dir = FFMPEG_DIR
@@ -43,7 +42,7 @@ class WindowsAudioToolsSetup:
 
     def check_platform(self):
         if not IS_WINDOWS:
-            logger.warning("[WARNING]  This setup is for Windows only!")
+            logger.warning("This setup is for Windows only!")
             logger.info("On Linux, install via package manager:")
             logger.info("  sudo pacman -S ffmpeg vgmstream-cli")
             logger.info("  sudo apt install ffmpeg vgmstream-cli")
@@ -76,7 +75,7 @@ class WindowsAudioToolsSetup:
                 timeout=5
             )
             if result.returncode == 0:
-                logger.info(f"[OK] ffmpeg is working: {self.ffmpeg_exe}")
+                logger.info(f"ffmpeg is working: {self.ffmpeg_exe}")
                 return True
         except Exception as e:
             logger.error(f"ffmpeg test failed: {e}")
@@ -95,7 +94,7 @@ class WindowsAudioToolsSetup:
             )
             # vgmstream-cli returns 1 for help, which is normal.
             if "vgmstream" in result.stdout.lower() or "vgmstream" in result.stderr.lower():
-                logger.info(f"[OK] vgmstream-cli is working: {self.vgmstream_exe}")
+                logger.info(f"vgmstream-cli is working: {self.vgmstream_exe}")
                 return True
         except Exception as e:
             logger.error(f"vgmstream test failed: {e}")
@@ -104,34 +103,34 @@ class WindowsAudioToolsSetup:
     def download_file(self, url, destination, tool_name):
         logger.info(f"\nDownloading {tool_name}...")
         logger.info(f"  Source: {url}")
-        logger.info(f"  Please wait, this may take a few minutes...")
+        logger.info("  Please wait, this may take a few minutes...")
 
         destination.parent.mkdir(parents=True, exist_ok=True)
 
         try:
             with open_url(url, DOWNLOAD_TIMEOUT_SECONDS) as response, open(destination, "wb") as file:
                 shutil.copyfileobj(response, file)
-            logger.info("[OK] Download complete!")
+            logger.info("Download complete!")
             return True
 
         except Exception as e:
-            logger.error(f"[ERROR] Download failed: {e}")
+            logger.error(f"Download failed: {e}")
             return False
 
     def extract_zip(self, zip_path, extract_dir, tool_name):
         logger.info(f"\nExtracting {tool_name}...")
 
         try:
-            with zipfile.ZipFile(zip_path, 'r') as zip_ref:
+            with zipfile.ZipFile(zip_path, "r") as zip_ref:
                 zip_ref.extractall(extract_dir)
 
-            logger.info(f"[OK] Extraction complete!")
+            logger.info("Extraction complete!")
             zip_path.unlink()
-            logger.info("[OK] Cleaned up temporary files")
+            logger.info("Cleaned up temporary files")
             return True
 
         except Exception as e:
-            logger.error(f"[ERROR] Extraction failed: {e}")
+            logger.error(f"Extraction failed: {e}")
             return False
 
     def install_ffmpeg(self):
@@ -141,7 +140,7 @@ class WindowsAudioToolsSetup:
 
         if self.is_ffmpeg_installed():
             if self.test_ffmpeg():
-                logger.info("[OK] ffmpeg is already installed and working!")
+                logger.info("ffmpeg is already installed and working!")
                 return True
             logger.error("ffmpeg exists but test failed. Re-installing...")
 
@@ -153,12 +152,12 @@ class WindowsAudioToolsSetup:
             return False
 
         if not self.is_ffmpeg_installed():
-            logger.error("[ERROR] ffmpeg.exe not found after extraction!")
+            logger.error("ffmpeg.exe not found after extraction!")
             return False
 
         # Best-effort: if binary is on disk we treat it as installed even if test fails.
         if not self.test_ffmpeg():
-            logger.error("[WARNING] ffmpeg test run failed, but binary exists on disk")
+            logger.warning("ffmpeg test run failed, but binary exists on disk")
 
         return True
 
@@ -169,7 +168,7 @@ class WindowsAudioToolsSetup:
 
         if self.is_vgmstream_installed():
             if self.test_vgmstream():
-                logger.info("[OK] vgmstream-cli is already installed and working!")
+                logger.info("vgmstream-cli is already installed and working!")
                 return True
             logger.error("vgmstream-cli exists but test failed. Re-installing...")
 
@@ -181,12 +180,12 @@ class WindowsAudioToolsSetup:
             return False
 
         if not self.is_vgmstream_installed():
-            logger.error("[ERROR] vgmstream-cli.exe not found after extraction!")
+            logger.error("vgmstream-cli.exe not found after extraction!")
             return False
 
         # Best-effort: if binary is on disk we treat it as installed even if test fails.
         if not self.test_vgmstream():
-            logger.error("[WARNING] vgmstream test run failed, but binary exists on disk")
+            logger.warning("vgmstream test run failed, but binary exists on disk")
 
         return True
 
@@ -204,17 +203,17 @@ class WindowsAudioToolsSetup:
 
         logger.info("\n" + "=" * 60)
         if ffmpeg_ok and vgmstream_ok:
-            logger.info("[SUCCESS] Setup complete! All tools installed successfully.")
+            logger.info("Setup complete! All tools installed successfully.")
             logger.info("\nInstalled tools:")
             logger.info(f"  - ffmpeg: {self.ffmpeg_exe}")
             logger.info(f"  - vgmstream-cli: {self.vgmstream_exe}")
             return True
         else:
-            logger.warning("[WARNING]  Setup incomplete:")
+            logger.warning("Setup incomplete:")
             if not ffmpeg_ok:
-                logger.error("  [ERROR] ffmpeg installation failed")
+                logger.error("  ffmpeg installation failed")
             if not vgmstream_ok:
-                logger.error("  [ERROR] vgmstream installation failed")
+                logger.error("  vgmstream installation failed")
             return False
 
     def get_ffmpeg_path(self):
@@ -231,7 +230,7 @@ def main():
     import textwrap
 
     parser = argparse.ArgumentParser(
-        description='Install ffmpeg and vgmstream for Windows',
+        description="Install ffmpeg and vgmstream for Windows",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=textwrap.dedent("""\
             Examples:
@@ -255,9 +254,9 @@ def main():
         """),
     )
 
-    parser.add_argument('--check', action='store_true', help='Check installation status')
-    parser.add_argument('--ffmpeg-only', action='store_true', help='Install only ffmpeg')
-    parser.add_argument('--vgmstream-only', action='store_true', help='Install only vgmstream')
+    parser.add_argument("--check", action="store_true", help="Check installation status")
+    parser.add_argument("--ffmpeg-only", action="store_true", help="Install only ffmpeg")
+    parser.add_argument("--vgmstream-only", action="store_true", help="Install only vgmstream")
 
     args = parser.parse_args()
 
@@ -271,14 +270,14 @@ def main():
         vgmstream_ok = setup.is_vgmstream_installed() and setup.test_vgmstream()
 
         if ffmpeg_ok:
-            logger.info(f"[OK] ffmpeg: {setup.ffmpeg_exe}")
+            logger.info(f"ffmpeg: {setup.ffmpeg_exe}")
         else:
-            logger.error("[ERROR] ffmpeg: Not installed")
+            logger.error("ffmpeg: Not installed")
 
         if vgmstream_ok:
-            logger.info(f"[OK] vgmstream: {setup.vgmstream_exe}")
+            logger.info(f"vgmstream: {setup.vgmstream_exe}")
         else:
-            logger.error("[ERROR] vgmstream: Not installed")
+            logger.error("vgmstream: Not installed")
 
         sys.exit(0 if (ffmpeg_ok and vgmstream_ok) else 1)
 
@@ -305,12 +304,12 @@ def run_setup_from_gui():
     return setup.setup_all()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     try:
         main()
     except Exception as e:
         logger.info("\n" + "=" * 60)
-        logger.error("[ERROR] ERROR OCCURRED:")
+        logger.error("An error occurred:")
         logger.info("=" * 60)
         logger.info(f"{type(e).__name__}: {e}")
         if sys.stdin and sys.stdin.isatty():

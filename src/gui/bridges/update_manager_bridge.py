@@ -51,7 +51,7 @@ def _get_real_exe_path():
             real_path = buffer.value
             if real_path and Path(real_path).exists():
                 return real_path
-        # linux/macOS: sys.argv[0] is the real binary path
+        # On Linux and macOS sys.argv[0] is the real binary path.
         resolved = str(Path(sys.argv[0]).resolve())
         if Path(resolved).exists():
             return resolved
@@ -59,8 +59,8 @@ def _get_real_exe_path():
 
 
 def _is_managed_install():
-    # True for anything the installer put there, whichever channel wrote the marker: the installer
-    # removes a leftover MSI product itself, so both are upgraded with the same .exe.
+    # True for anything the installer put there, whichever channel wrote the marker.
+    # The installer removes a leftover MSI product itself, so both are upgraded with the same .exe.
     if os.environ.get("XXAR_UPDATE_FORCE_PORTABLE") == "1":
         return False
     install_root = _read_install_location()
@@ -70,7 +70,7 @@ def _is_managed_install():
     try:
         exe_path = Path(_get_real_exe_path()).resolve()
         root = install_root.resolve()
-        return os.path.normcase(str(exe_path)).startswith(os.path.normcase(str(root)) + os.sep)
+        return exe_path.is_relative_to(root)
     except OSError:
         return False
 
@@ -129,7 +129,7 @@ def parse_version(version_str):
 
 
 class CheckUpdateWorker(BaseWorker):
-    # version, download_url, asset_name, release_notes
+    # Emits the version, the download URL, the asset name and the release notes.
     updateAvailable = pyqtSignal(str, str, str, str)
     noUpdateAvailable = pyqtSignal()
     errorOccurred = pyqtSignal(str)
@@ -178,11 +178,11 @@ class CheckUpdateWorker(BaseWorker):
 
             if asset is None:
                 # A release this build cannot install is never an error: the notification is the only message channel to frozen clients.
-                logger.warning(f"[Updater] No runnable installer asset in release {tag}; notifying for manual update")
+                logger.warning(f"No runnable installer asset in release {tag}; notifying for manual update")
                 self.updateAvailable.emit(version_str, "", "", release_notes)
                 return
 
-            # api url needs token auth, browser url works without
+            # The API URL needs token auth, the browser URL works without it.
             download_url = asset["url"] if self.github_token else asset["browser_download_url"]
             self.updateAvailable.emit(version_str, download_url, asset["name"], release_notes)
 
@@ -209,16 +209,16 @@ def _prune_stale_update_artifacts(update_dir, keep=""):
             if name.endswith((".exe", ".msi", ".zip", ".tar.gz", ".flatpak")):
                 try:
                     entry.unlink()
-                    logger.info(f"[Updater] Removed stale update artifact: {entry.name}")
+                    logger.info(f"Removed stale update artifact: {entry.name}")
                 except OSError as e:
-                    logger.warning(f"[Updater] Could not remove stale artifact {entry.name}: {e}")
+                    logger.warning(f"Could not remove stale artifact {entry.name}: {e}")
     except OSError as e:
-        logger.warning(f"[Updater] Could not scan update cache for cleanup: {e}")
+        logger.warning(f"Could not scan update cache for cleanup: {e}")
 
 
 class DownloadUpdateWorker(BaseWorker):
-    downloadProgress = pyqtSignal(int)  # percent
-    # Emits (kind, path). kind is one of: "exe", "msi", "flatpak".
+    downloadProgress = pyqtSignal(int)
+    # Emits the kind, one of "exe", "msi" and "flatpak", and the path.
     downloadFinished = pyqtSignal(str, str)
     errorOccurred = pyqtSignal(str)
 
@@ -276,12 +276,14 @@ class DownloadUpdateWorker(BaseWorker):
 
 
 class UpdateManagerBridge(QObject):
-    updateAvailable = pyqtSignal(str, str)  # latest_version, release_notes
+    # Emits the latest version and its release notes.
+    updateAvailable = pyqtSignal(str, str)
     updateNotAvailable = pyqtSignal()
     updateDownloaded = pyqtSignal()
-    updateProgress = pyqtSignal(int)      # percent
-    updateError = pyqtSignal(str)         # message
-    updateApplied = pyqtSignal()          # handed off to the installer; the app quits next
+    updateProgress = pyqtSignal(int)
+    updateError = pyqtSignal(str)
+    # Sent once the installer is started, and the app quits right after.
+    updateApplied = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -289,7 +291,7 @@ class UpdateManagerBridge(QObject):
         self._download_url = ""
         self._asset_name = ""
         self._downloaded_path = ""
-        self._downloaded_kind = ""  # "exe", "msi", "flatpak"
+        self._downloaded_kind = ""
         self._current_version = ""
         self._github_token = load_settings().get("github_token", "")
 
@@ -297,7 +299,7 @@ class UpdateManagerBridge(QObject):
         self._current_version = version
 
     def can_auto_update(self):
-        # False when the last check resolved no runnable asset
+        # False when the last check resolved no runnable asset.
         return bool(self._download_url)
 
     def setGithubToken(self, token):
@@ -305,14 +307,14 @@ class UpdateManagerBridge(QObject):
         try:
             save_setting("github_token", token)
         except OSError as e:
-            logger.error(f"[Updater] Failed to save token: {e}")
+            logger.error(f"Failed to save token: {e}")
 
     @pyqtSlot()
     def checkForUpdates(self):
         if self._workers.is_running("check"):
             return
 
-        logger.info(f"[Updater] Checking for updates (current: {self._current_version})")
+        logger.info(f"Checking for updates (current: {self._current_version})")
 
         worker = CheckUpdateWorker(self._current_version, self._github_token)
         worker.updateAvailable.connect(self._on_update_available)
@@ -321,17 +323,17 @@ class UpdateManagerBridge(QObject):
         self._workers.start("check", worker)
 
     def _on_update_available(self, version, download_url, asset_name, release_notes):
-        logger.info(f"[Updater] Update available: {version} ({asset_name})")
+        logger.info(f"Update available: {version} ({asset_name})")
         self._download_url = download_url
         self._asset_name = asset_name
         self.updateAvailable.emit(version, release_notes)
 
     def _on_no_update(self):
-        logger.info("[Updater] Already up to date")
+        logger.info("Already up to date")
         self.updateNotAvailable.emit()
 
     def _on_check_error(self, message):
-        logger.error(f"[Updater] Check error: {message}")
+        logger.error(f"Check error: {message}")
         self.updateError.emit(message)
 
     @pyqtSlot()
@@ -346,7 +348,7 @@ class UpdateManagerBridge(QObject):
         if self._workers.is_running("download"):
             return
 
-        logger.info(f"[Updater] Starting download from: {self._download_url}")
+        logger.info(f"Starting download from: {self._download_url}")
 
         worker = DownloadUpdateWorker(
             self._download_url, self._asset_name, self._github_token
@@ -360,13 +362,13 @@ class UpdateManagerBridge(QObject):
         self.updateProgress.emit(percent)
 
     def _on_download_finished(self, kind, path):
-        logger.info(f"[Updater] Download complete ({kind}): {path}")
+        logger.info(f"Download complete ({kind}): {path}")
         self._downloaded_kind = kind
         self._downloaded_path = path
         self.updateDownloaded.emit()
 
     def _on_download_error(self, message):
-        logger.error(f"[Updater] Download error: {message}")
+        logger.error(f"Download error: {message}")
         self.updateError.emit(message)
 
     @pyqtSlot()
@@ -382,9 +384,9 @@ class UpdateManagerBridge(QObject):
                 return
 
             current_exe = _get_real_exe_path()
-            logger.info(f"[Updater] Applying update ({self._downloaded_kind})...")
-            logger.info(f"[Updater] Real exe path: {current_exe}")
-            logger.info(f"[Updater] Source: {self._downloaded_path}")
+            logger.info(f"Applying update ({self._downloaded_kind})...")
+            logger.info(f"Real exe path: {current_exe}")
+            logger.info(f"Source: {self._downloaded_path}")
 
             if self._downloaded_kind == "exe":
                 self._apply_exe_update(current_exe)
@@ -398,12 +400,12 @@ class UpdateManagerBridge(QObject):
                 self.updateError.emit(localized("Unknown update kind: %1", self._downloaded_kind))
                 return
 
-            logger.info("[Updater] Update handoff complete")
+            logger.info("Update handoff complete")
             handed_off = True
             self.updateApplied.emit()
 
         except Exception as e:
-            logger.error(f"[Updater] Failed to apply update: {e}")
+            logger.error(f"Failed to apply update: {e}")
             self.updateError.emit(localized("Failed to apply update: %1", e))
         finally:
             if not handed_off:
@@ -412,11 +414,11 @@ class UpdateManagerBridge(QObject):
     def _apply_exe_update(self, current_exe):
         exe_path = Path(self._downloaded_path)
 
-        logger.info(f"[Updater] Running: {exe_path} /silent")
+        logger.info(f"Running: {exe_path} /silent")
         subprocess.Popen(
             [str(exe_path), "/silent"],
             cwd=tempfile.gettempdir(),
-            creationflags=0x00000008,  # DETACHED_PROCESS
+            creationflags=subprocess.DETACHED_PROCESS,
         )
 
     def _apply_msi_update(self, current_exe):
@@ -424,8 +426,8 @@ class UpdateManagerBridge(QObject):
 
         # Same command line as the old MSI, XXAR_SILENT=1 auto-advances and shows only progress.
         cmd_line = f'msiexec /i "{msi_path}" /norestart XXAR_SILENT=1'
-        logger.info(f"[Updater] Running: {cmd_line}")
-        subprocess.Popen(cmd_line, cwd=tempfile.gettempdir(), creationflags=0x00000008)  # DETACHED_PROCESS
+        logger.info(f"Running: {cmd_line}")
+        subprocess.Popen(cmd_line, cwd=tempfile.gettempdir(), creationflags=subprocess.DETACHED_PROCESS)
 
     def _apply_linux_update(self, current_exe):
         bundle = Path(self._downloaded_path)
@@ -445,7 +447,7 @@ class UpdateManagerBridge(QObject):
             "--reinstall",
             str(bundle),
         ]
-        logger.info(f"[Updater] Running on host: {' '.join(args)}")
+        logger.info(f"Running on host: {' '.join(args)}")
         subprocess.Popen(
             args,
             stdout=subprocess.DEVNULL,

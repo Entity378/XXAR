@@ -36,8 +36,6 @@ UiOverlayDialog {
     signal runAudioToolsSetupRequested()
     signal startTutorialRequested()
 
-
-
     Column {
         anchors.fill: parent
         anchors.margins: 40
@@ -566,7 +564,6 @@ UiOverlayDialog {
                         fillMode: Image.PreserveAspectFit
                         mipmap: true
                         anchors.horizontalCenter: parent.horizontalCenter
-
                     }
 
                     Text {

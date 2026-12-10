@@ -10,9 +10,7 @@ logger = get_logger(__name__)
 
 
 class SoundTags:
-
     def __init__(self, path=None):
-
         if path is None:
             self.path = get_sound_database_file()
         else:
@@ -30,7 +28,6 @@ class SoundTags:
         self._loaded = True
 
     def calculate_hash(self, file_bytes):
-
         return hashlib.sha256(file_bytes).hexdigest()
 
     def add_sound(self, file_bytes, name, tags=None, notes="", file_id=None):
@@ -40,22 +37,21 @@ class SoundTags:
 
         if sound_hash in self.database:
             entry = self.database[sound_hash]
-            entry['name'] = name
-            entry['tags'] = tags or []
-            entry['notes'] = notes
-            entry['date_modified'] = now
+            entry["name"] = name
+            entry["tags"] = tags or []
+            entry["notes"] = notes
+            entry["date_modified"] = now
 
-            if file_id is not None and file_id not in entry['file_ids']:
-                entry['file_ids'].append(file_id)
+            if file_id is not None and file_id not in entry["file_ids"]:
+                entry["file_ids"].append(file_id)
         else:
-
             self.database[sound_hash] = {
-                'name': name,
-                'tags': tags or [],
-                'notes': notes,
-                'file_ids': [file_id] if file_id is not None else [],
-                'date_added': now,
-                'date_modified': now
+                "name": name,
+                "tags": tags or [],
+                "notes": notes,
+                "file_ids": [file_id] if file_id is not None else [],
+                "date_added": now,
+                "date_modified": now
             }
 
         self.save()
@@ -72,7 +68,7 @@ class SoundTags:
         results = {}
 
         for sound_hash, info in self.database.items():
-            name = str(info.get('name', ''))
+            name = str(info.get("name", ""))
             if query_lower in name.lower():
                 results[sound_hash] = info
 
@@ -84,7 +80,7 @@ class SoundTags:
         results = {}
 
         for sound_hash, info in self.database.items():
-            tags = info.get('tags', []) or []
+            tags = info.get("tags", []) or []
             if any(tag_lower in str(t).lower() for t in tags):
                 results[sound_hash] = info
 
@@ -100,7 +96,7 @@ class SoundTags:
         if self._by_file_id is None:
             index = {}
             for sound_hash, info in self.database.items():
-                for file_id in (info.get('file_ids') or []):
+                for file_id in (info.get("file_ids") or []):
                     index.setdefault(self._file_id_key(file_id), {})[sound_hash] = info
             self._by_file_id = index
         return self._by_file_id
@@ -112,41 +108,37 @@ class SoundTags:
         return results
 
     def load(self):
-
         self._by_file_id = None
         try:
             if self.path.exists():
-                with open(self.path, 'r', encoding='utf-8') as f:
+                with open(self.path, "r", encoding="utf-8") as f:
                     self.database = json.load(f)
         except Exception as e:
-            logger.error(f"Warning: Failed to load sound database: {e}")
+            logger.warning(f"Failed to load sound database: {e}")
             self.database = {}
 
     def save(self):
-
         self._by_file_id = None
         try:
-            with open(self.path, 'w', encoding='utf-8') as f:
+            with open(self.path, "w", encoding="utf-8") as f:
                 json.dump(self.database, f, indent=2, ensure_ascii=False)
         except Exception as e:
-            logger.error(f"Warning: Failed to save sound database: {e}")
+            logger.warning(f"Failed to save sound database: {e}")
 
     def import_from_file(self, import_path, merge=True):
         self.ensure_loaded()
         import_path = Path(import_path)
 
-        with open(import_path, 'r', encoding='utf-8') as f:
+        with open(import_path, "r", encoding="utf-8") as f:
             imported_data = json.load(f)
 
         if merge:
-
             count = 0
             for sound_hash, info in imported_data.items():
                 if sound_hash not in self.database:
                     count += 1
                 self.database[sound_hash] = info
         else:
-
             count = len(imported_data)
             self.database = imported_data
 
@@ -157,5 +149,5 @@ class SoundTags:
         self.ensure_loaded()
         all_tags = set()
         for info in self.database.values():
-            all_tags.update(info['tags'])
+            all_tags.update(info["tags"])
         return sorted(list(all_tags))

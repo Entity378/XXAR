@@ -1,8 +1,6 @@
 #!/bin/bash
-# XXAR Flatpak wrapper.
-# The PyInstaller onefolder bundle lives at /app/share/xxar/. This script
-# sets up the runtime environment so the bundled binary can find ffmpeg,
-# vgmstream-cli, GStreamer plugins, and the system Wayland/EGL stack.
+# XXAR Flatpak wrapper: the PyInstaller onefolder bundle lives at /app/share/xxar/.
+# It sets up the environment so the bundled binary finds ffmpeg, vgmstream-cli, the GStreamer plugins and the system Wayland and EGL stack.
 
 set -e
 
@@ -25,14 +23,12 @@ unset GST_PLUGIN_PATH
 export QT_QPA_PLATFORM="${QT_QPA_PLATFORM:-wayland;xcb}"
 
 # -- Library paths --
-# Prepend runtime libs so system libwayland/libssl/libcrypto take priority over
-# anything PyInstaller bundled, since bundled libwayland from the build distro
-# breaks EGL on the user's compositor.
+# Prepend the runtime's libraries so they take priority over anything PyInstaller bundled.
+# A libwayland from the build distro breaks EGL on the user's compositor.
 export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:/app/lib/ffmpeg/lib:${LD_LIBRARY_PATH}"
 
 # -- Flatpak flag --
-# Tells the app it is running in a Flatpak (gates self-update path,
-# subprocess spawning, tool install locations).
+# Tells the app it runs in a Flatpak, which changes its self-update, subprocess spawning and tool locations.
 export XXAR_FLATPAK=1
 
 # -- Launch --

@@ -15,7 +15,6 @@ DEFAULT_TOP_K = 200
 
 
 class ConstellationIndex:
-
     def __init__(self, sqlite_path: Path):
         self.path = sqlite_path
         self.path.parent.mkdir(parents=True, exist_ok=True)

@@ -17,7 +17,6 @@ class FileDialogs:
 
     @staticmethod
     def _zenity_available():
-
         try:
             subprocess.run(
                 ["zenity", "--version"],
@@ -35,7 +34,6 @@ class FileDialogs:
 
     @staticmethod
     def _run_zenity(args):
-
         try:
             command = ["zenity"] + args
             result = subprocess.run(
@@ -51,7 +49,6 @@ class FileDialogs:
 
     @staticmethod
     def _parse_qt_filters(filter_str):
-
         zenity_args = []
         if not filter_str:
             return zenity_args
@@ -67,7 +64,6 @@ class FileDialogs:
                 patterns = f.split("(")[1].split(")")[0]
                 zenity_args.append(f"--file-filter={name} | {patterns}")
             else:
-
                 zenity_args.append(f"--file-filter={f} | {f}")
 
         return zenity_args

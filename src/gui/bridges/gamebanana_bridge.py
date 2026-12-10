@@ -1,5 +1,4 @@
 import json
-import os
 import queue
 import re
 import tempfile
@@ -43,9 +42,9 @@ def _find_bundled_unrar():
     return str(path) if path else None
 
 
-IMAGE_EXTENSIONS = ('.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg')
-VIDEO_EXTENSIONS = ('.mp4', '.webm')
-AUDIO_EXTENSIONS = ('.mp3', '.ogg', '.wav', '.flac', '.aac', '.m4a')
+IMAGE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".svg")
+VIDEO_EXTENSIONS = (".mp4", ".webm")
+AUDIO_EXTENSIONS = (".mp3", ".ogg", ".wav", ".flac", ".aac", ".m4a")
 
 
 def _cache_path():
@@ -127,29 +126,28 @@ _load_cache()
 
 
 def extract_media_from_html(html_text):
-
     if not html_text:
-        return '', [], []
+        return "", [], []
 
     images = []
     videos = []
 
     for url in re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', html_text, re.IGNORECASE):
-        lower = url.lower().split('?')[0]
+        lower = url.lower().split("?")[0]
         if lower.endswith(IMAGE_EXTENSIONS):
             images.append(url)
         elif lower.endswith(VIDEO_EXTENSIONS):
             videos.append(url)
 
     for url in re.findall(r'<a[^>]+href=["\']([^"\']+)["\']', html_text, re.IGNORECASE):
-        lower = url.lower().split('?')[0]
+        lower = url.lower().split("?")[0]
         if lower.endswith(IMAGE_EXTENSIONS) and url not in images:
             images.append(url)
         elif lower.endswith(VIDEO_EXTENSIONS) and url not in videos:
             videos.append(url)
 
     for url in re.findall(r'<(?:video|source)[^>]+src=["\']([^"\']+)["\']', html_text, re.IGNORECASE):
-        lower = url.lower().split('?')[0]
+        lower = url.lower().split("?")[0]
         if lower.endswith(VIDEO_EXTENSIONS) and url not in videos:
             videos.append(url)
 
@@ -161,11 +159,11 @@ def extract_media_from_html(html_text):
         if yt_thumb not in images:
             images.append(yt_thumb)
 
-    clean = re.sub(r'<img[^>]*/?>', '', html_text)
-    clean = re.sub(r'<video[^>]*>.*?</video>', '', clean, flags=re.IGNORECASE | re.DOTALL)
-    clean = re.sub(r'<video[^>]*/?>', '', clean, flags=re.IGNORECASE)
-    clean = re.sub(r'<iframe[^>]*>.*?</iframe>', '', clean, flags=re.IGNORECASE | re.DOTALL)
-    clean = re.sub(r'<iframe[^>]*/?>', '', clean, flags=re.IGNORECASE)
+    clean = re.sub(r"<img[^>]*/?>", "", html_text)
+    clean = re.sub(r"<video[^>]*>.*?</video>", "", clean, flags=re.IGNORECASE | re.DOTALL)
+    clean = re.sub(r"<video[^>]*/?>", "", clean, flags=re.IGNORECASE)
+    clean = re.sub(r"<iframe[^>]*>.*?</iframe>", "", clean, flags=re.IGNORECASE | re.DOTALL)
+    clean = re.sub(r"<iframe[^>]*/?>", "", clean, flags=re.IGNORECASE)
 
     return clean, images, videos
 
@@ -173,14 +171,14 @@ def extract_media_from_html(html_text):
 def is_visual_media(url):
     if not url:
         return False
-    lower = url.lower().split('?')[0]
+    lower = url.lower().split("?")[0]
     return lower.endswith(IMAGE_EXTENSIONS + VIDEO_EXTENSIONS)
 
 
 def is_audio_media(url):
     if not url:
         return False
-    lower = url.lower().split('?')[0]
+    lower = url.lower().split("?")[0]
     return lower.endswith(AUDIO_EXTENSIONS)
 
 
@@ -213,9 +211,9 @@ def _archive_has_mod(file_id):
         (f"https://api.gamebanana.com/Core/Item/Data?itemtype=File&itemid={file_id}&fields=aFlattenedFileList()&return_keys=true", "aFlattenedFileList()"),
     ):
         try:
-            request = urllib.request.Request(url, headers={'User-Agent': GAMEBANANA_USER_AGENT})
+            request = urllib.request.Request(url, headers={"User-Agent": GAMEBANANA_USER_AGENT})
             with open_url(request, timeout=8) as response:
-                data = json.loads(response.read().decode('utf-8'))
+                data = json.loads(response.read().decode("utf-8"))
         except Exception:
             continue
         if isinstance(data, dict) and listing_key in data:
@@ -224,9 +222,9 @@ def _archive_has_mod(file_id):
 
 
 def _fetch_json(url):
-    request = urllib.request.Request(url, headers={'User-Agent': GAMEBANANA_USER_AGENT})
+    request = urllib.request.Request(url, headers={"User-Agent": GAMEBANANA_USER_AGENT})
     with open_url(request, timeout=10) as response:
-        return json.loads(response.read().decode('utf-8'))
+        return json.loads(response.read().decode("utf-8"))
 
 
 class RequestPoolWorker(BaseWorker):
@@ -281,7 +279,6 @@ class RequestPoolWorker(BaseWorker):
 
 
 class FetchModsWorker(RequestPoolWorker):
-
     finished = pyqtSignal(bool, object)
 
     def __init__(self, page=1, per_page=50, sort="default", gamebanana_game_id=None):
@@ -293,28 +290,27 @@ class FetchModsWorker(RequestPoolWorker):
 
     def work(self):
         try:
-
             filters = f"_aFilters[Generic_Game]={self.gamebanana_game_id}"
 
             params = {
-                '_nPage': self.page,
-                '_nPerpage': self.per_page,
+                "_nPage": self.page,
+                "_nPerpage": self.per_page,
             }
 
             if self.sort and self.sort != "default":
-                params['_sOrderBy'] = self.sort
-                params['_sOrder'] = 'DESC'
+                params["_sOrderBy"] = self.sort
+                params["_sOrder"] = "DESC"
 
             url = f"{GAMEBANANA_API_BASE}/Sound/Index?{filters}&{urllib.parse.urlencode(params)}"
 
-            logger.info(f"[GameBanana] Fetching sound mods: {url}")
+            logger.info(f"Fetching sound mods: {url}")
 
             data = self.result_until_cancelled(lambda: _fetch_json(url))
             if self.is_cancelled():
                 return
 
             mods = []
-            records = data.get('_aRecords', []) if isinstance(data, dict) else data
+            records = data.get("_aRecords", []) if isinstance(data, dict) else data
 
             if isinstance(records, list):
                 for mod_data in records:
@@ -323,12 +319,12 @@ class FetchModsWorker(RequestPoolWorker):
                         if mod:
                             mods.append(mod)
                     except Exception as e:
-                        logger.error(f"[GameBanana] Error parsing mod: {e}")
+                        logger.error(f"Error parsing mod: {e}")
                         continue
 
-            metadata = data.get('_aMetadata', {}) if isinstance(data, dict) else {}
-            total_count = metadata.get('_nRecordCount', 0)
-            logger.info(f"[GameBanana] Parsed {len(mods)} mods from response (total: {total_count})")
+            metadata = data.get("_aMetadata", {}) if isinstance(data, dict) else {}
+            total_count = metadata.get("_nRecordCount", 0)
+            logger.info(f"Parsed {len(mods)} mods from response (total: {total_count})")
             self.finished.emit(True, (mods, total_count))
 
         except urllib.error.HTTPError as e:
@@ -336,39 +332,38 @@ class FetchModsWorker(RequestPoolWorker):
         except urllib.error.URLError as e:
             self.finished.emit(False, localized("Network Error: %1", e.reason))
         except Exception as e:
-            logger.exception("[GameBanana] Request failed")
+            logger.exception("Request failed")
             self.finished.emit(False, str(e))
 
     def _parse_mod_data(self, data):
-
         if not isinstance(data, dict):
             return None
 
-        thumbnail = ''
-        preview_media = data.get('_aPreviewMedia', {})
+        thumbnail = ""
+        preview_media = data.get("_aPreviewMedia", {})
         if isinstance(preview_media, dict):
-            images = preview_media.get('_aImages', [])
-            if images and len(images) > 0:
-                base_url = preview_media.get('_sBaseUrl', '')
-                file_name = images[0].get('_sFile220', '') or images[0].get('_sFile', '')
+            images = preview_media.get("_aImages", [])
+            if images:
+                base_url = preview_media.get("_sBaseUrl", "")
+                file_name = images[0].get("_sFile220", "") or images[0].get("_sFile", "")
                 if base_url and file_name:
                     candidate = f"{base_url}/{file_name}"
                     if is_visual_media(candidate):
                         thumbnail = candidate
 
-        submitter = data.get('_aSubmitter', {})
-        author_name = submitter.get('_sName', 'Unknown') if isinstance(submitter, dict) else 'Unknown'
-        author_id = submitter.get('_idRow', 0) if isinstance(submitter, dict) else 0
-        author_avatar = submitter.get('_sUpicUrl', '') if isinstance(submitter, dict) else ''
+        submitter = data.get("_aSubmitter", {})
+        author_name = submitter.get("_sName", "Unknown") if isinstance(submitter, dict) else "Unknown"
+        author_id = submitter.get("_idRow", 0) if isinstance(submitter, dict) else 0
+        author_avatar = submitter.get("_sUpicUrl", "") if isinstance(submitter, dict) else ""
 
-        root_category = data.get('_aRootCategory', {})
-        category_name = root_category.get('_sName', 'Mod') if isinstance(root_category, dict) else 'Mod'
+        root_category = data.get("_aRootCategory", {})
+        category_name = root_category.get("_sName", "Mod") if isinstance(root_category, dict) else "Mod"
 
-        raw_description = data.get('_sText', '')
+        raw_description = data.get("_sText", "")
         clean_description, desc_images, _desc_videos = extract_media_from_html(raw_description)
 
         if not desc_images:
-            alt_description = data.get('_sDescription', '')
+            alt_description = data.get("_sDescription", "")
             if alt_description:
                 _, alt_images, _ = extract_media_from_html(alt_description)
                 if alt_images:
@@ -378,26 +373,25 @@ class FetchModsWorker(RequestPoolWorker):
             thumbnail = desc_images[0]
 
         return {
-            'id': data.get('_idRow', 0),
-            'name': data.get('_sName', 'Unknown'),
-            'author': author_name,
-            'author_id': author_id,
-            'author_avatar': author_avatar,
-            'description': clean_description,
-            'views': data.get('_nViewCount', 0),
-            'downloads': data.get('_nDownloadCount', 0),
-            'likes': data.get('_nLikeCount', 0),
-            'date_added': data.get('_tsDateAdded', 0),
-            'date_updated': data.get('_tsDateUpdated', 0),
-            'thumbnail': thumbnail,
-            'profile_url': data.get('_sProfileUrl', ''),
-            'category': category_name,
-            'item_type': 'Sound',
+            "id": data.get("_idRow", 0),
+            "name": data.get("_sName", "Unknown"),
+            "author": author_name,
+            "author_id": author_id,
+            "author_avatar": author_avatar,
+            "description": clean_description,
+            "views": data.get("_nViewCount", 0),
+            "downloads": data.get("_nDownloadCount", 0),
+            "likes": data.get("_nLikeCount", 0),
+            "date_added": data.get("_tsDateAdded", 0),
+            "date_updated": data.get("_tsDateUpdated", 0),
+            "thumbnail": thumbnail,
+            "profile_url": data.get("_sProfileUrl", ""),
+            "category": category_name,
+            "item_type": "Sound",
         }
 
 
 class FetchMiscModsWorker(RequestPoolWorker):
-
     finished = pyqtSignal(bool, object)
 
     CONCURRENT_CHECKS = 5
@@ -412,19 +406,19 @@ class FetchMiscModsWorker(RequestPoolWorker):
     def work(self):
         try:
             filters = f"_aFilters[Generic_Game]={self.gamebanana_game_id}"
-            params = {'_nPage': self.page, '_nPerpage': self.per_page}
+            params = {"_nPage": self.page, "_nPerpage": self.per_page}
             if self.sort and self.sort != "default":
-                params['_sOrderBy'] = self.sort
-                params['_sOrder'] = 'DESC'
+                params["_sOrderBy"] = self.sort
+                params["_sOrder"] = "DESC"
 
             url = f"{GAMEBANANA_API_BASE}/Mod/Index?{filters}&{urllib.parse.urlencode(params)}"
-            logger.info(f"[GameBanana] Fetching misc mods: {url}")
+            logger.info(f"Fetching misc mods: {url}")
 
             data = self.result_until_cancelled(lambda: _fetch_json(url))
             if self.is_cancelled():
                 return
 
-            records = data.get('_aRecords', []) if isinstance(data, dict) else data
+            records = data.get("_aRecords", []) if isinstance(data, dict) else data
             if not isinstance(records, list):
                 self.finished.emit(True, [])
                 return
@@ -436,24 +430,24 @@ class FetchMiscModsWorker(RequestPoolWorker):
                     if mod:
                         candidates.append(mod)
                 except Exception as e:
-                    logger.error(f"[GameBanana] Error parsing misc mod: {e}")
+                    logger.error(f"Error parsing misc mod: {e}")
 
             native_mods = []
             for mod, future in self.completed_until_cancelled(self._check_mod, candidates, self.CONCURRENT_CHECKS):
                 try:
                     is_supported, thumbnail = future.result()
                     if is_supported:
-                        mod['mod_supported'] = True
+                        mod["mod_supported"] = True
 
-                        if not mod.get('thumbnail') and thumbnail:
-                            mod['thumbnail'] = thumbnail
+                        if not mod.get("thumbnail") and thumbnail:
+                            mod["thumbnail"] = thumbnail
                         native_mods.append(mod)
                 except Exception:
                     pass
 
             if self.is_cancelled():
                 return
-            logger.info(f"[GameBanana] Found {len(native_mods)} {APP_NAME}-native misc mods")
+            logger.info(f"Found {len(native_mods)} {APP_NAME}-native misc mods")
             self.finished.emit(True, native_mods)
 
         except urllib.error.HTTPError as e:
@@ -461,37 +455,37 @@ class FetchMiscModsWorker(RequestPoolWorker):
         except urllib.error.URLError as e:
             self.finished.emit(False, localized("Network Error: %1", e.reason))
         except Exception as e:
-            logger.exception("[GameBanana] Request failed")
+            logger.exception("Request failed")
             self.finished.emit(False, str(e))
 
     def _parse_mod_data(self, data):
         if not isinstance(data, dict):
             return None
 
-        thumbnail = ''
-        preview_media = data.get('_aPreviewMedia', {})
+        thumbnail = ""
+        preview_media = data.get("_aPreviewMedia", {})
         if isinstance(preview_media, dict):
-            images = preview_media.get('_aImages', [])
-            if images and len(images) > 0:
-                base_url = preview_media.get('_sBaseUrl', '')
-                file_name = images[0].get('_sFile220', '') or images[0].get('_sFile', '')
+            images = preview_media.get("_aImages", [])
+            if images:
+                base_url = preview_media.get("_sBaseUrl", "")
+                file_name = images[0].get("_sFile220", "") or images[0].get("_sFile", "")
                 if base_url and file_name:
                     candidate = f"{base_url}/{file_name}"
                     if is_visual_media(candidate):
                         thumbnail = candidate
 
-        submitter = data.get('_aSubmitter', {})
-        author_name = submitter.get('_sName', 'Unknown') if isinstance(submitter, dict) else 'Unknown'
-        author_id = submitter.get('_idRow', 0) if isinstance(submitter, dict) else 0
-        author_avatar = submitter.get('_sUpicUrl', '') if isinstance(submitter, dict) else ''
+        submitter = data.get("_aSubmitter", {})
+        author_name = submitter.get("_sName", "Unknown") if isinstance(submitter, dict) else "Unknown"
+        author_id = submitter.get("_idRow", 0) if isinstance(submitter, dict) else 0
+        author_avatar = submitter.get("_sUpicUrl", "") if isinstance(submitter, dict) else ""
 
-        root_category = data.get('_aRootCategory', {})
-        category_name = root_category.get('_sName', 'Mod') if isinstance(root_category, dict) else 'Mod'
+        root_category = data.get("_aRootCategory", {})
+        category_name = root_category.get("_sName", "Mod") if isinstance(root_category, dict) else "Mod"
 
-        raw_description = data.get('_sText', '')
+        raw_description = data.get("_sText", "")
         clean_description, desc_images, _ = extract_media_from_html(raw_description)
         if not desc_images:
-            alt_description = data.get('_sDescription', '')
+            alt_description = data.get("_sDescription", "")
             if alt_description:
                 _, alt_images, _ = extract_media_from_html(alt_description)
                 if alt_images:
@@ -501,93 +495,90 @@ class FetchMiscModsWorker(RequestPoolWorker):
             thumbnail = desc_images[0]
 
         return {
-            'id': data.get('_idRow', 0),
-            'name': data.get('_sName', 'Unknown'),
-            'author': author_name,
-            'author_id': author_id,
-            'author_avatar': author_avatar,
-            'description': clean_description,
-            'views': data.get('_nViewCount', 0),
-            'downloads': data.get('_nDownloadCount', 0),
-            'likes': data.get('_nLikeCount', 0),
-            'date_added': data.get('_tsDateAdded', 0),
-            'date_updated': data.get('_tsDateUpdated', 0),
-            'thumbnail': thumbnail,
-            'profile_url': data.get('_sProfileUrl', ''),
-            'category': category_name,
-            'item_type': 'Mod',
-            'mod_supported': False,
+            "id": data.get("_idRow", 0),
+            "name": data.get("_sName", "Unknown"),
+            "author": author_name,
+            "author_id": author_id,
+            "author_avatar": author_avatar,
+            "description": clean_description,
+            "views": data.get("_nViewCount", 0),
+            "downloads": data.get("_nDownloadCount", 0),
+            "likes": data.get("_nLikeCount", 0),
+            "date_added": data.get("_tsDateAdded", 0),
+            "date_updated": data.get("_tsDateUpdated", 0),
+            "thumbnail": thumbnail,
+            "profile_url": data.get("_sProfileUrl", ""),
+            "category": category_name,
+            "item_type": "Mod",
+            "mod_supported": False,
         }
 
     def _check_mod(self, mod):
-        mod_id = mod['id']
+        mod_id = mod["id"]
         cached_support = _cache_get("mod_support_misc", mod_id)
-        cached_thumb = _cache_get("mod_thumbnail", mod_id) or ''
+        cached_thumb = _cache_get("mod_thumbnail", mod_id) or ""
         if cached_support is not None:
             return (cached_support, cached_thumb)
         try:
             url = f"{GAMEBANANA_API_BASE}/Mod/{mod_id}/ProfilePage"
-            request = urllib.request.Request(url, headers={'User-Agent': GAMEBANANA_USER_AGENT})
+            request = urllib.request.Request(url, headers={"User-Agent": GAMEBANANA_USER_AGENT})
             with open_url(request, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
+                data = json.loads(response.read().decode("utf-8"))
             if isinstance(data, dict):
                 thumbnail = self._extract_thumbnail(data)
 
-                for req_item in data.get('_aRequirements', []):
-                    if isinstance(req_item, list) and len(req_item) > 0:
+                for req_item in data.get("_aRequirements", []):
+                    if isinstance(req_item, list) and req_item:
                         if req_item[0].lower() == APP_NAME.lower():
                             _cache_set("mod_support_misc", mod_id, True)
                             _cache_set("mod_thumbnail", mod_id, thumbnail)
                             return (True, thumbnail)
-                for f in data.get('_aFiles', []):
+                for f in data.get("_aFiles", []):
                     # A check cut short is not cached, since the files left might hold the mod.
                     if self.is_cancelled():
-                        return (False, '')
+                        return (False, "")
                     if isinstance(f, dict):
-                        file_id = f.get('_idRow', 0)
+                        file_id = f.get("_idRow", 0)
                         if file_id and _archive_has_mod(file_id):
                             _cache_set("mod_support_misc", mod_id, True)
                             _cache_set("mod_thumbnail", mod_id, thumbnail)
                             return (True, thumbnail)
         except Exception as e:
-            logger.error(f"[GameBanana] Error checking misc mod {mod_id}: {e}")
+            logger.error(f"Error checking misc mod {mod_id}: {e}")
         _cache_set("mod_support_misc", mod_id, False)
-        return (False, '')
+        return (False, "")
 
     def _extract_thumbnail(self, data):
-
-        preview_media = data.get('_aPreviewMedia', {})
+        preview_media = data.get("_aPreviewMedia", {})
         if isinstance(preview_media, dict):
-            images = preview_media.get('_aImages', [])
+            images = preview_media.get("_aImages", [])
             if images:
                 image = images[0]
 
-                base_url = preview_media.get('_sBaseUrl', '') or image.get('_sBaseUrl', '')
-                file_name = image.get('_sFile220', '') or image.get('_sFile530', '') or image.get('_sFile', '')
+                base_url = preview_media.get("_sBaseUrl", "") or image.get("_sBaseUrl", "")
+                file_name = image.get("_sFile220", "") or image.get("_sFile530", "") or image.get("_sFile", "")
 
-                if file_name.startswith('http'):
-
+                if file_name.startswith("http"):
                     return file_name
-                elif file_name.startswith('//'):
+                elif file_name.startswith("//"):
                     return f"https:{file_name}"
                 elif base_url and file_name:
-                    base = base_url.rstrip('/')
+                    base = base_url.rstrip("/")
                     return f"{base}/{file_name}"
-        return ''
+        return ""
 
 
 class FetchModDetailsWorker(RequestPoolWorker):
-
     finished = pyqtSignal(bool, object)
 
-    def __init__(self, mod_id, item_type='Sound'):
+    def __init__(self, mod_id, item_type="Sound"):
         super().__init__()
         self.mod_id = mod_id
         self.item_type = item_type
 
     def work(self):
         try:
-            load_details = self._load_mod_details if self.item_type == 'Mod' else self._load_sound_details
+            load_details = self._load_mod_details if self.item_type == "Mod" else self._load_sound_details
             mod_details = self.result_until_cancelled(load_details)
             if self.is_cancelled():
                 return
@@ -598,65 +589,63 @@ class FetchModDetailsWorker(RequestPoolWorker):
         except urllib.error.URLError as e:
             self.finished.emit(False, localized("Network Error: %1", e.reason))
         except Exception as e:
-            logger.exception("[GameBanana] Request failed")
+            logger.exception("Request failed")
             self.finished.emit(False, str(e))
 
     def _load_sound_details(self):
         fields = "name,Owner().name,text,description,views,likes,date,Files().aFiles(),Preview().sPreviewUrl()"
         url = f"https://api.gamebanana.com/Core/Item/Data?itemtype=Sound&itemid={self.mod_id}&fields={fields}"
-        logger.info(f"[GameBanana] Fetching Sound details: {url}")
+        logger.info(f"Fetching Sound details: {url}")
 
         request = urllib.request.Request(url)
-        request.add_header('User-Agent', GAMEBANANA_USER_AGENT)
+        request.add_header("User-Agent", GAMEBANANA_USER_AGENT)
         with open_url(request, timeout=10) as response:
-            data = json.loads(response.read().decode('utf-8'))
+            data = json.loads(response.read().decode("utf-8"))
 
         mod_details = self._parse_mod_details(data)
         mod_supported = self._check_mod_support(mod_details)
         if mod_details:
-            mod_details['mod_supported'] = mod_supported
+            mod_details["mod_supported"] = mod_supported
         return mod_details
 
     def _load_mod_details(self):
-
         url = f"{GAMEBANANA_API_BASE}/Mod/{self.mod_id}/ProfilePage"
-        logger.info(f"[GameBanana] Fetching Mod details (ProfilePage): {url}")
+        logger.info(f"Fetching Mod details (ProfilePage): {url}")
 
         request = urllib.request.Request(url)
-        request.add_header('User-Agent', GAMEBANANA_USER_AGENT)
+        request.add_header("User-Agent", GAMEBANANA_USER_AGENT)
         with open_url(request, timeout=10) as response:
-            data = json.loads(response.read().decode('utf-8'))
+            data = json.loads(response.read().decode("utf-8"))
 
         mod_details = self._parse_mod_profile_page(data)
 
         mod_supported = self._check_mod_support(mod_details)
         if mod_details:
-            mod_details['mod_supported'] = mod_supported or True
+            mod_details["mod_supported"] = mod_supported or True
         return mod_details
 
     def _parse_mod_profile_page(self, data):
-
         if not isinstance(data, dict):
-            logger.info(f"[GameBanana] Unexpected Mod ProfilePage format: {type(data)}")
+            logger.info(f"Unexpected Mod ProfilePage format: {type(data)}")
             return None
 
-        submitter = data.get('_aSubmitter', {})
-        author_name = submitter.get('_sName', 'Unknown') if isinstance(submitter, dict) else 'Unknown'
-        author_id = submitter.get('_idRow', 0) if isinstance(submitter, dict) else 0
-        author_avatar = ''
+        submitter = data.get("_aSubmitter", {})
+        author_name = submitter.get("_sName", "Unknown") if isinstance(submitter, dict) else "Unknown"
+        author_id = submitter.get("_idRow", 0) if isinstance(submitter, dict) else 0
+        author_avatar = ""
         if isinstance(submitter, dict):
-            author_avatar = submitter.get('_sUpicUrl', '') or submitter.get('_sAvatarUrl', '')
+            author_avatar = submitter.get("_sUpicUrl", "") or submitter.get("_sAvatarUrl", "")
 
-        raw_text = data.get('_sText', '') or data.get('_sDescription', '')
+        raw_text = data.get("_sText", "") or data.get("_sDescription", "")
         clean_description, desc_images, desc_videos = extract_media_from_html(raw_text)
 
-        preview_media = data.get('_aPreviewMedia', {})
-        thumbnail_url = ''
+        preview_media = data.get("_aPreviewMedia", {})
+        thumbnail_url = ""
         if isinstance(preview_media, dict):
-            images = preview_media.get('_aImages', [])
+            images = preview_media.get("_aImages", [])
             if images:
-                base_url = preview_media.get('_sBaseUrl', '')
-                file_name = images[0].get('_sFile220', '') or images[0].get('_sFile', '')
+                base_url = preview_media.get("_sBaseUrl", "")
+                file_name = images[0].get("_sFile220", "") or images[0].get("_sFile", "")
                 if base_url and file_name:
                     candidate = f"{base_url}/{file_name}"
                     if is_visual_media(candidate):
@@ -665,106 +654,105 @@ class FetchModDetailsWorker(RequestPoolWorker):
             thumbnail_url = desc_images[0]
 
         files = []
-        for f in data.get('_aFiles', []):
+        for f in data.get("_aFiles", []):
             if isinstance(f, dict):
                 files.append({
-                    'id': str(f.get('_idRow', '')),
-                    'name': f.get('_sFile', 'Unknown'),
-                    'description': f.get('_sDescription', ''),
-                    'size': f.get('_nFilesize', 0),
-                    'download_url': f.get('_sDownloadUrl', ''),
-                    'downloads': f.get('_nDownloadCount', 0),
-                    'has_mod_file': False,
+                    "id": str(f.get("_idRow", "")),
+                    "name": f.get("_sFile", "Unknown"),
+                    "description": f.get("_sDescription", ""),
+                    "size": f.get("_nFilesize", 0),
+                    "download_url": f.get("_sDownloadUrl", ""),
+                    "downloads": f.get("_nDownloadCount", 0),
+                    "has_mod_file": False,
                 })
 
-        category = 'Mod'
-        if isinstance(data.get('_aRootCategory'), dict):
-            category = data['_aRootCategory'].get('_sName', 'Mod')
+        category = "Mod"
+        if isinstance(data.get("_aRootCategory"), dict):
+            category = data["_aRootCategory"].get("_sName", "Mod")
 
         return {
-            'id': self.mod_id,
-            'name': data.get('_sName', 'Unknown'),
-            'author': author_name,
-            'author_id': author_id,
-            'author_avatar': author_avatar,
-            'description': clean_description,
-            'description_images': desc_images,
-            'description_videos': desc_videos,
-            'views': data.get('_nViewCount', 0),
-            'downloads': data.get('_nDownloadCount', 0),
-            'likes': data.get('_nLikeCount', 0),
-            'date_added': data.get('_tsDateAdded', 0),
-            'date_updated': data.get('_tsDateUpdated', 0),
-            'thumbnail': thumbnail_url,
-            'preview_audio_url': '',
-            'profile_url': f"https://gamebanana.com/mods/{self.mod_id}",
-            'category': category,
-            'files': files,
-            'mod_supported': False,
+            "id": self.mod_id,
+            "name": data.get("_sName", "Unknown"),
+            "author": author_name,
+            "author_id": author_id,
+            "author_avatar": author_avatar,
+            "description": clean_description,
+            "description_images": desc_images,
+            "description_videos": desc_videos,
+            "views": data.get("_nViewCount", 0),
+            "downloads": data.get("_nDownloadCount", 0),
+            "likes": data.get("_nLikeCount", 0),
+            "date_added": data.get("_tsDateAdded", 0),
+            "date_updated": data.get("_tsDateUpdated", 0),
+            "thumbnail": thumbnail_url,
+            "preview_audio_url": "",
+            "profile_url": f"https://gamebanana.com/mods/{self.mod_id}",
+            "category": category,
+            "files": files,
+            "mod_supported": False,
         }
 
     def _parse_mod_details(self, data):
-
         if not isinstance(data, list) or len(data) < 9:
-            logger.info(f"[GameBanana] Invalid data format: {type(data)}, length: {len(data) if isinstance(data, list) else 'N/A'}")
+            logger.info(f"Invalid data format: {type(data)}, length: {len(data) if isinstance(data, list) else 'N/A'}")
             return None
 
-        name = data[0] if len(data) > 0 else 'Unknown'
-        owner_name = data[1] if len(data) > 1 else 'Unknown'
-        text = data[2] if len(data) > 2 else ''
-        description = data[3] if len(data) > 3 else ''
+        name = data[0] if data else "Unknown"
+        owner_name = data[1] if len(data) > 1 else "Unknown"
+        text = data[2] if len(data) > 2 else ""
+        description = data[3] if len(data) > 3 else ""
         views = data[4] if len(data) > 4 else 0
         likes = data[5] if len(data) > 5 else 0
         date = data[6] if len(data) > 6 else 0
         files_data = data[7] if len(data) > 7 else []
-        preview_url = data[8] if len(data) > 8 else ''
+        preview_url = data[8] if len(data) > 8 else ""
 
-        author_name = owner_name if owner_name else 'Unknown'
-        author_avatar = ''
+        author_name = owner_name if owner_name else "Unknown"
+        author_avatar = ""
 
         files = []
         if isinstance(files_data, dict):
             for file_id, file_info in files_data.items():
                 if isinstance(file_info, dict):
                     files.append({
-                        'id': file_id,
-                        'name': file_info.get('_sFile', 'Unknown'),
-                        'description': file_info.get('_sDescription', ''),
-                        'size': file_info.get('_nFilesize', 0),
-                        'download_url': file_info.get('_sDownloadUrl', ''),
-                        'downloads': file_info.get('_nDownloadCount', 0),
-                        'has_mod_file': False,
+                        "id": file_id,
+                        "name": file_info.get("_sFile", "Unknown"),
+                        "description": file_info.get("_sDescription", ""),
+                        "size": file_info.get("_nFilesize", 0),
+                        "download_url": file_info.get("_sDownloadUrl", ""),
+                        "downloads": file_info.get("_nDownloadCount", 0),
+                        "has_mod_file": False,
                     })
 
         raw_text = text if text else description
         clean_description, desc_images, desc_videos = extract_media_from_html(raw_text)
 
-        thumbnail_url = preview_url if is_visual_media(preview_url) else ''
+        thumbnail_url = preview_url if is_visual_media(preview_url) else ""
         if not thumbnail_url and desc_images:
             thumbnail_url = desc_images[0]
 
-        preview_audio_url = preview_url if is_audio_media(preview_url) else ''
+        preview_audio_url = preview_url if is_audio_media(preview_url) else ""
 
         return {
-            'id': self.mod_id,
-            'name': name,
-            'author': author_name,
-            'author_id': 0,
-            'author_avatar': author_avatar,
-            'description': clean_description,
-            'description_images': desc_images,
-            'description_videos': desc_videos,
-            'views': views,
-            'downloads': sum(f.get('downloads', 0) for f in files),
-            'likes': likes,
-            'date_added': date,
-            'date_updated': date,
-            'thumbnail': thumbnail_url,
-            'preview_audio_url': preview_audio_url,
-            'profile_url': f"https://gamebanana.com/{'sounds' if self.item_type == 'Sound' else 'mods'}/{self.mod_id}",
-            'category': self.item_type,
-            'files': files,
-            'mod_supported': False,
+            "id": self.mod_id,
+            "name": name,
+            "author": author_name,
+            "author_id": 0,
+            "author_avatar": author_avatar,
+            "description": clean_description,
+            "description_images": desc_images,
+            "description_videos": desc_videos,
+            "views": views,
+            "downloads": sum(f.get("downloads", 0) for f in files),
+            "likes": likes,
+            "date_added": date,
+            "date_updated": date,
+            "thumbnail": thumbnail_url,
+            "preview_audio_url": preview_audio_url,
+            "profile_url": f"https://gamebanana.com/{'sounds' if self.item_type == 'Sound' else 'mods'}/{self.mod_id}",
+            "category": self.item_type,
+            "files": files,
+            "mod_supported": False,
         }
 
     def _check_mod_support(self, mod_details):
@@ -773,18 +761,18 @@ class FetchModDetailsWorker(RequestPoolWorker):
 
         any_supported = False
 
-        files = mod_details.get('files', [])
+        files = mod_details.get("files", [])
         for f in files:
-            file_id = f.get('id', '')
+            file_id = f.get("id", "")
             if file_id:
                 cached = _cache_get("file_has_mod", int(file_id)) if str(file_id).isdigit() else None
                 if cached is not None:
-                    f['has_mod_file'] = cached
+                    f["has_mod_file"] = cached
                     if cached:
                         any_supported = True
                     continue
                 result = _archive_has_mod(file_id)
-                f['has_mod_file'] = bool(result)
+                f["has_mod_file"] = bool(result)
                 if result is not None and str(file_id).isdigit():
                     _cache_set("file_has_mod", int(file_id), result)
                 if result:
@@ -792,18 +780,18 @@ class FetchModDetailsWorker(RequestPoolWorker):
 
         try:
             url = f"https://gamebanana.com/apiv11/{self.item_type}/{self.mod_id}/ProfilePage"
-            request = urllib.request.Request(url, headers={'User-Agent': GAMEBANANA_USER_AGENT})
+            request = urllib.request.Request(url, headers={"User-Agent": GAMEBANANA_USER_AGENT})
             with open_url(request, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
+                data = json.loads(response.read().decode("utf-8"))
             if isinstance(data, dict):
-                submitter = data.get('_aSubmitter', {})
+                submitter = data.get("_aSubmitter", {})
                 if isinstance(submitter, dict) and mod_details:
-                    avatar_url = submitter.get('_sUpicUrl', '') or submitter.get('_sAvatarUrl', '')
+                    avatar_url = submitter.get("_sUpicUrl", "") or submitter.get("_sAvatarUrl", "")
                     if avatar_url:
-                        mod_details['author_avatar'] = avatar_url
-                requirements = data.get('_aRequirements', [])
+                        mod_details["author_avatar"] = avatar_url
+                requirements = data.get("_aRequirements", [])
                 for req_item in requirements:
-                    if isinstance(req_item, list) and len(req_item) > 0:
+                    if isinstance(req_item, list) and req_item:
                         if req_item[0].lower() == APP_NAME.lower():
                             any_supported = True
                             break
@@ -814,7 +802,6 @@ class FetchModDetailsWorker(RequestPoolWorker):
 
 
 class FetchThumbnailsWorker(RequestPoolWorker):
-
     thumbnailReady = pyqtSignal("qint64", str)
 
     CONCURRENT_REQUESTS = 5
@@ -826,22 +813,20 @@ class FetchThumbnailsWorker(RequestPoolWorker):
     def _fetch_one(self, mod_id):
         cached = _cache_get("thumbnails", mod_id)
         if cached:
-
             if cached.startswith("file://"):
                 local = Path(QUrl(cached).toLocalFile())
                 if local.exists():
                     return (mod_id, cached)
             else:
-
                 pass
 
         try:
             url = f"https://api.gamebanana.com/Core/Item/Data?itemtype=Sound&itemid={mod_id}&fields=text"
-            request = urllib.request.Request(url, headers={'User-Agent': GAMEBANANA_USER_AGENT})
+            request = urllib.request.Request(url, headers={"User-Agent": GAMEBANANA_USER_AGENT})
             with open_url(request, timeout=8) as response:
-                data = json.loads(response.read().decode('utf-8'))
+                data = json.loads(response.read().decode("utf-8"))
 
-            text = data[0] if isinstance(data, list) and data else ''
+            text = data[0] if isinstance(data, list) and data else ""
             if not text:
                 return None
             _, images, _ = extract_media_from_html(text)
@@ -851,7 +836,7 @@ class FetchThumbnailsWorker(RequestPoolWorker):
             img_url = images[0]
             extension = Path(urllib.parse.urlparse(img_url).path).suffix or ".jpg"
             dest = _thumb_dir() / f"{mod_id}{extension}"
-            img_req = urllib.request.Request(img_url, headers={'User-Agent': GAMEBANANA_USER_AGENT})
+            img_req = urllib.request.Request(img_url, headers={"User-Agent": GAMEBANANA_USER_AGENT})
             with open_url(img_req, timeout=10) as img_response:
                 dest.write_bytes(img_response.read())
 
@@ -871,7 +856,6 @@ class FetchThumbnailsWorker(RequestPoolWorker):
 
 
 class FetchModSupportWorker(RequestPoolWorker):
-
     modSupportReady = pyqtSignal("qint64", bool)
 
     CONCURRENT_REQUESTS = 5
@@ -885,33 +869,32 @@ class FetchModSupportWorker(RequestPoolWorker):
         if cached is not None:
             return (mod_id, cached)
         try:
-
             url = f"https://gamebanana.com/apiv11/Sound/{mod_id}/ProfilePage"
-            request = urllib.request.Request(url, headers={'User-Agent': GAMEBANANA_USER_AGENT})
+            request = urllib.request.Request(url, headers={"User-Agent": GAMEBANANA_USER_AGENT})
             with open_url(request, timeout=10) as response:
-                data = json.loads(response.read().decode('utf-8'))
+                data = json.loads(response.read().decode("utf-8"))
 
-            requirements = data.get('_aRequirements', []) if isinstance(data, dict) else []
+            requirements = data.get("_aRequirements", []) if isinstance(data, dict) else []
             for req_item in requirements:
-                if isinstance(req_item, list) and len(req_item) > 0:
+                if isinstance(req_item, list) and req_item:
                     if req_item[0].lower() == APP_NAME.lower():
                         _cache_set("mod_support", mod_id, True)
                         return (mod_id, True)
 
-            files_data = data.get('_aFiles', []) if isinstance(data, dict) else []
+            files_data = data.get("_aFiles", []) if isinstance(data, dict) else []
             if isinstance(files_data, list):
                 for file_entry in files_data:
                     # A check cut short is not cached, since the files left might hold the mod.
                     if self.is_cancelled():
                         return None
                     if isinstance(file_entry, dict):
-                        file_id = file_entry.get('_idRow', 0)
+                        file_id = file_entry.get("_idRow", 0)
                         if file_id:
                             if _archive_has_mod(file_id):
                                 _cache_set("mod_support", mod_id, True)
                                 return (mod_id, True)
         except Exception as e:
-            logger.error(f"[GameBanana] Error checking mod support for {mod_id}: {e}")
+            logger.error(f"Error checking mod support for {mod_id}: {e}")
         _cache_set("mod_support", mod_id, False)
         return (mod_id, False)
 
@@ -924,35 +907,34 @@ class FetchModSupportWorker(RequestPoolWorker):
 
 
 def _open_archive(path):
-
     suffix = path.suffix.lower()
-    if suffix == '.zip':
-        zip_file = zipfile.ZipFile(path, 'r')
+    if suffix == ".zip":
+        zip_file = zipfile.ZipFile(path, "r")
         return zip_file, lambda: zip_file.namelist(), lambda name: zip_file.read(name)
-    elif suffix == '.rar':
+    elif suffix == ".rar":
         unrar_path = _find_bundled_unrar()
         if unrar_path:
             rarfile.UNRAR_TOOL = unrar_path
             rarfile.tool_setup(force=True)
         try:
-            rar_file = rarfile.RarFile(path, 'r')
+            rar_file = rarfile.RarFile(path, "r")
         except Exception as e:
-            if 'RarCannotExec' in type(e).__name__ or 'Cannot find working tool' in str(e):
+            if "RarCannotExec" in type(e).__name__ or "Cannot find working tool" in str(e):
                 raise RuntimeError(
                     localized("Cannot extract .rar files: UnRAR not found.\nPlease reinstall XXAR, or ask the mod author to provide a .zip.")
                 )
             raise
         return rar_file, lambda: rar_file.namelist(), lambda name: rar_file.read(name)
-    elif suffix in ('.7z', '.7zip'):
-        seven_zip_file = py7zr.SevenZipFile(path, 'r')
+    elif suffix in (".7z", ".7zip"):
+        seven_zip_file = py7zr.SevenZipFile(path, "r")
         names = seven_zip_file.getnames()
 
         def read_7z(name):
             with tempfile.TemporaryDirectory() as temp_dir:
-                with py7zr.SevenZipFile(path, 'r') as archive:
+                with py7zr.SevenZipFile(path, "r") as archive:
                     archive.extract(path=temp_dir, targets=[name])
-                file_path = os.path.join(temp_dir, name)
-                with open(file_path, 'rb') as f:
+                file_path = Path(temp_dir) / name
+                with open(file_path, "rb") as f:
                     return f.read()
         return seven_zip_file, lambda: names, read_7z
     else:
@@ -960,7 +942,6 @@ def _open_archive(path):
 
 
 class InstallModWorker(BaseWorker):
-
     finished = pyqtSignal(bool, str)
     multipleFound = pyqtSignal(list)
 
@@ -997,7 +978,7 @@ class InstallModWorker(BaseWorker):
             archive, _, read_fn = _open_archive(self.archive_path)
             with archive:
                 data = read_fn(target)
-            with open(extract_path, 'wb') as f:
+            with open(extract_path, "wb") as f:
                 f.write(data)
 
             manager = ModPackageManager(game_id=self.game_id)
@@ -1007,29 +988,28 @@ class InstallModWorker(BaseWorker):
                 self.finished.emit(False, localized("A newer version of this mod is already installed"))
             else:
                 if self.gamebanana_id or self.download_url:
-                    mod_uuid = result['uuid']
+                    mod_uuid = result["uuid"]
                     if self.gamebanana_id:
-                        manager.mod_config['installed_mods'][mod_uuid]['metadata']['gamebanana_id'] = self.gamebanana_id
-                        manager.mod_config['installed_mods'][mod_uuid]['metadata']['gamebanana_item_type'] = self.item_type
+                        manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_id"] = self.gamebanana_id
+                        manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_item_type"] = self.item_type
                     if self.download_url:
-                        manager.mod_config['installed_mods'][mod_uuid]['metadata']['gamebanana_download_url'] = self.download_url
-                        manager.mod_config['installed_mods'][mod_uuid]['metadata']['gamebanana_chosen_mod'] = Path(target).name
+                        manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_download_url"] = self.download_url
+                        manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_chosen_mod"] = Path(target).name
                         total = _cache.get("mod_totals_by_url", {}).get(self.download_url)
                         if total and total > 1:
-                            manager.mod_config['installed_mods'][mod_uuid]['metadata']['gamebanana_mod_total'] = total
+                            manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_mod_total"] = total
                     manager.save_config()
-                if result['replaced']:
-                    self.finished.emit(True, localized("Updated: %1 v%2", result['mod_name'], result['version']))
+                if result["replaced"]:
+                    self.finished.emit(True, localized("Updated: %1 v%2", result["mod_name"], result["version"]))
                 else:
-                    self.finished.emit(True, localized("Installed: %1 v%2", result['mod_name'], result['version']))
+                    self.finished.emit(True, localized("Installed: %1 v%2", result["mod_name"], result["version"]))
 
         except Exception as e:
-            logger.exception("[GameBanana] Install failed")
+            logger.exception("Install failed")
             self.finished.emit(False, str(e))
 
 
 class DownloadModWorker(RequestPoolWorker):
-
     progress = pyqtSignal(int)
     finished = pyqtSignal(bool, str)
 
@@ -1040,27 +1020,27 @@ class DownloadModWorker(RequestPoolWorker):
 
     def work(self):
         try:
-            logger.info(f"[GameBanana] Downloading: {self.download_url}")
+            logger.info(f"Downloading: {self.download_url}")
             if not self.result_until_cancelled(self._download):
                 return
-            logger.info(f"[GameBanana] Download complete: {self.save_path}")
+            logger.info(f"Download complete: {self.save_path}")
             self.finished.emit(True, str(self.save_path))
 
         except Exception as e:
-            logger.exception("[GameBanana] Download failed")
+            logger.exception("Download failed")
             self.finished.emit(False, str(e))
 
     def _download(self):
         request = urllib.request.Request(self.download_url)
-        request.add_header('User-Agent', GAMEBANANA_USER_AGENT)
+        request.add_header("User-Agent", GAMEBANANA_USER_AGENT)
 
         with open_url(request, timeout=30) as response:
-            total_size = int(response.headers.get('Content-Length', 0))
+            total_size = int(response.headers.get("Content-Length", 0))
             downloaded = 0
 
             self.save_path.parent.mkdir(parents=True, exist_ok=True)
 
-            with open(self.save_path, 'wb') as f:
+            with open(self.save_path, "wb") as f:
                 while True:
                     if self.is_cancelled():
                         return False
@@ -1077,10 +1057,9 @@ class DownloadModWorker(RequestPoolWorker):
 
 
 class GameBananaBridge(QObject):
-
-    modsLoaded = pyqtSignal('QVariantList')
+    modsLoaded = pyqtSignal("QVariantList")
     totalModsCount = pyqtSignal(int)
-    modDetailsLoaded = pyqtSignal('QVariant')
+    modDetailsLoaded = pyqtSignal("QVariant")
     downloadProgress = pyqtSignal(int)
     downloadComplete = pyqtSignal(str)
     nonNativeDownloadComplete = pyqtSignal(str)
@@ -1089,9 +1068,9 @@ class GameBananaBridge(QObject):
     thumbnailUpdated = pyqtSignal("qint64", str)
     modSupportUpdated = pyqtSignal("qint64", bool)
     installComplete = pyqtSignal(str)
-    multipleModsFound = pyqtSignal('QVariantList', str)
+    multipleModsFound = pyqtSignal("QVariantList", str)
     installStateChanged = pyqtSignal(bool)
-    installedModsChanged = pyqtSignal('QVariantList')
+    installedModsChanged = pyqtSignal("QVariantList")
 
     def __init__(self):
         super().__init__()
@@ -1154,7 +1133,7 @@ class GameBananaBridge(QObject):
 
         self._active_game_id = game_id
         self._active_gamebanana_game_id = resolved_gb_id
-        logger.info(f"[GameBanana] Active game set to '{self._active_game_id}' "
+        logger.info(f"Active game set to '{self._active_game_id}' "
             f"(Generic_Game={self._active_gamebanana_game_id})")
 
         if reload:
@@ -1163,7 +1142,6 @@ class GameBananaBridge(QObject):
 
     @pyqtSlot("qint64")
     def fetchThumbnail(self, mod_id):
-
         if not load_settings().get("enable_gb_thumbnails", False):
             return
 
@@ -1232,8 +1210,8 @@ class GameBananaBridge(QObject):
             self._total_sound_mods = total_count
             for mod in mods:
                 self._combined_mods.append(mod)
-                self._mod_item_types[mod['id']] = 'Sound'
-                self._sound_mod_ids.append(mod['id'])
+                self._mod_item_types[mod["id"]] = "Sound"
+                self._sound_mod_ids.append(mod["id"])
         self._pending_fetch_count -= 1
         self._maybe_emit_combined()
 
@@ -1243,9 +1221,9 @@ class GameBananaBridge(QObject):
         if success and isinstance(data, list):
             for mod in data:
                 self._combined_mods.append(mod)
-                self._mod_item_types[mod['id']] = 'Mod'
+                self._mod_item_types[mod["id"]] = "Mod"
         elif not success:
-            logger.error(f"[GameBanana] Misc mods fetch failed: {data}")
+            logger.error(f"Misc mods fetch failed: {data}")
         self._pending_fetch_count -= 1
         self._maybe_emit_combined()
 
@@ -1255,13 +1233,12 @@ class GameBananaBridge(QObject):
         self._on_mods_fetched(True, self._combined_mods)
 
     def _on_mods_fetched(self, success, data):
-
         self.loadingStateChanged.emit(False)
 
         if success:
             self.modsLoaded.emit(data)
             self.totalModsCount.emit(self._total_sound_mods)
-            logger.info(f"[GameBanana] Loaded {len(data)} mods ({len(self._sound_mod_ids)} Sound + {len(data) - len(self._sound_mod_ids)} Misc {APP_NAME}), total Sound: {self._total_sound_mods}")
+            logger.info(f"Loaded {len(data)} mods ({len(self._sound_mod_ids)} Sound + {len(data) - len(self._sound_mod_ids)} Misc {APP_NAME}), total Sound: {self._total_sound_mods}")
 
             if self._sound_mod_ids:
                 worker = FetchModSupportWorker(self._sound_mod_ids)
@@ -1269,49 +1246,45 @@ class GameBananaBridge(QObject):
                 self._workers.start(f"mod_support:{self._fetch_seq}", worker)
         else:
             self.errorOccurred.emit(localized("Failed to Load Mods"), str(data))
-            logger.error(f"[GameBanana] Error: {data}")
+            logger.error(f"Failed to load mods: {data}")
 
     @pyqtSlot("qint64")
     def fetchModDetails(self, mod_id):
-
         if self._workers.is_running("details"):
-            logger.info("[GameBanana] Already fetching details")
+            logger.info("Already fetching details")
             return
 
         self.loadingStateChanged.emit(True)
 
-        item_type = self._mod_item_types.get(mod_id, 'Sound')
+        item_type = self._mod_item_types.get(mod_id, "Sound")
         worker = FetchModDetailsWorker(mod_id, item_type)
         worker.finished.connect(self._on_details_fetched)
         self._workers.start("details", worker)
 
     def _on_details_fetched(self, success, data):
-
         self.loadingStateChanged.emit(False)
 
         if success:
-
             if not data:
                 self.errorOccurred.emit(localized("Failed to Load Mod Details"), localized("Received empty response from GameBanana"))
                 return
 
-            mod_id = data.get('id', 0)
+            mod_id = data.get("id", 0)
             if mod_id:
-                for f in data.get('files', []):
-                    url = f.get('download_url', '')
+                for f in data.get("files", []):
+                    url = f.get("download_url", "")
                     if url:
                         _cache_set("url_to_mod_id", url, mod_id)
                 _save_cache()
 
             self.modDetailsLoaded.emit(data)
-            logger.info(f"[GameBanana] Loaded details for mod: {data.get('name', 'Unknown')}")
+            logger.info(f"Loaded details for mod: {data.get('name', 'Unknown')}")
         else:
             self.errorOccurred.emit(localized("Failed to Load Mod Details"), str(data))
-            logger.error(f"[GameBanana] Error: {data}")
+            logger.error(f"Failed to load mod details: {data}")
 
     @pyqtSlot(str, str, str, "qint64")
     def downloadMod(self, download_url, filename, mod_name, mod_id=0):
-
         if self._workers.is_running("download"):
             self.errorOccurred.emit(localized("Download in Progress"), localized("Please wait for the current download to complete"))
             return
@@ -1326,11 +1299,10 @@ class GameBananaBridge(QObject):
         worker.finished.connect(self._on_download_finished)
         self._workers.start("download", worker)
 
-        logger.info(f"[GameBanana] Starting download: {mod_name}")
+        logger.info(f"Starting download: {mod_name}")
 
     @pyqtSlot(str, str)
     def downloadModToPath(self, download_url, filename):
-
         save_path = FileDialogs.get_save_file(
             title=localized("Save Mod File"),
             filter_str=localized("All Files (*)"),
@@ -1357,15 +1329,14 @@ class GameBananaBridge(QObject):
             self.errorOccurred.emit(localized("Download Failed"), result)
 
     def _on_download_finished(self, success, result):
-
         if success:
             self.downloadComplete.emit(result)
-            logger.info(f"[GameBanana] Download complete: {result}")
-            item_type = self._mod_item_types.get(self._current_download_mod_id, 'Sound')
+            logger.info(f"Download complete: {result}")
+            item_type = self._mod_item_types.get(self._current_download_mod_id, "Sound")
             self._run_install(result, chosen_mod=None, gamebanana_id=self._current_download_mod_id, download_url=self._current_download_url, item_type=item_type)
         else:
             self.errorOccurred.emit(localized("Download Failed"), result)
-            logger.error(f"[GameBanana] Download error: {result}")
+            logger.error(f"Download error: {result}")
 
     def _run_install(self, archive_path, chosen_mod, gamebanana_id=0, download_url="", item_type="Sound"):
         self.installStateChanged.emit(True)
@@ -1387,20 +1358,20 @@ class GameBananaBridge(QObject):
 
     @pyqtSlot(str, str)
     def installChosenMod(self, zip_path, mod_name):
-        item_type = self._mod_item_types.get(self._current_download_mod_id, 'Sound')
+        item_type = self._mod_item_types.get(self._current_download_mod_id, "Sound")
         self._run_install(zip_path, mod_name, self._current_download_mod_id, self._current_download_url, item_type)
 
     def _on_install_finished(self, success, message):
         if success:
             self.installComplete.emit(message)
             self.installedModsChanged.emit(self.getInstalledModNames())
-            logger.info(f"[GameBanana] Install complete: {message}")
+            logger.info(f"Install complete: {message}")
         else:
             self.errorOccurred.emit(localized("Install Failed"), message)
-            logger.error(f"[GameBanana] Install error: {message}")
+            logger.error(f"Install error: {message}")
 
-        # Start the next queued install on the next event-loop turn, once the finished
-        # worker has cleared the registry slot (so the double-start guard sees it gone).
+        # The next queued install starts on the next event-loop turn, once the finished worker has left the registry.
+        # Started now, it would hit the double-start guard.
         if self._install_queue:
             QTimer.singleShot(0, self._start_next_install)
         else:
@@ -1417,44 +1388,42 @@ class GameBananaBridge(QObject):
         )
         self._workers.start("install", worker, holds_game_lock=True)
 
-    @pyqtSlot(result='QVariantList')
+    @pyqtSlot(result="QVariantList")
     def getInstalledModNames(self):
         try:
             manager = ModPackageManager(game_id=self._active_game_id)
             return [
-                mod['metadata'].get('name', '')
+                mod["metadata"].get("name", "")
                 for mod in manager.get_installed_mods()
-                if mod['metadata'].get('name')
+                if mod["metadata"].get("name")
             ]
         except Exception:
             return []
 
-    @pyqtSlot(result='QVariantList')
+    @pyqtSlot(result="QVariantList")
     def getInstalledModIds(self):
-
         try:
             manager = ModPackageManager(game_id=self._active_game_id)
             mod_ids = []
             for mod in manager.get_installed_mods():
-                gamebanana_id = mod['metadata'].get('gamebanana_id')
+                gamebanana_id = mod["metadata"].get("gamebanana_id")
                 if gamebanana_id and gamebanana_id not in mod_ids:
                     mod_ids.append(gamebanana_id)
             return mod_ids
         except Exception:
             return []
 
-    @pyqtSlot(result='QVariantList')
+    @pyqtSlot(result="QVariantList")
     def getInstalledDownloadUrls(self):
-
         try:
             manager = ModPackageManager(game_id=self._active_game_id)
             totals = dict(_cache.get("mod_totals_by_url", {}))
             mods_by_url = {}
             for mod in manager.get_installed_mods():
-                url = mod['metadata'].get('gamebanana_download_url')
-                chosen = mod['metadata'].get('gamebanana_chosen_mod')
+                url = mod["metadata"].get("gamebanana_download_url")
+                chosen = mod["metadata"].get("gamebanana_chosen_mod")
 
-                meta_total = mod['metadata'].get('gamebanana_mod_total')
+                meta_total = mod["metadata"].get("gamebanana_mod_total")
                 if url and meta_total and url not in totals:
                     totals[url] = meta_total
                 if url:
@@ -1474,15 +1443,14 @@ class GameBananaBridge(QObject):
         except Exception:
             return []
 
-    @pyqtSlot(result='QVariant')
+    @pyqtSlot(result="QVariant")
     def getInstalledModsByUrl(self):
-
         try:
             manager = ModPackageManager(game_id=self._active_game_id)
             result = {}
             for mod in manager.get_installed_mods():
-                url = mod['metadata'].get('gamebanana_download_url')
-                chosen = mod['metadata'].get('gamebanana_chosen_mod')
+                url = mod["metadata"].get("gamebanana_download_url")
+                chosen = mod["metadata"].get("gamebanana_chosen_mod")
                 if url and chosen:
                     if url not in result:
                         result[url] = []
@@ -1492,14 +1460,13 @@ class GameBananaBridge(QObject):
         except Exception:
             return {}
 
-    @pyqtSlot(result='QVariant')
+    @pyqtSlot(result="QVariant")
     def getModTotalsByUrl(self):
-
         try:
             totals = dict(_cache.get("mod_totals_by_url", {}))
             for mod in ModPackageManager(game_id=self._active_game_id).get_installed_mods():
-                url = mod['metadata'].get('gamebanana_download_url')
-                total = mod['metadata'].get('gamebanana_mod_total')
+                url = mod["metadata"].get("gamebanana_download_url")
+                total = mod["metadata"].get("gamebanana_mod_total")
                 if url and total and url not in totals:
                     totals[url] = total
             return totals

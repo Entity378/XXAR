@@ -47,20 +47,20 @@ def upgrade_legacy_game_state(game_id, streaming_root, persistent_root):
         try:
             adopt_old_root_copies(Path(persistent_root), get_game(game_id))
         except Exception as e:
-            logger.error(f"[Patch Backup] Sorting out the copies an older audio root left failed: {e}")
+            logger.error(f"Sorting out the copies an older audio root left failed: {e}")
         # A failed sweep of what older builds left must not stop the Apply.
         try:
             remove_misplaced_copies(game_id, Path(streaming_root), Path(persistent_root))
         except Exception as e:
-            logger.error(f"[Persistent Originals] Misplaced-copy sweep failed: {e}")
+            logger.error(f"Misplaced-copy sweep failed: {e}")
         try:
             relocate_orphan_sidecars(get_game(game_id), Path(streaming_root), Path(persistent_root))
         except Exception as e:
-            logger.error(f"[Persistent Originals] Sidecar relocation failed: {e}")
+            logger.error(f"Sidecar relocation failed: {e}")
         try:
             record_old_overlays(game_id, Path(streaming_root), Path(persistent_root))
         except Exception as e:
-            logger.error(f"[Persistent Originals] Recording the overlays of an older XXAR failed: {e}")
+            logger.error(f"Recording the overlays of an older XXAR failed: {e}")
     applied = load_applied_changes(game_id)
     if _convert_first_editor_patches(applied[MOD_MANAGER], "hirc_track_patches", "hirc_playlist_patches", Path(streaming_root), get_game(game_id)):
         save_applied_changes(game_id, applied)
@@ -92,9 +92,9 @@ def remove_misplaced_copies(game_id, streaming_root: Path, persistent_root: Path
                 pck.chmod(0o644)
                 pck.unlink()
                 removed += 1
-                logger.info(f"[Persistent Originals] Removed misplaced {pck} (original lives at {true_rels[0]})")
+                logger.info(f"Removed misplaced {pck} (original lives at {true_rels[0]})")
             except Exception as e:
-                logger.error(f"[Persistent Originals] Failed to remove misplaced {pck.name}: {e}")
+                logger.error(f"Failed to remove misplaced {pck.name}: {e}")
     return removed
 
 
@@ -139,7 +139,7 @@ def _tracker_entries(tracker_file: Path, keep_entry) -> dict:
     try:
         tracker = json.loads(tracker_file.read_text(encoding="utf-8"))
     except ValueError as e:
-        logger.error(f"[Applied changes] {tracker_file} is not valid JSON, so it migrates empty: {e}")
+        logger.error(f"{tracker_file} is not valid JSON, so it migrates empty: {e}")
         return {}
     entries_by_pck = {}
     for pck_name, entries in (tracker or {}).items():
@@ -163,7 +163,7 @@ def migrate_legacy_mod_tracker(game_id):
         if browser_tracker.exists():
             browser_entries = _tracker_entries(browser_tracker, lambda replacement: replacement.get("source") != "mod_manager")
     except OSError as e:
-        logger.error(f"[Applied changes] mod_tracker.json of {game_id} could not be read, so it stays for a later start: {e}")
+        logger.error(f"mod_tracker.json of {game_id} could not be read, so it stays for a later start: {e}")
         return
     applied = load_applied_changes(game_id)
     if mod_manager_entries is not None:
@@ -176,7 +176,7 @@ def migrate_legacy_mod_tracker(game_id):
     save_applied_changes(game_id, applied)
     for tracker_file in {mod_manager_tracker, browser_tracker}:
         tracker_file.unlink(missing_ok=True)
-    logger.info(f"[Applied changes] Split mod_tracker.json of {game_id} into the Mod Manager's and the Browser's applied changes")
+    logger.info(f"Split mod_tracker.json of {game_id} into the Mod Manager's and the Browser's applied changes")
 
 
 def move_legacy_patch_backups(persistent_root: Path, game) -> int:
@@ -192,9 +192,9 @@ def move_legacy_patch_backups(persistent_root: Path, game) -> int:
             old_backup.chmod(0o644)
             old_backup.unlink()
             moved += 1
-            logger.info(f"[Patch Backup] Migrated legacy backup {old_backup.name} into the state dir")
+            logger.info(f"Migrated legacy backup {old_backup.name} into the state dir")
         except Exception as e:
-            logger.error(f"[Patch Backup] Failed to migrate legacy backup {old_backup.name}: {e}")
+            logger.error(f"Failed to migrate legacy backup {old_backup.name}: {e}")
     return moved
 
 
@@ -222,13 +222,13 @@ def adopt_old_root_copies(persistent_root: Path, game) -> int:
             owner_rel = _adopt_pristine_copy(stray, listed, persistent_root, game, ledger)
             if owner_rel:
                 adopted += 1
-                logger.info(f"[Patch Backup] Kept the stray copy {stray} as the original of {owner_rel}")
+                logger.info(f"Kept the stray copy {stray} as the original of {owner_rel}")
                 continue
             stray.chmod(0o644)
             stray.unlink()
-            logger.info(f"[Patch Backup] Removed the stray copy {stray}")
+            logger.info(f"Removed the stray copy {stray}")
         except OSError as e:
-            logger.error(f"[Patch Backup] Failed to sort out the stray copy {stray}: {e}")
+            logger.error(f"Failed to sort out the stray copy {stray}: {e}")
     if ledger != loaded_ledger:
         patch_backup.save_ledger(game.id, ledger)
     return adopted
@@ -284,7 +284,7 @@ def _convert_first_editor_patches(holder: dict, track_key: str, playlist_key: st
     try:
         groups, left_track_patches, left_playlist_patches = first_editor_object_patches(track_patches, playlist_patches, Path(streaming_root), game)
     except Exception:
-        logger.exception("[Legacy mods] The first editor's patches could not be converted, so they stay for a later try")
+        logger.exception("The first editor's patches could not be converted, so they stay for a later try")
         return 0
     converted = len(track_patches) + len(playlist_patches) - len(left_track_patches) - len(left_playlist_patches)
     if not converted:
@@ -308,7 +308,7 @@ def first_editor_object_patches(track_patches: list, playlist_patches: list, str
     for bnk_id, (bank_track_patches, bank_playlist_patches) in patches_by_bnk_id.items():
         found = _original_bank(streaming_root, [patch.get("pck_name") for patch in bank_track_patches + bank_playlist_patches], bnk_id, game)
         if found is None:
-            logger.warning(f"[Legacy mods] bnk {bnk_id} of the first editor's patches is in no pck of the game now, so they wait")
+            logger.warning(f"bnk {bnk_id} of the first editor's patches is in no pck of the game now, so they wait")
             left_track_patches += bank_track_patches
             left_playlist_patches += bank_playlist_patches
             continue
@@ -327,5 +327,5 @@ def _original_bank(streaming_root: Path, named_pcks: list, bnk_id: int, game):
             if bank is not None:
                 return pck_path.relative_to(streaming_root).as_posix(), indexer.extract_single_file(bnk_id, "bnk", bank["lang_id"])
         except Exception:
-            logger.exception(f"[Legacy mods] {pck_path.name} could not be read while looking for bnk {bnk_id}")
+            logger.exception(f"{pck_path.name} could not be read while looking for bnk {bnk_id}")
     return None

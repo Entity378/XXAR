@@ -37,4 +37,4 @@ def save_last_dir(key, path):
     try:
         save_settings(settings)
     except OSError as e:
-        logger.error(f"[PathMemory] Warning: Failed to write settings: {e}")
+        logger.warning(f"Failed to write settings: {e}")

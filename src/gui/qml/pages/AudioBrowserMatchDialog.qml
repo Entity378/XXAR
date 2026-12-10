@@ -36,8 +36,6 @@ UiOverlayDialog {
         }
     }
 
-
-
     Column {
         id: contentColumn
         width: parent.width - 60

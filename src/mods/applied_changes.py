@@ -44,7 +44,7 @@ def load_applied_changes(game_id) -> dict:
     except FileNotFoundError:
         stored = {}
     except (OSError, ValueError) as e:
-        logger.error(f"[Applied changes] Could not read what each page applied, starting from none: {e}")
+        logger.error(f"Could not read what each page applied, starting from none: {e}")
         stored = {}
     applied = {}
     for page in PAGES:

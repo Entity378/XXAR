@@ -76,13 +76,12 @@ class ObjectBank:
             try:
                 self.parsed[object_id] = read_hirc_object(span[0], self.version, self.bnk_bytes, span[1], span[2]) if span else None
             except HircLayoutError as e:
-                logger.warning(f"[HIRC Editor] Object {object_id} of {self.key} not read: {e}")
+                logger.warning(f"Object {object_id} of {self.key} not read: {e}")
                 self.parsed[object_id] = None
         return self.parsed[object_id]
 
 
 class MusicObjects:
-
     def __init__(self):
         self.object_banks = {}
         self.bank_entries = {}
@@ -149,7 +148,7 @@ class MusicObjects:
                     if patch:
                         apply_edit_to_fields(fields, patch)
         except (HircLayoutError, ValueError, KeyError) as e:
-            logger.warning(f"[HIRC Editor] Object {object_id} of {bank.key} shown as the game has it: {e}")
+            logger.warning(f"Object {object_id} of {bank.key} shown as the game has it: {e}")
             fields = copy.deepcopy(game_fields)
         edit = self.edits.get(object_id)
         if fields is not None and edit:
@@ -270,7 +269,7 @@ class MusicObjects:
                 if key == edit["key"] or self.same_fields(edit["key"], key, object_id, edit["fields"]):
                     objects_by_key.setdefault(key, []).append(patch)
                 else:
-                    logger.warning(f"[HIRC Editor] The copy of {object_id} in {key} differs where the edit writes, so it keeps the game's values")
+                    logger.warning(f"The copy of {object_id} in {key} differs where the edit writes, so it keeps the game's values")
         patch_groups = []
         for key, objects in objects_by_key.items():
             pck_name, bnk_id = split_bank_key(key)

@@ -9,12 +9,10 @@ logger = get_logger(__name__)
 
 
 def align16(x):
-
     return (16 - (x % 16)) % 16
 
 
 class WEM:
-
     def __init__(self, data):
         self.data = data
 
@@ -26,31 +24,29 @@ class WEM:
 
 
 class BKHD:
-
     def __init__(self, data):
         self.data = data
-        self.tag = b'BKHD'
+        self.tag = b"BKHD"
 
     def __len__(self):
         return len(self.data.getvalue())
 
     def getdata(self):
-        return self.tag + pack('<I', len(self)) + self.data.getvalue()
+        return self.tag + pack("<I", len(self)) + self.data.getvalue()
 
 
 class DIDX:
-
     def __init__(self, data):
-        self.tag = b'DIDX'
+        self.tag = b"DIDX"
         self.data = data
         self.wem_sizes = OrderedDict()
         self.wem_offsets = OrderedDict()
 
         num_entries = int(len(self) / 0xC)
         for i in range(num_entries):
-            wem_id = unpack('<I', self.data.read(4))[0]
-            offset = unpack('<I', self.data.read(4))[0]
-            size = unpack('<I', self.data.read(4))[0]
+            wem_id = unpack("<I", self.data.read(4))[0]
+            offset = unpack("<I", self.data.read(4))[0]
+            size = unpack("<I", self.data.read(4))[0]
             self.wem_offsets[wem_id] = offset
             self.wem_sizes[wem_id] = size
 
@@ -58,22 +54,20 @@ class DIDX:
         return len(self.data.getvalue())
 
     def setdata(self, new_offsets):
-
         self.data = BytesIO()
         for wem_id in new_offsets:
-            self.data.write(pack('<I', wem_id))
-            self.data.write(pack('<I', new_offsets[wem_id][0]))
-            self.data.write(pack('<I', new_offsets[wem_id][1]))
+            self.data.write(pack("<I", wem_id))
+            self.data.write(pack("<I", new_offsets[wem_id][0]))
+            self.data.write(pack("<I", new_offsets[wem_id][1]))
         self.data.seek(0)
 
     def getdata(self):
-        return self.tag + pack('<I', len(self)) + self.data.getvalue()
+        return self.tag + pack("<I", len(self)) + self.data.getvalue()
 
 
 class DATA:
-
     def __init__(self, data):
-        self.tag = b'DATA'
+        self.tag = b"DATA"
         self.data = data
         self.wem_data = OrderedDict()
         self.start_pos = 0
@@ -82,59 +76,52 @@ class DATA:
         return len(self.data.getvalue())
 
     def split(self, didx_data):
-
         for wem_id in didx_data.wem_sizes:
             self.data.seek(didx_data.wem_offsets[wem_id])
             wem_bytes = self.data.read(didx_data.wem_sizes[wem_id])
             self.wem_data[wem_id] = WEM(wem_bytes)
 
     def setdata(self):
-
         wem_offsets = OrderedDict()
         wems = list(self.wem_data.keys())
         self.data = BytesIO()
         curr_location = 0
 
         for i, wem_id in enumerate(wems):
-
             wem_offsets[wem_id] = (curr_location, len(self.wem_data[wem_id]))
 
             self.data.write(self.wem_data[wem_id].getdata())
             curr_location += len(self.wem_data[wem_id])
 
             if i == 0 and i != len(wems) - 1:
-
                 file_padding = align16(len(self.wem_data[wem_id]) + self.start_pos)
             elif i != len(wems) - 1:
-
                 file_padding = align16(len(self.wem_data[wem_id]))
             else:
-
                 file_padding = 0
 
             if file_padding != 0:
-                self.data.write(b'\x00' * file_padding)
+                self.data.write(b"\x00" * file_padding)
             curr_location += file_padding
 
         return wem_offsets
 
     def getdata(self):
-        return self.tag + pack('<I', len(self)) + self.data.getvalue()
+        return self.tag + pack("<I", len(self)) + self.data.getvalue()
 
 
 class HIRC:
-
     def __init__(self, data):
-        self.tag = b'HIRC'
+        self.tag = b"HIRC"
         self.data = data
-        self.entries = unpack('<I', data.read(4))[0]
+        self.entries = unpack("<I", data.read(4))[0]
         self.data = BytesIO(self.data.read())
 
     def __len__(self):
         return len(self.data.getvalue()) + 4
 
     def getdata(self):
-        return self.tag + pack('<I', len(self)) + pack('<I', self.entries) + self.data.getvalue()
+        return self.tag + pack("<I", len(self)) + pack("<I", self.entries) + self.data.getvalue()
 
 
 class RawChunk:
@@ -148,25 +135,22 @@ class RawChunk:
         return len(self.data.getvalue())
 
     def getdata(self):
-        return self.tag + pack('<I', len(self)) + self.data.getvalue()
+        return self.tag + pack("<I", len(self)) + self.data.getvalue()
 
 
 class BNKFile:
-
     def __init__(self, bnk_path=None, bnk_bytes=None):
-
         self.data = OrderedDict()
 
         if bnk_path:
-            with open(bnk_path, 'rb') as f:
+            with open(bnk_path, "rb") as f:
                 self._parse_bnk(f)
         elif bnk_bytes:
             self._parse_bnk(BytesIO(bnk_bytes))
 
     def _parse_bnk(self, stream):
-
         magic = stream.read(4)
-        if magic != b'BKHD':
+        if magic != b"BKHD":
             raise ValueError(f"Invalid BNK file: expected BKHD, got {magic}")
 
         stream.seek(0)
@@ -177,109 +161,103 @@ class BNKFile:
                 if len(tag) < 4:
                     break
 
-                tag_str = tag.decode('ascii')
-                size = unpack('<I', stream.read(4))[0]
+                tag_str = tag.decode("ascii")
+                size = unpack("<I", stream.read(4))[0]
                 chunk_data = BytesIO(stream.read(size))
 
-                if tag_str == 'BKHD':
-                    self.data['BKHD'] = BKHD(chunk_data)
-                elif tag_str == 'DIDX':
-                    self.data['DIDX'] = DIDX(chunk_data)
-                elif tag_str == 'DATA':
-                    self.data['DATA'] = DATA(chunk_data)
-                elif tag_str == 'HIRC':
-                    self.data['HIRC'] = HIRC(chunk_data)
+                if tag_str == "BKHD":
+                    self.data["BKHD"] = BKHD(chunk_data)
+                elif tag_str == "DIDX":
+                    self.data["DIDX"] = DIDX(chunk_data)
+                elif tag_str == "DATA":
+                    self.data["DATA"] = DATA(chunk_data)
+                elif tag_str == "HIRC":
+                    self.data["HIRC"] = HIRC(chunk_data)
                 else:
-
                     logger.debug(f"  Unknown BNK chunk: {tag_str} ({size} bytes)")
                     self.data[tag_str] = RawChunk(tag, chunk_data)
 
             except (struct_error, UnicodeDecodeError):
                 break
 
-        if 'DATA' in self.data and 'DIDX' in self.data:
-            self.data['DATA'].split(self.data['DIDX'])
+        if "DATA" in self.data and "DIDX" in self.data:
+            self.data["DATA"].split(self.data["DIDX"])
 
     def list_wems(self):
-
-        if 'DATA' not in self.data or self.data['DATA'] is None:
+        if "DATA" not in self.data or self.data["DATA"] is None:
             return []
-        return list(self.data['DATA'].wem_data.keys())
+        return list(self.data["DATA"].wem_data.keys())
 
     def extract_wem(self, wem_id, output_path=None):
-
-        if 'DATA' not in self.data:
+        if "DATA" not in self.data:
             raise ValueError("BNK has no DATA section")
 
-        if wem_id not in self.data['DATA'].wem_data:
+        if wem_id not in self.data["DATA"].wem_data:
             raise KeyError(f"WEM ID {wem_id} not found in BNK")
 
-        wem_data = self.data['DATA'].wem_data[wem_id].getdata()
+        wem_data = self.data["DATA"].wem_data[wem_id].getdata()
 
         if output_path:
-            with open(output_path, 'wb') as f:
+            with open(output_path, "wb") as f:
                 f.write(wem_data)
 
         return wem_data
 
     def replace_wem(self, wem_id, wem_path=None, wem_bytes=None):
-
-        if 'DATA' not in self.data:
+        if "DATA" not in self.data:
             raise ValueError("BNK has no DATA section")
 
         if wem_path:
-            with open(wem_path, 'rb') as f:
+            with open(wem_path, "rb") as f:
                 wem_bytes = f.read()
         elif wem_bytes is None:
             raise ValueError("Must provide either wem_path or wem_bytes")
 
-        if wem_id not in self.data['DATA'].wem_data:
+        if wem_id not in self.data["DATA"].wem_data:
             raise KeyError(f"WEM ID {wem_id} not found in BNK. Available IDs: {self.list_wems()}")
 
-        self.data['DATA'].wem_data[wem_id] = WEM(wem_bytes)
+        self.data["DATA"].wem_data[wem_id] = WEM(wem_bytes)
 
         self._correct_offsets()
 
         logger.info(f"  Replaced WEM {wem_id} in BNK ({len(wem_bytes)} bytes)")
 
     def add_wem(self, wem_id, wem_bytes):
-        if 'DATA' not in self.data:
+        if "DATA" not in self.data:
             return
-        self.data['DATA'].wem_data[wem_id] = WEM(wem_bytes)
+        self.data["DATA"].wem_data[wem_id] = WEM(wem_bytes)
         self._correct_offsets()
 
     def remove_wem(self, wem_id):
-        if 'DATA' not in self.data:
+        if "DATA" not in self.data:
             return False
 
-        if wem_id not in self.data['DATA'].wem_data:
+        if wem_id not in self.data["DATA"].wem_data:
             return False
 
-        del self.data['DATA'].wem_data[wem_id]
+        del self.data["DATA"].wem_data[wem_id]
         self._correct_offsets()
         logger.info(f"  Removed WEM {wem_id} from BNK")
         return True
 
     def _correct_offsets(self):
-
         if self.data is None:
             return
 
-        # DIDX size from actual WEM count, not stale len(DIDX) buffer (12 bytes/entry)
-        didx_size = len(self.data['DATA'].wem_data) * 0xC
+        # The DIDX size comes from the actual WEM count, 12 bytes each, not from the stale DIDX buffer.
+        didx_size = len(self.data["DATA"].wem_data) * 0xC
 
-        self.data['DATA'].start_pos = (
-            8 + len(self.data['BKHD']) +
+        self.data["DATA"].start_pos = (
+            8 + len(self.data["BKHD"]) +
             8 + didx_size +
             8
         )
 
-        new_wem_offsets = self.data['DATA'].setdata()
+        new_wem_offsets = self.data["DATA"].setdata()
 
-        self.data['DIDX'].setdata(new_wem_offsets)
+        self.data["DIDX"].setdata(new_wem_offsets)
 
     def get_bytes(self):
-
         result = bytearray()
         for section in self.data.values():
             result.extend(section.getdata())

@@ -155,7 +155,6 @@ Item {
                         }
 
                         Component.onCompleted: {
-
                             var widths = slidingPill.tabWidths.slice()
                             widths[index] = width
                             slidingPill.tabWidths = widths
@@ -650,13 +649,13 @@ Item {
                                 onClicked: {
                                     if (!settingsPage.gameBananaThumbnailsEnabled) {
                                         if (settingsPage.gameBananaThumbnailWarningHidden) {
-                                            settingsPage.gameBananaThumbnailsEnabled = true;
+                                            settingsPage.gameBananaThumbnailsEnabled = true
                                         } else {
-                                            thumbnailConfirmDialog.isChecked = false;
-                                            thumbnailConfirmDialog.visible = true;
+                                            thumbnailConfirmDialog.isChecked = false
+                                            thumbnailConfirmDialog.visible = true
                                         }
                                     } else {
-                                        settingsPage.gameBananaThumbnailsEnabled = false;
+                                        settingsPage.gameBananaThumbnailsEnabled = false
                                     }
                                 }
                             }
@@ -710,9 +709,9 @@ Item {
                                 allowDuringWrite: true
                                 onClicked: {
                                     if (!settingsPage.horizontalGameSwapEnabled) {
-                                        settingsPage.horizontalGameSwapEnabled = true;
+                                        settingsPage.horizontalGameSwapEnabled = true
                                     } else {
-                                        settingsPage.horizontalGameSwapEnabled = false;
+                                        settingsPage.horizontalGameSwapEnabled = false
                                     }
                                 }
                             }

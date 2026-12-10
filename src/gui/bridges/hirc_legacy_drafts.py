@@ -37,7 +37,7 @@ def upgrade_first_editor_draft(game_id: str, summary_by_key: dict):
     groups, _, _ = first_editor_object_patches(state.get("track_patches") or [], state.get("playlist_patches") or [], streaming_root, get_game(game_id))
     with replaced_when_written(draft_file) as partial_file:
         partial_file.write_text(json.dumps(imported_draft_state(summary_by_key, groups, added), indent=1), encoding="utf-8")
-    logger.info(f"[HIRC Editor] Saved the first editor's draft of {game_id} in today's layout")
+    logger.info(f"Saved the first editor's draft of {game_id} in today's layout")
 
 
 def imported_draft_state(summary_by_key: dict, object_patch_groups: list, added_sources: dict) -> dict:

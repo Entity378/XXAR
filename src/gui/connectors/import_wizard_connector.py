@@ -3,7 +3,6 @@ from pathlib import Path
 from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
 import src.games.app_config as app_config
-from src.games.app_config import APP_NAME
 from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import game_lock_holder
 from src.gui.bridges.import_wizard_worker import ImportWizardWorker
@@ -16,7 +15,6 @@ logger = get_logger(__name__)
 
 
 class ImportWizardConnector:
-
     def _connect_import_wizard(self):
         self.import_wizard = self.root.findChild(QObject, "importWizard")
         if not self.import_wizard:
@@ -29,10 +27,10 @@ class ImportWizardConnector:
         )
         self.import_wizard.createModRequested.connect(self.on_wizard_create_mod)
         self.import_wizard.wizardCancelled.connect(self.on_wizard_cancelled)
-        logger.info(f"[{APP_NAME}] Import wizard connected")
+        logger.info("Import wizard connected")
 
     def on_wizard_browse_files(self, mode):
-        logger.info(f"[Import Wizard] Browsing for files, mode: {mode}")
+        logger.info(f"Browsing for files, mode: {mode}")
 
         if mode == "pck_file":
             filter_str = "PCK Files (*.pck);;All Files (*)"
@@ -46,7 +44,7 @@ class ImportWizardConnector:
         )
 
         if files:
-            logger.info(f"[Import Wizard] Selected {len(files)} file(s)")
+            logger.info(f"Selected {len(files)} file(s)")
             self.wizard_selected_files = files
 
             display_names = [Path(f).name for f in files]
@@ -57,17 +55,17 @@ class ImportWizardConnector:
                 Q_ARG("QVariant", display_names),
             )
         else:
-            logger.info("[Import Wizard] File selection cancelled")
+            logger.info("File selection cancelled")
 
     def on_wizard_browse_folder(self, mode):
-        logger.info(f"[Import Wizard] Browsing for folder, mode: {mode}")
+        logger.info(f"Browsing for folder, mode: {mode}")
 
         folder = FileDialogs.get_directory(
             localized("Select Folder"), remember_key="import_folder"
         )
 
         if folder:
-            logger.info(f"[Import Wizard] Selected folder: {folder}")
+            logger.info(f"Selected folder: {folder}")
             self.wizard_selected_folder = folder
 
             folder_path = Path(folder)
@@ -80,7 +78,7 @@ class ImportWizardConnector:
 
             display_names = [str(f.relative_to(folder_path)) for f in files]
 
-            logger.info(f"[Import Wizard] Found {len(files)} files in folder (recursive)")
+            logger.info(f"Found {len(files)} files in folder (recursive)")
 
             QMetaObject.invokeMethod(
                 self.import_wizard,
@@ -90,10 +88,10 @@ class ImportWizardConnector:
                 Q_ARG("QVariant", display_names),
             )
         else:
-            logger.info("[Import Wizard] Folder selection cancelled")
+            logger.info("Folder selection cancelled")
 
     def on_wizard_browse_thumbnail(self):
-        logger.info("[Import Wizard] Browsing for thumbnail...")
+        logger.info("Browsing for thumbnail...")
 
         file_path = FileDialogs.get_open_file(
             localized("Select Thumbnail Image"),
@@ -102,7 +100,7 @@ class ImportWizardConnector:
         )
 
         if file_path:
-            logger.info(f"[Import Wizard] Selected thumbnail: {file_path}")
+            logger.info(f"Selected thumbnail: {file_path}")
             QMetaObject.invokeMethod(
                 self.import_wizard,
                 "setThumbnailPath",
@@ -110,17 +108,17 @@ class ImportWizardConnector:
                 Q_ARG("QVariant", file_path),
             )
         else:
-            logger.info("[Import Wizard] Thumbnail selection cancelled")
+            logger.info("Thumbnail selection cancelled")
 
     def on_wizard_create_mod(self, wizard_data_js):
-        logger.info("[Import Wizard] Creating mod...")
+        logger.info("Creating mod...")
         # The import scans the game pcks and installs into the shared mod manager, so it waits out any game write.
         if game_lock_holder() is not None:
             self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
 
         wizard_data = wizard_data_js.toVariant()
-        logger.info(f"[Import Wizard] Data: {wizard_data}")
+        logger.info(f"Data: {wizard_data}")
 
         settings = load_settings()
         game_audio_dir = settings.get("game_audio_dir", "")
@@ -141,13 +139,13 @@ class ImportWizardConnector:
         )
 
         if not save_path:
-            logger.info("[Import Wizard] Save cancelled")
+            logger.info("Save cancelled")
             return
 
         if not save_path.endswith(app_config.MOD_FILE_EXT):
             save_path += app_config.MOD_FILE_EXT
 
-        logger.info(f"[Import Wizard] Saving to: {save_path}")
+        logger.info(f"Saving to: {save_path}")
 
         if self._app_workers.is_running("import"):
             self.mod_manager_bridge.errorOccurred.emit(localized("Busy"), localized("An import is already in progress."))
@@ -188,12 +186,12 @@ class ImportWizardConnector:
         self._app_workers.start("import", worker, holds_game_lock=True)
 
     def on_wizard_cancelled(self):
-        logger.info("[Import Wizard] Wizard cancelled")
+        logger.info("Wizard cancelled")
         self.wizard_selected_files = []
         self.wizard_selected_folder = ""
 
     def on_import_progress(self, message):
-        logger.info(f"[Import Worker] {message}")
+        logger.info(message)
         if self.import_wizard:
             self.import_wizard.setProperty("importStatus", message)
 
@@ -206,11 +204,11 @@ class ImportWizardConnector:
             QMetaObject.invokeMethod(self.import_wizard, "finishImporting", Qt.ConnectionType.QueuedConnection)
 
         if success:
-            logger.info(f"[Import Worker] Success: {message}")
+            logger.info(f"Import finished: {message}")
             self.mod_manager_bridge.progressUpdate.emit(message)
             self.mod_manager_bridge.refreshMods()
         else:
-            logger.error(f"[Import Worker] Error: {message}")
+            logger.error(f"Import failed: {message}")
             self.mod_manager_bridge.errorOccurred.emit(localized("Import Error"), message)
 
         self.wizard_selected_files = []

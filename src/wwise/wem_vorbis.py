@@ -53,7 +53,6 @@ def _lookup1_values(entries, dimensions):
 
 
 class _BitReader:
-
     def __init__(self, data, position=0):
         self.data = data
         self.position = position
@@ -70,7 +69,6 @@ class _BitReader:
 
 
 class _BitWriter:
-
     def __init__(self):
         self.value = 0
         self.position = 0

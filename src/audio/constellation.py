@@ -40,13 +40,13 @@ def extract_hashes(audio_data, sample_rate=SAMPLE_RATE):
     f, t, Sxx = signal.spectrogram(
         audio_data, sample_rate,
         nperseg=N_FFT, noverlap=N_FFT - HOP,
-        window='hann', mode='magnitude',
+        window="hann", mode="magnitude",
     )
     if Sxx.size == 0:
         return []
 
     footprint = np.ones((PEAK_FREQ_WINDOW, PEAK_TIME_WINDOW))
-    local_max = maximum_filter(Sxx, footprint=footprint, mode='constant', cval=0.0)
+    local_max = maximum_filter(Sxx, footprint=footprint, mode="constant", cval=0.0)
     peak_mask = (Sxx == local_max) & (Sxx > 0)
 
     if not peak_mask.any():
@@ -126,12 +126,12 @@ def _ffmpeg_to_pcm(ffmpeg_path, input_path, sample_rate):
     result = subprocess.run(
         [
             ffmpeg_path,
-            '-i', str(input_path),
-            '-ar', str(sample_rate),
-            '-ac', '1',
-            '-f', 's32le',
-            '-acodec', 'pcm_s32le',
-            '-',
+            "-i", str(input_path),
+            "-ar", str(sample_rate),
+            "-ac", "1",
+            "-f", "s32le",
+            "-acodec", "pcm_s32le",
+            "-",
         ],
         capture_output=True, check=True, timeout=120,
         **_subprocess_kwargs,
@@ -144,7 +144,7 @@ def decode_file(ffmpeg_path, audio_path, sample_rate=SAMPLE_RATE):
     try:
         return _ffmpeg_to_pcm(ffmpeg_path, audio_path, sample_rate)
     except Exception as e:
-        logger.error(f"[Constellation] Failed to decode {audio_path}: {e}")
+        logger.error(f"Failed to decode {audio_path}: {e}")
         return None
 
 
@@ -153,29 +153,29 @@ def decode_wem_bytes(ffmpeg_path, wem_bytes, vgmstream_path, sample_rate=SAMPLE_
     tmp_wav_path = None
     try:
         with tempfile.NamedTemporaryFile(
-            suffix='.wem', delete=False, dir=str(get_temp_dir())
+            suffix=".wem", delete=False, dir=str(get_temp_dir())
         ) as temp_file:
             temp_file.write(wem_bytes)
             tmp_wem_path = Path(temp_file.name)
 
         with tempfile.NamedTemporaryFile(
-            suffix='_intermediate.wav', delete=False, dir=str(get_temp_dir())
+            suffix="_intermediate.wav", delete=False, dir=str(get_temp_dir())
         ) as temp_file:
             tmp_wav_path = Path(temp_file.name)
 
         try:
             subprocess.run(
-                [vgmstream_path, '-o', str(tmp_wav_path), str(tmp_wem_path)],
+                [vgmstream_path, "-o", str(tmp_wav_path), str(tmp_wem_path)],
                 capture_output=True, check=True, timeout=10,
                 **_subprocess_kwargs,
             )
         except Exception as e:
-            logger.debug(f"[Constellation] vgmstream skipped wem: {e}")
+            logger.debug(f"vgmstream skipped wem: {e}")
             return None
 
         return _ffmpeg_to_pcm(ffmpeg_path, tmp_wav_path, sample_rate)
     except Exception as e:
-        logger.error(f"[Constellation] Failed to decode wem bytes: {e}")
+        logger.error(f"Failed to decode wem bytes: {e}")
         return None
     finally:
         for p in (tmp_wem_path, tmp_wav_path):

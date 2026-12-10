@@ -1,6 +1,5 @@
 import struct
 from dataclasses import dataclass, field
-from typing import Optional
 
 from src.system.logger import get_logger
 from src.wwise.hirc_music_bank import iter_hirc_objects
@@ -47,7 +46,7 @@ class VolumePatchInfo:
 class SegmentPatchInfo:
     duration_offset: int
     exit_marker_position_offset: int
-    entry_marker_position_offset: Optional[int] = None  # None when the segment has no entry cue
+    entry_marker_position_offset: int | None = None  # None when the segment has no entry cue
     associated_source_ids: set = field(default_factory=set)
     member_clips: list = field(default_factory=list)  # TrackPatchInfo of the segment's clips (for timeline re-timing)
     has_alternative_subtracks: bool = False
@@ -176,7 +175,7 @@ def apply_volume_patches(content, volume_patches, volume_db_by_source):
         patched += 1
 
     if skipped:
-        logger.info(f"[HIRC Patch] Volume: skipped {skipped} track(s) without existing volume property")
+        logger.info(f"Volume: skipped {skipped} track(s) without existing volume property")
 
     return {"patched": patched, "inserted": 0, "total_shift": 0}
 
@@ -210,7 +209,7 @@ def apply_volume_inserts(content, volume_patches, volume_db_by_source):
         inserted += 1
 
     if inserted:
-        logger.info(f"[HIRC Patch] Volume: inserted {inserted} new volume property(ies)")
+        logger.info(f"Volume: inserted {inserted} new volume property(ies)")
 
     return {"patched": 0, "inserted": inserted, "total_shift": inserted * 5}
 
@@ -414,9 +413,7 @@ def _write_segment_duration(content, segment, new_segment_duration):
 
 
 def _find_hirc_sections(content):
-    # Yield (data_start, data_size) for each HIRC section in raw bytes.
-    # data_start points to the first byte after the 8-byte header (HIRC + u32 size), i.e. the numItems u32.
-    # data_size is the section payload size.
+    # Returns (data_start, data_size) of each HIRC section, data_start being the numItems u32 after the 8-byte header.
     results = []
     content_length = len(content)
     position = -1
@@ -495,7 +492,7 @@ def _parse_music_track(content, data_start, object_size, parsed_track, source_id
     if not patches:
         return None
 
-    # parse AkPropBundle for volume
+    # Parse the AkPropBundle for the volume.
     try:
         object_size_field_offset = data_start - 4  # u32 size field precedes the object data
         volume_patches = _parse_volume_from_track(
@@ -520,7 +517,7 @@ def _parse_volume_from_track(content, p, end, track_patches, object_size_field_o
     if num_clip > 200:
         return []
 
-    # Skip clip automation items
+    # Skip the clip automation items.
     for _ in range(num_clip):
         if p + 12 > end:
             return []
@@ -568,12 +565,12 @@ def _parse_volume_from_track(content, p, end, track_patches, object_size_field_o
     if p + prop_count + prop_count * 4 > end:
         return []
 
-    # Read property IDs
+    # Read the property ids.
     ids_start_offset = p  # start of the prop-id array (= prop_count_offset + 1)
     prop_ids = list(content[p : p + prop_count])
     p += prop_count  # now at start of values array
 
-    # Look for Volume (property ID 0x00)
+    # Look for the Volume property, id 0x00.
     volume_value_offset = None
     has_existing = False
     for i, prop_id in enumerate(prop_ids):
@@ -586,7 +583,7 @@ def _parse_volume_from_track(content, p, end, track_patches, object_size_field_o
         # Volume sorts to the front, so its value goes at the start of the values array.
         volume_value_offset = p
 
-    # Create one VolumePatchInfo per matched source in this track
+    # Create one VolumePatchInfo per matched source in this track.
     results = []
     for track_patch in track_patches:
         results.append(
@@ -604,9 +601,7 @@ def _parse_volume_from_track(content, p, end, track_patches, object_size_field_o
 
 
 def _parse_music_segment(content, data_start, object_size):
-    # Parse a MusicSegment (0x0A) HIRC object.
-    # Uses marker-scanning heuristic to locate fDuration and the fPosition of the entry and end markers.
-    # Returns SegmentPatchInfo or None.
+    # A marker-scanning heuristic finds fDuration and the fPosition of the entry and exit markers.
     data = content[data_start : data_start + object_size]
 
     for try_offset in range(40, object_size - 15):

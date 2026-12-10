@@ -27,7 +27,6 @@ logger = get_logger(__name__)
 
 
 class ModApplicationError(Exception):
-
     pass
 
 
@@ -76,7 +75,7 @@ def _reallocate_add_collisions(replacements, streaming_root, object_patches) -> 
                 entries[replacement_key(replacement.get("bnk_id"), new_id)] = replacement
     for group in object_patches:
         rename_patch_sources(group.get("objects") or [], new_id_by_old_id)
-    logger.warning(f"[Game rebuild] Reallocated {len(new_id_by_old_id)} colliding add id(s): {new_id_by_old_id}")
+    logger.warning(f"Reallocated {len(new_id_by_old_id)} colliding add id(s): {new_id_by_old_id}")
     return new_id_by_old_id
 
 
@@ -92,11 +91,11 @@ def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_
             for key, replacement in entries.items():
                 wem_path = replacement["wem_path"]
                 if not Path(wem_path).exists():
-                    logger.warning(f"Warning: WEM file not found: {wem_path}, skipping...")
+                    logger.warning(f"WEM file not found: {wem_path}, skipping...")
                     continue
                 wem_id = replacement_wem_id(key, replacement)
                 if wem_id is None:
-                    logger.warning(f"Warning: no WEM id in replacement {key}, skipping...")
+                    logger.warning(f"No WEM id in replacement {key}, skipping...")
                     continue
                 lang_id = replacement.get("lang_id", 0)
                 if replacement.get("bnk_id"):
@@ -117,7 +116,7 @@ def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_
             for bnk_id, wem_paths_by_id in bnk_wems.items():
                 lang_id = next((search_lang_id for search_lang_id, bnk_ids in packer.soundbank_titles.items() if bnk_id in bnk_ids), None)
                 if lang_id is None:
-                    logger.warning(f"Warning: BNK {bnk_id} not found in {original_pck.name}, skipping merge")
+                    logger.warning(f"BNK {bnk_id} not found in {original_pck.name}, skipping merge")
                     continue
                 patch_wems = pck_patch_content[bnk_id].get("wems") if bnk_id in pck_patch_content else None
                 packer.merge_bnk_wems(bnk_id, wem_paths_by_id, patch_bnk_wems=patch_wems, lang_id=lang_id)
@@ -137,16 +136,16 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     for root in (streaming_root, persistent_root, get_game_state_dir(game.id)):
         removed = remove_partial_files(root)
         if removed:
-            logger.warning(f"[Game rebuild] Removed {removed} partial file(s) a cut write left under {root}")
+            logger.warning(f"Removed {removed} partial file(s) a cut write left under {root}")
 
     try:
         report(localized("Cleaning up old PCK files..."), 0, 1)
         modded_keys = {pck_name for page in PAGES for pck_name in applied[page]["replacements"]}
         cleanup_stats = cleanup_persistent_overlay(game.id, streaming_root, persistent_root, modded_keys,
                                                    status_callback=lambda message: report(message, 0, 1))
-        logger.info(f"[Game rebuild] Persistent cleanup: {cleanup_stats}")
+        logger.info(f"Persistent cleanup: {cleanup_stats}")
     except Exception as e:
-        logger.error(f"[Game rebuild] Warning: Failed to clean up Persistent folder: {e}")
+        logger.warning(f"Failed to clean up Persistent folder: {e}")
 
     # A game update can move a sound to another pck, so every page's stored targets are repaired first and the repair is kept.
     audio_index = GameAudioIndex(streaming_root, game)
@@ -156,7 +155,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             relinked += relink_replacements(applied[page]["replacements"], streaming_root, game,
                                             status_callback=lambda message: report(message, 0, 1), index=audio_index)["relinked"]
         except Exception:
-            logger.exception(f"[Game rebuild] Relinking the {page} changes failed")
+            logger.exception(f"Relinking the {page} changes failed")
     if relinked:
         save_applied_changes(game_id, applied)
 
@@ -167,7 +166,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         try:
             canonicalize_pck_keys(page_replacements, streaming_root, game)
         except Exception as e:
-            logger.error(f"[Game rebuild] Warning: pck key canonicalization failed: {e}")
+            logger.warning(f"Canonicalizing the pck keys failed: {e}")
         for pck_name, entries in page_replacements.items():
             replacements.setdefault(pck_name, {}).update(entries)
     hirc_patches = {key: [patch for page in PAGES for patch in copy.deepcopy(applied[page][key])] for key in HIRC_PATCH_KEYS}
@@ -178,7 +177,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         if new_id_by_old_id:
             report(localized("Reallocated %1 colliding WEM id(s) to free id(s)", len(new_id_by_old_id)), 0, 1)
     except Exception as e:
-        logger.error(f"[Game rebuild] Add-collision reallocation failed: {e}")
+        logger.error(f"Add-collision reallocation failed: {e}")
 
     streamed_index = streamed_wem_pcks(streaming_root, game)
     patch_bnk_content = {}
@@ -186,19 +185,19 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         patch_info = resolve_and_extract(replacements, streaming_root, persistent_root, game, streamed_index=streamed_index)
         patch_bnk_content = patch_info.get("patch_bnk_content", {})
         if patch_info.get("remapped"):
-            logger.info(f"[Game rebuild] Remapped {patch_info['remapped']} protected-PCK entries to SoundBank/Streamed targets")
+            logger.info(f"Remapped {patch_info['remapped']} protected-PCK entries to SoundBank/Streamed targets")
         if patch_info.get("orphan_added"):
-            logger.info(f"[Game rebuild] Added {patch_info['orphan_added']} orphan Patch BNK(s) whole into a host SoundBank")
+            logger.info(f"Added {patch_info['orphan_added']} orphan Patch BNK(s) whole into a host SoundBank")
         if patch_info.get("dropped"):
-            logger.warning(f"[Game rebuild] WARNING: {patch_info['dropped']} protected-PCK entries had no matching PCK, dropped")
+            logger.warning(f"{patch_info['dropped']} protected-PCK entries had no matching PCK, dropped")
     except Exception as e:
-        logger.error(f"[Game rebuild] Warning: patch target resolution failed: {e}")
+        logger.warning(f"Patch target resolution failed: {e}")
     try:
         mirrored = add_streamed_duplicates(replacements, streaming_root, game, streamed_index=streamed_index)
         if mirrored:
-            logger.info(f"[Game rebuild] Mirrored {mirrored} BNK patch(es) into their streamed duplicate pck")
+            logger.info(f"Mirrored {mirrored} BNK patch(es) into their streamed duplicate pck")
     except Exception as e:
-        logger.error(f"[Game rebuild] Warning: streamed-duplicate mirroring failed: {e}")
+        logger.warning(f"Streamed-duplicate mirroring failed: {e}")
 
     pck_names = list(replacements)
     total_pcks = len(pck_names)
@@ -210,11 +209,11 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             report(localized("Processing %1...", pck_name), position, total_pcks)
             # A protected pck that slipped past the remapping is never rebuilt, since that produces a broken stub.
             if game.is_protected_pck(pck_name):
-                logger.info(f"[Game rebuild] Skipping rebuild of protected PCK {pck_name} (unexpected post-remap)")
+                logger.info(f"Skipping rebuild of protected PCK {pck_name} (unexpected post-remap)")
                 continue
             original_pck, output_pck = locate_pck_paths(streaming_root, persistent_root, pck_name, entries=replacements[pck_name])
             if original_pck is None:
-                logger.warning(f"Warning: Original PCK not found: {pck_name}, skipping...")
+                logger.warning(f"Original PCK not found: {pck_name}, skipping...")
                 skipped_missing_original.append(pck_name)
                 continue
             written_paths.append(output_pck)
@@ -230,7 +229,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         try:
             patch_override_pcks(persistent_root, replacements, game, streaming_root=streaming_root, status_callback=report_step)
         except Exception as e:
-            logger.error(f"[Game rebuild] Warning: Override PCK patching failed: {e}")
+            logger.warning(f"Override PCK patching failed: {e}")
 
         try:
             post_step_result = AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=report_step).apply_post_mod_manager_steps(

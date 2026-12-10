@@ -34,7 +34,7 @@ def _list_entries(list_path: Path) -> dict:
     try:
         entries = {entry["remoteName"]: entry for entry in json.loads(list_path.read_text(encoding="utf-8")).get("files", [])}
     except Exception as e:
-        logger.error(f"[Audio Lists] Failed to parse {list_path}: {e}")
+        logger.error(f"Failed to parse {list_path}: {e}")
         entries = {}
     _parsed_lists[str(list_path)] = (version, entries)
     return entries
@@ -101,7 +101,7 @@ def register_in_streaming_list(streaming_root, persistent_root, game, entries_by
             with replaced_when_written(record) as partial:
                 partial.write_text(version_hash, encoding="utf-8")
     except OSError as e:
-        logger.error(f"[Audio Lists] Failed to record the new hash of the version files, so the game verifies every file at its next start: {e}")
+        logger.error(f"Failed to record the new hash of the version files, so the game verifies every file at its next start: {e}")
 
 
 def xxh64_tag(path) -> str:

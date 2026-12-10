@@ -30,7 +30,6 @@ Item {
     }
 
     function refreshThumbnails() {
-
         for (var i = 0; i < gridRepeater.count; i++) {
             var item = gridRepeater.itemAt(i)
             if (item) {
@@ -103,7 +102,6 @@ Item {
     }
 
     function showModDetails(details) {
-
         if (details && details.thumbnail) {
             var newList = modsList.slice()
             for (var i = 0; i < newList.length; i++) {
@@ -251,7 +249,7 @@ Item {
                     allowDuringWrite: true
                     onClicked: refreshRequested()
                 }
-                } // end Flow toolbar
+                }
 
                 // Pagination controls
                 Row {
@@ -318,7 +316,7 @@ Item {
                         }
                     }
                 }
-            } // end RowLayout
+            }
 
             Item {
                 Layout.fillWidth: true
@@ -509,7 +507,6 @@ Item {
                                                     font.pixelSize: 10
                                                 }
                                             }
-
                                         }
 
                                         ColumnLayout {

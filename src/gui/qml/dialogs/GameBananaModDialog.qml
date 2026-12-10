@@ -40,7 +40,6 @@ UiOverlayDialog {
     signal downloadToPathRequested(string downloadUrl, string filename)
     signal installChosenMod(string zipPath, string modName)
 
-
     function showModDetails(details) {
         modData = details
         previewIndex = 0
@@ -101,7 +100,6 @@ UiOverlayDialog {
                         font.pixelSize: 11
                     }
                 }
-
             }
 
             Flickable {

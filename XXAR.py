@@ -21,14 +21,14 @@ from pathlib import Path
 from src.system.bundle_paths import get_base_path
 from src.system.subprocess_utils import IS_FLATPAK, IS_LINUX, IS_WINDOWS
 
-if IS_LINUX and 'QT_QPA_PLATFORM' not in os.environ:
-    os.environ['QT_QPA_PLATFORM'] = 'wayland;xcb'
+if IS_LINUX and "QT_QPA_PLATFORM" not in os.environ:
+    os.environ["QT_QPA_PLATFORM"] = "wayland;xcb"
 
 if IS_WINDOWS:
-    os.environ.setdefault('QT_SCALE_FACTOR_ROUNDING_POLICY', 'PassThrough')
+    os.environ.setdefault("QT_SCALE_FACTOR_ROUNDING_POLICY", "PassThrough")
 
 # Force the Basic Qt Quick Controls style so our custom background/contentItem overrides work, since the native style refuses customization.
-os.environ.setdefault('QT_QUICK_CONTROLS_STYLE', 'Basic')
+os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
 
 
 def _load_ui_scale():
@@ -36,19 +36,19 @@ def _load_ui_scale():
     from pathlib import Path
     try:
         if IS_WINDOWS:
-            appdata = Path(os.environ.get('APPDATA', Path.home() / 'AppData' / 'Roaming'))
-            settings_file = appdata / 'XXAR' / 'settings.json'
+            appdata = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
+            settings_file = appdata / "XXAR" / "settings.json"
         else:
-            xdg_config = os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')
-            settings_file = Path(xdg_config) / 'XXAR' / 'settings.json'
+            xdg_config = os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")
+            settings_file = Path(xdg_config) / "XXAR" / "settings.json"
         if settings_file.exists():
-            with open(settings_file, 'r') as f:
-                scale = json.load(f).get('ui_scale', 1.0)
+            with open(settings_file, "r", encoding="utf-8") as f:
+                scale = json.load(f).get("ui_scale", 1.0)
             if scale != 1.0:
-                orig_scale = os.environ.get('QT_SCALE_FACTOR', False)
+                orig_scale = os.environ.get("QT_SCALE_FACTOR", False)
                 if orig_scale:
-                    os.environ['QT_SCALE_FACTOR_ORIG'] = orig_scale
-                os.environ['QT_SCALE_FACTOR'] = str(scale)
+                    os.environ["QT_SCALE_FACTOR_ORIG"] = orig_scale
+                os.environ["QT_SCALE_FACTOR"] = str(scale)
     except Exception:
         pass
 
@@ -57,21 +57,21 @@ _load_ui_scale()
 
 
 def _redirect_qml_disk_cache():
-    # Put Qt's QML bytecode cache under cache/qml. Qt's QStandardPaths::CacheLocation already
-    # resolves to data_dir/cache (the qtpipelinecache lives there), so this keeps one cache/ root.
+    # Qt's QStandardPaths::CacheLocation already resolves to data_dir/cache, where the qtpipelinecache lives.
+    # Putting the QML bytecode cache in cache/qml keeps one cache/ root.
     from src.games.app_config import CONFIG_DIR_NAME
     if IS_FLATPAK:
-        base = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local' / 'share')) / CONFIG_DIR_NAME
+        base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / CONFIG_DIR_NAME
     elif IS_WINDOWS:
-        base = Path(os.environ.get('LOCALAPPDATA', Path.home() / 'AppData' / 'Local')) / CONFIG_DIR_NAME
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / CONFIG_DIR_NAME
     else:
-        base = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local' / 'share')) / CONFIG_DIR_NAME
-    os.environ.setdefault('QML_DISK_CACHE_PATH', str(base / 'cache' / 'qml'))
+        base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / CONFIG_DIR_NAME
+    os.environ.setdefault("QML_DISK_CACHE_PATH", str(base / "cache" / "qml"))
 
 
 _redirect_qml_disk_cache()
 
-os.environ['QT_LOGGING_RULES'] = '*.debug=false;qt.gui.icc=false;qt.text.font.db=false;qt.network.ssl=false'
+os.environ["QT_LOGGING_RULES"] = "*.debug=false;qt.gui.icc=false;qt.text.font.db=false;qt.network.ssl=false"
 
 from src.games.app_config import APP_VERSION
 
@@ -79,7 +79,7 @@ __version__ = APP_VERSION
 
 base_dir = get_base_path()
 
-src_path = base_dir / 'src'
+src_path = base_dir / "src"
 sys.path.insert(0, str(src_path))
 
 try:
@@ -102,5 +102,5 @@ def main():
     sys.exit(app.run())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

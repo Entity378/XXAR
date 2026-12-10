@@ -9,14 +9,12 @@ from PyQt6.QtCore import (
     pyqtSlot,
 )
 
-from src.games.app_config import APP_NAME
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
 
 
 class TranslationBridge(QObject):
-
     languageChanged = pyqtSignal()
 
     SUPPORTED_LANGUAGES = [
@@ -70,4 +68,4 @@ class TranslationBridge(QObject):
             self.languageChanged.emit()
             self._engine.retranslate()
         else:
-            logger.error(f"[{APP_NAME}] Failed to load translation: {qm_file}")
+            logger.error(f"Failed to load translation: {qm_file}")

@@ -21,7 +21,6 @@ from src.wwise.pck_indexer import PCKIndexer
 
 
 class ImportWizardWorker(BaseWorker):
-
     progress = pyqtSignal(str)
     progressPercent = pyqtSignal(int)
     finished = pyqtSignal(bool, str)
@@ -73,7 +72,7 @@ class ImportWizardWorker(BaseWorker):
     def _build_scan_sources(self, game_audio_dir, name_filter=None):
         sources = []
 
-        for pck_path in game_audio_dir.rglob('*.pck'):
+        for pck_path in game_audio_dir.rglob("*.pck"):
             if name_filter is not None and pck_path.name not in name_filter:
                 continue
             try:
@@ -91,7 +90,7 @@ class ImportWizardWorker(BaseWorker):
                     scan_path = Path(patch_backup.pristine_path(live_path, persistent_root, self.game))
                     sources.append((scan_path, override_name, -1))
                 # A pck only Persistent holds, like a voice language the game downloaded itself, is read there until an Apply moves it.
-                for pck_path in persistent_root.rglob('*.pck'):
+                for pck_path in persistent_root.rglob("*.pck"):
                     logical_name = pck_path.relative_to(persistent_root).as_posix()
                     if self.game.is_protected_pck(pck_path.name) or (game_audio_dir / logical_name).exists():
                         continue
@@ -102,7 +101,6 @@ class ImportWizardWorker(BaseWorker):
         return sources
 
     def work(self):
-
         try:
             result = self._convert_mod()
             self.finished.emit(True, result)
@@ -110,21 +108,19 @@ class ImportWizardWorker(BaseWorker):
             self.finished.emit(False, str(e))
 
     def _convert_mod(self):
-
         temp_dir = None
 
         try:
+            temp_dir = Path(tempfile.mkdtemp(prefix="mod_import_", dir=str(get_temp_dir())))
 
-            temp_dir = Path(tempfile.mkdtemp(prefix='mod_import_', dir=str(get_temp_dir())))
-
-            wem_dir = temp_dir / 'wem_files'
+            wem_dir = temp_dir / "wem_files"
             wem_dir.mkdir(parents=True, exist_ok=True)
 
             replacements = {}
-            import_mode = self.data['import_mode']
+            import_mode = self.data["import_mode"]
 
-            if import_mode in ['pck_file', 'pck_folder']:
-                files = self.data['files']
+            if import_mode in ["pck_file", "pck_folder"]:
+                files = self.data["files"]
                 self.progress.emit(localized("Extracting audio from PCK files..."))
                 self.progressPercent.emit(5)
 
@@ -133,16 +129,16 @@ class ImportWizardWorker(BaseWorker):
                 extracted_embedded_wems = {}
                 total_pcks_to_extract = len(files)
                 for pck_idx, (pck_name, pck_info) in enumerate(files.items()):
-                    pck_path = pck_info['path']
-                    extracted_path = temp_dir / 'extracted' / str(pck_idx)
+                    pck_path = pck_info["path"]
+                    extracted_path = temp_dir / "extracted" / str(pck_idx)
 
                     indexer = PCKIndexer(str(pck_path))
                     indexer.extract_all(str(extracted_path), extract_bnk=True)
 
-                    loose_wem_files = list(extracted_path.rglob('*.wem'))
+                    loose_wem_files = list(extracted_path.rglob("*.wem"))
                     embedded_wem_files = []
 
-                    bnk_files = list(extracted_path.rglob('*.bnk'))
+                    bnk_files = list(extracted_path.rglob("*.bnk"))
                     for bnk_file in bnk_files:
                         try:
                             bnk_bytes = bnk_file.read_bytes()
@@ -150,10 +146,10 @@ class ImportWizardWorker(BaseWorker):
                             bnk_indexer.parse_didx()
 
                             for wem in bnk_indexer.wem_list:
-                                wem_id = str(wem['wem_id'])
-                                wem_data = bnk_indexer.extract_wem(wem['wem_id'])
+                                wem_id = str(wem["wem_id"])
+                                wem_data = bnk_indexer.extract_wem(wem["wem_id"])
                                 if wem_data:
-                                    embedded_wem = extracted_path / 'bnk_embedded' / f"{wem_id}.wem"
+                                    embedded_wem = extracted_path / "bnk_embedded" / f"{wem_id}.wem"
                                     embedded_wem.parent.mkdir(parents=True, exist_ok=True)
                                     embedded_wem.write_bytes(wem_data)
                                     embedded_wem_files.append(embedded_wem)
@@ -173,9 +169,9 @@ class ImportWizardWorker(BaseWorker):
                 if not game_audio_dir.exists():
                     raise Exception(localized("Game audio directory not set. Please set it in Settings first."))
 
-                input_pck_names = set(f"{name}.pck" if not name.endswith('.pck') else name for name in files.keys())
+                input_pck_names = set(f"{name}.pck" if not name.endswith(".pck") else name for name in files.keys())
                 target_wem_ids = set(extracted_loose_wems) | set(extracted_embedded_wems)
-                self.progress.emit(localized("Scanning matching game PCKs (%1) to locate %2 extracted WEM file(s)...", ', '.join(input_pck_names), len(target_wem_ids)))
+                self.progress.emit(localized("Scanning matching game PCKs (%1) to locate %2 extracted WEM file(s)...", ", ".join(input_pck_names), len(target_wem_ids)))
                 self.progressPercent.emit(30)
 
                 file_id_to_pck = {}
@@ -189,7 +185,7 @@ class ImportWizardWorker(BaseWorker):
                 if total_game_pcks == 0:
                     self.progress.emit(localized("Warning: No matching game PCKs found for %1.", input_pck_names))
 
-                with tempfile.TemporaryDirectory(prefix='mod_bnk_scan_', dir=str(get_temp_dir())) as _tbd:
+                with tempfile.TemporaryDirectory(prefix="mod_bnk_scan_", dir=str(get_temp_dir())) as _tbd:
                     temp_bnk_dir = Path(_tbd)
 
                     for index, (game_pck_path, game_pck_name, priority) in enumerate(scan_sources):
@@ -203,32 +199,32 @@ class ImportWizardWorker(BaseWorker):
                             indexer = PCKIndexer(str(game_pck_path))
                             indexer.build_index()
 
-                            for bnk_info in indexer.index_data['banks']:
-                                bnk_id = bnk_info['id']
+                            for bnk_info in indexer.index_data["banks"]:
+                                bnk_id = bnk_info["id"]
                                 try:
-                                    bnk_bytes = indexer.extract_single_file(bnk_id, 'bnk', bnk_info['lang_id'])
+                                    bnk_bytes = indexer.extract_single_file(bnk_id, "bnk", bnk_info["lang_id"])
                                     bnk_indexer = BNKIndexer(bnk_bytes)
                                     bnk_indexer.parse_didx()
 
                                     for wem in bnk_indexer.wem_list:
-                                        file_id = str(wem['wem_id'])
+                                        file_id = str(wem["wem_id"])
                                         if file_id in extracted_embedded_wems:
-                                            original_wem = bnk_indexer.extract_wem(wem['wem_id'])
+                                            original_wem = bnk_indexer.extract_wem(wem["wem_id"])
                                             modded_wem = extracted_embedded_wems[file_id].read_bytes()
                                             if original_wem == modded_wem:
                                                 continue
-                                            lang_id = bnk_info['lang_id']
+                                            lang_id = bnk_info["lang_id"]
                                             if file_id not in file_id_to_pck or priority >= file_id_to_pck[file_id][3]:
                                                 file_id_to_pck[file_id] = (game_pck_name, bnk_id, lang_id, priority)
                                 except Exception:
                                     skipped_bnks += 1
 
-                            for wem_info in indexer.index_data['sounds'] + indexer.index_data['externals']:
-                                file_id = str(wem_info['id'])
-                                lang_id = wem_info['lang_id']
+                            for wem_info in indexer.index_data["sounds"] + indexer.index_data["externals"]:
+                                file_id = str(wem_info["id"])
+                                lang_id = wem_info["lang_id"]
                                 if file_id in extracted_loose_wems:
                                     try:
-                                        original_wem = indexer.extract_single_file(wem_info['id'], 'wem', lang_id)
+                                        original_wem = indexer.extract_single_file(wem_info["id"], "wem", lang_id)
                                         modded_wem = extracted_loose_wems[file_id].read_bytes()
                                         if original_wem == modded_wem:
                                             continue
@@ -254,12 +250,12 @@ class ImportWizardWorker(BaseWorker):
 
                     if bnk_id is not None:
                         sub_dir = wem_dir / str(bnk_id)
-                        wem_relative = f'wem_files/{bnk_id}/{file_id}.wem'
+                        wem_relative = f"wem_files/{bnk_id}/{file_id}.wem"
                         bnk_key = f"{bnk_id}.bnk"
                     else:
-                        sub_dir = wem_dir / 'direct'
-                        wem_relative = f'wem_files/direct/{file_id}.wem'
-                        bnk_key = 'direct'
+                        sub_dir = wem_dir / "direct"
+                        wem_relative = f"wem_files/direct/{file_id}.wem"
+                        bnk_key = "direct"
 
                     sub_dir.mkdir(parents=True, exist_ok=True)
                     # The loose copy is the full audio, so it wins over a bnk prefetch whenever it changed.
@@ -275,21 +271,21 @@ class ImportWizardWorker(BaseWorker):
                         replacements[game_pck_name][bnk_key] = {}
 
                     replacements[game_pck_name][bnk_key][file_id] = {
-                        'wem_file': wem_relative,
-                        'sound_name': '',
-                        'lang_id': lang_id,
-                        'file_type': 'bnk' if bnk_id is not None else 'wem'
+                        "wem_file": wem_relative,
+                        "sound_name": "",
+                        "lang_id": lang_id,
+                        "file_type": "bnk" if bnk_id is not None else "wem"
                     }
 
-                shutil.rmtree(temp_dir / 'extracted', ignore_errors=True)
+                shutil.rmtree(temp_dir / "extracted", ignore_errors=True)
 
                 for pck_name, pck_files_map in replacements.items():
                     file_count = sum(len(files) for files in pck_files_map.values())
                     self.progress.emit(localized("  %1: %2 file(s)", pck_name, file_count))
 
-            elif import_mode in ['wem_file', 'wem_folder']:
+            elif import_mode in ["wem_file", "wem_folder"]:
                 # Normalize 16-char hex IDs to decimal up front.
-                files = {k if len(k) != 16 else str(int(k,16)): self.data['files'][k] for k in self.data['files']}
+                files = {k if len(k) != 16 else str(int(k,16)): self.data["files"][k] for k in self.data["files"]}
 
                 self.progress.emit(localized("Processing WEM files..."))
                 self.progressPercent.emit(5)
@@ -314,7 +310,7 @@ class ImportWizardWorker(BaseWorker):
                 scan_sources = self._build_scan_sources(game_audio_dir)
                 total_pcks = len(scan_sources)
 
-                temp_bnk_dir = Path(tempfile.mkdtemp(prefix='mod_bnk_scan_', dir=str(get_temp_dir())))
+                temp_bnk_dir = Path(tempfile.mkdtemp(prefix="mod_bnk_scan_", dir=str(get_temp_dir())))
 
                 for index, (pck_path, pck_name, priority) in enumerate(scan_sources):
                     scan_progress = int(5 + ((index + 1) / max(total_pcks, 1)) * 50)
@@ -324,25 +320,24 @@ class ImportWizardWorker(BaseWorker):
                         self.progress.emit(localized("Scanning %1 (%2/%3)...", Path(pck_name).name, index+1, total_pcks))
 
                     try:
-
                         indexer = PCKIndexer(str(pck_path))
                         indexer.build_index()
 
                         bnk_wems = 0
-                        for bnk_info in indexer.index_data['banks']:
-                            bnk_id = bnk_info['id']
+                        for bnk_info in indexer.index_data["banks"]:
+                            bnk_id = bnk_info["id"]
 
                             try:
-                                bnk_bytes = indexer.extract_single_file(bnk_id, 'bnk', bnk_info['lang_id'])
+                                bnk_bytes = indexer.extract_single_file(bnk_id, "bnk", bnk_info["lang_id"])
                                 bnk_indexer = BNKIndexer(bnk_bytes)
                                 bnk_indexer.parse_didx()
 
                                 for wem in bnk_indexer.wem_list:
-                                    wem_id = wem['wem_id']
+                                    wem_id = wem["wem_id"]
                                     file_id = target_id_to_key.get(wem_id)
 
                                     if file_id is not None:
-                                        lang_id = bnk_info['lang_id']
+                                        lang_id = bnk_info["lang_id"]
 
                                         if file_id not in file_id_to_pck or priority >= file_id_to_pck[file_id][3]:
                                             file_id_to_pck[file_id] = (pck_name, bnk_id, lang_id, priority)
@@ -351,13 +346,12 @@ class ImportWizardWorker(BaseWorker):
                                 pass
 
                         standalone_wems = 0
-                        for wem_info in indexer.index_data['sounds'] + indexer.index_data['externals']:
-                            wem_id = wem_info['id']
+                        for wem_info in indexer.index_data["sounds"] + indexer.index_data["externals"]:
+                            wem_id = wem_info["id"]
                             file_id = target_id_to_key.get(wem_id)
-                            lang_id = wem_info['lang_id']
+                            lang_id = wem_info["lang_id"]
 
                             if file_id is not None:
-
                                 if file_id not in file_id_to_pck or priority >= file_id_to_pck[file_id][3]:
                                     file_id_to_pck[file_id] = (pck_name, None, lang_id, priority)
                                 standalone_wems += 1
@@ -376,7 +370,7 @@ class ImportWizardWorker(BaseWorker):
                 self.progressPercent.emit(60)
 
                 for file_id, wem_info in files.items():
-                    wem_path = wem_info['path']
+                    wem_path = wem_info["path"]
 
                     if file_id in file_id_to_pck:
                         pck_name, bnk_id, lang_id, priority = file_id_to_pck[file_id]
@@ -384,7 +378,7 @@ class ImportWizardWorker(BaseWorker):
                         priority_str = self._priority_suffix(priority)
                         self.progress.emit(localized("File %1 -> %2%3%4 (lang %5)", file_id, pck_name, priority_str, location_str, lang_id))
                     else:
-                        all_game_pcks = [i.relative_to(game_audio_dir) for i in game_audio_dir.rglob('*.pck')]
+                        all_game_pcks = [i.relative_to(game_audio_dir) for i in game_audio_dir.rglob("*.pck")]
                         candidates = [i for i in all_game_pcks if i.stem in str(wem_path)]
                         if len(candidates) > 1:
                             # Prefer language-folder candidates when multiple match.
@@ -399,20 +393,20 @@ class ImportWizardWorker(BaseWorker):
                             pck_name = "Unknown.pck"
                         bnk_id = None
                         for part in Path(wem_path).parts:
-                            if part.endswith('_bnk'):
-                                bnk_id = part[:-len('_bnk')]
+                            if part.endswith("_bnk"):
+                                bnk_id = part[:-len("_bnk")]
                                 break
                         lang_id = 0
                         self.progress.emit(localized("Warning: File ID %1 not found in any game PCK", file_id))
 
                     if bnk_id is not None:
                         sub_dir = wem_dir / str(bnk_id)
-                        wem_relative = f'wem_files/{bnk_id}/{file_id}.wem'
+                        wem_relative = f"wem_files/{bnk_id}/{file_id}.wem"
                         bnk_key = f"{bnk_id}.bnk"
                     else:
-                        sub_dir = wem_dir / 'direct'
-                        wem_relative = f'wem_files/direct/{file_id}.wem'
-                        bnk_key = 'direct'
+                        sub_dir = wem_dir / "direct"
+                        wem_relative = f"wem_files/direct/{file_id}.wem"
+                        bnk_key = "direct"
 
                     sub_dir.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(wem_path, sub_dir / f"{file_id}.wem")
@@ -423,10 +417,10 @@ class ImportWizardWorker(BaseWorker):
                         replacements[pck_name][bnk_key] = {}
 
                     replacements[pck_name][bnk_key][file_id] = {
-                        'wem_file': wem_relative,
-                        'sound_name': '',
-                        'lang_id': lang_id,
-                        'file_type': 'bnk' if bnk_id is not None else 'wem'
+                        "wem_file": wem_relative,
+                        "sound_name": "",
+                        "lang_id": lang_id,
+                        "file_type": "bnk" if bnk_id is not None else "wem"
                     }
 
                 self.progress.emit(localized("Processed %1 WEM files into %2 PCK(s)", len(files), len(replacements)))
@@ -439,31 +433,31 @@ class ImportWizardWorker(BaseWorker):
             self.progressPercent.emit(70)
 
             metadata_content = {
-                'format_version': '3.0',
-                'name': self.data['metadata']['name'],
-                'author': self.data['metadata']['author'],
-                'version': self.data['metadata'].get('version', '1.0.0'),
-                'description': self.data['metadata'].get('description', ''),
-                'created_date': datetime.now().isoformat(),
-                'replacements': replacements,
-                'app_version': app_version
+                "format_version": "3.0",
+                "name": self.data["metadata"]["name"],
+                "author": self.data["metadata"]["author"],
+                "version": self.data["metadata"].get("version", "1.0.0"),
+                "description": self.data["metadata"].get("description", ""),
+                "created_date": datetime.now().isoformat(),
+                "replacements": replacements,
+                "app_version": app_version
             }
 
-            if self.data.get('thumbnail'):
+            if self.data.get("thumbnail"):
                 try:
-                    image = Image.open(self.data['thumbnail'])
-                    thumbnail_path = temp_dir / 'thumbnail.png'
-                    image.save(thumbnail_path, 'PNG')
-                    metadata_content['thumbnail'] = 'thumbnail.png'
+                    image = Image.open(self.data["thumbnail"])
+                    thumbnail_path = temp_dir / "thumbnail.png"
+                    image.save(thumbnail_path, "PNG")
+                    metadata_content["thumbnail"] = "thumbnail.png"
                 except Exception as e:
                     self.progress.emit(localized("Warning: Could not process thumbnail: %1", e))
 
-            with open(temp_dir / 'metadata.json', 'w') as f:
+            with open(temp_dir / "metadata.json", "w", encoding="utf-8") as f:
                 json.dump(metadata_content, f, indent=2)
 
-            save_path = Path(self.data['save_path'])
-            with zipfile.ZipFile(save_path, 'w', zipfile.ZIP_DEFLATED) as zip_file:
-                for file_path in temp_dir.rglob('*'):
+            save_path = Path(self.data["save_path"])
+            with zipfile.ZipFile(save_path, "w", zipfile.ZIP_DEFLATED) as zip_file:
+                for file_path in temp_dir.rglob("*"):
                     if file_path.is_file():
                         arcname = file_path.relative_to(temp_dir)
                         zip_file.write(file_path, arcname)
@@ -480,10 +474,10 @@ class ImportWizardWorker(BaseWorker):
             if install_result is None:
                 return localized("Installation skipped: A newer version is already installed")
 
-            mod_uuid = install_result['uuid']
-            mod_name = install_result['mod_name']
-            version = install_result['version']
-            replaced = install_result['replaced']
+            mod_uuid = install_result["uuid"]
+            mod_name = install_result["mod_name"]
+            version = install_result["version"]
+            replaced = install_result["replaced"]
 
             self.progressPercent.emit(100)
 
@@ -493,7 +487,6 @@ class ImportWizardWorker(BaseWorker):
                 return localized("Mod imported and installed successfully!\n%1 v%2\nUUID: %3", mod_name, version, mod_uuid)
 
         except Exception as e:
-
             if temp_dir and temp_dir.exists():
                 shutil.rmtree(temp_dir)
             raise Exception(localized("Failed to convert mod: %1", e))

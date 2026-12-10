@@ -4,26 +4,25 @@ import glob
 
 block_cipher = None
 
-is_flatpak_build = os.environ.get('XXAR_FLATPAK_BUILD') == '1'
+is_flatpak_build = os.environ.get("XXAR_FLATPAK_BUILD") == "1"
 
 added_files = [
-    ('src/gui/qml', 'src/gui/qml'),
-    ('src/resources', 'resources'),
-    ('setup_windows_audio_tools.py', '.'),
+    ("src/gui/qml", "src/gui/qml"),
+    ("src/resources", "resources"),
+    ("setup_windows_audio_tools.py", "."),
 ]
 
 extra_binaries = []
 
-if sys.platform.startswith('win'):
-
+if sys.platform.startswith("win"):
     extra_binaries = []
     try:
         import PyQt6
         pyqt6_dir = os.path.dirname(PyQt6.__file__)
-        qt_qml_dir = os.path.join(pyqt6_dir, 'Qt6', 'qml')
+        qt_qml_dir = os.path.join(pyqt6_dir, "Qt6", "qml")
 
         if os.path.isdir(qt_qml_dir):
-            added_files.append((qt_qml_dir, 'PyQt6/Qt6/qml'))
+            added_files.append((qt_qml_dir, "PyQt6/Qt6/qml"))
             print(f"INFO: Bundled Qt QML modules from {qt_qml_dir}")
         else:
             print("WARNING: Qt QML directory not found — QML will fail to load")
@@ -33,117 +32,111 @@ if sys.platform.startswith('win'):
         print("WARNING: PyQt6 not found, skipping QML bundling")
 
 else:
-
     lib_search_paths = [
-        '/usr/lib',
-        '/usr/lib/x86_64-linux-gnu',
+        "/usr/lib",
+        "/usr/lib/x86_64-linux-gnu",
     ]
 
     if is_flatpak_build:
         print("INFO: Flatpak build — skipping GStreamer/Qt system plugin bundling")
         print("INFO: These will be provided by the Flatpak runtime instead")
     else:
-        # Bundle GStreamer plugins for standalone binary
+        # Bundle the GStreamer plugins for the standalone binary.
         gst_search_paths = [
-            '/usr/lib/gstreamer-1.0',
-            '/usr/lib/x86_64-linux-gnu/gstreamer-1.0',
+            "/usr/lib/gstreamer-1.0",
+            "/usr/lib/x86_64-linux-gnu/gstreamer-1.0",
         ]
 
         gst_plugin_dir = next((p for p in gst_search_paths if os.path.exists(p)), None)
 
         if gst_plugin_dir:
             print(f"INFO: Found GStreamer plugins at {gst_plugin_dir}")
-            extra_binaries.append((gst_plugin_dir, 'gstreamer-1.0/'))
+            extra_binaries.append((gst_plugin_dir, "gstreamer-1.0/"))
 
             for lib_dir in lib_search_paths:
-                found_libs = glob.glob(os.path.join(lib_dir, 'libgst*.so*'))
+                found_libs = glob.glob(os.path.join(lib_dir, "libgst*.so*"))
                 for lib_path in found_libs:
-                    extra_binaries.append((lib_path, '.'))
+                    extra_binaries.append((lib_path, "."))
         else:
             print("WARNING: GStreamer path not found. Build might fail to play audio.")
 
     try:
         import PyQt6
         pyqt6_dir = os.path.dirname(PyQt6.__file__)
-        qt_plugins_dir = os.path.join(pyqt6_dir, 'Qt6', 'plugins')
-        qt_qml_dir = os.path.join(pyqt6_dir, 'Qt6', 'qml')
+        qt_plugins_dir = os.path.join(pyqt6_dir, "Qt6", "plugins")
+        qt_qml_dir = os.path.join(pyqt6_dir, "Qt6", "qml")
 
-        qt_plugin_search = [qt_plugins_dir, '/usr/lib/qt6/plugins', '/usr/lib/x86_64-linux-gnu/qt6/plugins']
-        qt_qml_search = [qt_qml_dir, '/usr/lib/qt6/qml', '/usr/lib/x86_64-linux-gnu/qt6/qml']
+        qt_plugin_search = [qt_plugins_dir, "/usr/lib/qt6/plugins", "/usr/lib/x86_64-linux-gnu/qt6/plugins"]
+        qt_qml_search = [qt_qml_dir, "/usr/lib/qt6/qml", "/usr/lib/x86_64-linux-gnu/qt6/qml"]
 
         if not is_flatpak_build:
-            # Bundle Qt Wayland/platform plugins for standalone binary
+            # Bundle the Qt Wayland and platform plugins for the standalone binary.
             wayland_plugin_dirs = [
-                ('platforms', 'PyQt6/Qt6/plugins/platforms/'),
-                ('wayland-shell-integration', 'PyQt6/Qt6/plugins/wayland-shell-integration/'),
-                ('wayland-graphics-integration-client', 'PyQt6/Qt6/plugins/wayland-graphics-integration-client/'),
-                ('wayland-decoration-client', 'PyQt6/Qt6/plugins/wayland-decoration-client/'),
+                ("platforms", "PyQt6/Qt6/plugins/platforms/"),
+                ("wayland-shell-integration", "PyQt6/Qt6/plugins/wayland-shell-integration/"),
+                ("wayland-graphics-integration-client", "PyQt6/Qt6/plugins/wayland-graphics-integration-client/"),
+                ("wayland-decoration-client", "PyQt6/Qt6/plugins/wayland-decoration-client/"),
             ]
 
             for subdir, dest in wayland_plugin_dirs:
                 for search_dir in qt_plugin_search:
                     plugin_path = os.path.join(search_dir, subdir)
                     if os.path.isdir(plugin_path):
-                        for f in glob.glob(os.path.join(plugin_path, '*.so*')):
+                        for f in glob.glob(os.path.join(plugin_path, "*.so*")):
                             extra_binaries.append((f, dest))
                         print(f"INFO: Bundled Wayland plugins from {plugin_path}")
                         break
 
             for search_dir in qt_plugin_search:
-                imageformats_path = os.path.join(search_dir, 'imageformats')
+                imageformats_path = os.path.join(search_dir, "imageformats")
                 if os.path.isdir(imageformats_path):
-                    for f in glob.glob(os.path.join(imageformats_path, '*.so*')):
-                        extra_binaries.append((f, 'PyQt6/Qt6/plugins/imageformats/'))
+                    for f in glob.glob(os.path.join(imageformats_path, "*.so*")):
+                        extra_binaries.append((f, "PyQt6/Qt6/plugins/imageformats/"))
                     print(f"INFO: Bundled imageformats from {imageformats_path}")
                     break
             else:
                 print("WARNING: imageformats plugin dir not found")
 
         if not is_flatpak_build:
-            # NOTE: Do NOT bundle libwayland-*.so - they must come from the user's
-            # system to match the compositor and EGL stack. Bundling them from the
-            # build machine causes ABI mismatches (e.g. Ubuntu 1.22 vs Arch 1.24)
-            # that break EGL initialization and force software rendering.
+            # libwayland stays out of the bundle, since it must match the user's compositor and EGL stack.
             for lib_dir in lib_search_paths:
-                for lib_path in glob.glob(os.path.join(lib_dir, 'libxkbcommon*.so*')):
-                    extra_binaries.append((lib_path, '.'))
+                for lib_path in glob.glob(os.path.join(lib_dir, "libxkbcommon*.so*")):
+                    extra_binaries.append((lib_path, "."))
     except ImportError:
         print("WARNING: PyQt6 not found, skipping plugin bundling")
 
 a = Analysis(
-    ['XXAR.py'],
-    pathex=['.'],
+    ["XXAR.py"],
+    pathex=["."],
     binaries=extra_binaries,
     datas=added_files,
     hiddenimports=[
-        'src.gui.application',
-        'src.gui.bridges.audio_browser_bridge',
-        'src.gui.bridges.audio_conversion_bridge',
-        'src.gui.bridges.import_wizard_worker',
-        'src.gui.bridges.mod_manager_bridge',
-        'src.gui.file_dialogs',
-        'src.gui.bridges.gamebanana_bridge',
-        'src.gui.bridges.update_manager_bridge',
-        'PIL',
-        'PIL.Image',
-        'PyQt6.QtMultimedia',
-        'PyQt6.QtMultimediaWidgets',
-        'PyQt6.QtNetwork',
+        "src.gui.application",
+        "src.gui.bridges.audio_browser_bridge",
+        "src.gui.bridges.audio_conversion_bridge",
+        "src.gui.bridges.import_wizard_worker",
+        "src.gui.bridges.mod_manager_bridge",
+        "src.gui.file_dialogs",
+        "src.gui.bridges.gamebanana_bridge",
+        "src.gui.bridges.update_manager_bridge",
+        "PIL",
+        "PIL.Image",
+        "PyQt6.QtMultimedia",
+        "PyQt6.QtMultimediaWidgets",
+        "PyQt6.QtNetwork",
     ],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        # Heavy ML/audio libs used only by scripts/ (transcribe_tag.py,
-        # speaker_cluster.py), not by the app itself. Without these excludes
-        # pyinstaller-hooks-contrib auto-collects torch (+CUDA) and blows the
-        # bundle up to several GB.
-        'torch',
-        'torchvision',
-        'torchaudio',
-        'whisper',
-        'openai-whisper',
-        'speechbrain',
+        # Heavy ML libraries used only by scripts/, not by the app.
+        # Without these excludes pyinstaller-hooks-contrib collects torch with CUDA and the bundle grows to several GB.
+        "torch",
+        "torchvision",
+        "torchaudio",
+        "whisper",
+        "openai-whisper",
+        "speechbrain",
     ],
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
@@ -151,22 +144,10 @@ a = Analysis(
     noarchive=False,
 )
 
-# On Linux, exclude system libraries that MUST come from the user's system.
-# Bundling them from the CI build machine (Ubuntu) causes ABI mismatches on
-# other distros:
-#   - libwayland-*: version mismatch breaks EGL init, forcing software rendering
-#     where QtGraphicalEffects (ColorOverlay, OpacityMask) silently fail
-# NOTE: libssl/libcrypto are intentionally NOT excluded here. Qt's network
-# module uses dlopen() to load OpenSSL at runtime using the bare filename
-# (e.g. "libssl.so.1.1"). If we exclude these from the bundle, Qt cannot find
-# them next to Qt6Network and TLS fails ("TLS initialization failed").
-# Bundling the CI's OpenSSL 1.x alongside the CI's Qt6Network is correct:
-# they were built together. The bundled copies live in the dist folder and
-# are found before any system OpenSSL via LD_LIBRARY_PATH set by the
-# PyInstaller bootloader, so there is no conflict with the user's system
-# OpenSSL 3.x.
-if not sys.platform.startswith('win'):
-    exclude_prefixes = ('libwayland-',)
+# On Linux the build machine's libwayland breaks EGL on other distros, forcing software rendering where QtGraphicalEffects silently fail.
+# libssl and libcrypto stay bundled, since Qt6Network loads them by bare file name and TLS initialization fails without them.
+if not sys.platform.startswith("win"):
+    exclude_prefixes = ("libwayland-",)
     a.binaries = [
         b for b in a.binaries
         if not os.path.basename(b[0]).startswith(exclude_prefixes)
@@ -175,22 +156,22 @@ if not sys.platform.startswith('win'):
 
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
-icon_file = 'src/gui/qml/assets/XXAR/XXAR-Logo2.ico' if sys.platform.startswith('win') else None
+icon_file = "src/gui/qml/assets/XXAR/XXAR-Logo2.ico" if sys.platform.startswith("win") else None
 
 # Without a VERSIONINFO resource the exe shows no publisher or version anywhere in Windows.
 # Generated from APP_VERSION so a release bump stays a single-file edit.
 version_file = None
-if sys.platform.startswith('win'):
+if sys.platform.startswith("win"):
     import re
 
-    with open('src/games/app_config.py', encoding='utf-8') as fh:
+    with open("src/games/app_config.py", encoding="utf-8") as fh:
         app_version = re.search(r'^APP_VERSION\s*=\s*"([^"]+)"', fh.read(), re.M).group(1)
-    numeric_version = re.match(r'\d+(?:\.\d+)*', app_version).group(0)
-    version_quad = tuple((list(map(int, numeric_version.split('.'))) + [0, 0, 0, 0])[:4])
+    numeric_version = re.match(r"\d+(?:\.\d+)*", app_version).group(0)
+    version_quad = tuple((list(map(int, numeric_version.split("."))) + [0, 0, 0, 0])[:4])
 
     os.makedirs(workpath, exist_ok=True)
-    version_file = os.path.join(workpath, 'version_info.txt')
-    with open(version_file, 'w', encoding='utf-8') as fh:
+    version_file = os.path.join(workpath, "version_info.txt")
+    with open(version_file, "w", encoding="utf-8") as fh:
         fh.write(f"""VSVersionInfo(
   ffi=FixedFileInfo(
     filevers={version_quad}, prodvers={version_quad},
@@ -217,7 +198,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='XXAR',
+    name="XXAR",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -235,5 +216,5 @@ coll = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name='XXAR',
+    name="XXAR",
 )

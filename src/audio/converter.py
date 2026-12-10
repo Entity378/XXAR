@@ -46,16 +46,12 @@ def wem_format_tag_and_channels(wem_bytes):
 
 
 class AudioConverter:
-
     def __init__(self):
-
         self.ffmpeg_path = self._find_ffmpeg()
         self.vgmstream_path = self._find_vgmstream()
 
     def _find_ffmpeg(self):
-
         if IS_WINDOWS:
-
             tools_root = get_tools_dir()
             possible_paths = [
                 tools_root / "audio" / "ffmpeg" / "ffmpeg-master-latest-win64-gpl" / "bin" / "ffmpeg.exe",
@@ -67,29 +63,25 @@ class AudioConverter:
                     return str(local_ffmpeg.resolve())
 
         # A missing FFmpeg is reported when a conversion needs it, so the app still starts without it (linux).
-        return shutil.which('ffmpeg')
+        return shutil.which("ffmpeg")
 
     def _find_vgmstream(self):
-
         if IS_WINDOWS:
-
             local_vgmstream = get_tools_dir() / "audio" / "vgmstream" / "vgmstream-cli.exe"
             if local_vgmstream.exists():
                 return str(local_vgmstream.resolve())
 
-        vgmstream = shutil.which('vgmstream-cli')
+        vgmstream = shutil.which("vgmstream-cli")
         return vgmstream
 
     def refresh_tools(self):
-
         self.ffmpeg_path = self._find_ffmpeg()
         self.vgmstream_path = self._find_vgmstream()
 
     def wem_to_wav(self, wem_file, output_file=None):
-
         wem_file = Path(wem_file)
         if output_file is None:
-            output_file = wem_file.with_suffix('.wav')
+            output_file = wem_file.with_suffix(".wav")
         else:
             output_file = Path(output_file)
 
@@ -107,7 +99,7 @@ class AudioConverter:
             try:
                 subprocess.run([
                     self.vgmstream_path,
-                    '-o', str(output_file),
+                    "-o", str(output_file),
                     str(wem_file)
                 ], check=True, capture_output=True, **_subprocess_kwargs)
                 logger.info(f"Converted (vgmstream): {wem_file.name} -> {output_file.name}")
@@ -119,10 +111,10 @@ class AudioConverter:
             try:
                 subprocess.run([
                     self.ffmpeg_path,
-                    '-i', str(wem_file),
-                    '-acodec', 'pcm_s16le',
-                    '-ar', '48000',
-                    '-y',
+                    "-i", str(wem_file),
+                    "-acodec", "pcm_s16le",
+                    "-ar", "48000",
+                    "-y",
                     str(output_file)
                 ], check=True, capture_output=True, text=True, **_subprocess_kwargs)
                 logger.info(f"Converted (ffmpeg): {wem_file.name} -> {output_file.name}")
@@ -143,15 +135,15 @@ class AudioConverter:
         # Loudnorm drops its linear mode and compresses whenever the target needs more gain than the peak ceiling allows.
         # The target is lowered here to the loudest level a plain gain can still reach.
         command = [
-            self.ffmpeg_path, '-hide_banner', '-i', str(input_file),
-            '-af', 'loudnorm=print_format=json',
-            '-f', 'null', '-',
+            self.ffmpeg_path, "-hide_banner", "-i", str(input_file),
+            "-af", "loudnorm=print_format=json",
+            "-f", "null", "-",
         ]
         result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
-        report = result.stderr.decode('utf-8', errors='replace')
+        report = result.stderr.decode("utf-8", errors="replace")
         try:
-            measured = json.loads(report[report.rfind('{'):report.rfind('}') + 1])
-            headroom_lufs = float(measured['input_i']) + TRUE_PEAK_CEILING_DBTP - float(measured['input_tp'])
+            measured = json.loads(report[report.rfind("{"):report.rfind("}") + 1])
+            headroom_lufs = float(measured["input_i"]) + TRUE_PEAK_CEILING_DBTP - float(measured["input_tp"])
         except (ValueError, KeyError):
             return target_lufs
 
@@ -175,15 +167,14 @@ class AudioConverter:
         )
 
     def any_to_wav(self, input_file, output_file=None, sample_rate=48000, channels=2, normalize=True, normalize_lufs=-9):
-
         self._require_ffmpeg()
 
         input_file = Path(input_file)
         tmp_generated = False
         if output_file is None:
-            candidate = input_file.with_suffix('.wav')
+            candidate = input_file.with_suffix(".wav")
             if candidate == input_file:
-                temp_file = tempfile.NamedTemporaryFile(suffix='.wav', delete=False)
+                temp_file = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
                 temp_file.close()
                 output_file = Path(temp_file.name)
                 tmp_generated = True
@@ -195,7 +186,7 @@ class AudioConverter:
         wrote_output = False
         try:
             if normalize:
-                # EBU R128 two-pass loudness normalization
+                # EBU R128 two-pass loudness normalization.
                 normalize_lufs = self._reachable_lufs(input_file, normalize_lufs)
                 os.environ["FFMPEG_PATH"] = self.ffmpeg_path
                 normalizer = FFmpegNormalize(
@@ -212,16 +203,15 @@ class AudioConverter:
                 normalizer.run_normalization()
             else:
                 command = [
-                    self.ffmpeg_path, '-i', str(input_file),
-                    '-acodec', 'pcm_f32le',
-                    '-ar', str(sample_rate),
-                    '-ac', str(channels),
-                    '-y', str(output_file),
+                    self.ffmpeg_path, "-i", str(input_file),
+                    "-acodec", "pcm_f32le",
+                    "-ar", str(sample_rate),
+                    "-ac", str(channels),
+                    "-y", str(output_file),
                 ]
                 result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
                 if result.returncode != 0:
-                    stderr_msg = result.stderr.decode('utf-8', errors='replace').strip()
-                    # Extract the last meaningful line from ffmpeg stderr
+                    stderr_msg = result.stderr.decode("utf-8", errors="replace").strip()
                     lines = [l for l in stderr_msg.splitlines() if l.strip()]
                     short_reason = lines[-1] if lines else "unknown error"
                     raise RuntimeError(localized("FFmpeg failed to convert %1: %2", input_file.name, short_reason))
@@ -236,10 +226,10 @@ class AudioConverter:
                 output_file.unlink(missing_ok=True)
 
     def _encoder_output(self, wav_file, output_options):
-        command = [self.ffmpeg_path, '-hide_banner', '-loglevel', 'error', '-i', str(wav_file), *output_options, '-']
+        command = [self.ffmpeg_path, "-hide_banner", "-loglevel", "error", "-i", str(wav_file), *output_options, "-"]
         result = subprocess.run(command, capture_output=True, **_subprocess_kwargs)
         if result.returncode != 0:
-            lines = [line for line in result.stderr.decode('utf-8', errors='replace').splitlines() if line.strip()]
+            lines = [line for line in result.stderr.decode("utf-8", errors="replace").splitlines() if line.strip()]
             raise RuntimeError(localized("Failed to convert %1 to .wem: %2", wav_file.name, lines[-1] if lines else result.returncode))
         return result.stdout
 
@@ -253,9 +243,9 @@ class AudioConverter:
         # libvorbis encodes at the quality Wwise used and wem_vorbis rewrites the stream as Wwise would have written it.
         self._require_ffmpeg()
         wav_file = Path(wav_file)
-        output_file = Path(output_file) if output_file else wav_file.with_suffix('.wem')
+        output_file = Path(output_file) if output_file else wav_file.with_suffix(".wem")
         channels, sample_rate = _wem_channels_and_rate(wav_file, replaced_channels)
-        ogg_data = self._encoder_output(wav_file, ['-ar', str(sample_rate), '-ac', str(channels), '-c:a', 'libvorbis', '-q:a', str(WEM_VORBIS_QUALITY), '-f', 'ogg'])
+        ogg_data = self._encoder_output(wav_file, ["-ar", str(sample_rate), "-ac", str(channels), "-c:a", "libvorbis", "-q:a", str(WEM_VORBIS_QUALITY), "-f", "ogg"])
         try:
             wem_bytes = ogg_to_vorbis_wem(ogg_data)
         except (ValueError, OSError) as e:
@@ -265,18 +255,18 @@ class AudioConverter:
     def wav_to_ptadpcm_wem(self, wav_file, output_file=None, replaced_channels=None):
         self._require_ffmpeg()
         wav_file = Path(wav_file)
-        output_file = Path(output_file) if output_file else wav_file.with_suffix('.wem')
+        output_file = Path(output_file) if output_file else wav_file.with_suffix(".wem")
         channels, sample_rate = _wem_channels_and_rate(wav_file, replaced_channels)
-        pcm_data = self._encoder_output(wav_file, ['-ar', str(sample_rate), '-ac', str(channels), '-c:a', 'pcm_s16le', '-f', 's16le'])
-        samples = np.frombuffer(pcm_data, dtype='<i2').reshape(-1, channels)
+        pcm_data = self._encoder_output(wav_file, ["-ar", str(sample_rate), "-ac", str(channels), "-c:a", "pcm_s16le", "-f", "s16le"])
+        samples = np.frombuffer(pcm_data, dtype="<i2").reshape(-1, channels)
         return self._write_wem(pcm_to_ptadpcm_wem(samples, sample_rate), wav_file, output_file)
 
     @contextmanager
     def _encoder_wav(self, input_file, normalize, normalize_lufs, replaced_channels):
-        if input_file.suffix.lower() == '.wav' and not normalize:
+        if input_file.suffix.lower() == ".wav" and not normalize:
             yield input_file
             return
-        with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as temp_file:
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as temp_file:
             tmp_wav = Path(temp_file.name)
         try:
             channels = min(replaced_channels, WEM_MAX_CHANNELS) if replaced_channels else WEM_MAX_CHANNELS
@@ -287,57 +277,55 @@ class AudioConverter:
 
     def any_to_vorbis_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9, replaced_channels=None):
         input_file = Path(input_file)
-        output_file = Path(output_file) if output_file else input_file.with_suffix('.wem')
+        output_file = Path(output_file) if output_file else input_file.with_suffix(".wem")
         with self._encoder_wav(input_file, normalize, normalize_lufs, replaced_channels) as wav_file:
             return self.wav_to_vorbis_wem(wav_file, output_file, replaced_channels)
 
     def any_to_ptadpcm_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9, replaced_channels=None):
         input_file = Path(input_file)
-        output_file = Path(output_file) if output_file else input_file.with_suffix('.wem')
+        output_file = Path(output_file) if output_file else input_file.with_suffix(".wem")
         with self._encoder_wav(input_file, normalize, normalize_lufs, replaced_channels) as wav_file:
             return self.wav_to_ptadpcm_wem(wav_file, output_file, replaced_channels)
 
     def batch_wem_to_wav(self, input_dir, output_dir=None):
-
         input_dir = Path(input_dir)
         if output_dir is None:
-            output_dir = input_dir / 'wav'
+            output_dir = input_dir / "wav"
         else:
             output_dir = Path(output_dir)
 
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        wem_files = list(input_dir.glob('*.wem'))
+        wem_files = list(input_dir.glob("*.wem"))
         converted = []
 
         logger.info(f"\nConverting {len(wem_files)} .wem files to .wav...")
 
         for i, wem_file in enumerate(wem_files):
             try:
-                output_file = output_dir / wem_file.with_suffix('.wav').name
+                output_file = output_dir / wem_file.with_suffix(".wav").name
                 self.wem_to_wav(wem_file, output_file)
                 converted.append(output_file)
             except Exception as e:
-                logger.error(f"[{i+1}/{len(wem_files)}] Error: {e}")
+                logger.error(f"[{i+1}/{len(wem_files)}] Conversion failed: {e}")
 
         logger.info(f"\nConverted {len(converted)}/{len(wem_files)} files")
         return converted
 
-    def batch_any_to_wav(self, input_dir, output_dir=None, pattern='*', normalize=True, normalize_lufs=-9):
-
+    def batch_any_to_wav(self, input_dir, output_dir=None, pattern="*", normalize=True, normalize_lufs=-9):
         input_dir = Path(input_dir)
         if output_dir is None:
-            output_dir = input_dir / 'wav'
+            output_dir = input_dir / "wav"
         else:
             output_dir = Path(output_dir)
 
         output_dir.mkdir(parents=True, exist_ok=True)
 
-        audio_extensions = ['.mp3', '.flac', '.ogg', '.m4a', '.aac', '.opus', '.wma']
+        audio_extensions = [".mp3", ".flac", ".ogg", ".m4a", ".aac", ".opus", ".wma"]
         audio_files = []
 
         for ext in audio_extensions:
-            audio_files.extend(input_dir.glob(f'*{ext}'))
+            audio_files.extend(input_dir.glob(f"*{ext}"))
 
         converted = []
 
@@ -345,27 +333,26 @@ class AudioConverter:
 
         for i, audio_file in enumerate(audio_files):
             try:
-                output_file = output_dir / audio_file.with_suffix('.wav').name
+                output_file = output_dir / audio_file.with_suffix(".wav").name
                 self.any_to_wav(audio_file, output_file, normalize=normalize, normalize_lufs=normalize_lufs)
                 converted.append(output_file)
             except Exception as e:
-                logger.error(f"[{i+1}/{len(audio_files)}] Error: {e}")
+                logger.error(f"[{i+1}/{len(audio_files)}] Conversion failed: {e}")
 
         logger.info(f"\nConverted {len(converted)}/{len(audio_files)} files")
         return converted
 
     def batch_wav_to_vorbis_wem(self, input_dir, output_dir=None, normalize=False, normalize_lufs=-9):
-
         input_dir = Path(input_dir)
         if output_dir is None:
-            output_dir = input_dir / 'wem'
+            output_dir = input_dir / "wem"
         else:
             output_dir = Path(output_dir)
 
         output_dir.mkdir(parents=True, exist_ok=True)
         self._require_ffmpeg()
 
-        wav_files = list(input_dir.glob('*.wav'))
+        wav_files = list(input_dir.glob("*.wav"))
 
         if not wav_files:
             logger.info(f"No .wav files found in {input_dir}")
@@ -373,7 +360,7 @@ class AudioConverter:
 
         converted = []
         for wav_file in wav_files:
-            wem_file = output_dir / wav_file.with_suffix('.wem').name
+            wem_file = output_dir / wav_file.with_suffix(".wem").name
             try:
                 self.any_to_vorbis_wem(wav_file, wem_file, normalize=normalize, normalize_lufs=normalize_lufs)
                 converted.append(wem_file)

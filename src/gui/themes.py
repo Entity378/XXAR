@@ -221,10 +221,10 @@ def load_custom_theme(theme_id: str):
     try:
         content = json.loads(theme_file.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError) as e:
-        logger.warning(f"[Theme] Could not read {theme_file}: {e}")
+        logger.warning(f"Could not read {theme_file}: {e}")
         return None
     if not isinstance(content, dict) or not all(isinstance(content.get(section, {}), dict) for section in ("palette", "roles")):
-        logger.warning(f"[Theme] {theme_file} is not an object whose palette and roles are objects")
+        logger.warning(f"{theme_file} is not an object whose palette and roles are objects")
         return None
     palette = known_colors(theme_file, content.get("palette", {}), DEFAULT_PALETTE)
     roles = known_colors(theme_file, content.get("roles", {}), ROLE_COLORS)
@@ -235,7 +235,7 @@ def known_colors(theme_file: Path, colors: dict, names) -> dict:
     # A color the app has no such name for, or that Qt cannot read, is left out of the theme.
     known = {name: color for name, color in colors.items() if name in names and isinstance(color, str) and QColor.isValidColorName(color)}
     if len(known) < len(colors):
-        logger.warning(f"[Theme] {theme_file} leaves out {', '.join(sorted(set(colors) - set(known)))}")
+        logger.warning(f"{theme_file} leaves out {', '.join(sorted(set(colors) - set(known)))}")
     return known
 
 

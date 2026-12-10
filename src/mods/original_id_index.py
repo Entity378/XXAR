@@ -1,6 +1,5 @@
-# Index of WEM/sound ids already present in a game's original StreamingAssets PCKs.
+# The ids already in a game's original StreamingAssets pcks, indexed once per StreamingAssets root.
 # An add mod must use a new id, so the app rejects a collision at creation and reallocates one at apply.
-# The index is built once per StreamingAssets root and cached.
 
 import threading
 from pathlib import Path
@@ -26,7 +25,7 @@ def build_original_id_index(streaming_root: Path) -> set:
         try:
             data = PCKIndexer(str(pck)).build_index()
         except Exception as e:
-            logger.warning(f"[OrigIndex] Skipping {pck.name}: {e}")
+            logger.warning(f"Skipping {pck.name}: {e}")
             continue
         for section in ("sounds", "externals", "banks"):
             for entry in (data.get(section) or []):
@@ -51,7 +50,7 @@ def get_original_id_index(streaming_root: Path, refresh=False) -> set:
     built = build_original_id_index(streaming_root)
     with _lock:
         _cache[key] = built
-    logger.info(f"[OrigIndex] Indexed {len(built)} original ids under {key}")
+    logger.info(f"Indexed {len(built)} original ids under {key}")
     return set(built)
 
 

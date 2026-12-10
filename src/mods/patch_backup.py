@@ -56,7 +56,7 @@ def save_ledger(game_id, ledger):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
     except Exception as e:
-        logger.error(f"[Patch Backup] Failed to write ledger: {e}")
+        logger.error(f"Failed to write ledger: {e}")
 
 
 def _remote_name(live_pck, persistent_root, game):
@@ -124,7 +124,7 @@ def _drop_backup(bpath, rel_key, game_id, ledger):
         bpath.chmod(0o644)
         bpath.unlink()
     except OSError as e:
-        logger.error(f"[Patch Backup] Failed to drop invalid backup {bpath.name}: {e}")
+        logger.error(f"Failed to drop invalid backup {bpath.name}: {e}")
         return
     ledger.pop(rel_key, None)
     save_ledger(game_id, ledger)
@@ -177,22 +177,22 @@ def ensure_backup(live_pck: Path, persistent_root, game):
     if bpath.exists() and not _is_stale(rel_key, current_tag, ledger):
         if _size_matches(bpath, expected_size):
             return bpath
-        logger.error(f"[Patch Backup] Backup of {live_pck.name} has the wrong size; discarding it")
+        logger.error(f"Backup of {live_pck.name} has the wrong size; discarding it")
         _drop_backup(bpath, rel_key, game.id, ledger)
     if not _size_matches(live_pck, expected_size):
-        logger.error(f"[Patch Backup] Live {live_pck.name} has the wrong size vs the manifest; refusing capture")
+        logger.error(f"Live {live_pck.name} has the wrong size vs the manifest; refusing capture")
         return None
     try:
         bpath.parent.mkdir(parents=True, exist_ok=True)
         if not _capture_backup(live_pck, bpath, current_tag):
-            logger.error(f"[Patch Backup] Live {live_pck.name} does not match the manifest tag; refusing capture")
+            logger.error(f"Live {live_pck.name} does not match the manifest tag; refusing capture")
             return None
         ledger[rel_key] = current_tag
         save_ledger(game.id, ledger)
-        logger.info(f"[Patch Backup] Captured pristine {live_pck.name} (tag={current_tag})")
+        logger.info(f"Captured pristine {live_pck.name} (tag={current_tag})")
     except Exception as e:
         # The capture goes through a partial file, so bpath is never left half-written; a stale backup stays and is never restored.
-        logger.error(f"[Patch Backup] Failed to capture {live_pck.name}: {e}")
+        logger.error(f"Failed to capture {live_pck.name}: {e}")
         return None
     return bpath
 
@@ -209,11 +209,11 @@ def restore_backups(persistent_root: Path, game):
         live_rel = relative_path.with_name(relative_path.name[:-len(BACKUP_SUFFIX)])
         target = persistent_root / live_rel
         if _is_stale(live_rel.as_posix(), _current_tag(target, persistent_root, game), ledger):
-            logger.info(f"[Patch Backup] Backup of {live_rel.as_posix()} predates the game's update; dropping it without restore")
+            logger.info(f"Backup of {live_rel.as_posix()} predates the game's update; dropping it without restore")
             _drop_backup(bfile, live_rel.as_posix(), game.id, ledger)
             continue
         if not _size_matches(bfile, _expected_size(target, persistent_root, game)):
-            logger.error(f"[Patch Backup] Backup of {live_rel.as_posix()} has the wrong size; dropping it without restore")
+            logger.error(f"Backup of {live_rel.as_posix()} has the wrong size; dropping it without restore")
             _drop_backup(bfile, live_rel.as_posix(), game.id, ledger)
             continue
         try:
@@ -223,9 +223,9 @@ def restore_backups(persistent_root: Path, game):
             bfile.unlink()
             ledger.pop(live_rel.as_posix(), None)
             restored += 1
-            logger.info(f"[Patch Backup] Restored original {live_rel.as_posix()}")
+            logger.info(f"Restored original {live_rel.as_posix()}")
         except Exception as e:
-            logger.error(f"[Patch Backup] Failed to restore {live_rel.as_posix()}: {e}")
+            logger.error(f"Failed to restore {live_rel.as_posix()}: {e}")
     save_ledger(game.id, ledger)
     return restored
 
@@ -264,8 +264,8 @@ def repair_backups(persistent_root: Path, game):
                 bfile.chmod(0o644)
                 bfile.unlink()
                 ledger.pop(rel_key, None)
-                logger.info(f"[Patch Backup] Backup of {rel_key} is not the game's current original; dropped it")
+                logger.info(f"Backup of {rel_key} is not the game's current original; dropped it")
         except OSError as e:
-            logger.error(f"[Patch Backup] Failed to check the backup of {rel_key}: {e}")
+            logger.error(f"Failed to check the backup of {rel_key}: {e}")
     if ledger != loaded_ledger:
         save_ledger(game.id, ledger)

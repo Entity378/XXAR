@@ -49,7 +49,6 @@ UiOverlayDialog {
         modConflicts = temp
     }
 
-
     Column {
         id: mainColumn
         anchors.fill: parent
