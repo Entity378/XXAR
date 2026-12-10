@@ -336,7 +336,7 @@ def _build_seek_table(packet_sizes, samples, first_packet_offset):
     return entries, offset
 
 
-def ogg_vorbis_to_wem(ogg_data):
+def ogg_to_vorbis_wem(ogg_data):
     packets = _read_ogg_packets(ogg_data)
     if len(packets) < 4 or packets[0][0][:7] != b"\x01vorbis":
         raise ValueError("not an Ogg Vorbis stream with audio")

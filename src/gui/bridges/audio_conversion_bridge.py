@@ -43,7 +43,7 @@ class ConversionWorker(BaseWorker):
 
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting WEM files in directory..."))
-                    result = self.converter.batch_convert_wem_to_wav(
+                    result = self.converter.batch_wem_to_wav(
                         str(input_p), str(output_p) if output_p else None
                     )
                     self.conversionDone.emit(True, localized("Converted %1 WEM files to WAV", len(result)))
@@ -57,7 +57,7 @@ class ConversionWorker(BaseWorker):
 
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting audio files in directory..."))
-                    result = self.converter.batch_convert_to_wav(
+                    result = self.converter.batch_any_to_wav(
                         str(input_p), str(output_p) if output_p else None,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
                     )
@@ -75,7 +75,7 @@ class ConversionWorker(BaseWorker):
 
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting WAV files to WEM..."))
-                    result = self.converter.batch_convert_wav_to_wem(
+                    result = self.converter.batch_wav_to_vorbis_wem(
                         str(input_p), str(output_p) if output_p else None,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
                     )
@@ -83,7 +83,7 @@ class ConversionWorker(BaseWorker):
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
                     output_file = self._single_output(input_p, output_p, '.wem')
-                    result = self.converter.any_to_wem(
+                    result = self.converter.any_to_vorbis_wem(
                         str(input_p), output_file,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
                     )

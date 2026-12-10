@@ -22,8 +22,7 @@ import src.games.app_config as app_config
 from src.games.app_config import APP_NAME, APP_VERSION
 from src.games.game_registry import (
     DEFAULT_GAME_ID,
-    get_gamebanana_game_id,
-    normalize_game_id,
+    get_game,
 )
 from src.gui.file_dialogs import FileDialogs
 from src.mods.package_manager import ModPackageManager
@@ -1112,9 +1111,7 @@ class GameBananaBridge(QObject):
         self._sound_mod_ids = []
         self._total_sound_mods = 0
         self._active_game_id = DEFAULT_GAME_ID
-        self._active_gamebanana_game_id = get_gamebanana_game_id(
-            DEFAULT_GAME_ID, default=app_config.GAMEBANANA_GAME_ID
-        )
+        self._active_gamebanana_game_id = get_game(DEFAULT_GAME_ID).gamebanana_game_id
 
     def _cancel_fetch_pipeline(self):
         # Cooperative cancel; the workers drop their results via is_cancelled() instead of being terminated.
@@ -1141,12 +1138,9 @@ class GameBananaBridge(QObject):
         self.downloadProgress.emit(percent)
 
     def set_active_game(self, game_id, reload=False):
-        normalized = normalize_game_id(game_id)
-        resolved_gb_id = get_gamebanana_game_id(
-            normalized, default=app_config.GAMEBANANA_GAME_ID
-        )
+        resolved_gb_id = get_game(game_id).gamebanana_game_id
         if (
-            normalized == self._active_game_id
+            game_id == self._active_game_id
             and resolved_gb_id == self._active_gamebanana_game_id
         ):
             return False
@@ -1158,7 +1152,7 @@ class GameBananaBridge(QObject):
         self.modsLoaded.emit([])
         self.totalModsCount.emit(0)
 
-        self._active_game_id = normalized
+        self._active_game_id = game_id
         self._active_gamebanana_game_id = resolved_gb_id
         logger.info(f"[GameBanana] Active game set to '{self._active_game_id}' "
             f"(Generic_Game={self._active_gamebanana_game_id})")

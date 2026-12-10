@@ -1,10 +1,10 @@
 import re
 import struct
-from fnmatch import fnmatch
 from io import BytesIO
 from pathlib import Path
 
 from src.games.game_registry import get_game
+from src.mods.hirc_music_index import load_music_track_pcks
 from src.mods.replacement_keys import replacement_wem_id
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized, translatable
@@ -28,6 +28,7 @@ def _natural_sort_key(value: str):
     return [int(part) if part.isdigit() else part for part in parts]
 
 
+FULL_FOLDER_LABEL = translatable("SFX/Music")
 TITLESCREEN_FOLDER_KEY = "__Titlescreen__"
 TITLESCREEN_FOLDER_LABEL = translatable("Title Screen")
 
@@ -39,10 +40,16 @@ class AudioBrowserHandler:
         self.bridge = bridge
         self.game = get_game(game_id)
         self._status_callback = status_callback
+        self.music_track_pcks = None
+
+    def load_music_tracks(self, streaming_root, cancel_event=None):
+        pck_keys_by_wem_id = load_music_track_pcks(self.game, streaming_root, cancel_event)
+        if pck_keys_by_wem_id is not None:
+            self.music_track_pcks = pck_keys_by_wem_id
 
     def _reset_bridge_state(self, data_folder):
         b = self.bridge
-        b.game_mode = self.game.id
+        b.game_id = self.game.id
         b._invalidate_caches()
         b._item_data.clear()
         b._pck_loaded.clear()
@@ -76,6 +83,7 @@ class AudioBrowserHandler:
             return
 
         b._audio_root = audio_root
+        b._load_music_tracks(audio_root)
         b.language_folders = {}
         language_mapping = dict(self.game.language_folders)
         special_dirs = set(self.game.special_audio_dirs)
@@ -86,7 +94,7 @@ class AudioBrowserHandler:
         if pck_files:
             b.language_folders["Full"] = {
                 "path": main_dir,
-                "friendly_name": self.game.audio_root_friendly_name,
+                "friendly_name": FULL_FOLDER_LABEL,
                 "pck_count": len(pck_files),
             }
 
@@ -215,10 +223,8 @@ class AudioBrowserHandler:
             except Exception:
                 pass
 
-    def enrich_change_entry(self, pck_key, replacement_key, replacement, entry):
-        if not self.game.loop_point_patching_supported:
-            return
-        if not self.is_loop_entry_applicable(pck_key, replacement):
+    def enrich_change_entry(self, replacement_key, replacement, entry):
+        if not self.is_loop_entry_applicable(replacement_key, replacement):
             return
 
         suggested_ms = self.suggested_manual_ms(replacement)
@@ -236,15 +242,15 @@ class AudioBrowserHandler:
             replacement.get("volume_db", 0.0)
         )
 
-    def is_loop_entry_applicable(self, pck_key, replacement):
-        if self.game.loop_point_music_pcks_only:
-            name = str(pck_key or "").lower()
-            music_pck = any(fnmatch(name, pattern.lower()) for pattern in self.game.music_pck_globs)
-            titlescreen_pck = name in {title.lower() for title in self.game.titlescreen_pcks}
-            if not music_pck and not titlescreen_pck:
-                return False
+    def is_loop_entry_applicable(self, replacement_key, replacement):
+        # Loop points and volume act only on the WEMs a MusicTrack plays, whichever pck holds them.
         file_type = str((replacement or {}).get("file_type", "")).lower()
-        return file_type in ("wem", "bnk")
+        if file_type not in ("wem", "bnk"):
+            return False
+        # The Browser loads the index off the GUI thread when its tabs load, and here only if that is not done yet.
+        if self.music_track_pcks is None:
+            self.load_music_tracks(self.bridge._audio_root)
+        return replacement_wem_id(replacement_key, replacement) in self.music_track_pcks
 
     @classmethod
     def normalize_loop_mode(cls, mode):
@@ -365,18 +371,12 @@ class AudioBrowserHandler:
         persistent_root: Path,
         resolved_pck_names=None,
     ):
-        if not self.game.loop_point_patching_supported:
-            return {"patched_files": 0, "patched_ids": 0}
-
+        self.load_music_tracks(streaming_root)
         duration_ms_by_track = self._collect_loop_patch_targets(replacements)
         volume_db_by_track = self._collect_volume_patch_targets(replacements)
         if not duration_ms_by_track and not volume_db_by_track:
             return {"patched_files": 0, "patched_ids": 0}
 
-        if not streaming_root or not streaming_root.exists():
-            raise FileNotFoundError(
-                localized("Could not locate Streaming AudioAssets folder.")
-            )
         if not persistent_root:
             raise FileNotFoundError(
                 localized("Could not locate Persistent AudioAssets folder.")
@@ -388,31 +388,23 @@ class AudioBrowserHandler:
             if str(name).strip()
         }
 
-        bank_files = self._find_bank_pck_files(streaming_root)
-        titlescreen_pcks = self._find_titlescreen_pcks(streaming_root)
-        if not bank_files and not titlescreen_pcks:
-            return {"patched_files": 0, "patched_ids": 0}
-
         source_ids = set(duration_ms_by_track.keys()) | set(volume_db_by_track.keys())
         patched_file_count = 0
         patched_track_ids = set()
         volume_patched_count = 0
         written_paths = []
 
-        for bank_source in bank_files:
-            try:
-                rel_parent = bank_source.parent.relative_to(streaming_root)
-            except Exception:
-                rel_parent = Path()
+        # Only the pcks whose banks hold the tracks of these WEMs are read, whatever their names.
+        track_pck_keys = sorted({pck_key for source_id in source_ids for pck_key in self.music_track_pcks[source_id]})
+        for pck_key in track_pck_keys:
+            source_pck = streaming_root / pck_key
+            target_pck = persistent_root / pck_key
+            target_pck.parent.mkdir(parents=True, exist_ok=True)
 
-            bank_target_dir = persistent_root / rel_parent
-            bank_target_dir.mkdir(parents=True, exist_ok=True)
-            bank_target = bank_target_dir / bank_source.name
-
-            if bank_target.exists() and bank_source.name.lower() in resolved_names:
-                base_file = bank_target
+            if target_pck.exists() and source_pck.name.lower() in resolved_names:
+                base_file = target_pck
             else:
-                base_file = bank_source
+                base_file = source_pck
 
             try:
                 raw = base_file.read_bytes()
@@ -420,36 +412,13 @@ class AudioBrowserHandler:
                 continue
 
             did_patch = self._patch_bank_content(
-                raw, bank_target, base_file, source_ids,
+                raw, target_pck, base_file, source_ids,
                 duration_ms_by_track, volume_db_by_track,
                 patched_track_ids,
             )
             if did_patch:
                 patched_file_count += 1
-                written_paths.append(bank_target)
-
-        for titlescreen_pck in titlescreen_pcks:
-            titlescreen_target = persistent_root / titlescreen_pck.relative_to(streaming_root)
-            titlescreen_target.parent.mkdir(parents=True, exist_ok=True)
-
-            if titlescreen_target.exists() and titlescreen_pck.name.lower() in resolved_names:
-                base_file = titlescreen_target
-            else:
-                base_file = titlescreen_pck
-
-            try:
-                raw = base_file.read_bytes()
-            except Exception:
-                continue
-
-            did_patch = self._patch_bank_content(
-                raw, titlescreen_target, base_file, source_ids,
-                duration_ms_by_track, volume_db_by_track,
-                patched_track_ids,
-            )
-            if did_patch:
-                patched_file_count += 1
-                written_paths.append(titlescreen_target)
+                written_paths.append(target_pck)
 
         # Protected override PCKs (Patch.pck/Hotfix.pck) still hold the HIRC Wwise loads for any BNK that wasn't nulled, so patch them too.
         # allow_grow=False keeps these size-preserving: loop points and existing-volume overwrites apply, a volume insert is skipped (a grow would corrupt the file and trigger a re-download).
@@ -635,16 +604,6 @@ class AudioBrowserHandler:
         logger.info(f"[HIRC Patch] Rebuilt {target_path.name}: {len(patches)} bnk(s) patched (volume-insert path)")
         return True
 
-    def _find_bank_pck_files(self, audio_root):
-        prefix = self.game.soundbank_pck_prefix.lower()
-        return [
-            p
-            for p in sorted(
-                audio_root.rglob("*.pck"), key=lambda p: _natural_sort_key(p.name)
-            )
-            if p.name.lower().startswith(prefix)
-        ]
-
     def _find_titlescreen_pcks(self, audio_root: Path):
         # Every game keeps its title-screen pck under the audio root: ZZZ in Min/, GI and HSR at the top.
         names = {name.lower() for name in self.game.titlescreen_pcks}
@@ -669,15 +628,12 @@ class AudioBrowserHandler:
         missing_durations = set()
         invalid_manual = []
 
-        for pck_key, files in (replacements or {}).items():
+        for files in (replacements or {}).values():
             for replacement_key, replacement in (files or {}).items():
-                if not self.is_loop_entry_applicable(pck_key, replacement):
+                if not self.is_loop_entry_applicable(replacement_key, replacement):
                     continue
 
                 track_id = replacement_wem_id(replacement_key, replacement)
-                if track_id is None:
-                    continue
-
                 loop_mode = self.normalize_loop_mode(
                     replacement.get("loop_point_mode", "disabled")
                 )
@@ -722,18 +678,14 @@ class AudioBrowserHandler:
     def _collect_volume_patch_targets(self, replacements):
         volume_db_by_track = {}
 
-        for pck_key, files in (replacements or {}).items():
+        for files in (replacements or {}).values():
             for replacement_key, replacement in (files or {}).items():
-                if not self.is_loop_entry_applicable(pck_key, replacement):
+                if not self.is_loop_entry_applicable(replacement_key, replacement):
                     continue
-
-                track_id = replacement_wem_id(replacement_key, replacement)
-                if track_id is None:
-                    continue
-
                 if not replacement.get("volume_enabled", False):
                     continue
 
+                track_id = replacement_wem_id(replacement_key, replacement)
                 volume_db_by_track[track_id] = self.normalize_volume_db(
                     replacement.get("volume_db", 0.0)
                 )

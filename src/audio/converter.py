@@ -18,7 +18,7 @@ from src.system.subprocess_utils import IS_WINDOWS
 from src.system.subprocess_utils import SUBPROCESS_KWARGS as _subprocess_kwargs
 from src.wwise.wem_format import riff_format
 from src.wwise.wem_ptadpcm import pcm_to_ptadpcm_wem
-from src.wwise.wem_vorbis import ogg_vorbis_to_wem
+from src.wwise.wem_vorbis import ogg_to_vorbis_wem
 
 logger = get_logger(__name__)
 
@@ -249,7 +249,7 @@ class AudioConverter:
         logger.info(f"Converted: {wav_file.name} -> {output_file.name}")
         return output_file
 
-    def wav_to_wem(self, wav_file, output_file=None, replaced_channels=None):
+    def wav_to_vorbis_wem(self, wav_file, output_file=None, replaced_channels=None):
         # libvorbis encodes at the quality Wwise used and wem_vorbis rewrites the stream as Wwise would have written it.
         self._require_ffmpeg()
         wav_file = Path(wav_file)
@@ -257,7 +257,7 @@ class AudioConverter:
         channels, sample_rate = _wem_channels_and_rate(wav_file, replaced_channels)
         ogg_data = self._encoder_output(wav_file, ['-ar', str(sample_rate), '-ac', str(channels), '-c:a', 'libvorbis', '-q:a', str(WEM_VORBIS_QUALITY), '-f', 'ogg'])
         try:
-            wem_bytes = ogg_vorbis_to_wem(ogg_data)
+            wem_bytes = ogg_to_vorbis_wem(ogg_data)
         except (ValueError, OSError) as e:
             raise RuntimeError(localized("Failed to convert %1 to .wem: %2", wav_file.name, e))
         return self._write_wem(wem_bytes, wav_file, output_file)
@@ -285,11 +285,11 @@ class AudioConverter:
         finally:
             tmp_wav.unlink(missing_ok=True)
 
-    def any_to_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9, replaced_channels=None):
+    def any_to_vorbis_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9, replaced_channels=None):
         input_file = Path(input_file)
         output_file = Path(output_file) if output_file else input_file.with_suffix('.wem')
         with self._encoder_wav(input_file, normalize, normalize_lufs, replaced_channels) as wav_file:
-            return self.wav_to_wem(wav_file, output_file, replaced_channels)
+            return self.wav_to_vorbis_wem(wav_file, output_file, replaced_channels)
 
     def any_to_ptadpcm_wem(self, input_file, output_file=None, normalize=False, normalize_lufs=-9, replaced_channels=None):
         input_file = Path(input_file)
@@ -297,7 +297,7 @@ class AudioConverter:
         with self._encoder_wav(input_file, normalize, normalize_lufs, replaced_channels) as wav_file:
             return self.wav_to_ptadpcm_wem(wav_file, output_file, replaced_channels)
 
-    def batch_convert_wem_to_wav(self, input_dir, output_dir=None):
+    def batch_wem_to_wav(self, input_dir, output_dir=None):
 
         input_dir = Path(input_dir)
         if output_dir is None:
@@ -323,7 +323,7 @@ class AudioConverter:
         logger.info(f"\nConverted {len(converted)}/{len(wem_files)} files")
         return converted
 
-    def batch_convert_to_wav(self, input_dir, output_dir=None, pattern='*', normalize=True, normalize_lufs=-9):
+    def batch_any_to_wav(self, input_dir, output_dir=None, pattern='*', normalize=True, normalize_lufs=-9):
 
         input_dir = Path(input_dir)
         if output_dir is None:
@@ -354,7 +354,7 @@ class AudioConverter:
         logger.info(f"\nConverted {len(converted)}/{len(audio_files)} files")
         return converted
 
-    def batch_convert_wav_to_wem(self, input_dir, output_dir=None, normalize=False, normalize_lufs=-9):
+    def batch_wav_to_vorbis_wem(self, input_dir, output_dir=None, normalize=False, normalize_lufs=-9):
 
         input_dir = Path(input_dir)
         if output_dir is None:
@@ -375,7 +375,7 @@ class AudioConverter:
         for wav_file in wav_files:
             wem_file = output_dir / wav_file.with_suffix('.wem').name
             try:
-                self.any_to_wem(wav_file, wem_file, normalize=normalize, normalize_lufs=normalize_lufs)
+                self.any_to_vorbis_wem(wav_file, wem_file, normalize=normalize, normalize_lufs=normalize_lufs)
                 converted.append(wem_file)
             except Exception as e:
                 logger.error(f"Error converting {wav_file.name}: {e}")

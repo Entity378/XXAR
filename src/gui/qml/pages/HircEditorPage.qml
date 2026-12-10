@@ -233,7 +233,7 @@ Item {
                     pressedColor: Theme.accentDisabledPressed
                     textColor: Theme.text
                     onClicked: {
-                        if (hircEditorBackend.changesCount === 0) {
+                        if (hircEditorBackend.changesCount === 0 && !hircEditorBackend.changesInGame) {
                             page.toast(qsTranslate("Application", "Nothing to reset."))
                             return
                         }
@@ -270,7 +270,7 @@ Item {
     UiConfirmDialog {
         id: resetOverlay
         title: qsTranslate("Application", "Reset all changes?")
-        message: qsTranslate("Application", "Every staged edit in this draft goes back to the game's values. Applied mods are not touched.")
+        message: qsTranslate("Application", "Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.")
         confirmText: qsTranslate("Application", "Reset")
         onConfirmed: hircEditorBackend.resetAll()
     }

@@ -17,7 +17,6 @@ import src.games.app_config as app_config
 from src.games.game_registry import (
     DEFAULT_GAME_ID,
     detect_game_id_from_path,
-    normalize_game_id,
 )
 from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_lock_holder, game_write_state, refuse_if_writing
@@ -46,7 +45,7 @@ from src.system.subprocess_utils import IS_WINDOWS, SUBPROCESS_KWARGS
 logger = get_logger(__name__)
 
 
-class WindowsAudioToolsSetupWorker(BaseWorker):
+class SetupAudioToolsWorker(BaseWorker):
 
     finished = pyqtSignal(bool, str)
 
@@ -136,9 +135,7 @@ class ModManagerBridge(QObject):
 
     @staticmethod
     def _resolve_active_game_id(settings, game_audio_dir="", persistent_dir=""):
-        selected = normalize_game_id(
-            settings.get("selected_game", DEFAULT_GAME_ID), default=DEFAULT_GAME_ID
-        )
+        selected = settings.get("selected_game", DEFAULT_GAME_ID)
 
         detected = None
         if game_audio_dir:
@@ -146,9 +143,7 @@ class ModManagerBridge(QObject):
         if not detected and persistent_dir:
             detected = detect_game_id_from_path(persistent_dir, default=None)
 
-        if detected:
-            return normalize_game_id(detected, default=selected)
-        return selected
+        return detected or selected
 
     def reload_settings(self):
 
@@ -260,7 +255,7 @@ class ModManagerBridge(QObject):
         if self._workers.is_running("audio_tools"):
             return
 
-        worker = WindowsAudioToolsSetupWorker()
+        worker = SetupAudioToolsWorker()
         worker.finished.connect(self._on_audio_tools_setup_finished)
         self._workers.start("audio_tools", worker)
         self.progressUpdate.emit(localized("Starting Windows audio tools setup..."))
@@ -549,7 +544,7 @@ class ModManagerBridge(QObject):
             logger.error(f"[Mod Manager] ERROR: Failed to save conflict preferences: {e}")
 
     @pyqtSlot()
-    def applyModsAfterConflictResolution(self):
+    def applyResolvedMods(self):
 
         self._start_apply()
 
@@ -796,7 +791,7 @@ class ModManagerBridge(QObject):
             default_name = mod_name.replace(" ", "_") + "_v" + mod_version + app_config.MOD_FILE_EXT
             save_path = FileDialogs.get_save_file(
                 localized("Export Mod as %1", app_config.MOD_FILE_EXT),
-                filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
+                filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
                 remember_key="save_mod",
                 default_filename=default_name,
             )

@@ -36,11 +36,10 @@ from src.games.audio_browser_handler import AudioBrowserHandler
 from src.games.game_registry import (
     DEFAULT_GAME_ID,
     detect_game_id_from_path,
-    extract_game_data_dir_from_audio_path,
+    find_game_data_dir,
     get_audio_settings_keys,
-    get_data_dir_to_game_id_map,
     get_game,
-    normalize_game_mode,
+    get_supported_games,
 )
 from src.gui import alert_dialogs, themes
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, refuse_if_writing
@@ -75,14 +74,14 @@ from src.wwise.wem_ptadpcm import PTADPCM_FORMAT_TAG
 logger = get_logger(__name__)
 
 
-_DATA_DIR_TO_GAME_MODE = get_data_dir_to_game_id_map()
+_DATA_DIR_NAMES = tuple(game.data_dir_name for game in get_supported_games())
 
 
 def _get_tag_database_url():
     if app_config.DEBUG:
-        dev_path = get_base_path() / "data" / app_config.DATA_SUBDIR / "dev_sound_database.json"
+        dev_path = get_base_path() / "data" / app_config.APP_SHORT_NAME / "dev_sound_database.json"
         return dev_path.as_uri()
-    return f"https://raw.githubusercontent.com/Entity378/{APP_NAME}/main/data/{app_config.DATA_SUBDIR}/official_sound_database.json"
+    return f"https://raw.githubusercontent.com/Entity378/{APP_NAME}/main/data/{app_config.APP_SHORT_NAME}/official_sound_database.json"
 
 
 def _staging_pck_key(metadata, audio_root):
@@ -142,7 +141,7 @@ class ReplaceAudioWorker(BaseWorker):
                         str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs, replaced_channels=self.replaced_channels
                     )
                 else:
-                    wem_file = converter.any_to_wem(
+                    wem_file = converter.any_to_vorbis_wem(
                         str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs, replaced_channels=self.replaced_channels
                     )
 
@@ -166,7 +165,7 @@ class ReplaceAudioWorker(BaseWorker):
             self.finished.emit(False, str(e))
 
 
-class TagDatabaseDownloadWorker(BaseWorker):
+class DownloadTagDatabaseWorker(BaseWorker):
 
     downloadFinished = pyqtSignal(str)
     errorOccurred = pyqtSignal(str)
@@ -207,7 +206,7 @@ class TagDatabaseDownloadWorker(BaseWorker):
             self.errorOccurred.emit(localized("Download failed: %1", e))
 
 
-class TagDatabaseCheckWorker(BaseWorker):
+class CheckTagDatabaseWorker(BaseWorker):
 
     newTagsFound = pyqtSignal(int, str)
 
@@ -292,8 +291,8 @@ class AudioBrowserBridge(QObject):
         self.draft = None
 
         self.game_data_dir = None
-        self.game_mode = DEFAULT_GAME_ID
-        active_game = get_game(self.game_mode)
+        self.game_id = DEFAULT_GAME_ID
+        active_game = get_game(self.game_id)
         self.language_folders = {}
         self.current_language_folder = ""
         self.merge_wem_enabled = active_game.merge_wem_default
@@ -326,7 +325,7 @@ class AudioBrowserBridge(QObject):
         self._current_tree_key = None
         self._audio_root = None
         self._match_metadata = {}
-        self._active_browser_handler = AudioBrowserHandler(self, self.game_mode)
+        self._active_browser_handler = AudioBrowserHandler(self, self.game_id)
 
         self._workers = WorkerRegistry("audio_browser")
         self._index_cancel = threading.Event()
@@ -344,7 +343,7 @@ class AudioBrowserBridge(QObject):
         self.audio_player.position_changed.connect(self._on_position_changed)
         self.audio_player.duration_changed.connect(self._on_duration_changed)
         self.audio_player.error_occurred.connect(self._on_playback_error)
-        self._set_active_game_databases(self.game_mode)
+        self._set_active_game_databases(self.game_id)
 
     def _refuse_if_writing(self):
         return refuse_if_writing(self.alertDialogRequested.emit)
@@ -405,20 +404,15 @@ class AudioBrowserBridge(QObject):
         persistent_root = Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
         return patch_backup.pristine_path(path, persistent_root, game)
 
-    @staticmethod
-    def _normalize_game_mode(game_mode, default=DEFAULT_GAME_ID):
-        return normalize_game_mode(game_mode, default=default)
-
-    def _set_active_browser_handler(self, game_mode):
-        normalized = self._normalize_game_mode(game_mode)
-        game_changed = self.game_mode != normalized
-        self.game_mode = normalized
-        game = get_game(normalized)
+    def _set_active_browser_handler(self, game_id):
+        game_changed = self.game_id != game_id
+        self.game_id = game_id
+        game = get_game(game_id)
         if game_changed:
             self.merge_wem_enabled = game.merge_wem_default
             self.hide_useless_pck_enabled = game.hide_useless_pck_default
-        self._active_browser_handler = AudioBrowserHandler(self, normalized)
-        self._set_active_game_databases(normalized)
+        self._active_browser_handler = AudioBrowserHandler(self, game_id)
+        self._set_active_game_databases(game_id)
         self.mergeWemChanged.emit(self.merge_wem_enabled)
         self.hideUselessPckChanged.emit(self.hide_useless_pck_enabled)
 
@@ -428,37 +422,27 @@ class AudioBrowserBridge(QObject):
             self.languageTabLabelsChanged.emit(self._active_browser_handler.language_tab_labels())
 
     def _set_active_game_databases(self, game_id):
-        normalized = self._normalize_game_mode(game_id)
-        if self._active_database_game_id == normalized:
+        if self._active_database_game_id == game_id:
             return
 
         self.sound_tags = SoundTags(
-            path=get_game_sound_database_file(normalized)
+            path=get_game_sound_database_file(game_id)
         )
         self.fingerprint_database = FingerprintDatabase(
-            path=get_game_fingerprint_database_file(normalized)
+            path=get_game_fingerprint_database_file(game_id)
         )
         if self.constellation_index is not None:
             self.constellation_index.close()
         self.constellation_index = ConstellationIndex(
-            sqlite_path=get_game_constellation_index_file(normalized)
+            sqlite_path=get_game_constellation_index_file(game_id)
         )
-        self.draft = BrowserDraft(game_id=normalized)
-        self._active_database_game_id = normalized
+        self.draft = BrowserDraft(game_id=game_id)
+        self._active_database_game_id = game_id
         self._emit_changes_count()
-        self._emit_changes_in_game()
-
-    @staticmethod
-    def _detect_game_mode_from_path(path, default=DEFAULT_GAME_ID):
-        return detect_game_id_from_path(path, default=default)
-
-    @staticmethod
-    def _extract_game_data_dir_from_audio_path(path):
-        resolved = extract_game_data_dir_from_audio_path(path)
-        return Path(resolved)
+        self._refresh_changes_in_game()
 
     def _active_game(self):
-        return get_game(self.game_mode)
+        return get_game(self.game_id)
 
     @pyqtSlot()
     def loadFromSettings(self):
@@ -481,9 +465,7 @@ class AudioBrowserBridge(QObject):
             self._tag_database_notify_dismissed = settings.get("tag_db_notify_dismissed", False)
             self._tag_database_last_seen_hash = settings.get("tag_db_last_seen_hash", "")
 
-            selected_game = self._normalize_game_mode(
-                settings.get("selected_game", DEFAULT_GAME_ID)
-            )
+            selected_game = settings.get("selected_game", DEFAULT_GAME_ID)
             game_audio_key, _ = get_audio_settings_keys(selected_game)
             game_audio_dir = settings.get(game_audio_key, "")
             if not game_audio_dir:
@@ -491,9 +473,7 @@ class AudioBrowserBridge(QObject):
             if not game_audio_dir:
                 return
 
-            game_data_dir = str(
-                self._extract_game_data_dir_from_audio_path(Path(game_audio_dir))
-            )
+            game_data_dir = find_game_data_dir(game_audio_dir)
 
             if Path(game_data_dir).exists():
                 self.gameDirectoryReady.emit(game_data_dir)
@@ -511,30 +491,37 @@ class AudioBrowserBridge(QObject):
         selected_dir = Path(selected_dir)
 
         data_folder = None
-        if selected_dir.name in _DATA_DIR_TO_GAME_MODE:
+        if selected_dir.name in _DATA_DIR_NAMES:
             data_folder = selected_dir
         else:
-            for data_dir_name in _DATA_DIR_TO_GAME_MODE:
+            for data_dir_name in _DATA_DIR_NAMES:
                 candidate = selected_dir / data_dir_name
                 if candidate.exists():
                     data_folder = candidate
                     break
 
         if not data_folder:
-            data_folder = self._extract_game_data_dir_from_audio_path(selected_dir)
-            if data_folder.name not in _DATA_DIR_TO_GAME_MODE:
+            data_folder = Path(find_game_data_dir(selected_dir))
+            if data_folder.name not in _DATA_DIR_NAMES:
                 data_folder = None
 
         if not data_folder or not data_folder.exists():
             self.errorOccurred.emit(
                 localized("Invalid Directory"),
-                localized("Could not find a supported *_Data folder. Supported folders: %1", ", ".join(_DATA_DIR_TO_GAME_MODE.keys())),
+                localized("Could not find a supported *_Data folder. Supported folders: %1", ", ".join(_DATA_DIR_NAMES)),
             )
             return
 
-        game_mode = self._detect_game_mode_from_path(data_folder, default=DEFAULT_GAME_ID)
-        self._set_active_browser_handler(game_mode)
+        game_id = detect_game_id_from_path(data_folder, default=DEFAULT_GAME_ID)
+        self._set_active_browser_handler(game_id)
         self._active_browser_handler.scan_language_folders(data_folder)
+
+    def _load_music_tracks(self, audio_root):
+        # The first build of the index reads the HIRC of every bank of the game, so it runs off the GUI thread while the tabs load.
+        handler = self._active_browser_handler
+        cancel_event = threading.Event()
+        worker = FunctionWorker(lambda: handler.load_music_tracks(audio_root, cancel_event), cancel_event=cancel_event)
+        self._workers.start("music_tracks", worker)
 
     def _check_missing_streaming_pcks(self, full_folder):
         worker = FunctionWorker(lambda: self._check_missing_streaming_threaded(full_folder))
@@ -1343,7 +1330,7 @@ class AudioBrowserBridge(QObject):
             return
 
         handler = self._active_browser_handler
-        if not handler.is_loop_entry_applicable(pck_key, replacement):
+        if not handler.is_loop_entry_applicable(replacement_key, replacement):
             return
 
         normalized = handler.normalize_loop_mode(mode)
@@ -1402,7 +1389,7 @@ class AudioBrowserBridge(QObject):
             return
 
         handler = self._active_browser_handler
-        if not handler.is_loop_entry_applicable(pck_key, replacement):
+        if not handler.is_loop_entry_applicable(replacement_key, replacement):
             return
 
         parsed_ms = self._parse_duration_to_ms(duration_text)
@@ -1453,7 +1440,7 @@ class AudioBrowserBridge(QObject):
             return
 
         handler = self._active_browser_handler
-        if not handler.is_loop_entry_applicable(pck_key, replacement):
+        if not handler.is_loop_entry_applicable(replacement_key, replacement):
             return
 
         try:
@@ -1612,7 +1599,7 @@ class AudioBrowserBridge(QObject):
             return None, None
 
     @pyqtSlot(str, str, str, bool, str)
-    def replaceWithCustomAudio(self, item_id, item_type, pck_path, normalize=True, parent_bnk=""):
+    def replaceAudio(self, item_id, item_type, pck_path, normalize=True, parent_bnk=""):
 
         if self._refuse_if_writing():
             return
@@ -1739,7 +1726,7 @@ class AudioBrowserBridge(QObject):
                 if replaced_format_tag == PTADPCM_FORMAT_TAG:
                     wem_file = converter.wav_to_ptadpcm_wem(str(silent_wav))
                 else:
-                    wem_file = converter.wav_to_wem(str(silent_wav))
+                    wem_file = converter.wav_to_vorbis_wem(str(silent_wav))
             finally:
                 silent_wav.unlink(missing_ok=True)
 
@@ -1767,8 +1754,11 @@ class AudioBrowserBridge(QObject):
         count = sum(len(files) for files in replacements.values())
         self.changesCountUpdated.emit(count)
 
-    def _emit_changes_in_game(self):
-        self.changesInGameUpdated.emit(has_changes(load_applied_changes(self._active_database_game_id)[BROWSER]))
+    def changes_in_game(self):
+        return has_changes(load_applied_changes(self._active_database_game_id)[BROWSER])
+
+    def _refresh_changes_in_game(self):
+        self.changesInGameUpdated.emit(self.changes_in_game())
 
     @pyqtSlot()
     def showChanges(self):
@@ -1803,9 +1793,6 @@ class AudioBrowserBridge(QObject):
 
                 wem_path = replacement.get('wem_path', '')
                 source_file = Path(wem_path).name if wem_path else ''
-                handler = self._active_browser_handler
-                loop_supported = handler.game.loop_point_patching_supported
-
                 change_entry = {
                     "fileId": display_file_id,
                     "replacementKey": replacement_key,
@@ -1818,14 +1805,13 @@ class AudioBrowserBridge(QObject):
                     "taggedName": tagged_name,
                     "sourceFile": source_file,
                     "wemPath": wem_path,
-                    "loopPointSupported": loop_supported,
                     "loopPointEditable": False,
                     "loopPointMode": "auto",
                     "loopPointManualMs": 0,
                     "loopPointSuggestedMs": 0,
                 }
 
-                handler.enrich_change_entry(pck_key, replacement_key, replacement, change_entry)
+                self._active_browser_handler.enrich_change_entry(replacement_key, replacement, change_entry)
 
                 changes.append(change_entry)
 
@@ -1844,7 +1830,7 @@ class AudioBrowserBridge(QObject):
             streaming_root = Path(self.game_data_dir).joinpath(*game.game_audio_subpath)
         return streaming_root, Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
 
-    def _put_browser_changes_in_game(self, game_id, replacements, streaming_root, persistent_root):
+    def _put_changes_in_game(self, game_id, replacements, streaming_root, persistent_root):
         summary = apply_page_changes(game_id, BROWSER, page_changes(replacements=replacements), streaming_root, persistent_root,
                                      lambda message, current, total: self.statusUpdate.emit(message))
         for pck_name in summary["skipped_missing_original"]:
@@ -1861,10 +1847,10 @@ class AudioBrowserBridge(QObject):
     def _after_game_write(self):
         self._reload_language_tab_if_repointed()
         self._emit_changes_count()
-        self._emit_changes_in_game()
+        self._refresh_changes_in_game()
 
     @pyqtSlot()
-    def applyAllChanges(self):
+    def applyChanges(self):
 
         replacements = self._get_user_replacements()
         if not self.game_data_dir:
@@ -1896,7 +1882,7 @@ class AudioBrowserBridge(QObject):
                 staged = copy.deepcopy(self._get_user_replacements(draft))
                 change_count = str(sum(len(files) for files in staged.values()))
                 self.statusUpdate.emit(localized("Applying %1 change(s)...", change_count))
-                self._put_browser_changes_in_game(game.id, staged, streaming_root, persistent_root)
+                self._put_changes_in_game(game.id, staged, streaming_root, persistent_root)
                 self.statusUpdate.emit(localized("Successfully applied %1 change(s)!", change_count))
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to apply changes"))
@@ -1913,7 +1899,7 @@ class AudioBrowserBridge(QObject):
 
         def work():
             try:
-                self._put_browser_changes_in_game(game_id, {}, streaming_root, persistent_root)
+                self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
                 self.statusUpdate.emit(localized("Changes removed from the game."))
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to remove changes from the game"))
@@ -1922,7 +1908,7 @@ class AudioBrowserBridge(QObject):
         self._start_write("remove", FunctionWorker(work), on_done=self._after_game_write)
 
     @pyqtSlot()
-    def exportAsMod(self):
+    def exportMod(self):
 
         replacements = self._get_user_replacements()
         if not replacements:
@@ -1956,7 +1942,7 @@ class AudioBrowserBridge(QObject):
 
         filename = FileDialogs.get_save_file(
             localized("Save Mod Package"),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
+            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
             remember_key="save_mod",
             default_filename=default_name,
         )
@@ -1967,7 +1953,7 @@ class AudioBrowserBridge(QObject):
             filename += app_config.MOD_FILE_EXT
 
         draft = self.draft
-        game_mode = self.game_mode
+        game_id = self.game_id
         active_game = self._active_game()
         game_data_dir = self.game_data_dir
         audio_root = self._audio_root
@@ -1984,7 +1970,7 @@ class AudioBrowserBridge(QObject):
                     logger.exception("[Audio Browser] Relink before export failed")
             try:
                 self.statusUpdate.emit(localized("Creating mod package..."))
-                mod_pkg = ModPackageManager(game_id=game_mode)
+                mod_pkg = ModPackageManager(game_id=game_id)
 
                 metadata = {
                     "name": name,
@@ -2158,7 +2144,7 @@ class AudioBrowserBridge(QObject):
             try:
                 # The rebuild runs first, so a failed one leaves the draft as it was, and none runs while the Browser has nothing in the game.
                 if game_data_dir and has_changes(load_applied_changes(game_id)[BROWSER]):
-                    self._put_browser_changes_in_game(game_id, {}, streaming_root, persistent_root)
+                    self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
                 draft.clear_all_replacements()
                 result["reset"] = True
                 self.statusUpdate.emit(localized("All changes reset"))
@@ -2640,25 +2626,24 @@ class AudioBrowserBridge(QObject):
             )
 
     @pyqtSlot()
-    def browseAndImportMod(self):
+    def importModForEditing(self):
 
         mod_path = FileDialogs.get_open_file(
             localized("Select %1 Mod to Import for Editing", app_config.MOD_FILE_EXT),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
+            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
             remember_key="import_mod_for_editing",
         )
         if not mod_path:
             return
 
-        self.importModForEditing(mod_path)
+        self._import_mod_for_editing(mod_path)
 
-    @pyqtSlot(str)
-    def importModForEditing(self, mod_path):
+    def _import_mod_for_editing(self, mod_path):
 
         if self._refuse_if_writing():
             return
         draft = self.draft
-        game_mode = self.game_mode
+        game_id = self.game_id
         active_game = self._active_game()
         game_data_dir = self.game_data_dir
         audio_root = self._audio_root
@@ -2668,7 +2653,7 @@ class AudioBrowserBridge(QObject):
             try:
                 self.statusUpdate.emit(localized("Importing %1 mod for editing...", app_config.MOD_FILE_EXT))
 
-                mod_pkg = ModPackageManager(game_id=game_mode)
+                mod_pkg = ModPackageManager(game_id=game_id)
                 metadata = mod_pkg.validate_mod_package(mod_path)
 
                 # HIRC-editor mods carry track patches the Browser can't represent; refuse before touching current changes.
@@ -3265,7 +3250,7 @@ class AudioBrowserBridge(QObject):
         self.statusUpdate.emit(localized("Downloading official tag database..."))
         self.tagDatabaseDownloadStarted.emit()
 
-        worker = TagDatabaseDownloadWorker()
+        worker = DownloadTagDatabaseWorker()
         worker.downloadFinished.connect(self._on_tag_database_downloaded)
         worker.errorOccurred.connect(self._on_tag_database_error)
         self._workers.start("tag_db_download", worker)
@@ -3330,7 +3315,7 @@ class AudioBrowserBridge(QObject):
             return
 
         self._tag_database_check_done = True
-        worker = TagDatabaseCheckWorker(self._tag_database_last_seen_hash)
+        worker = CheckTagDatabaseWorker(self._tag_database_last_seen_hash)
         worker.newTagsFound.connect(self._on_new_tags_found)
         self._workers.start("tag_db_check", worker)
 

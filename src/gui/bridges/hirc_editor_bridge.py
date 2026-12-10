@@ -83,7 +83,7 @@ def position_in_pass(state: dict, ms: float) -> float:
     return ms if lowest <= ms < state["exit"] else state["entry"]
 
 
-class LibraryScanWorker(BaseWorker):
+class ScanLibraryWorker(BaseWorker):
     progress = pyqtSignal(str)
     finished_ok = pyqtSignal(object)
     failed = pyqtSignal(str)
@@ -108,7 +108,7 @@ class LibraryScanWorker(BaseWorker):
         self.finished_ok.emit(dict(library, game_id=self.game_id))
 
 
-class WemConvertWorker(BaseWorker):
+class ConvertWemWorker(BaseWorker):
     finished_ok = pyqtSignal(float)
     failed = pyqtSignal(str)
 
@@ -124,7 +124,7 @@ class WemConvertWorker(BaseWorker):
             if self.audio_path.suffix.lower() == ".wem":
                 shutil.copyfile(self.audio_path, self.wem_path)
             else:
-                AudioConverter().any_to_wem(str(self.audio_path), output_file=str(self.wem_path))
+                AudioConverter().any_to_vorbis_wem(str(self.audio_path), output_file=str(self.wem_path))
             MEDIA.forget(self.wem_id)
             if not MEDIA.process(self.wem_id, want_pcm=True):
                 self.failed.emit(localized("The converted WEM couldn't be decoded."))
@@ -331,7 +331,7 @@ class HircEditorBridge(QObject):
         self._scan_status = ""
         self.scanChanged.emit()
         self.publish_all()
-        self.refresh_changes_in_game()
+        self._refresh_changes_in_game()
 
     @pyqtSlot()
     def ensureMusicScanned(self):
@@ -349,7 +349,7 @@ class HircEditorBridge(QObject):
         self._scanning = True
         self._scan_status = localized("Scanning the game's music banks…")
         self.scanChanged.emit()
-        worker = LibraryScanWorker(self._session.game_id)
+        worker = ScanLibraryWorker(self._session.game_id)
         worker.progress.connect(self._on_scan_progress)
         worker.finished_ok.connect(self._on_scan_finished)
         worker.failed.connect(self._on_scan_failed)
@@ -388,7 +388,7 @@ class HircEditorBridge(QObject):
                 for wem_file in wem_dir.glob("*.wem") if wem_dir.exists() else []:
                     if wem_file.name not in kept:
                         wem_file.unlink(missing_ok=True)
-                self.refresh_changes_in_game()
+                self._refresh_changes_in_game()
         else:
             # A refresh reads the open banks again from the game's files, with the draft's edits on top as a start puts them.
             state = self._session.draft_state()
@@ -1033,7 +1033,7 @@ class HircEditorBridge(QObject):
 
     def start_conversion(self, audio_path: str, wem_id: int, stage):
         wem_path = get_game_hirc_draft_wem_dir(self._session.game_id) / f"{wem_id}.wem"
-        worker = WemConvertWorker(Path(audio_path), wem_path, wem_id)
+        worker = ConvertWemWorker(Path(audio_path), wem_path, wem_id)
         worker.finished_ok.connect(lambda length_ms: self.after_edit(stage(length_ms)))
         worker.failed.connect(lambda message: self.conversion_failed(audio_path, message))
         if self._workers.start_write("convert", worker, self._notify_write):
@@ -1226,7 +1226,14 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot()
     def resetAll(self):
-        self.after_edit(self._session.reset_all())
+        # Like the Browser's Reset, it also takes the draft's applied changes out of the game.
+        # That write runs first, so a failed one leaves the draft as it was.
+        if not self._changes_in_game:
+            self.after_edit(self._session.reset_all())
+            return
+        self._put_changes_in_game([], [], [], [], localized("Removing the changes from the game…"), lambda summary: localized("All changes reset"),
+                                  localized("Reset failed; nothing in the draft was lost. See the log for details."),
+                                  on_success=lambda: self.after_edit(self._session.reset_all()))
 
     def set_status(self, text: str):
         self._session.status = text
@@ -1330,12 +1337,12 @@ class HircEditorBridge(QObject):
                 "sound_name": media_add.get("name", ""), "is_add": True}
         return replacements
 
-    def refresh_changes_in_game(self):
+    def _refresh_changes_in_game(self):
         self._changes_in_game = has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR])
         self.changesInGameChanged.emit()
 
-    def put_changes_in_game(self, media_adds: list, object_patches: list, node_prop_patches: list, bank_edits: list, start_text: str, result_text,
-                            failure_text: str):
+    def _put_changes_in_game(self, media_adds: list, object_patches: list, node_prop_patches: list, bank_edits: list, start_text: str, result_text,
+                            failure_text: str, on_success=None):
         if self._refuse_if_writing():
             return
         game_id = self._session.game_id
@@ -1355,7 +1362,9 @@ class HircEditorBridge(QObject):
             prune_hirc_editor_wems(game_id, stored_paths_by_id)
 
         def on_done():
-            self.refresh_changes_in_game()
+            self._refresh_changes_in_game()
+            if "summary" in result and on_success:
+                on_success()
             text = result_text(result["summary"]) if "summary" in result else failure_text
             self.set_status(text)
             self.toastRequested.emit(text)
@@ -1409,12 +1418,12 @@ class HircEditorBridge(QObject):
                 sentences.append(localized("%1 triggers were left out, since no bank has their events.", skipped_triggers))
             return " ".join(sentences)
 
-        self.put_changes_in_game(media_adds, object_patches, node_prop_patches, bank_edits, localized("Applying the draft to the game…"), result_text,
+        self._put_changes_in_game(media_adds, object_patches, node_prop_patches, bank_edits, localized("Applying the draft to the game…"), result_text,
                                  localized("Apply failed; nothing in the draft was lost. See the log for details."))
 
     @pyqtSlot()
     def removeChangesFromGame(self):
-        self.put_changes_in_game([], [], [], [], localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
+        self._put_changes_in_game([], [], [], [], localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
                                  localized("Remove from Game failed; nothing in the draft was lost. See the log for details."))
 
     @pyqtSlot(result=str)
@@ -1439,7 +1448,7 @@ class HircEditorBridge(QObject):
         version = version or "1.0.0"
         file_name = FileDialogs.get_save_file(
             localized("Save Mod Package"),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
+            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
             remember_key="save_mod",
             default_filename=f"{(name or 'mod').replace(' ', '_')}_v{version}{app_config.MOD_FILE_EXT}",
         )
@@ -1473,7 +1482,7 @@ class HircEditorBridge(QObject):
             return
         file_name = FileDialogs.get_open_file(
             localized("Import Mod for Editing"),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
+            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
             remember_key="import_mod",
         )
         if not file_name:

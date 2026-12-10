@@ -132,7 +132,7 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
             continue
 
         try:
-            nulled = _null_bnk_ids_in_file_table(override_pck, to_null)
+            nulled = _null_bnk_ids(override_pck, to_null)
         except Exception as e:
             logger.error(f"[Override Patcher] Failed to null BNK IDs in {override_pck.name}: {e}")
             try:
@@ -154,7 +154,7 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
     }
 
 
-def _null_bnk_ids_in_file_table(pck_path, target_bnk_ids):
+def _null_bnk_ids(pck_path, target_bnk_ids):
     nulled = set()
     with open(pck_path, 'r+b') as f:
         magic = f.read(4)

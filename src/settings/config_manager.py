@@ -7,7 +7,6 @@ from src.games.game_registry import (
     DEFAULT_GAME_ID,
     get_audio_settings_keys,
 )
-from src.games.game_registry import normalize_game_id as normalize_game_id_from_registry
 from src.system.bundle_paths import get_base_path, is_frozen
 from src.system.subprocess_utils import IS_FLATPAK, IS_WINDOWS
 
@@ -88,9 +87,8 @@ class ConfigManager:
         self._games_dir.mkdir(parents=True, exist_ok=True)
         return self._games_dir
 
-    def game_data_dir(self, game_id=DEFAULT_GAME_ID):
-        game = normalize_game_id_from_registry(game_id, default=DEFAULT_GAME_ID)
-        game_dir = self.games_dir / game
+    def game_config_dir(self, game_id=DEFAULT_GAME_ID):
+        game_dir = self.games_dir / game_id
         game_dir.mkdir(parents=True, exist_ok=True)
         return game_dir
 
@@ -119,22 +117,21 @@ class ConfigManager:
         return self._state_dir
 
     def game_state_dir(self, game_id=DEFAULT_GAME_ID):
-        game = normalize_game_id_from_registry(game_id, default=DEFAULT_GAME_ID)
-        p = self.state_dir / game
+        p = self.state_dir / game_id
         p.mkdir(parents=True, exist_ok=True)
         return p
 
     @property
     def sound_database_file(self):
-        return self.game_data_dir(DEFAULT_GAME_ID) / "sound_database.json"
+        return self.game_config_dir(DEFAULT_GAME_ID) / "sound_database.json"
 
     @property
     def fingerprint_database_file(self):
-        return self.game_data_dir(DEFAULT_GAME_ID) / "fingerprint_database.json"
+        return self.game_config_dir(DEFAULT_GAME_ID) / "fingerprint_database.json"
 
     @property
     def constellation_index_file(self):
-        return self.game_data_dir(DEFAULT_GAME_ID) / "constellation_index.sqlite"
+        return self.game_config_dir(DEFAULT_GAME_ID) / "constellation_index.sqlite"
 
 
 _config_manager = ConfigManager()
@@ -148,8 +145,8 @@ def get_data_dir():
     return _config_manager.data_dir
 
 
-def get_game_data_dir(game_id=DEFAULT_GAME_ID):
-    return _config_manager.game_data_dir(game_id)
+def get_game_config_dir(game_id=DEFAULT_GAME_ID):
+    return _config_manager.game_config_dir(game_id)
 
 
 def get_settings_file():
@@ -197,17 +194,12 @@ def get_constellation_index_file():
     return _config_manager.constellation_index_file
 
 
-def normalize_game_id(game_id):
-    return normalize_game_id_from_registry(game_id, default=DEFAULT_GAME_ID)
-
-
 def get_game_mod_library_dir(game_id=DEFAULT_GAME_ID):
-    return get_game_data_dir(normalize_game_id(game_id)) / "mod_library"
+    return get_game_config_dir(game_id) / "mod_library"
 
 
 def get_custom_mod_library_settings_key(game_id=DEFAULT_GAME_ID):
-    game = normalize_game_id(game_id)
-    return f"{game}_custom_mod_library_dir"
+    return f"{game_id}_custom_mod_library_dir"
 
 
 def get_game_mod_tracker_file(game_id=DEFAULT_GAME_ID):
@@ -215,15 +207,15 @@ def get_game_mod_tracker_file(game_id=DEFAULT_GAME_ID):
 
 
 def get_game_browser_changes_file(game_id=DEFAULT_GAME_ID):
-    return get_game_data_dir(normalize_game_id(game_id)) / "browser_changes.json"
+    return get_game_config_dir(game_id) / "browser_changes.json"
 
 
 def get_game_hirc_draft_file(game_id=DEFAULT_GAME_ID):
-    return get_game_data_dir(normalize_game_id(game_id)) / "hirc_mod_draft.json"
+    return get_game_config_dir(game_id) / "hirc_mod_draft.json"
 
 
 def get_game_hirc_draft_wem_dir(game_id=DEFAULT_GAME_ID):
-    return get_game_data_dir(normalize_game_id(game_id)) / "hirc_draft_wems"
+    return get_game_config_dir(game_id) / "hirc_draft_wems"
 
 
 def load_settings():
@@ -265,40 +257,35 @@ def get_game_audio_dirs(game_id):
 def get_custom_mod_library_root(game_id=DEFAULT_GAME_ID, settings=None):
     # Custom mod dir picked for this game, or "" if none.
     # Legacy installs had a single `custom_mod_library_dir` key; fall back to it for the default game.
-    game = normalize_game_id(game_id)
     if settings is None:
         settings = load_settings()
-    custom_root = settings.get(get_custom_mod_library_settings_key(game), "")
-    if not custom_root and game == DEFAULT_GAME_ID:
+    custom_root = settings.get(get_custom_mod_library_settings_key(game_id), "")
+    if not custom_root and game_id == DEFAULT_GAME_ID:
         custom_root = settings.get("custom_mod_library_dir", "")
     return custom_root or ""
 
 
 def resolve_mod_library_dir(game_id=DEFAULT_GAME_ID, settings=None):
     # Effective mod library Path, honoring the user's custom dir or the per-game default
-    game = normalize_game_id(game_id)
-    custom_root = get_custom_mod_library_root(game, settings=settings)
+    custom_root = get_custom_mod_library_root(game_id, settings=settings)
     if custom_root:
         return Path(custom_root)
-    return get_game_mod_library_dir(game)
+    return get_game_mod_library_dir(game_id)
 
 
 def get_game_sound_database_file(game_id=DEFAULT_GAME_ID):
-    game = normalize_game_id(game_id)
-    if game == DEFAULT_GAME_ID:
+    if game_id == DEFAULT_GAME_ID:
         return get_sound_database_file()
-    return get_game_data_dir(game) / "sound_database.json"
+    return get_game_config_dir(game_id) / "sound_database.json"
 
 
 def get_game_fingerprint_database_file(game_id=DEFAULT_GAME_ID):
-    game = normalize_game_id(game_id)
-    if game == DEFAULT_GAME_ID:
+    if game_id == DEFAULT_GAME_ID:
         return get_fingerprint_database_file()
-    return get_game_data_dir(game) / "fingerprint_database.json"
+    return get_game_config_dir(game_id) / "fingerprint_database.json"
 
 
 def get_game_constellation_index_file(game_id=DEFAULT_GAME_ID):
-    game = normalize_game_id(game_id)
-    if game == DEFAULT_GAME_ID:
+    if game_id == DEFAULT_GAME_ID:
         return get_constellation_index_file()
-    return get_game_data_dir(game) / "constellation_index.sqlite"
+    return get_game_config_dir(game_id) / "constellation_index.sqlite"

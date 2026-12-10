@@ -19,14 +19,10 @@ GAME_SHORT = _active_game.short_label
 GAME_DATA_FOLDER = _active_game.data_dir_name
 GAMEBANANA_GAME_ID = _active_game.gamebanana_game_id
 
-LOOP_POINT_MODES = _active_game.loop_point_modes
-
 # game-specific branding (updates with active game)
 APP_FULL_NAME = _active_game.app_full_name
+APP_SHORT_NAME = _active_game.app_short_name
 MOD_FILE_EXT = _active_game.mod_file_ext
-MOD_FILE_EXT_UPPER = _active_game.mod_file_ext_upper
-
-DATA_SUBDIR = _active_game.build_target
 
 
 def switch_active_game(game_id: str):
@@ -40,9 +36,7 @@ def switch_active_game(game_id: str):
     _self.GAME_SHORT = game.short_label
     _self.GAME_DATA_FOLDER = game.data_dir_name
     _self.GAMEBANANA_GAME_ID = game.gamebanana_game_id
-    _self.LOOP_POINT_MODES = game.loop_point_modes
 
     _self.APP_FULL_NAME = game.app_full_name
+    _self.APP_SHORT_NAME = game.app_short_name
     _self.MOD_FILE_EXT = game.mod_file_ext
-    _self.MOD_FILE_EXT_UPPER = game.mod_file_ext_upper
-    _self.DATA_SUBDIR = game.build_target

@@ -1410,7 +1410,10 @@ Item {
 
     function showChanges(changes) {
         changesModel.clear()
+        var anyVolumeEditable = false
         for (var i = 0; i < changes.length; i++) {
+            if (changes[i].volumeEditable)
+                anyVolumeEditable = true
             changesModel.append({
                 "fileId": changes[i].fileId || "",
                 "replacementKey": changes[i].replacementKey || changes[i].fileId || "",
@@ -1423,7 +1426,6 @@ Item {
                 "taggedName": changes[i].taggedName || "",
                 "sourceFile": changes[i].sourceFile || "",
                 "wemPath": changes[i].wemPath || "",
-                "loopPointSupported": changes[i].loopPointSupported || false,
                 "loopPointEditable": changes[i].loopPointEditable || false,
                 "loopPointMode": changes[i].loopPointMode || "auto",
                 "loopPointManualMs": changes[i].loopPointManualMs || 0,
@@ -1433,8 +1435,8 @@ Item {
                 "volumeDb": changes[i].volumeDb || 0.0
             })
         }
-        changesOverlay.loopColumnVisible = changes.length > 0 && (changes[0].loopPointSupported || false)
-        changesOverlay.volumeColumnVisible = changes.length > 0 && (changes[0].volumeEditable || false)
+        changesOverlay.loopColumnVisible = changes.length > 0
+        changesOverlay.volumeColumnVisible = anyVolumeEditable
         changesTitle.text = qsTranslate("Application", "Current Changes") + " (" + (changes.length !== 1 ? qsTranslate("Application", "%1 replacements") : qsTranslate("Application", "%1 replacement")).arg(changes.length) + ")"
         changesOverlay.visible = true
         changesOverlay.closing = false
@@ -1714,7 +1716,7 @@ Item {
                     label: qsTranslate("Application", "Replace with Custom Audio...")
                     onActivated: {
                         contextMenu.close()
-                        audioBrowserBackend.replaceWithCustomAudio(
+                        audioBrowserBackend.replaceAudio(
                             contextMenu.contextItemId, contextMenu.contextItemType, contextMenu.contextPckPath, normalizeAudioChecked, contextMenu.contextParentBnk)
                     }
                 }
@@ -2596,7 +2598,7 @@ Item {
                                 if (diffMins < 60) return qsTranslate("Application", "%1m ago").arg(diffMins)
                                 if (diffHours < 24) return qsTranslate("Application", "%1h ago").arg(diffHours)
                                 if (diffDays < 7) return qsTranslate("Application", "%1d ago").arg(diffDays)
-                                return date.toLocaleDateString()
+                                return date.toLocaleDateString(Qt.locale(), Locale.ShortFormat)
                             }
                             color: Theme.textSecondary
                             font.family: Theme.fontFamily
@@ -2604,6 +2606,7 @@ Item {
                             width: changesColumns.modifiedColumnWidth
                             height: parent.height
                             verticalAlignment: Text.AlignVCenter
+                            elide: Text.ElideRight
                         }
 
                         Item {

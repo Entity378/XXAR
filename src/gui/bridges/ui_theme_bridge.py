@@ -1,6 +1,6 @@
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 
-from src.games.game_registry import DEFAULT_GAME_ID, normalize_game_id
+from src.games.game_registry import DEFAULT_GAME_ID
 from src.gui import themes
 from src.settings.config_manager import load_settings, save_settings
 from src.system.logger import get_logger
@@ -57,9 +57,8 @@ class UIThemeBridge(QObject):
         return True
 
     def set_theme_for_game(self, game_id):
-        normalized = normalize_game_id(game_id)
         custom_theme_id = themes.custom_theme.id if themes.custom_theme else ""
-        new_state = (normalized, custom_theme_id, themes.theme_colors(normalized), themes.theme_assets(normalized))
+        new_state = (game_id, custom_theme_id, themes.theme_colors(game_id), themes.theme_assets(game_id))
         if new_state == (self._game_id, self._custom_theme_id, self._colors, self._assets):
             return False
         self._game_id, self._custom_theme_id, self._colors, self._assets = new_state

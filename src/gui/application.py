@@ -65,7 +65,7 @@ from src.gui.connectors.settings_connector import SettingsConnector
 from src.gui.connectors.update_connector import UpdateConnector
 from src.gui.file_dialogs import FileDialogs
 from src.mods.legacy_mods import upgrade_legacy_state_of_every_game
-from src.settings.config_manager import load_settings, normalize_game_id, save_settings
+from src.settings.config_manager import load_settings, save_settings
 from src.system.localization import localized
 from src.system.bundle_paths import is_frozen
 
@@ -321,9 +321,7 @@ class Application(
 
         context = self.engine.rootContext()
         startup_settings = load_settings()
-        startup_game = normalize_game_id(
-            startup_settings.get("selected_game", DEFAULT_GAME_ID)
-        )
+        startup_game = startup_settings.get("selected_game", DEFAULT_GAME_ID)
         switch_active_game(startup_game)
         # The HIRC Editor's session belongs to one game, so it is made once the startup game is active.
         self.hirc_editor_bridge = HircEditorBridge()
@@ -349,7 +347,6 @@ class Application(
         context.setContextProperty("gameShort", app_config.GAME_SHORT)
         context.setContextProperty("gameDataFolder", app_config.GAME_DATA_FOLDER)
         context.setContextProperty("modFileExt", app_config.MOD_FILE_EXT)
-        context.setContextProperty("modFileExtUpper", app_config.MOD_FILE_EXT_UPPER)
 
         # Each game with its own logo and accent, as the game selector shows them whatever custom theme is on.
         context.setContextProperty(

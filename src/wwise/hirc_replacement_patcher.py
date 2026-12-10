@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from src.system.logger import get_logger
+from src.wwise.hirc_music_bank import iter_hirc_objects
 from src.wwise.hirc_objects import ENTRY_CUE_ID, EXIT_CUE_ID, HIRC_TYPE_MUSIC_SEGMENT, HIRC_TYPE_MUSIC_TRACK, VOLUME_PROP_ID
 
 logger = get_logger(__name__)
@@ -143,6 +144,19 @@ def scan_bank_for_patch_targets(content, source_ids):
     return BankPatchTargets(
         tracks=all_tracks, segments=all_segments, volume_patches=all_volume,
     )
+
+
+def music_track_source_ids(bnk_bytes):
+    # The WEMs the MusicTracks of a bank play, read with the clip parser of scan_bank_for_patch_targets.
+    # So a WEM counts as music exactly when the patches below find a track to change for it.
+    source_ids = set()
+    for object_type, _, data_start, data_end in iter_hirc_objects(bnk_bytes):
+        if object_type != HIRC_TYPE_MUSIC_TRACK:
+            continue
+        parsed_track = _parse_track_clips(bnk_bytes, data_start, data_end - data_start)
+        if parsed_track is not None:
+            source_ids.update(clip.source_id for clip in parsed_track[2] if clip.source_id in parsed_track[1])
+    return source_ids
 
 
 def apply_volume_patches(content, volume_patches, volume_db_by_source):

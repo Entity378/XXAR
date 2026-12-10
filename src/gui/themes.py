@@ -5,7 +5,6 @@ from pathlib import Path
 from PyQt6.QtGui import QColor
 
 import src.games.app_config as app_config
-from src.games.game_registry import normalize_game_id
 from src.settings.config_manager import get_config_dir
 from src.system.logger import get_logger
 
@@ -64,7 +63,7 @@ DEFAULT_PALETTE = {
 
 GAME_THEMES = {
     "zzz": {"accent": "#d8fa00", "accentLight": "#e8ff33", "accentDark": "#a8c800"},
-    "genshin": {"accent": "#34c27a", "accentLight": "#6fe3a5", "accentDark": "#238a58"},
+    "gi": {"accent": "#34c27a", "accentLight": "#6fe3a5", "accentDark": "#238a58"},
     "hsr": {"accent": "#3f9ec3", "accentLight": "#62b8d8", "accentDark": "#2d7a99"},
 }
 
@@ -242,7 +241,7 @@ def known_colors(theme_file: Path, colors: dict, names) -> dict:
 
 def theme_colors(game_id) -> dict:
     palette = dict(DEFAULT_PALETTE)
-    palette.update(GAME_THEMES[normalize_game_id(game_id)])
+    palette.update(GAME_THEMES[game_id])
     if custom_theme:
         palette.update(custom_theme.palette)
     light = is_light_palette(palette)
@@ -286,7 +285,7 @@ def mixed_color(first: str, second: str, amount: float) -> str:
 
 
 def theme_assets(game_id) -> dict:
-    folders = [ASSETS_DIR / SHARED_FOLDER, ASSETS_DIR / THEMES_FOLDER / normalize_game_id(game_id)]
+    folders = [ASSETS_DIR / SHARED_FOLDER, ASSETS_DIR / THEMES_FOLDER / game_id]
     if custom_theme:
         folders.append(custom_theme.folder)
     assets = {}
@@ -306,4 +305,4 @@ def asset_path(file_name: str) -> str:
 
 
 def game_asset_path(game_id, file_name: str) -> str:
-    return f"../assets/{THEMES_FOLDER}/{normalize_game_id(game_id)}/{file_name}"
+    return f"../assets/{THEMES_FOLDER}/{game_id}/{file_name}"

@@ -135,7 +135,7 @@ class ImportWizardConnector:
 
         save_path = FileDialogs.get_save_file(
             localized("Save %1 Mod Package", app_config.MOD_FILE_EXT),
-            filter_str=localized("%1 Mod Packages (*%2)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
+            filter_str=localized("%1 Mod Packages (*%2)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
             remember_key="save_mod",
             default_filename=f"{wizard_data['modName']}{app_config.MOD_FILE_EXT}",
         )

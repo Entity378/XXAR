@@ -128,7 +128,7 @@ def parse_version(version_str):
     return base_tuple + (-1, 0)
 
 
-class UpdateCheckWorker(BaseWorker):
+class CheckUpdateWorker(BaseWorker):
     # version, download_url, asset_name, release_notes
     updateAvailable = pyqtSignal(str, str, str, str)
     noUpdateAvailable = pyqtSignal()
@@ -216,7 +216,7 @@ def _prune_stale_update_artifacts(update_dir, keep=""):
         logger.warning(f"[Updater] Could not scan update cache for cleanup: {e}")
 
 
-class UpdateDownloadWorker(BaseWorker):
+class DownloadUpdateWorker(BaseWorker):
     downloadProgress = pyqtSignal(int)  # percent
     # Emits (kind, path). kind is one of: "exe", "msi", "flatpak".
     downloadFinished = pyqtSignal(str, str)
@@ -314,7 +314,7 @@ class UpdateManagerBridge(QObject):
 
         logger.info(f"[Updater] Checking for updates (current: {self._current_version})")
 
-        worker = UpdateCheckWorker(self._current_version, self._github_token)
+        worker = CheckUpdateWorker(self._current_version, self._github_token)
         worker.updateAvailable.connect(self._on_update_available)
         worker.noUpdateAvailable.connect(self._on_no_update)
         worker.errorOccurred.connect(self._on_check_error)
@@ -348,7 +348,7 @@ class UpdateManagerBridge(QObject):
 
         logger.info(f"[Updater] Starting download from: {self._download_url}")
 
-        worker = UpdateDownloadWorker(
+        worker = DownloadUpdateWorker(
             self._download_url, self._asset_name, self._github_token
         )
         worker.downloadProgress.connect(self._on_download_progress)

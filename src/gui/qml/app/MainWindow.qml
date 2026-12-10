@@ -29,7 +29,6 @@ ApplicationWindow {
     property string activeGameShort: gameShort
     property string activeGameName: gameName
     property string activeModFileExt: modFileExt
-    property string activeModFileExtUpper: modFileExtUpper
     property string activeAppFullName: appFullName
 
     // Closing mid-write would hide the window while the write goes on, so the window stays until it ends.
@@ -112,7 +111,7 @@ ApplicationWindow {
         welcomeDialog.show()
     }
 
-    function showConflictResolutionDialog(conflicts) {
+    function showConflictDialog(conflicts) {
         conflictDialog.show(conflicts)
     }
 

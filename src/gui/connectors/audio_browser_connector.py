@@ -1,7 +1,7 @@
 from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
 from src.games.app_config import APP_NAME
-from src.games.game_registry import DEFAULT_GAME_ID, build_audio_paths, normalize_game_id
+from src.games.game_registry import DEFAULT_GAME_ID, build_audio_paths
 from src.settings.config_manager import get_game_sound_database_file
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -30,17 +30,18 @@ class AudioBrowserConnector:
 
         self.audio_page.treeItemDoubleClicked.connect(browser_bridge.onTreeItemDoubleClicked)
         self.audio_page.tagSoundRequested.connect(browser_bridge.tagSound)
-        self.audio_page.importModForEditingRequested.connect(browser_bridge.browseAndImportMod)
+        self.audio_page.importModForEditingRequested.connect(browser_bridge.importModForEditing)
         self.audio_page.showChangesRequested.connect(browser_bridge.showChanges)
         self.audio_page.removeChangeRequested.connect(browser_bridge.removeChange)
         self.audio_page.navigateToChangeRequested.connect(browser_bridge.navigateToChange)
         self.audio_page.playReplacementRequested.connect(browser_bridge.playReplacementAudio)
         self.audio_page.playOriginalRequested.connect(browser_bridge.playOriginalAudio)
-        self.audio_page.applyChangesRequested.connect(browser_bridge.applyAllChanges)
+        self.audio_page.applyChangesRequested.connect(browser_bridge.applyChanges)
         self.audio_page.removeChangesFromGameRequested.connect(browser_bridge.removeChangesFromGame)
-        self.audio_page.exportModRequested.connect(browser_bridge.exportAsMod)
+        self.audio_page.exportModRequested.connect(browser_bridge.exportMod)
         self.audio_page.createModPackageRequested.connect(browser_bridge.createModPackage)
-        self.audio_page.resetAllRequested.connect(browser_bridge.resetAllChanges)
+        self.audio_page.resetAllRequested.connect(self._on_reset_requested)
+        self.root.dialogConfirmed.connect(self._on_browser_dialog_confirmed)
         self.audio_page.playRequested.connect(browser_bridge.play)
         self.audio_page.pauseRequested.connect(browser_bridge.pause)
         self.audio_page.stopRequested.connect(browser_bridge.stop)
@@ -234,6 +235,25 @@ class AudioBrowserConnector:
                 Qt.ConnectionType.QueuedConnection,
             )
 
+    def _on_reset_requested(self):
+        # The same Reset as the HIRC editor's: it asks first, and only when the draft or the game has something to take back.
+        browser_bridge = self.audio_browser_bridge
+        if not any(browser_bridge.draft.get_all_replacements().values()) and not browser_bridge.changes_in_game():
+            self.show_success_toast(localized("Nothing to reset."))
+            return
+        QMetaObject.invokeMethod(
+            self.root, "showConfirmDialog",
+            Qt.ConnectionType.QueuedConnection,
+            Q_ARG("QVariant", localized("Reset all changes?")),
+            Q_ARG("QVariant", localized("Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.")),
+            Q_ARG("QVariant", "reset_browser_changes"),
+            Q_ARG("QVariant", ""),
+        )
+
+    def _on_browser_dialog_confirmed(self, action_id):
+        if action_id == "reset_browser_changes":
+            self.audio_browser_bridge.resetAllChanges()
+
     def _on_audio_tag_dialog(self, sound_info):
         if self.audio_page:
             QMetaObject.invokeMethod(
@@ -274,10 +294,7 @@ class AudioBrowserConnector:
         if not game_dir:
             return
 
-        game_id = normalize_game_id(
-            getattr(self.audio_browser_bridge, "game_mode", DEFAULT_GAME_ID),
-            default=DEFAULT_GAME_ID,
-        )
+        game_id = getattr(self.audio_browser_bridge, "game_id", DEFAULT_GAME_ID)
         streaming_dir, persistent_dir = build_audio_paths(game_id, game_dir)
         if folder_type == "streaming":
             folder = streaming_dir
@@ -296,9 +313,7 @@ class AudioBrowserConnector:
             logger.error(f"[Audio Browser] ERROR: Could not open folder: {e}")
 
     def on_open_tag_database_folder(self):
-        game_id = normalize_game_id(
-            getattr(self.audio_browser_bridge, "game_mode", DEFAULT_GAME_ID)
-        )
+        game_id = getattr(self.audio_browser_bridge, "game_id", DEFAULT_GAME_ID)
         folder = get_game_sound_database_file(game_id).parent
         folder.mkdir(parents=True, exist_ok=True)
 

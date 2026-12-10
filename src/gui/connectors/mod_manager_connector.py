@@ -60,7 +60,7 @@ class ModManagerConnector:
 
         file_paths = FileDialogs.get_open_files(
             localized("Select %1 Mod Package(s)", app_config.MOD_FILE_EXT),
-            filter_str=localized("%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)", app_config.MOD_FILE_EXT_UPPER, app_config.MOD_FILE_EXT),
+            filter_str=localized("%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
             remember_key="install_mod",
         )
 
@@ -129,7 +129,7 @@ class ModManagerConnector:
         logger.info(f"[Mod Manager] Showing per-file conflict resolution dialog with {len(conflicts)} conflicts")
         QMetaObject.invokeMethod(
             self.root,
-            "showConflictResolutionDialog",
+            "showConflictDialog",
             Qt.ConnectionType.QueuedConnection,
             Q_ARG("QVariant", conflicts),
         )
@@ -146,7 +146,7 @@ class ModManagerConnector:
 
     def on_conflicts_resolved(self):
         logger.info("[Mod Manager] Conflicts resolved by user, continuing with mod application")
-        self.mod_manager_bridge.applyModsAfterConflictResolution()
+        self.mod_manager_bridge.applyResolvedMods()
 
     def on_open_folder_clicked(self):
         mod_folder = Path(self.mod_manager_bridge.getModLibraryPath())

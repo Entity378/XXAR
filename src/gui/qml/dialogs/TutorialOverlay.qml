@@ -71,7 +71,7 @@ Item {
                 { text: qsTranslate("Application", "Got a %1 mod already? import it here if you want to keep editing it.").arg(modFileExt), highlight: "tutorialImportModButton" },
                 { text: qsTranslate("Application", "Shows your changes. also where you apply them for in-game testing."), highlight: "tutorialShowChangesButton" },
                 { text: qsTranslate("Application", "Export. packages everything into a %1 mod.").arg(modFileExt), highlight: "tutorialExportButton" },
-                { text: qsTranslate("Application", "Reset. wipes all changes. also required if you have mods enabled in the mod manager."), highlight: "tutorialResetButton" }
+                { text: qsTranslate("Application", "Reset. wipes all changes."), highlight: "tutorialResetButton" }
             ]
         },
         {

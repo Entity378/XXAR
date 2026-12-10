@@ -9,7 +9,7 @@ from src.games.game_registry import (
     DEFAULT_GAME_ID,
     build_audio_paths,
     detect_game_id_from_path,
-    extract_game_data_dir_from_audio_path,
+    find_game_data_dir,
     get_audio_settings_keys,
     get_game,
     is_valid_game_data_dir,
@@ -24,7 +24,6 @@ from src.settings.config_manager import (
     get_game_mod_library_dir,
     get_settings_file,
     load_settings,
-    normalize_game_id,
     save_setting,
     save_settings,
 )
@@ -56,13 +55,11 @@ class SettingsConnector:
         root_context.setContextProperty("gameShort", game.short_label)
         root_context.setContextProperty("gameDataFolder", game.data_dir_name)
         root_context.setContextProperty("modFileExt", app_config.MOD_FILE_EXT)
-        root_context.setContextProperty("modFileExtUpper", app_config.MOD_FILE_EXT_UPPER)
         root_context.setContextProperty("appFullName", app_config.APP_FULL_NAME)
 
         self.root.setProperty("activeGameShort", game.short_label)
         self.root.setProperty("activeGameName", game.display_name)
         self.root.setProperty("activeModFileExt", app_config.MOD_FILE_EXT)
-        self.root.setProperty("activeModFileExtUpper", app_config.MOD_FILE_EXT_UPPER)
         self.root.setProperty("activeAppFullName", app_config.APP_FULL_NAME)
 
         if getattr(self, "settings_page", None):
@@ -72,16 +69,15 @@ class SettingsConnector:
         if getattr(self, "ui_theme_bridge", None):
             self.ui_theme_bridge.set_theme_for_game(game_id)
 
-    def _get_selected_or_detected_game_id(self, preferred_path=""):
+    def _resolve_game_id(self, preferred_path=""):
         detected = detect_game_id_from_path(preferred_path, default=None) if preferred_path else None
         if detected:
-            return normalize_game_id(detected)
+            return detected
         settings = load_settings()
-        return normalize_game_id(settings.get("selected_game", DEFAULT_GAME_ID))
+        return settings.get("selected_game", DEFAULT_GAME_ID)
 
     def _switch_selected_game(self, target_game_id):
         settings = load_settings()
-        target_game_id = normalize_game_id(target_game_id)
         settings["selected_game"] = target_game_id
 
         game_audio_key, persistent_audio_key = get_audio_settings_keys(target_game_id)
@@ -159,12 +155,9 @@ class SettingsConnector:
         except Exception as e:
             logger.error(f"[Settings] Background game switch error: {e}")
 
-    def on_select_game_requested(self, game_id):
-        target = normalize_game_id(game_id)
-        current = normalize_game_id(
-            load_settings().get("selected_game", DEFAULT_GAME_ID)
-        )
-        if target == current:
+    def on_select_game(self, game_id):
+        current = load_settings().get("selected_game", DEFAULT_GAME_ID)
+        if game_id == current:
             return
         # A switch already in flight is not queued: its synchronous half would run again on top.
         if self._bridge_reload_running or self._pending_bridge_reload is not None:
@@ -173,7 +166,7 @@ class SettingsConnector:
         if self._blocking_write() is not None:
             self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
-        self._apply_game_switch(target)
+        self._apply_game_switch(game_id)
 
     def _apply_game_switch(self, target_game_id):
         try:
@@ -225,16 +218,15 @@ class SettingsConnector:
             self.root.setProperty("gameSwitchInProgress", busy)
 
     def _store_game_data_dir_settings(
-        self, settings, game_data_dir, target_game_id, set_active=False
+        self, settings, game_data_dir, game_id, set_active=False
     ):
-        if not game_data_dir or not target_game_id:
+        if not game_data_dir or not game_id:
             return None
 
         normalized = normalize_game_data_dir(game_data_dir)
         if not is_valid_game_data_dir(normalized):
             return None
 
-        game_id = normalize_game_id(target_game_id)
         expected_data_dir_name = get_game(game_id).data_dir_name
         if normalized.name != expected_data_dir_name:
             return None
@@ -257,23 +249,22 @@ class SettingsConnector:
         audio_dir = settings.get(game_audio_key, "")
         if not audio_dir and game_id == DEFAULT_GAME_ID:
             audio_dir = settings.get("game_audio_dir", "")
-        return extract_game_data_dir_from_audio_path(audio_dir)
+        return find_game_data_dir(audio_dir)
 
     def _set_settings_target_game(self, game_id, settings=None):
-        target = normalize_game_id(game_id)
-        self._settings_target_game_id = target
+        self._settings_target_game_id = game_id
         if not self.settings_page:
-            return target
+            return game_id
         if settings is None:
             settings = load_settings()
-        saved_dir = self._get_saved_game_data_dir(settings, target) or ""
-        game = get_game(target)
+        saved_dir = self._get_saved_game_data_dir(settings, game_id) or ""
+        game = get_game(game_id)
         self.settings_page.setProperty("gameDataFolderName", game.data_dir_name)
-        self.settings_page.setProperty("targetGameId", target)
+        self.settings_page.setProperty("targetGameId", game_id)
         self.settings_page.setGameDirectory(saved_dir)
-        return target
+        return game_id
 
-    def on_settings_target_game_changed(self, game_id):
+    def on_target_game_changed(self, game_id):
         self._set_settings_target_game(game_id)
 
     @staticmethod
@@ -291,7 +282,7 @@ class SettingsConnector:
         self.settings_page.browseModsDirectoryRequested.connect(self.on_browse_mods_dir)
         self.settings_page.resetModsDirectoryRequested.connect(self.on_reset_mods_dir)
         self.settings_page.saveSettingsRequested.connect(self.on_save_settings)
-        self.settings_page.targetGameChangeRequested.connect(self.on_settings_target_game_changed)
+        self.settings_page.targetGameChangeRequested.connect(self.on_target_game_changed)
 
         self.settings_page.modCreationModeToggled.connect(
             self.mod_manager_bridge.setModCreationMode
@@ -308,7 +299,7 @@ class SettingsConnector:
         self.settings_page.autoCheckUpdatesToggled.connect(
             self.on_auto_check_updates_toggled
         )
-        self.root.selectGameRequested.connect(self.on_select_game_requested)
+        self.root.selectGameRequested.connect(self.on_select_game)
 
         self.mod_manager_bridge.modCreationModeChanged.connect(
             self.on_mod_creation_mode_changed
@@ -357,23 +348,19 @@ class SettingsConnector:
             self.welcome_dialog.startTutorialRequested.connect(self.on_start_tutorial)
 
         settings = load_settings()
-        selected_game = normalize_game_id(
-            settings.get("selected_game", DEFAULT_GAME_ID)
-        )
+        selected_game = settings.get("selected_game", DEFAULT_GAME_ID)
         self._set_root_active_game_props(selected_game)
 
         logger.info(f"[{APP_NAME}] Welcome dialog connected")
 
     def load_settings_to_ui(self):
         settings = load_settings()
-        selected_game = normalize_game_id(
-            settings.get("selected_game", DEFAULT_GAME_ID)
-        )
+        selected_game = settings.get("selected_game", DEFAULT_GAME_ID)
         game_audio_key, _ = get_audio_settings_keys(selected_game)
         existing_audio_dir = settings.get(game_audio_key, "") or settings.get(
             "game_audio_dir", ""
         )
-        selected_data_dir = extract_game_data_dir_from_audio_path(
+        selected_data_dir = find_game_data_dir(
             existing_audio_dir
         )
 
@@ -456,9 +443,9 @@ class SettingsConnector:
             logger.info(f"[{APP_NAME}] HIRC Editor toggled: {enabled}")
         except OSError as e:
             logger.error(f"[{APP_NAME}] Error saving HIRC Editor preference: {e}")
-        self.scan_hirc_editor_if_its_tab_shows()
+        self.scan_hirc_editor()
 
-    def scan_hirc_editor_if_its_tab_shows(self):
+    def scan_hirc_editor(self):
         if not self.root.property("hircEditorTabShown") or getattr(self, "hirc_editor_bridge", None) is None:
             return
         try:
@@ -482,7 +469,7 @@ class SettingsConnector:
         if self.settings_page:
             self.settings_page.setProperty("modCreationEnabled", enabled)
         if not hirc_editor_tab_was_shown:
-            self.scan_hirc_editor_if_its_tab_shows()
+            self.scan_hirc_editor()
 
     def on_audio_tools_status_changed(self, installed):
         logger.info(f"[{APP_NAME}] on_audio_tools_status_changed called: installed={installed}")
@@ -502,7 +489,7 @@ class SettingsConnector:
     def on_browse_game_dir(self):
         current = self.settings_page.property("gameDirectory")
         start_dir = current if current and Path(current).exists() else str(Path.home())
-        game_id = self._settings_target_game_id or self._get_selected_or_detected_game_id(current or "")
+        game_id = self._settings_target_game_id or self._resolve_game_id(current or "")
         game_data_folder = get_game(game_id).data_dir_name
 
         dirname = FileDialogs.get_directory(
@@ -538,7 +525,7 @@ class SettingsConnector:
         if self.settings_page:
             self.settings_page.setProperty("isAutoDetecting", True)
 
-        game_id = self._settings_target_game_id or self._get_selected_or_detected_game_id(
+        game_id = self._settings_target_game_id or self._resolve_game_id(
             self.settings_page.property("gameDirectory") if self.settings_page else ""
         )
         game = get_game(game_id)
@@ -548,21 +535,21 @@ class SettingsConnector:
             install_dir_name=game.install_dir_name,
             data_dir_name=game.data_dir_name,
         )
-        worker.found.connect(self.on_auto_detect_found_settings)
-        worker.notFound.connect(self.on_auto_detect_not_found_settings)
+        worker.found.connect(self.on_game_found)
+        worker.notFound.connect(self.on_game_not_found)
         self._app_workers.start("auto_detect", worker)
 
-    def on_auto_detect_found_settings(self, game_data_dir):
+    def on_game_found(self, game_data_dir):
         if self.settings_page:
             self.settings_page.setProperty("isAutoDetecting", False)
             self.settings_page.setGameDirectory(game_data_dir)
 
         self.show_success_toast(localized("Found game directory:\n%1", game_data_dir))
 
-    def on_auto_detect_not_found_settings(self):
+    def on_game_not_found(self):
         if self.settings_page:
             self.settings_page.setProperty("isAutoDetecting", False)
-        game_id = self._settings_target_game_id or self._get_selected_or_detected_game_id(
+        game_id = self._settings_target_game_id or self._resolve_game_id(
             self.settings_page.property("gameDirectory") if self.settings_page else ""
         )
         game_data_folder = get_game(game_id).data_dir_name
@@ -588,9 +575,7 @@ class SettingsConnector:
         settings["horizontal_game_swap"] = horizontal_game_swap
         settings["hide_gb_thumbnail_warning"] = hide_gb_thumbnail_warning
         self.root.setProperty("horizontalGameSwapEnabled", horizontal_game_swap)
-        current_game = normalize_game_id(
-            settings.get("selected_game", DEFAULT_GAME_ID)
-        )
+        current_game = settings.get("selected_game", DEFAULT_GAME_ID)
         custom_mods_key = get_custom_mod_library_settings_key(current_game)
         settings[custom_mods_key] = custom_mods_dir
         if current_game == DEFAULT_GAME_ID:
@@ -629,9 +614,7 @@ class SettingsConnector:
                 self.mod_manager_bridge.reload_settings()
                 self.mod_manager_bridge.refreshMods()
 
-            active_game = normalize_game_id(
-                settings.get("selected_game", DEFAULT_GAME_ID)
-            )
+            active_game = settings.get("selected_game", DEFAULT_GAME_ID)
             self._set_root_active_game_props(active_game)
             self._set_settings_target_game(active_game, settings=settings)
             active_data_dir = self._get_saved_game_data_dir(settings, active_game)
@@ -667,7 +650,6 @@ class SettingsConnector:
             return False
 
     def on_welcome_game_selected(self, game_id):
-        game_id = normalize_game_id(game_id)
         logger.info(f"[{APP_NAME}] User selected game: {game_id}")
         if self._blocking_write() is not None:
             self.show_alert_dialog(*alert_dialogs.write_in_progress())
@@ -707,14 +689,13 @@ class SettingsConnector:
             # Using selectedGames[0] made the app swap game right as the tutorial started.
             current_game = self.welcome_dialog.property("selectedGame") if self.welcome_dialog else ""
             if current_game:
-                primary_game = normalize_game_id(current_game)
+                primary_game = current_game
             else:
-                primary_game = normalize_game_id(selected_games[0]) if selected_games else None
+                primary_game = selected_games[0] if selected_games else None
             if primary_game:
                 settings["selected_game"] = primary_game
 
             for game_id in selected_games:
-                game_id = normalize_game_id(game_id)
                 gdir = game_dirs_map.get(game_id, "")
                 if gdir:
                     is_primary = (game_id == primary_game)
@@ -722,9 +703,7 @@ class SettingsConnector:
                         settings, gdir, game_id, set_active=is_primary
                     )
 
-            active_game_id = primary_game or normalize_game_id(
-                settings.get("selected_game", DEFAULT_GAME_ID)
-            )
+            active_game_id = primary_game or settings.get("selected_game", DEFAULT_GAME_ID)
             game_dir = self._get_saved_game_data_dir(settings, active_game_id)
             self._set_root_active_game_props(active_game_id)
 
@@ -772,9 +751,9 @@ class SettingsConnector:
         start_dir = current if current and Path(current).exists() else str(Path.home())
         welcome_game = self.welcome_dialog.property("selectedGame") if self.welcome_dialog else ""
         if welcome_game:
-            game_id = normalize_game_id(welcome_game)
+            game_id = welcome_game
         else:
-            game_id = self._get_selected_or_detected_game_id(current or "")
+            game_id = self._resolve_game_id(current or "")
         game_data_folder = get_game(game_id).data_dir_name
 
         was_visible = self.welcome_dialog.property("visible")
@@ -813,9 +792,9 @@ class SettingsConnector:
 
         welcome_game = self.welcome_dialog.property("selectedGame") if self.welcome_dialog else ""
         if welcome_game:
-            game_id = normalize_game_id(welcome_game)
+            game_id = welcome_game
         else:
-            game_id = self._get_selected_or_detected_game_id(
+            game_id = self._resolve_game_id(
                 self.welcome_dialog.property("gameDirectory") if self.welcome_dialog else ""
             )
         game = get_game(game_id)
@@ -825,11 +804,11 @@ class SettingsConnector:
             install_dir_name=game.install_dir_name,
             data_dir_name=game.data_dir_name,
         )
-        worker.found.connect(self.on_auto_detect_found_welcome)
-        worker.notFound.connect(self.on_auto_detect_not_found_welcome)
+        worker.found.connect(self.on_welcome_game_found)
+        worker.notFound.connect(self.on_welcome_game_not_found)
         self._app_workers.start("auto_detect", worker)
 
-    def on_auto_detect_found_welcome(self, game_data_dir):
+    def on_welcome_game_found(self, game_data_dir):
         if self.welcome_dialog:
             self.welcome_dialog.setProperty("isAutoDetecting", False)
             QMetaObject.invokeMethod(
@@ -841,14 +820,14 @@ class SettingsConnector:
 
         self.show_success_toast(localized("Found game directory!"))
 
-    def on_auto_detect_not_found_welcome(self):
+    def on_welcome_game_not_found(self):
         if self.welcome_dialog:
             self.welcome_dialog.setProperty("isAutoDetecting", False)
         welcome_game = self.welcome_dialog.property("selectedGame") if self.welcome_dialog else ""
         if welcome_game:
-            game_id = normalize_game_id(welcome_game)
+            game_id = welcome_game
         else:
-            game_id = self._get_selected_or_detected_game_id(
+            game_id = self._resolve_game_id(
                 self.welcome_dialog.property("gameDirectory") if self.welcome_dialog else ""
             )
         game_data_folder = get_game(game_id).data_dir_name

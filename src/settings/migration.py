@@ -333,12 +333,113 @@ def _migrate_legacy_mod_state(roaming: Path) -> None:
     _migrate_legacy_mod_tracker(legacy_tracker, target_dir / "mod_tracker.json", selected_game, roaming)
 
 
+def _write_json_atomically(path: Path, data) -> None:
+    # The file is replaced only once whole, as save_settings does, which this module cannot import before the migrations.
+    partial = path.with_name(path.name + ".xxar-partial")
+    partial.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    os.replace(partial, path)
+
+
+def _with_moved_paths(value, moved_prefixes):
+    # Rewrites every string that starts inside a moved folder, dictionary keys included.
+    if isinstance(value, dict):
+        return {_with_moved_paths(key, moved_prefixes): _with_moved_paths(item, moved_prefixes) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_with_moved_paths(item, moved_prefixes) for item in value]
+    if isinstance(value, str):
+        lowered = value.lower()
+        for old_prefix, new_prefix in moved_prefixes:
+            old_lower = old_prefix.lower()
+            if lowered.startswith(old_lower) and lowered[len(old_lower):len(old_lower) + 1] in ("", "\\", "/"):
+                return new_prefix + value[len(old_prefix):]
+    return value
+
+
+def _rename_genshin_to_gi() -> None:
+    # Genshin's game id went from genshin to gi, so its folders, its caches and its settings keys follow.
+    # The paths saved inside its JSON files and the settings that point into the moved folders are rewritten too.
+    if IS_WINDOWS:
+        config_dir = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")) / "XXAR"
+        data_dir = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "XXAR"
+    else:
+        config_dir = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "XXAR"
+        data_dir = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / "XXAR"
+
+    moved_prefixes = []
+    for old_dir, new_dir in ((config_dir / "games" / "genshin", config_dir / "games" / "gi"), (data_dir / "state" / "genshin", data_dir / "state" / "gi")):
+        if old_dir.exists():
+            _migrate_dir(old_dir, new_dir)
+            moved_prefixes.append((str(old_dir), str(new_dir)))
+
+    caches = data_dir / "cache"
+    for old_cache, new_cache in (
+        (caches / "hirc_editor" / "genshin_library.json", caches / "hirc_editor" / "gi_library.json"),
+        (caches / "hirc_editor" / "peaks" / "genshin", caches / "hirc_editor" / "peaks" / "gi"),
+    ):
+        if not old_cache.exists():
+            continue
+        if new_cache.exists() and old_cache.is_dir():
+            _delete_dir(old_cache)
+            continue
+        if new_cache.exists():
+            _delete_file(old_cache)
+            continue
+        try:
+            old_cache.rename(new_cache)
+            _log(f"Renamed cache {old_cache.name} -> {new_cache.name}")
+        except OSError as e:
+            _log(f"Could not rename cache {old_cache}: {e}")
+
+    for _, new_dir in moved_prefixes:
+        for json_path in Path(new_dir).rglob("*.json"):
+            try:
+                text = json_path.read_text(encoding="utf-8-sig")
+                if "genshin" not in text.lower():
+                    continue
+                data = json.loads(text)
+                moved = _with_moved_paths(data, moved_prefixes)
+                if moved != data:
+                    _write_json_atomically(json_path, moved)
+                    _log(f"  rewrote the paths inside {json_path}")
+            except (OSError, ValueError) as e:
+                _log(f"  could not rewrite the paths inside {json_path}: {e}")
+
+    settings_path = config_dir / "settings.json"
+    if not settings_path.exists():
+        return
+    try:
+        settings = json.loads(settings_path.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as e:
+        _log(f"Could not read settings.json to rename the genshin keys: {e}")
+        return
+    if not isinstance(settings, dict):
+        return
+    renamed = _with_moved_paths(settings, moved_prefixes)
+    if renamed.get("selected_game") == "genshin":
+        renamed["selected_game"] = "gi"
+    # A gi key the app already wrote wins over the genshin one it replaces.
+    old_keys = [key for key in renamed if key.startswith("genshin_")]
+    for old_key in old_keys:
+        value = renamed.pop(old_key)
+        renamed.setdefault("gi_" + old_key[len("genshin_"):], value)
+    if renamed != settings:
+        try:
+            _write_json_atomically(settings_path, renamed)
+            _log("Renamed the genshin settings to gi")
+        except OSError as e:
+            _log(f"Could not write settings.json with the gi keys: {e}")
+
+
 def run_migrations() -> None:
     global _log_path
 
     _log_path = _resolve_log_path()
     _drop_wwise_tools()
+    _migrate_old_layout()
+    _rename_genshin_to_gi()
 
+
+def _migrate_old_layout() -> None:
     appdata = _appdata_xxar()
     localappdata = _localappdata_xxar()
     if appdata is None or localappdata is None:

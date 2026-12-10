@@ -8,7 +8,6 @@ from src.system.localization import translatable
 @dataclass(frozen=True)
 class GameDefinition:
     id: str
-    build_target: str
     display_name: str
     short_label: str
     data_dir_name: str
@@ -25,22 +24,18 @@ class GameDefinition:
     streamed_pck_filter_prefix: str = "Streamed"
     music_pck_globs: tuple[str, ...] = ()
     language_folders: tuple[tuple[str, str], ...] = ()
-    audio_root_friendly_name: str = translatable("Audio")
     subfolder_sort_priority: tuple[tuple[str, int], ...] = ()
-    non_language_tabs: tuple[str, ...] = ("Full", "Common")
+    non_language_tabs: tuple[str, ...] = ("Full",)
     check_streaming_pairing: bool = False
     merge_wem_default: bool = True
     hide_useless_pck_default: bool = True
     hide_useless_pck_supported: bool = True
-    loop_point_patching_supported: bool = False
-    loop_point_music_pcks_only: bool = False
-    loop_point_modes: tuple[str, ...] = ("auto", "manual", "disabled")
     special_audio_dirs: tuple[str, ...] = ()
     protected_pcks: frozenset = frozenset({"Patch.pck", "Hotfix.pck"})
     titlescreen_pcks: tuple[str, ...] = ("Minimum.pck",)
     app_full_name: str = ""
+    app_short_name: str = ""
     mod_file_ext: str = ""
-    mod_file_ext_upper: str = ""
 
     def is_protected_pck(self, pck_key: str):
         # Pck keys may be bare names, folder-qualified ("En/Patch.pck") or full paths: match by basename.
@@ -50,7 +45,6 @@ class GameDefinition:
 _ALL_GAMES: tuple[GameDefinition, ...] = (
     GameDefinition(
         id="zzz",
-        build_target="ZZAR",
         display_name="Zenless Zone Zero",
         short_label="ZZZ",
         data_dir_name="ZenlessZoneZero_Data",
@@ -73,21 +67,13 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
             ("Kr", translatable("Korean")),
             ("Cn", translatable("Chinese")),
         ),
-        audio_root_friendly_name=translatable("SFX/Music"),
-        subfolder_sort_priority=(),
-        non_language_tabs=("Full", "Common"),
         check_streaming_pairing=True,
-        merge_wem_default=True,
-        hide_useless_pck_default=True,
-        loop_point_patching_supported=True,
-        loop_point_modes=("auto", "manual", "disabled"),
         app_full_name="Zenless Zone Zero Audio Replacer",
+        app_short_name="ZZAR",
         mod_file_ext=".zzar",
-        mod_file_ext_upper="ZZAR",
     ),
     GameDefinition(
-        id="genshin",
-        build_target="GIAR",
+        id="gi",
         display_name="Genshin Impact",
         short_label="GI",
         data_dir_name="GenshinImpact_Data",
@@ -97,10 +83,8 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
         gamebanana_game_id=8552,
         soundbank_pck_glob="Bank*.pck",
         streamed_pck_glob="Streamed*.pck",
-        streamed_pck_prefix="Streamed",
         soundbank_pck_prefix="Bank",
         soundbank_pck_filter_prefix="Bank",
-        streamed_pck_filter_prefix="Streamed",
         music_pck_globs=("Music*.pck",),
         language_folders=(
             ("English(US)", translatable("English")),
@@ -108,24 +92,17 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
             ("Korean", translatable("Korean")),
             ("Chinese", translatable("Chinese")),
         ),
-        audio_root_friendly_name=translatable("SFX/Music"),
         subfolder_sort_priority=(("BeyondUGC", 1), ("MusicGame", 2)),
-        non_language_tabs=("Full", "Common"),
         merge_wem_default=False,
-        hide_useless_pck_default=True,
         # No pck in GI's language folders starts with Bank, so hiding the others would empty them.
         hide_useless_pck_supported=False,
-        loop_point_patching_supported=True,
-        loop_point_music_pcks_only=True,
-        loop_point_modes=("auto", "manual", "disabled"),
         special_audio_dirs=("BeyondUGC", "MusicGame"),
         app_full_name="Genshin Impact Audio Replacer",
+        app_short_name="GIAR",
         mod_file_ext=".giar",
-        mod_file_ext_upper="GIAR",
     ),
     GameDefinition(
         id="hsr",
-        build_target="SRAR",
         display_name="Honkai Star Rail",
         short_label="HSR",
         data_dir_name="StarRail_Data",
@@ -135,10 +112,8 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
         gamebanana_game_id=18366,
         soundbank_pck_glob="Banks*.pck",
         streamed_pck_glob="Streamed*.pck",
-        streamed_pck_prefix="Streamed",
         soundbank_pck_prefix="Banks",
         soundbank_pck_filter_prefix="Banks",
-        streamed_pck_filter_prefix="Streamed",
         music_pck_globs=("Music*.pck",),
         language_folders=(
             ("English", translatable("English")),
@@ -147,69 +122,36 @@ _ALL_GAMES: tuple[GameDefinition, ...] = (
             ("Chinese(PRC)", translatable("Chinese")),
             ("SFX", "SFX"),
         ),
-        audio_root_friendly_name=translatable("SFX/Music"),
         subfolder_sort_priority=(("SFX", 0),),
-        non_language_tabs=("Full", "Common", "SFX"),
+        non_language_tabs=("Full", "SFX"),
         merge_wem_default=False,
         hide_useless_pck_default=False,
-        loop_point_patching_supported=True,
-        loop_point_modes=("auto", "manual", "disabled"),
         app_full_name="Honkai Star Rail Audio Replacer",
+        app_short_name="SRAR",
         mod_file_ext=".srar",
-        mod_file_ext_upper="SRAR",
     ),
 )
 
 DEFAULT_GAME_ID = "zzz"
 
-_GAME_BY_ID = {game.id: game for game in _ALL_GAMES}
-_DATA_DIR_TO_GAME = {game.data_dir_name: game for game in _ALL_GAMES}
-_GAME_MODE_ALIASES = {
-    "zzz": "zzz",
-    "zzar": "zzz",
-    "genshin": "genshin",
-    "gi": "genshin",
-    "giar": "genshin",
-    "hsr": "hsr",
-    "srar": "hsr",
-}
 
-
-def get_data_dir_to_game_id_map() -> dict[str, str]:
-    return {name: game.id for name, game in _DATA_DIR_TO_GAME.items()}
+def _game_with_data_dir(folder_name):
+    return next((game for game in _ALL_GAMES if game.data_dir_name == folder_name), None)
 
 
 def get_supported_games() -> tuple[GameDefinition, ...]:
     return _ALL_GAMES
 
 
-def get_supported_game_ids() -> tuple[str, ...]:
-    return tuple(game.id for game in _ALL_GAMES)
-
-
-def normalize_game_mode(game_mode, default: str = DEFAULT_GAME_ID) -> str:
-    key = str(game_mode or "").strip().lower()
-    canonical = _GAME_MODE_ALIASES.get(key, key)
-    return normalize_game_id(canonical, default=default)
-
-
-def normalize_game_id(game_id, default: str = DEFAULT_GAME_ID) -> str:
-    candidate = str(game_id or "").strip().lower()
-    return candidate if candidate in _GAME_BY_ID else default
-
-
-def get_game(game_id, default: str = DEFAULT_GAME_ID) -> GameDefinition:
-    return _GAME_BY_ID[normalize_game_id(game_id, default=default)]
-
-
-def get_gamebanana_game_id(game_id, default=None):
-    game = get_game(game_id)
-    return game.gamebanana_game_id if game.gamebanana_game_id is not None else default
+def get_game(game_id) -> GameDefinition:
+    for game in _ALL_GAMES:
+        if game.id == game_id:
+            return game
+    raise KeyError(f"Unknown game id: {game_id}")
 
 
 def get_audio_settings_keys(game_id) -> tuple[str, str]:
-    normalized = normalize_game_id(game_id)
-    return (f"{normalized}_game_audio_dir", f"{normalized}_persistent_audio_dir")
+    return (f"{game_id}_game_audio_dir", f"{game_id}_persistent_audio_dir")
 
 
 def build_audio_paths(game_id, game_data_path) -> tuple[Path, Path]:
@@ -223,7 +165,7 @@ def build_audio_paths(game_id, game_data_path) -> tuple[Path, Path]:
 
 def normalize_game_data_dir(path) -> Path:
     candidate = Path(path)
-    if candidate.name in _DATA_DIR_TO_GAME:
+    if _game_with_data_dir(candidate.name) is not None:
         return candidate
 
     # The game folder holds the data folder, and a HoYoPlay folder, like the one Steam's copy of the game ships, holds the game folder in games/.
@@ -239,7 +181,7 @@ def is_valid_game_data_dir(path) -> bool:
     candidate = Path(path)
     if not candidate.exists():
         return False
-    if candidate.name not in _DATA_DIR_TO_GAME:
+    if _game_with_data_dir(candidate.name) is None:
         return False
     return (candidate / "StreamingAssets").exists()
 
@@ -249,8 +191,9 @@ def detect_game_id_from_path(path, default: Optional[str] = DEFAULT_GAME_ID):
         return default
 
     candidate = Path(path)
-    if candidate.name in _DATA_DIR_TO_GAME:
-        return _DATA_DIR_TO_GAME[candidate.name].id
+    game = _game_with_data_dir(candidate.name)
+    if game is not None:
+        return game.id
 
     path_parts = set(candidate.parts)
     for game in _ALL_GAMES:
@@ -260,13 +203,13 @@ def detect_game_id_from_path(path, default: Optional[str] = DEFAULT_GAME_ID):
     return default
 
 
-def extract_game_data_dir_from_audio_path(audio_dir) -> str:
+def find_game_data_dir(audio_dir) -> str:
     if not audio_dir:
         return ""
 
     audio_path = Path(audio_dir)
     for parent in [audio_path, *audio_path.parents]:
-        if parent.name in _DATA_DIR_TO_GAME:
+        if _game_with_data_dir(parent.name) is not None:
             return str(parent)
     return str(audio_path)
 
@@ -281,8 +224,8 @@ def refresh_stored_audio_dirs(settings) -> bool:
         stored_audio_dir = settings.get(audio_key)
         if not stored_audio_dir:
             continue
-        data_dir = Path(extract_game_data_dir_from_audio_path(stored_audio_dir))
-        game = _DATA_DIR_TO_GAME.get(data_dir.name)
+        data_dir = Path(find_game_data_dir(stored_audio_dir))
+        game = _game_with_data_dir(data_dir.name)
         if game is None:
             continue
         audio_dir, persistent_dir = (str(path) for path in build_audio_paths(game.id, data_dir))

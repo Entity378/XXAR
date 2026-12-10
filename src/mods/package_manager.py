@@ -21,7 +21,6 @@ from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import (
     get_temp_dir,
     load_settings,
-    normalize_game_id,
     resolve_mod_library_dir,
 )
 from src.system.localization import localized
@@ -130,7 +129,7 @@ class ModPackageManager:
 
         if not game_id:
             game_id = load_settings().get("selected_game", DEFAULT_GAME_ID)
-        self.game_id = normalize_game_id(game_id)
+        self.game_id = game_id
         if mod_library_path:
             self.mod_library_path = Path(mod_library_path)
         else:
