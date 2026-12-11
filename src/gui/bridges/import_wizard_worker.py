@@ -70,9 +70,11 @@ class ImportWizardWorker(BaseWorker):
         return top_dir not in non_language_tabs
 
     def _build_scan_sources(self, game_audio_dir, name_filter=None):
+        # The sources go in the order the game reads them, and of two of equal priority the first keeps a WEM.
+        # So a folder's Hotfix.pck wins over its Patch.pck, and an override over a pck only Persistent holds.
         sources = []
 
-        for pck_path in game_audio_dir.rglob("*.pck"):
+        for pck_path in sorted(game_audio_dir.rglob("*.pck")):
             if name_filter is not None and pck_path.name not in name_filter:
                 continue
             try:
@@ -90,7 +92,7 @@ class ImportWizardWorker(BaseWorker):
                     scan_path = Path(patch_backup.pristine_path(live_path, persistent_root, self.game))
                     sources.append((scan_path, override_name, -1))
                 # A pck only Persistent holds, like a voice language the game downloaded itself, is read there until an Apply moves it.
-                for pck_path in persistent_root.rglob("*.pck"):
+                for pck_path in sorted(persistent_root.rglob("*.pck")):
                     logical_name = pck_path.relative_to(persistent_root).as_posix()
                     if self.game.is_protected_pck(pck_path.name) or (game_audio_dir / logical_name).exists():
                         continue
@@ -214,7 +216,7 @@ class ImportWizardWorker(BaseWorker):
                                             if original_wem == modded_wem:
                                                 continue
                                             lang_id = bnk_info["lang_id"]
-                                            if file_id not in file_id_to_pck or priority >= file_id_to_pck[file_id][3]:
+                                            if file_id not in file_id_to_pck or priority > file_id_to_pck[file_id][3]:
                                                 file_id_to_pck[file_id] = (game_pck_name, bnk_id, lang_id, priority)
                                 except Exception:
                                     skipped_bnks += 1
@@ -231,7 +233,7 @@ class ImportWizardWorker(BaseWorker):
                                     except Exception:
                                         skipped_wems += 1
                                     modified_loose_ids.add(file_id)
-                                    if file_id not in file_id_to_pck or priority >= file_id_to_pck[file_id][3]:
+                                    if file_id not in file_id_to_pck or priority > file_id_to_pck[file_id][3]:
                                         file_id_to_pck[file_id] = (game_pck_name, None, lang_id, priority)
 
                         except Exception as e:
@@ -339,7 +341,7 @@ class ImportWizardWorker(BaseWorker):
                                     if file_id is not None:
                                         lang_id = bnk_info["lang_id"]
 
-                                        if file_id not in file_id_to_pck or priority >= file_id_to_pck[file_id][3]:
+                                        if file_id not in file_id_to_pck or priority > file_id_to_pck[file_id][3]:
                                             file_id_to_pck[file_id] = (pck_name, bnk_id, lang_id, priority)
                                         bnk_wems += 1
                             except Exception:
@@ -352,7 +354,7 @@ class ImportWizardWorker(BaseWorker):
                             lang_id = wem_info["lang_id"]
 
                             if file_id is not None:
-                                if file_id not in file_id_to_pck or priority >= file_id_to_pck[file_id][3]:
+                                if file_id not in file_id_to_pck or priority > file_id_to_pck[file_id][3]:
                                     file_id_to_pck[file_id] = (pck_name, None, lang_id, priority)
                                 standalone_wems += 1
 

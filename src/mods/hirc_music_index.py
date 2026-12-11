@@ -18,6 +18,21 @@ _loaded_indexes = {}
 _lock = threading.Lock()
 
 
+def read_hirc_chunk(pck_file, offset: int, size: int) -> bytes:
+    # Only the HIRC chunk of a bank is read, since DATA holds the audio.
+    position = 0
+    while position + 8 <= size:
+        pck_file.seek(offset + position)
+        header = pck_file.read(8)
+        if len(header) < 8:
+            break
+        chunk_size = struct.unpack_from("<I", header, 4)[0]
+        if header[:4] == b"HIRC":
+            return header + pck_file.read(chunk_size)
+        position += 8 + chunk_size
+    return b""
+
+
 def load_music_track_pcks(game, streaming_root, cancel_event=None):
     # Maps each WEM a MusicTrack plays to the pcks, relative to the StreamingAssets root, whose banks hold those tracks.
     # A second caller waits for the build of the first instead of starting its own, and a cancelled build returns None.
@@ -49,19 +64,7 @@ def load_music_track_pcks(game, streaming_root, cancel_event=None):
                     banks = PCKIndexer(str(pck_path)).build_index().get("banks") or []
                     with open(pck_path, "rb") as pck_file:
                         for bank in banks:
-                            # Only the HIRC chunk is read, since DATA holds the audio.
-                            hirc_chunk, position = b"", 0
-                            while position + 8 <= bank["size"]:
-                                pck_file.seek(bank["offset"] + position)
-                                header = pck_file.read(8)
-                                if len(header) < 8:
-                                    break
-                                chunk_size = struct.unpack_from("<I", header, 4)[0]
-                                if header[:4] == b"HIRC":
-                                    hirc_chunk = header + pck_file.read(chunk_size)
-                                    break
-                                position += 8 + chunk_size
-                            for wem_id in music_track_source_ids(hirc_chunk):
+                            for wem_id in music_track_source_ids(read_hirc_chunk(pck_file, bank["offset"], bank["size"])):
                                 found_pck_keys.setdefault(wem_id, set()).add(pck_key)
                 except Exception as e:
                     logger.warning(f"Skipping {pck_key}: {e}")

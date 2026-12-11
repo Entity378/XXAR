@@ -30,6 +30,11 @@ def has_changes(changes: dict) -> bool:
     return any(changes["replacements"].values()) or any(changes[key] for key in HIRC_PATCH_KEYS)
 
 
+def hirc_patch_groups(changes: dict) -> list:
+    # The patch groups of every kind as the same dicts, so a caller that moves one to another pck moves it in the changes.
+    return [group for key in HIRC_PATCH_KEYS for group in changes.get(key) or []]
+
+
 def _applied_changes_file(game_id) -> Path:
     return get_game_state_dir(game_id) / "applied_changes.json"
 

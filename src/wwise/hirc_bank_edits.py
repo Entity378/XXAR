@@ -1,8 +1,13 @@
 import struct
 from collections import defaultdict
+from io import BytesIO
 
+from src.system.logger import get_logger
+from src.wwise.bnk_file import BNKFile, RawChunk
 from src.wwise.hirc_objects import HIRC_TYPE_ACTION, HIRC_TYPE_EVENT, bank_version, read_hirc_object, write_hirc_object
 from src.wwise.hirc_music_bank import chunk_span, fnv1_hash, iter_hirc_objects, rebuild_hirc
+
+logger = get_logger(__name__)
 
 # Every Wwise project registers its state groups in the bank named Init, whose id is the FNV hash of that name.
 INIT_BANK_ID = fnv1_hash("Init")
@@ -114,3 +119,101 @@ def apply_bank_edits(bnk_bytes: bytes, edits: list):
         bnk_bytes, changed = with_event_actions(bnk_bytes, event_actions)
         count += changed
     return bnk_bytes, count
+
+
+def entries_by_id(body: bytes, position: int, entry_size: int, item_count_offset=None, item_size=0):
+    # A count, then that many entries that start with their id, each followed by the items counted at item_count_offset, if any.
+    entries = {}
+    entry_count = struct.unpack_from("<I", body, position)[0]
+    position += 4
+    for _ in range(entry_count):
+        size = entry_size
+        if item_count_offset is not None:
+            item_count = struct.unpack_from("<I", body, position + item_count_offset)[0]
+            size += item_count * item_size
+        entry_id = struct.unpack_from("<I", body, position)[0]
+        if entry_id in entries:
+            raise ValueError(f"A list names the id {entry_id} twice")
+        entries[entry_id] = body[position:position + size]
+        position += size
+    return entries, position
+
+
+def stmg_lists(body: bytes):
+    # The state groups with their transitions, the switch groups with their graph points, the game parameters and the acoustic textures.
+    state_groups, position = entries_by_id(body, STMG_COUNT_OFFSET, entry_size=STATE_GROUP_ENTRY.size, item_count_offset=8, item_size=TRANSITION_SIZE)
+    switch_groups, position = entries_by_id(body, position, entry_size=13, item_count_offset=9, item_size=12)
+    game_parameters, position = entries_by_id(body, position, entry_size=21)
+    acoustic_textures, position = entries_by_id(body, position, entry_size=32)
+    if position != len(body):
+        raise ValueError("STMG does not end with its lists")
+    return [state_groups, switch_groups, game_parameters, acoustic_textures]
+
+
+def init_lists(body: bytes):
+    # The plugins, each followed by the name of its library.
+    plugins, position = entries_by_id(body, 0, entry_size=8, item_count_offset=4, item_size=1)
+    if position != len(body):
+        raise ValueError("INIT does not end with its plugins")
+    return [plugins]
+
+
+def merged_lists_chunk(own_chunk, override_chunk, read_lists, head_size: int):
+    # Each list keeps its entries in their order, takes the override's version of one both have and gains at its end those only the override has.
+    own_body = own_chunk.data.getvalue()
+    override_body = override_chunk.data.getvalue()
+    try:
+        own_lists = read_lists(own_body)
+        override_lists = read_lists(override_body)
+    except (struct.error, ValueError):
+        logger.warning(f"A copy of a bank has a {override_chunk.tag.decode()} chunk that does not read as its lists, so the bank takes the override's")
+        return override_chunk
+    parts = [override_body[:head_size]]
+    for own_entries, override_entries in zip(own_lists, override_lists):
+        entries = dict(own_entries)
+        entries.update(override_entries)
+        parts.append(struct.pack("<I", len(entries)))
+        parts.extend(entries.values())
+    merged_body = b"".join(parts)
+    return RawChunk(override_chunk.tag, BytesIO(merged_body))
+
+
+def patched_with_override(bnk_bytes: bytes, override_bytes: bytes) -> bytes:
+    # This copy of a bank takes the override's objects in the override's order, where each container follows the children it links.
+    # What only this copy has goes first, so the bank loses nothing and none of it joins a container of the override, which loads after it.
+    own_span = chunk_span(bnk_bytes, b"HIRC")
+    if own_span is not None and chunk_span(override_bytes, b"HIRC") is not None:
+        override_objects = list(iter_hirc_objects(override_bytes))
+        override_keys = {(object_type, object_id) for object_type, object_id, _, _ in override_objects}
+        parts = []
+        for object_type, object_id, data_start, data_end in iter_hirc_objects(bnk_bytes):
+            if (object_type, object_id) not in override_keys:
+                parts.append(bnk_bytes[data_start - 5:data_end])
+        for _, _, data_start, data_end in override_objects:
+            parts.append(override_bytes[data_start - 5:data_end])
+        hirc = struct.pack("<I", len(parts)) + b"".join(parts)
+        own_start, own_end = own_span
+        bnk_bytes = bnk_bytes[:own_start - 8] + b"HIRC" + struct.pack("<I", len(hirc)) + hirc + bnk_bytes[own_end:]
+    own = BNKFile(bnk_bytes=bnk_bytes)
+    override = BNKFile(bnk_bytes=override_bytes)
+    for tag, chunk in override.data.items():
+        # DIDX and DATA come with the WEMs below, also into a copy that embeds none.
+        if tag in ("DIDX", "DATA"):
+            continue
+        if tag not in own.data:
+            logger.warning(f"The {tag} chunk only the override copy of a bank has is left out")
+        elif tag == "STMG":
+            own.data[tag] = merged_lists_chunk(own.data[tag], chunk, stmg_lists, head_size=STMG_COUNT_OFFSET)
+        elif tag == "INIT":
+            own.data[tag] = merged_lists_chunk(own.data[tag], chunk, init_lists, head_size=0)
+        elif tag not in ("BKHD", "HIRC"):
+            own.data[tag] = chunk
+    if "DATA" in override.data:
+        own_wems = {wem_id: own.extract_wem(wem_id) for wem_id in own.list_wems()}
+        override_wems = {wem_id: override.extract_wem(wem_id) for wem_id in override.list_wems()}
+        if any(own_wems.get(wem_id) != wem_bytes for wem_id, wem_bytes in override_wems.items()):
+            # Wwise lists a bank's WEMs by id, so one only the override has takes its place in that order.
+            own_wems.update(override_wems)
+            sorted_wems = {wem_id: own_wems[wem_id] for wem_id in sorted(own_wems)}
+            own.set_wems(sorted_wems)
+    return own.get_bytes()

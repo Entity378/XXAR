@@ -4,6 +4,8 @@
 import threading
 from pathlib import Path
 
+from src.mods import patch_backup
+from src.mods.patch_target_resolver import find_patch_pck_sources
 from src.system.logger import get_logger
 from src.wwise.pck_indexer import PCKIndexer
 
@@ -52,6 +54,21 @@ def get_original_id_index(streaming_root: Path, refresh=False) -> set:
         _cache[key] = built
     logger.info(f"Indexed {len(built)} original ids under {key}")
     return set(built)
+
+
+def build_override_id_index(persistent_root: Path, game) -> set:
+    # The ids of what Patch.pck and Hotfix.pck hold, read in their pristine copies, since the game holds those too when no StreamingAssets pck does.
+    override_ids = set()
+    for live_path, _ in find_patch_pck_sources(persistent_root, game):
+        read_path = patch_backup.pristine_path(live_path, persistent_root, game)
+        try:
+            override_index = PCKIndexer(read_path).build_index()
+        except Exception as e:
+            logger.warning(f"Skipping {Path(read_path).name}: {e}")
+            continue
+        for section in ("sounds", "externals", "banks"):
+            override_ids.update(entry["id"] for entry in override_index.get(section) or [])
+    return override_ids
 
 
 def clear_cache(streaming_root=None):

@@ -43,7 +43,8 @@ class PCKPacker:
                 raise ValueError(f"Invalid PCK file: expected {self.MAGIC}, got {magic}")
 
             header_size = self._read_uint32(f)
-            version = self._read_uint32(f)
+            # The version is skipped, since pack writes version 1 as the games' pcks have.
+            self._read_uint32(f)
             sec1_size = self._read_uint32(f)
             sec2_size = self._read_uint32(f)
             sec3_size = self._read_uint32(f)
@@ -82,17 +83,9 @@ class PCKPacker:
 
                     if lang_name:
                         lang_name_upper = lang_name.upper()
-
-                        lang_name_base = lang_name_upper.split("(")[0]
-
-                        if lang_name_base in self.language_def:
-                            lang_id_for_name = self.language_def[lang_name_base]
-                        elif lang_name_upper not in self.language_def:
+                        lang_name_base, _, _ = lang_name_upper.partition("(")
+                        if lang_name_base not in self.language_def and lang_name_upper not in self.language_def:
                             self.language_def[lang_name_upper] = len(self.language_def)
-                            lang_id_for_name = self.language_def[lang_name_upper]
-                        else:
-                            lang_id_for_name = self.language_def[lang_name_upper]
-
                         self.language_names[lang_id] = lang_name
 
                     f.seek(current_pos)
@@ -103,7 +96,6 @@ class PCKPacker:
             self._load_section(f, sec3_size, self.soundbank_files, use_8byte_id=False)
             self._load_section(f, sec4_size, self.stream_files, use_8byte_id=True)
 
-        file_index = len(self.file_list)
         self.file_list.append(open(self.original_pck_path, "rb"))
 
         logger.info(f"  Loaded: {self._get_all_files(self.soundbank_titles)} banks, "
@@ -191,6 +183,12 @@ class PCKPacker:
 
         logger.info(f"  Replaced ID {file_id} with {replacement_file_path.name} ({file_size} bytes)")
 
+    def bnk_bytes(self, bnk_id, lang_id):
+        file_index, size, offset = self.soundbank_titles[lang_id][bnk_id][0]
+        bnk_file = self.file_list[file_index]
+        bnk_file.seek(offset)
+        return bnk_file.read(size)
+
     def merge_bnk_wems(self, bnk_id, mod_wem_map, patch_bnk_wems=None, lang_id=0):
         # The pristine Patch.pck WEMs the bnk lacks come over from patch_bnk_wems, so nulling the override drops no audio.
         # A mod WEM wins over the StreamingAssets original, which wins over the Patch.pck one.
@@ -201,17 +199,8 @@ class PCKPacker:
             logger.error(f"    Error: BNK {bnk_id} not found in original PCK with lang_id={lang_id} ({lang_name})")
             return
 
-        file_index, size, offset = self.soundbank_titles[lang_id][bnk_id][0]
-        original_file = self.file_list[file_index]
-        original_file.seek(offset)
-        bnk_bytes = original_file.read(size)
-
-        try:
-            bnk = BNKFile(bnk_bytes=bnk_bytes)
-        except Exception as e:
-            logger.error(f"    Error loading BNK: {e}")
-            return
-
+        # A bank that does not read stops the merge, since an Apply that went on would leave out its WEMs and still null the override's copy.
+        bnk = BNKFile(bnk_bytes=self.bnk_bytes(bnk_id, lang_id))
         streaming_wems = set(bnk.list_wems())
 
         transported = 0
@@ -275,12 +264,19 @@ class PCKPacker:
         logger.info(f"  add_bnk_raw: added BNK {bnk_id} -> {len(bnk_bytes)} bytes (lang_id={lang_id})")
         return True
 
-    def add_or_replace_bnk_raw(self, bnk_id, bnk_bytes, fallback_lang=0):
-        # Replace the BNK in whichever language it already lives, else add it under fallback_lang.
-        existing_lang = next((lang for lang, bnks in self.soundbank_titles.items() if bnk_id in bnks), None)
-        if existing_lang is not None:
-            return self.replace_bnk_raw(bnk_id, bnk_bytes, existing_lang)
-        return self.add_bnk_raw(bnk_id, bnk_bytes, fallback_lang)
+    def bank_copy_lang_id(self, bnk_id, lang_id):
+        # A pck of several languages holds a bnk once per language with other WEMs, so the copy of the language asked comes first, else the first copy.
+        copy_lang_ids = [title_lang_id for title_lang_id, titles_by_bnk_id in self.soundbank_titles.items() if bnk_id in titles_by_bnk_id]
+        if lang_id in copy_lang_ids:
+            return lang_id
+        return copy_lang_ids[0] if copy_lang_ids else None
+
+    def add_or_replace_bnk_raw(self, bnk_id, bnk_bytes, lang_id=0):
+        # Replace the copy bank_copy_lang_id picks, else add the BNK under lang_id.
+        copy_lang_id = self.bank_copy_lang_id(bnk_id, lang_id)
+        if copy_lang_id is not None:
+            return self.replace_bnk_raw(bnk_id, bnk_bytes, copy_lang_id)
+        return self.add_bnk_raw(bnk_id, bnk_bytes, lang_id)
 
     def pack(self):
         logger.info(f"\nBuilding PCK file: {self.output_pck_path}")
@@ -288,9 +284,9 @@ class PCKPacker:
         with open(self.output_pck_path, "wb") as f:
             f.write(self.MAGIC)
 
-            bt_size, bt_langid, bt_hash, bt_file_size = self._precalculate_section(self.soundbank_titles, base_count=5)
-            bf_size, bf_langid, bf_hash, bf_file_size = self._precalculate_section(self.soundbank_files, base_count=5)
-            sf_size, sf_langid, sf_hash, sf_file_size = self._precalculate_section(self.stream_files, base_count=6)
+            bt_size, bt_langid, bt_hash = self._precalculate_section(self.soundbank_titles, base_count=5)
+            bf_size, bf_langid, bf_hash = self._precalculate_section(self.soundbank_files, base_count=5)
+            sf_size, sf_langid, sf_hash = self._precalculate_section(self.stream_files, base_count=6)
 
             langid = list(set(bt_langid + bf_langid + sf_langid + [0]))
             language_map = self._build_language_map(langid)
@@ -303,13 +299,10 @@ class PCKPacker:
             f.write(language_map)
             header_size += 8
 
-            bt_write_info = self._build_file_table(f, bt_hash, header_size, use_8byte_id=False)
-            header_size += bt_file_size
-
-            bf_write_info = self._build_file_table(f, bf_hash, header_size, use_8byte_id=False)
-            header_size += bf_file_size
-
-            sf_write_info = self._build_file_table(f, sf_hash, header_size, use_8byte_id=True)
+            # Each table's data starts where the previous one's ends, fill bytes past 4 GiB included.
+            bt_write_info, data_end_offset = self._build_file_table(f, bt_hash, header_size, use_8byte_id=False)
+            bf_write_info, data_end_offset = self._build_file_table(f, bf_hash, data_end_offset, use_8byte_id=False)
+            sf_write_info, _ = self._build_file_table(f, sf_hash, data_end_offset, use_8byte_id=True)
 
             self._write_audio_data(f, bt_write_info)
             self._write_audio_data(f, bf_write_info)
@@ -321,7 +314,6 @@ class PCKPacker:
     def _precalculate_section(self, section_map, base_count):
         size = 1
         hash_data = {}
-        files_size = 0
         lang_id = list(section_map.keys())
 
         for single_lang in lang_id:
@@ -332,20 +324,18 @@ class PCKPacker:
 
             for file_id in lang_map:
                 info = lang_map[file_id][-1]
-                files_size += info[1]
 
                 if file_id not in hash_data:
                     hash_data[file_id] = {}
                 hash_data[file_id][single_lang] = info
 
         sorted_hash = sorted(hash_data.items(), key=lambda d: d[0])
-        return size * 4, lang_id, sorted_hash, files_size
+        return size * 4, lang_id, sorted_hash
 
     def _build_language_map(self, lang_ids):
-        lang_str = []
-        lang_ids_sorted = sorted(lang_ids, reverse=True)
-
-        for lang_id in lang_ids_sorted:
+        # Wwise finds a language by halving the map on its lowercase name, so the names go in that order, as in the game's own pcks.
+        languages = []
+        for lang_id in lang_ids:
             if lang_id in self.language_names:
                 lang_name = self.language_names[lang_id]
             else:
@@ -354,26 +344,18 @@ class PCKPacker:
                     lang_name = langdel[lang_id]
                 else:
                     lang_name = f"lang_{lang_id}"
-
-            encoded = ""
-            for char in lang_name:
-                encoded += char
-            lang_bytes = (encoded.encode("utf-16-le") + b"\x00\x00")
-            lang_str.append(lang_bytes)
+            languages.append((lang_name.lower(), lang_id, lang_name))
+        languages.sort()
 
         fbuf = BytesIO()
-        lens = len(lang_ids_sorted)
-        fbuf.write(struct.pack("<I", lens))
-
-        lang_str_offset = 8 * lens + 4
-        for i, lang_id in enumerate(lang_ids_sorted):
-            fbuf.write(struct.pack("<I", lang_str_offset))
-            fbuf.write(struct.pack("<I", lang_id))
-            lang_str_offset += len(lang_str[i])
-
+        fbuf.write(struct.pack("<I", len(languages)))
+        lang_str = [lang_name.encode("utf-16-le") + b"\x00\x00" for _, _, lang_name in languages]
+        lang_str_offset = 8 * len(languages) + 4
+        for (_, lang_id, _), lang_bytes in zip(languages, lang_str):
+            fbuf.write(struct.pack("<II", lang_str_offset, lang_id))
+            lang_str_offset += len(lang_bytes)
         for lang_bytes in lang_str:
             fbuf.write(lang_bytes)
-
         return fbuf.getvalue()
 
     def _build_file_table(self, f, map_data, init_offset, use_8byte_id=False):
@@ -407,7 +389,7 @@ class PCKPacker:
 
                 init_offset += (fill_bytes + file_size)
 
-        return file_list
+        return file_list, init_offset
 
     def _write_audio_data(self, f, file_list):
         for package_id, file_size, origin_offset, fill_bytes in file_list:

@@ -2,7 +2,7 @@ import struct
 from dataclasses import dataclass, field
 
 from src.system.logger import get_logger
-from src.wwise.hirc_music_bank import iter_hirc_objects
+from src.wwise.hirc_music_bank import iter_hirc_objects, track_prop_bundle_offset
 from src.wwise.hirc_objects import ENTRY_CUE_ID, EXIT_CUE_ID, HIRC_TYPE_MUSIC_SEGMENT, HIRC_TYPE_MUSIC_TRACK, VOLUME_PROP_ID
 
 logger = get_logger(__name__)
@@ -483,7 +483,7 @@ def _parse_music_track(content, data_start, object_size, parsed_track, source_id
     end = data_start + object_size
     if parsed_track is None:
         return None
-    object_id, track_source_ids, clips, p = parsed_track
+    object_id, track_source_ids, clips, _ = parsed_track
 
     if not (track_source_ids & source_ids):
         return None
@@ -496,7 +496,7 @@ def _parse_music_track(content, data_start, object_size, parsed_track, source_id
     try:
         object_size_field_offset = data_start - 4  # u32 size field precedes the object data
         volume_patches = _parse_volume_from_track(
-            content, p, end, patches, object_size_field_offset
+            content, data_start, end, patches, object_size_field_offset
         )
     except Exception:
         # If parsing fails (unexpected layout), skip volume for this track.
@@ -504,84 +504,18 @@ def _parse_music_track(content, data_start, object_size, parsed_track, source_id
     return (object_id, patches, volume_patches)
 
 
-def _parse_volume_from_track(content, p, end, track_patches, object_size_field_offset=0):
-    # Post-playlist section of a MusicTrack; walks NodeBaseParams to find the AkPropBundle Volume entry.
-    # Layout reference: parse_hirc_examples.py.
-    if p + 8 > end:
-        return []
-
-    # numSubTrack + numClipAutomation
-    p += 4  # numSubTrack
-    num_clip = struct.unpack_from("<I", content, p)[0]
-    p += 4
-    if num_clip > 200:
-        return []
-
-    # Skip the clip automation items.
-    for _ in range(num_clip):
-        if p + 12 > end:
-            return []
-        p += 8  # uClipIndex(4) + eAutoType(4)
-        num_points = struct.unpack_from("<I", content, p)[0]
-        p += 4
-        if num_points > 10000:
-            return []
-        p += 12 * num_points  # AkRTPCGraphPoint: from(f32) + to(f32) + interp(u32)
-
-    # eTrackType(4) + bIsTransitionEnabled(1)
-    if p + 5 > end:
-        return []
-    p += 4  # eTrackType
-    p += 1  # bIsTransitionEnabled
-
-    # NodeBaseParams (Music variant)
-    if p + 2 > end:
-        return []
-    p += 1  # bIsOverrideParentFX
-    fx_count = content[p]
-    p += 1
-
-    if fx_count > 0:
-        if p + 1 > end:
-            return []
-        p += 1  # bitsMainFXBypass
-        p += 6 * fx_count  # FXChunk: fxIndex(1) + fxID(4) + bIsShareSet(1)
-
-    # directParentID(4) + byBitVector(1)
-    if p + 5 > end:
-        return []
-    p += 4  # directParentID
-    p += 1  # byBitVector
-
-    # AkPropBundle
-    if p + 1 > end:
-        return []
-    prop_count = content[p]
-    prop_count_offset = p
-    p += 1
-
-    if prop_count > 50:
-        return []
-    if p + prop_count + prop_count * 4 > end:
-        return []
-
-    # Read the property ids.
-    ids_start_offset = p  # start of the prop-id array (= prop_count_offset + 1)
-    prop_ids = list(content[p : p + prop_count])
-    p += prop_count  # now at start of values array
-
-    # Look for the Volume property, id 0x00.
-    volume_value_offset = None
-    has_existing = False
-    for i, prop_id in enumerate(prop_ids):
-        if prop_id == VOLUME_PROP_ID:
-            volume_value_offset = p + i * 4
-            has_existing = True
-            break
-
-    if not has_existing:
-        # Volume sorts to the front, so its value goes at the start of the values array.
-        volume_value_offset = p
+def _parse_volume_from_track(content, data_start, end, track_patches, object_size_field_offset=0):
+    # The Volume property sits in the AkPropBundle of the track's NodeBaseParams, which hirc_music_bank finds field by field.
+    prop_count_offset = track_prop_bundle_offset(content, data_start, end)
+    prop_count = content[prop_count_offset]
+    ids_start_offset = prop_count_offset + 1
+    prop_ids = list(content[ids_start_offset:ids_start_offset + prop_count])
+    values_start = ids_start_offset + prop_count
+    has_existing = VOLUME_PROP_ID in prop_ids
+    # Volume has the lowest property id, so a new value goes at the start of the values array.
+    volume_value_offset = values_start
+    if has_existing:
+        volume_value_offset = values_start + 4 * prop_ids.index(VOLUME_PROP_ID)
 
     # Create one VolumePatchInfo per matched source in this track.
     results = []

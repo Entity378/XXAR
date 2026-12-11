@@ -1,4 +1,5 @@
 # Heals mod targets after a game update relocates a sound's WEM id to a different PCK.
+# A target that names Patch.pck or Hotfix.pck moves to the pck of StreamingAssets that holds what it changes, once one does.
 
 from pathlib import Path
 
@@ -37,10 +38,12 @@ class GameAudioIndex:
             self.persistent_audio_dir = None
         self.game = game
         self._pck_cache = {}        # path -> PCKIndexer (index built)
-        self._bnk_wems = {}         # (path, bnk_id) -> set(wem_id)
+        self._bnk_wems = {}         # (path, bnk_id, lang_id) -> set(wem_id)
         self._direct_index = None   # wem_id -> [pck path relative to game_audio_dir]
+        self._bank_pcks = None      # bnk_id -> [pck path relative to game_audio_dir]
         self._embedded_index = None  # wem_id -> [(pck relative path, bnk_id)]
-        self._patch_index = None    # wem_id -> (override_name, bnk_id)
+        self._patch_index = None    # wem_id -> [(override_name, bnk_id, override folder relative to the persistent root)] of each override bnk embedding it
+        self._patch_streamed_ids = set()  # wem_id of every streamed WEM and voice line of the overrides
 
     def _indexer(self, path):
         path = str(path)
@@ -51,7 +54,8 @@ class GameAudioIndex:
         return self._pck_cache[path]
 
     def _bnk_wem_ids(self, pck_path, bnk_id, lang_id):
-        cache_key = (str(pck_path), bnk_id)
+        # A pck of several languages holds the bnk once per language with other WEMs.
+        cache_key = (str(pck_path), bnk_id, lang_id)
         if cache_key not in self._bnk_wems:
             bnk_bytes = self._indexer(pck_path).extract_single_file(bnk_id, "bnk", lang_id)
             self._bnk_wems[cache_key] = set(BNKFile(bnk_bytes=bnk_bytes).list_wems())
@@ -70,7 +74,7 @@ class GameAudioIndex:
         return candidates[0] if candidates else None
 
     def _build_patch_index(self):
-        # wem_id -> (override_name, bnk_id) for WEMs embedded in Patch.pck/Hotfix.pck BNKs (the copy the game plays).
+        # wem_id -> every (override_name, bnk_id, folder) of a Patch.pck/Hotfix.pck BNK embedding it, and the ids of their streamed WEMs.
         # Reads only each bnk's leading bytes: DIDX sits near the start, so we skip its (large) DATA payload.
         if self._patch_index is not None:
             return
@@ -79,29 +83,63 @@ class GameAudioIndex:
             return
         for live_path, override_name in find_patch_pck_sources(self.persistent_audio_dir, self.game):
             read_path = patch_backup.pristine_path(live_path, self.persistent_audio_dir, self.game)
+            folder = Path(live_path).parent.relative_to(self.persistent_audio_dir).as_posix()
             try:
-                banks = self._indexer(read_path).index_data["banks"]
+                index_data = self._indexer(read_path).index_data
+                self._patch_streamed_ids |= {entry["id"] for entry in index_data["sounds"] + index_data["externals"]}
                 with open(read_path, "rb") as f:
-                    for bank in banks:
+                    for bank in index_data["banks"]:
                         f.seek(bank["offset"])
                         didx = BNKIndexer(f.read(min(bank["size"], 131072)))
                         didx.parse_didx()
                         for wem_id in didx.get_wem_ids():
-                            self._patch_index.setdefault(wem_id, (override_name, bank["id"]))
+                            self._patch_index.setdefault(wem_id, []).append((override_name, bank["id"], folder))
             except Exception as e:
                 logger.warning(f"Could not scan {Path(read_path).name}: {e}")
 
-    def patch_home(self, wem_id: int):
-        # (override_name, bnk_id) if the wem is embedded in a Patch.pck BNK, else None.
+    def patch_homes(self, wem_id: int) -> list:
+        # A sound often sits in several bnks, so each override bnk embedding the wem is a home, in the order the game reads them.
         self._build_patch_index()
-        return self._patch_index.get(wem_id)
+        return self._patch_index.get(wem_id, [])
+
+    def patch_home(self, wem_id: int):
+        # (override_name, bnk_id, folder) of the first override bnk embedding the wem, else None.
+        homes = self.patch_homes(wem_id)
+        return homes[0] if homes else None
+
+    def streaming_bank_pck(self, bnk_id, wem_id=None, folder=None):
+        # The pck of StreamingAssets that holds the bnk, in that folder when one is given and with the WEM in its copy when one is given.
+        self._build_pck_tables()
+        for pck_name in self._bank_pcks.get(bnk_id, []):
+            if folder is not None and Path(pck_name).parent.as_posix() != folder:
+                continue
+            if wem_id is None:
+                return pck_name
+            live = self.game_audio_dir / pck_name
+            for bank in self._indexer(live).index_data["banks"]:
+                if bank["id"] == bnk_id and wem_id in self._bnk_wem_ids(live, bnk_id, bank["lang_id"]):
+                    return pck_name
+        return None
 
     def entry_is_valid(self, pck_name, file_type, bnk_id, wem_id):
-        # A Patch-shadowed wem is only valid from its Patch BNK; the override copy is what the game plays.
-        home = self.patch_home(wem_id)
-        if home is not None:
-            override_name, patch_bnk_id = home
-            return Path(pck_name).name == override_name and file_type == "bnk" and bnk_id is not None and int(bnk_id) == patch_bnk_id
+        # A WEM override bnks hold stays on the bnk an entry names when that bnk holds it, so a prefetch and its streamed copy stay replaced together.
+        # An override's bnk counts in the pck of its folder that holds the bnk too, else in the override, whose bnk the apply hosts.
+        homes = self.patch_homes(wem_id)
+        if homes and (file_type != "bnk" or bnk_id is None):
+            return False
+        for override_name, patch_bnk_id, folder in homes:
+            if int(bnk_id) != patch_bnk_id:
+                continue
+            streaming_pck = self.streaming_bank_pck(patch_bnk_id, folder=folder)
+            if streaming_pck is None:
+                if Path(pck_name).name == override_name:
+                    return True
+            elif self.find_live_pck(pck_name) == self.game_audio_dir / streaming_pck:
+                return True
+        # An entry that names an override keeps it only for a streamed WEM no pck of StreamingAssets has.
+        if self.game.is_protected_pck(Path(pck_name).name):
+            self._build_pck_tables()
+            return file_type != "bnk" and wem_id in self._patch_streamed_ids and wem_id not in self._direct_index
 
         live = self.find_live_pck(pck_name)
         if not live:
@@ -109,18 +147,19 @@ class GameAudioIndex:
         data = self._indexer(live).index_data
 
         if file_type == "bnk" and bnk_id is not None:
-            bank = next((b for b in data["banks"] if b["id"] == bnk_id), None)
-            if not bank:
-                return False
-            return wem_id in self._bnk_wem_ids(live, bnk_id, bank["lang_id"])
+            for bank in data["banks"]:
+                if bank["id"] == bnk_id and wem_id in self._bnk_wem_ids(live, bnk_id, bank["lang_id"]):
+                    return True
+            return False
 
         sound_ids = {e["id"] for e in data["sounds"] + data["externals"]}
         return wem_id in sound_ids
 
-    def _build_direct_index(self):
+    def _build_pck_tables(self):
+        # The streamed WEMs and the bnks of every pck of StreamingAssets, from the pck tables alone.
         if self._direct_index is not None:
             return
-        self._direct_index = {}
+        self._direct_index, self._bank_pcks = {}, {}
         for pck in sorted(self.game_audio_dir.rglob("*.pck")):
             if self.game.is_protected_pck(pck.name):
                 continue
@@ -129,8 +168,11 @@ class GameAudioIndex:
             except Exception as e:
                 logger.warning(f"Could not index {pck.name}: {e}")
                 continue
+            pck_name = pck.relative_to(self.game_audio_dir).as_posix()
             for entry in data["sounds"] + data["externals"]:
-                self._direct_index.setdefault(entry["id"], []).append(pck.relative_to(self.game_audio_dir).as_posix())
+                self._direct_index.setdefault(entry["id"], []).append(pck_name)
+            for bank in data["banks"]:
+                self._bank_pcks.setdefault(bank["id"], []).append(pck_name)
 
     def _build_embedded_index(self, status_callback=None):
         if self._embedded_index is not None:
@@ -147,7 +189,7 @@ class GameAudioIndex:
                 for bank in indexer.index_data["banks"]:
                     bnk_bytes = indexer.extract_single_file(bank["id"], "bnk", bank["lang_id"])
                     wem_ids = set(BNKFile(bnk_bytes=bnk_bytes).list_wems())
-                    self._bnk_wems[(str(pck), bank["id"])] = wem_ids
+                    self._bnk_wems[(str(pck), bank["id"], bank["lang_id"])] = wem_ids
                     for wem_id in wem_ids:
                         self._embedded_index.setdefault(wem_id, []).append((pck.relative_to(self.game_audio_dir).as_posix(), bank["id"]))
             except Exception as e:
@@ -180,15 +222,24 @@ class GameAudioIndex:
                     return match
         return names[0]
 
-    def locate(self, wem_id, status_callback=None, near_pck=None):
-        # A Patch.pck copy wins over SoundBank and Streamed, since it is what the game plays.
-        # The target stays Patch.pck and its bnk, which the apply moves whole to a host SoundBank before nulling the override.
+    def locate(self, wem_id, status_callback=None, near_pck=None, bnk_id=None):
+        # A WEM override bnks hold goes to the one the entry names, else to the first: in the pck of its folder that holds the bnk too, else in the override, whose bnk the apply hosts.
         home = self.patch_home(wem_id)
+        for override_name, patch_bnk_id, folder in self.patch_homes(wem_id):
+            if bnk_id is not None and patch_bnk_id == int(bnk_id):
+                home = (override_name, patch_bnk_id, folder)
+                break
         if home is not None:
-            override_name, patch_bnk_id = home
-            return {"pck_name": override_name, "file_type": "bnk", "bnk_id": patch_bnk_id}
+            override_name, patch_bnk_id, folder = home
+            streaming_pck = self.streaming_bank_pck(patch_bnk_id, folder=folder)
+            return {"pck_name": streaming_pck or override_name, "file_type": "bnk", "bnk_id": patch_bnk_id}
+        # The bnk the entry names comes first while it still holds the WEM, so a prefetch and its streamed copy both stay replaced.
+        if bnk_id is not None:
+            streaming_pck = self.streaming_bank_pck(int(bnk_id), wem_id)
+            if streaming_pck:
+                return {"pck_name": streaming_pck, "file_type": "bnk", "bnk_id": int(bnk_id)}
 
-        self._build_direct_index()
+        self._build_pck_tables()
         direct = self._direct_index.get(wem_id)
         if direct:
             return {"pck_name": self._prefer_pck(direct, near_pck), "file_type": "wem", "bnk_id": None}
@@ -210,8 +261,6 @@ def relink_replacements(replacements, game_audio_dir, game, status_callback=None
     broken = []
 
     for pck_name, entries in list(replacements.items()):
-        if index.game.is_protected_pck(pck_name):
-            continue
         for key, replacement in list(entries.items()):
             if replacement.get("is_add"):
                 continue
@@ -233,7 +282,7 @@ def relink_replacements(replacements, game_audio_dir, game, status_callback=None
     unresolved = []
 
     for old_pck, key, wem_id, file_type, old_bnk_id in broken:
-        location = index.locate(wem_id, status_callback, near_pck=old_pck)
+        location = index.locate(wem_id, status_callback, near_pck=old_pck, bnk_id=old_bnk_id)
         if not location:
             unresolved.append((old_pck, wem_id))
             logger.debug(f"WEM {wem_id} not found in any PCK, leaving unchanged")
@@ -256,6 +305,24 @@ def relink_replacements(replacements, game_audio_dir, game, status_callback=None
         sample = ", ".join(str(w) for _, w in unresolved[:5])
         logger.warning(f"{len(unresolved)} WEM(s) not found in any PCK, left unchanged (e.g. {sample})")
     return {"relinked": relinked, "unresolved": unresolved}
+
+
+def relink_hirc_patches(patch_groups, game_audio_dir, game, index=None) -> int:
+    # A HIRC patch group that names Patch.pck or Hotfix.pck names the pck of the same folder that holds its bnk once StreamingAssets has it.
+    # Mutates the groups in place; the caller saves them, so the move happens once.
+    index = index or GameAudioIndex(game_audio_dir, game)
+    relinked = 0
+    for group in patch_groups:
+        pck_name = group.get("pck_name") or ""
+        if group.get("bnk_id") is None or not index.game.is_protected_pck(Path(pck_name).name):
+            continue
+        folder = Path(pck_name).parent.as_posix()
+        streaming_pck = index.streaming_bank_pck(int(group["bnk_id"]), folder=folder)
+        if streaming_pck:
+            logger.info(f"HIRC patches of bnk {group['bnk_id']}: {pck_name} -> {streaming_pck}")
+            group["pck_name"] = streaming_pck
+            relinked += 1
+    return relinked
 
 
 def relink_browser_draft(draft, game_audio_dir, game, status_callback=None):
@@ -329,7 +396,7 @@ def relink_metadata(metadata, game_audio_dir, game, status_callback=None, index=
     broken = []
 
     for pck, bnk_id, key, replacement in _metadata_entries(metadata):
-        if index.game.is_protected_pck(pck) or replacement.get("is_add"):
+        if replacement.get("is_add"):
             continue
         wem_id = replacement_wem_id(key, replacement)
         if wem_id is None:
@@ -348,7 +415,7 @@ def relink_metadata(metadata, game_audio_dir, game, status_callback=None, index=
     unresolved = []
 
     for old_pck, old_bnk_id, key, wem_id, file_type in broken:
-        location = index.locate(wem_id, status_callback, near_pck=old_pck)
+        location = index.locate(wem_id, status_callback, near_pck=old_pck, bnk_id=old_bnk_id)
         if not location:
             unresolved.append((old_pck, wem_id))
             logger.debug(f"WEM {wem_id} not found in any PCK, leaving unchanged")

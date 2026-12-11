@@ -4,6 +4,7 @@ from datetime import datetime
 from src.games.game_registry import DEFAULT_GAME_ID
 from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import get_game_browser_changes_file
+from src.system.atomic_files import replaced_when_written
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
@@ -78,9 +79,10 @@ class BrowserDraft:
             self.replacements = {}
 
     def save(self):
+        # A file cut short reads as empty, and the next save would then drop every staged change.
         try:
-            with open(self.path, "w", encoding="utf-8") as f:
-                json.dump(self.replacements, f, indent=2)
+            with replaced_when_written(self.path) as partial_draft:
+                partial_draft.write_text(json.dumps(self.replacements, indent=2), encoding="utf-8")
         except Exception as e:
             logger.warning(f"Failed to save the Browser draft: {e}")
 

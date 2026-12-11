@@ -8,13 +8,15 @@ from src.audio.sound_tags import SoundTags
 from src.games.game_registry import get_game
 from src.gui.bridges.hirc_editor_model import BankDraft, bank_key
 from src.gui.bridges.hirc_switch_model import switch_extras
-from src.mods.original_id_index import get_original_id_index
-from src.mods.patch_target_resolver import find_patch_pck_sources
+from src.mods.hirc_music_index import read_hirc_chunk
+from src.mods.original_id_index import build_override_id_index, get_original_id_index
+from src.mods.patch_target_resolver import override_bank_locations
 from src.settings.config_manager import get_cache_dir, get_game_audio_dirs, get_game_sound_database_file
+from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.bnk_indexer import BNKIndexer
-from src.wwise.hirc_bank_edits import INIT_BANK_ID, stmg_state_group_ids
+from src.wwise.hirc_bank_edits import INIT_BANK_ID, patched_with_override, stmg_state_group_ids
 from src.wwise.hirc_codec import HircLayoutError
 from src.wwise.hirc_objects import HIRC_TYPE_ACTION, HIRC_TYPE_EVENT, HIRC_TYPE_MUSIC_SWITCH, HIRC_TYPE_STATE, bank_version, read_hirc_object
 from src.wwise.hirc_music_bank import MUSIC_OBJECT_TYPES, has_music_objects, iter_hirc_objects, parse_music_bank
@@ -22,13 +24,13 @@ from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
 
-LIBRARY_CACHE_VERSION = 11
+LIBRARY_CACHE_VERSION = 17
 # The objects a music object points to, which Wwise compiles into the same banks: its states' values, its attenuation and its effects.
 COPIED_TYPES = set(MUSIC_OBJECT_TYPES) | {HIRC_TYPE_STATE, 0x0E, 0x10, 0x11}
 
 
 def list_game_pcks(game_id: str, streaming_root: Path) -> list:
-    # The protected overrides never take an edit, so their banks stay out of the library.
+    # StreamingAssets keeps only stubs of the protected overrides, so the library reads their banks from Persistent.
     if streaming_root is None or not streaming_root.exists():
         return []
     game = get_game(game_id)
@@ -141,26 +143,17 @@ def collect_music_objects(bnk_bytes: bytes, key: str, object_banks: dict, event_
     return digest.hexdigest()
 
 
-def list_override_banks(game_id: str) -> dict:
-    # The game loads a bank from Patch.pck or Hotfix.pck in Persistent instead of its StreamingAssets copy, so an edit there is not heard.
-    # An override stands for the banks of its own folder, by (folder, bnk id); the live files are read at every scan, since a hotfix or a Mod Manager apply changes them.
-    _, persistent_root = get_game_audio_dirs(game_id)
-    override_banks = {}
-    for live_path, _ in find_patch_pck_sources(persistent_root, get_game(game_id)):
-        override_name = Path(live_path).relative_to(persistent_root).as_posix()
-        folder = override_name.rpartition("/")[0]
-        try:
-            index = PCKIndexer(live_path).build_index()
-        except Exception as e:
-            logger.warning(f"Skipping the override {live_path}: {e}")
-            continue
-        for bank_entry in index.get("banks") or []:
-            override_banks[(folder, bank_entry["id"])] = override_name
-    return override_banks
-
-
 def library_cache_file(game_id: str) -> Path:
     return get_cache_dir() / "hirc_editor" / f"{game_id}_library.json"
+
+
+def save_patched_bank(game_id: str, key: str, bnk_bytes: bytes) -> str:
+    file_name = key.replace("/", "_").replace(":", "_") + ".bnk"
+    path = get_cache_dir() / "hirc_editor" / f"{game_id}_banks" / file_name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with replaced_when_written(path) as partial_path:
+        partial_path.write_bytes(bnk_bytes)
+    return str(path)
 
 
 def load_cached_library(game_id: str, fingerprint: list, names_count: int):
@@ -170,6 +163,12 @@ def load_cached_library(game_id: str, fingerprint: list, names_count: int):
     except (OSError, ValueError):
         return None
     if cached.get("version") != LIBRARY_CACHE_VERSION or cached.get("fingerprint") != fingerprint or cached.get("names_count") != names_count:
+        return None
+    # The patched banks sit in the cache folder, which can be emptied apart from the library file.
+    stored_paths = {entry["pck_path"] for entry in cached["bank_entries"].values()}
+    if cached["init_bank"]:
+        stored_paths.add(cached["init_bank"]["pck_path"])
+    if not all(Path(path).exists() for path in stored_paths):
         return None
     cached["media_index"] = {int(wem_id): location for wem_id, location in cached["media_index"].items()}
     cached["original_ids"] = set(cached["original_ids"])
@@ -194,21 +193,60 @@ def save_cached_library(game_id: str, library: dict):
 
 def scan_music_library(game_id: str, is_cancelled, report) -> dict:
     # A pck that changed since the last scan invalidates the cache, so a game update is picked up.
-    streaming_root, _ = get_game_audio_dirs(game_id)
+    streaming_root, persistent_root = get_game_audio_dirs(game_id)
     pcks = list_game_pcks(game_id, streaming_root)
     names = load_sound_names(game_id)
+    # The game plays a bank a Patch.pck or Hotfix.pck holds from there, and an Apply patches the copy in the bank's pck with that one.
+    # So the editor reads the bank as the Apply writes it.
+    game = get_game(game_id)
+    # The banks are found in the pristine copy and read from the live override, where an Apply only nulls ids in the tables.
+    # So they sit at the same offsets, and the live file never goes away as a backup does when an Apply restores it.
+    override_locations = override_bank_locations(persistent_root, game)
+    override_paths = sorted({Path(location["path"]) for location in override_locations.values()})
     fingerprint = []
-    for pck_path in pcks:
-        stat = pck_path.stat()
-        fingerprint.append([str(pck_path), stat.st_size, stat.st_mtime_ns])
+    for path in pcks + override_paths:
+        stat = path.stat()
+        fingerprint.append([str(path), stat.st_size, stat.st_mtime_ns])
     cached = load_cached_library(game_id, fingerprint, len(names))
     if cached is not None:
         report(localized("Loaded %1 music banks from the cache.", len(cached["summaries"])))
-        return dict(cached, names=names, override_banks=list_override_banks(game_id))
+        return dict(cached, names=names)
     summaries, music_source_ids, media_entries = [], set(), []
     object_banks, event_actions, bank_entries, init_bank = {}, [], {}, None
     event_banks, init_keys, init_state_groups = {}, [], []
     summary_by_signature = {}
+
+    def add_bank(pck_name, bnk_id, bnk_bytes, bank_path, bank_offset, bank_size):
+        nonlocal init_bank, init_state_groups
+        key = bank_key(pck_name, bnk_id)
+        if bnk_id == INIT_BANK_ID and init_bank is None:
+            init_bank = {"pck": pck_name, "pck_path": bank_path, "offset": bank_offset, "size": bank_size}
+        if bnk_id == INIT_BANK_ID:
+            init_keys.append(key)
+            init_state_groups = init_state_groups or stmg_state_group_ids(bnk_bytes)
+        for object_type, object_id, _, _ in iter_hirc_objects(bnk_bytes):
+            if object_type == HIRC_TYPE_EVENT:
+                event_banks.setdefault(object_id, []).append(key)
+        if not has_music_objects(bnk_bytes):
+            return
+        bank_entries[key] = {"pck": pck_name, "pck_path": bank_path, "bnk": bnk_id, "offset": bank_offset, "size": bank_size}
+        signature = collect_music_objects(bnk_bytes, key, object_banks, event_actions)
+        model, layouts = parse_music_bank(bnk_bytes)
+        bank = BankDraft(key, pck_name, bnk_id, model)
+        attach_source_info(bank, names, {})
+        music_source_ids.update(bank.orig["sources"])
+        for wem_id, data_offset, size in embedded_media(bnk_bytes):
+            media_entries.append((wem_id, pck_name, bank_path, bank_offset + data_offset, size))
+        # A bank whose music is the same as an earlier one's is that bank's copy: the list shows it once and an edit goes to both.
+        if signature in summary_by_signature:
+            summary_by_signature[signature]["copies"].append(key)
+            return
+        summary = bank_summary(bank, layouts, bank_path, bank_offset, bank_size)
+        if summary["playlists"] or summary["switches"] or summary["segments"]:
+            summary_by_signature[signature] = summary
+            summaries.append(summary)
+
+    streaming_banks = set()
     for pck_number, pck_path in enumerate(pcks, 1):
         if is_cancelled():
             return {}
@@ -220,40 +258,37 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
             continue
         for entry in (index.get("sounds") or []) + (index.get("externals") or []):
             media_entries.append((int(entry["id"]), pck_name, str(pck_path), entry["offset"], entry["size"]))
+        folder = Path(pck_name).parent.as_posix()
         with open(pck_path, "rb") as pck_file:
             for bank_entry in index.get("banks") or []:
-                key = bank_key(pck_name, bank_entry["id"])
-                if bank_entry["id"] == INIT_BANK_ID and init_bank is None:
-                    init_bank = {"pck": pck_name, "pck_path": str(pck_path), "offset": bank_entry["offset"], "size": bank_entry["size"]}
-                pck_file.seek(bank_entry["offset"])
-                bnk_bytes = pck_file.read(bank_entry["size"])
-                if bank_entry["id"] == INIT_BANK_ID:
-                    init_keys.append(key)
-                    init_state_groups = init_state_groups or stmg_state_group_ids(bnk_bytes)
-                for object_type, object_id, _, _ in iter_hirc_objects(bnk_bytes):
-                    if object_type == HIRC_TYPE_EVENT:
-                        event_banks.setdefault(object_id, []).append(key)
-                if not has_music_objects(bnk_bytes):
-                    continue
-                bank_entries[key] = {"pck": pck_name, "pck_path": str(pck_path), "bnk": bank_entry["id"], "offset": bank_entry["offset"],
-                                     "size": bank_entry["size"]}
-                signature = collect_music_objects(bnk_bytes, key, object_banks, event_actions)
-                model, layouts = parse_music_bank(bnk_bytes)
-                bank = BankDraft(key, pck_name, bank_entry["id"], model)
-                attach_source_info(bank, names, {})
-                music_source_ids.update(bank.orig["sources"])
-                for wem_id, data_offset, size in embedded_media(bnk_bytes):
-                    media_entries.append((wem_id, pck_name, str(pck_path), bank_entry["offset"] + data_offset, size))
-                # A bank whose music is the same as an earlier one's is that bank's copy: the list shows it once and an edit goes to both.
-                if signature in summary_by_signature:
-                    summary_by_signature[signature]["copies"].append(key)
-                    continue
-                summary = bank_summary(bank, layouts, str(pck_path), bank_entry["offset"], bank_entry["size"])
-                if summary["playlists"] or summary["switches"] or summary["segments"]:
-                    summary_by_signature[signature] = summary
-                    summaries.append(summary)
+                bnk_id = bank_entry["id"]
+                streaming_banks.add((folder, bnk_id))
+                bank_path, bank_offset, bank_size = str(pck_path), bank_entry["offset"], bank_entry["size"]
+                pck_file.seek(bank_offset)
+                bnk_bytes = pck_file.read(bank_size)
+                location = override_locations.get((folder, bnk_id))
+                if location:
+                    override_bytes = read_bank_bytes(location["override"], location["offset"], location["size"])
+                    bnk_bytes = patched_with_override(bnk_bytes, override_bytes)
+                    # The patched bank exists nowhere in the game files, so one the editor reads again later is kept in its cache.
+                    if bnk_id == INIT_BANK_ID or has_music_objects(bnk_bytes):
+                        bank_path = save_patched_bank(game_id, bank_key(pck_name, bnk_id), bnk_bytes)
+                        bank_offset, bank_size = 0, len(bnk_bytes)
+                add_bank(pck_name, bnk_id, bnk_bytes, bank_path, bank_offset, bank_size)
         if pck_number % 10 == 0 or pck_number == len(pcks):
             report(localized("Scanned %1/%2 pcks, %3 banks with music...", pck_number, len(pcks), len(summaries)))
+    # A bank only a Patch.pck or Hotfix.pck holds is edited under that override, as mods of WEMs name it, and an Apply hosts it in a SoundBank pck of its folder.
+    for (folder, bnk_id), location in sorted(override_locations.items()):
+        if (folder, bnk_id) in streaming_banks:
+            continue
+        with open(location["override"], "rb") as override_file:
+            hirc_chunk = read_hirc_chunk(override_file, location["offset"], location["size"])
+        has_events = any(object_type == HIRC_TYPE_EVENT for object_type, _, _, _ in iter_hirc_objects(hirc_chunk))
+        if bnk_id != INIT_BANK_ID and not has_music_objects(hirc_chunk) and not has_events:
+            continue
+        override_name = Path(location["override"]).relative_to(persistent_root).as_posix()
+        bnk_bytes = read_bank_bytes(location["override"], location["offset"], location["size"])
+        add_bank(override_name, bnk_id, bnk_bytes, location["override"], location["offset"], location["size"])
     media_index = {}
     for wem_id, pck_name, pck_path, offset, size in media_entries:
         if wem_id not in music_source_ids:
@@ -262,16 +297,20 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
         current = media_index.get(wem_id)
         if current is None or size > current["size"]:
             media_index[wem_id] = {"pck": pck_name, "path": pck_path, "offset": offset, "size": size}
+    # An id only Patch.pck or Hotfix.pck holds is the game's too, so the editor never takes it for a new WEM.
+    original_ids = set()
+    if streaming_root:
+        original_ids = get_original_id_index(streaming_root) | build_override_id_index(persistent_root, game)
     library = {
         "version": LIBRARY_CACHE_VERSION, "fingerprint": fingerprint, "names_count": len(names), "summaries": summaries,
-        "media_index": media_index, "original_ids": get_original_id_index(streaming_root) if streaming_root else set(),
+        "media_index": media_index, "original_ids": original_ids,
         "music_pcks": list_music_pcks(game_id, streaming_root, pcks) if streaming_root else [],
         "object_banks": object_banks, "bank_entries": bank_entries, "init_bank": init_bank,
         "event_banks": event_banks, "init_banks": init_keys, "init_state_groups": init_state_groups,
         "event_actions": [row for row in event_actions if row[3] in object_banks],
     }
     save_cached_library(game_id, library)
-    return dict(library, names=names, override_banks=list_override_banks(game_id))
+    return dict(library, names=names)
 
 
 def load_bank_draft(summary: dict, names: dict, media_index: dict) -> BankDraft:

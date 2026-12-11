@@ -39,13 +39,6 @@ METER_FIELD_RANGES = {"meter.tempo": METER_RANGES["tempo"], "meter.time_signatur
                       "meter.grid_period": METER_RANGES["grid_period"], "meter.grid_offset": METER_RANGES["grid_offset"]}
 
 
-def override_key(key: str) -> tuple:
-    # The folder of the bank's pck and its id, the way an override in Persistent stands for it.
-    pck_name, bnk_id = split_bank_key(key)
-    folder, _, _ = pck_name.rpartition("/")
-    return folder, bnk_id
-
-
 def typed_like(game_value, value):
     # A field keeps the type the game stores it with: the writer packs an int, a float or a flag byte by it.
     if isinstance(game_value, bool):
@@ -86,7 +79,6 @@ class MusicObjects:
         self.object_banks = {}
         self.bank_entries = {}
         self.events_by_target = {}
-        self.override_banks = {}
         self.init_bank_entry = None
         self.loaded_banks = {}
         self.edits = {}
@@ -95,7 +87,6 @@ class MusicObjects:
     def set_library(self, library: dict):
         self.object_banks = library.get("object_banks", {})
         self.bank_entries = library.get("bank_entries", {})
-        self.override_banks = library.get("override_banks", {})
         self.init_bank_entry = library.get("init_bank")
         self.events_by_target = {}
         for key, event_id, action_type, target_id in library.get("event_actions", []):
@@ -255,11 +246,22 @@ class MusicObjects:
     def draft_state(self) -> list:
         return [copy.deepcopy(edit) for edit in self.edits.values()]
 
-    def restore_draft(self, edits: list):
+    def restore_draft(self, edits: list) -> int:
+        # A game update can move a bank to another pck, so an edit whose bank is gone follows the music bank of the same id; returns how many did.
         self.edits = {}
+        moved = 0
         for edit in edits or []:
-            self.edits[int(edit["id"])] = {"set": [], "remove": [], "fields": {}}
-            self.edits[int(edit["id"])].update(edit)
+            object_id = int(edit["id"])
+            self.edits[object_id] = {"set": [], "remove": [], "fields": {}}
+            self.edits[object_id].update(edit)
+            if edit["key"] in self.bank_entries:
+                continue
+            _, bnk_id = split_bank_key(edit["key"])
+            moved_key = next((key for key, entry in self.bank_entries.items() if entry["bnk"] == bnk_id), None)
+            if moved_key is not None:
+                self.edits[object_id]["key"] = moved_key
+                moved += 1
+        return moved
 
     def write_patches(self) -> list:
         objects_by_key = {}
@@ -278,9 +280,7 @@ class MusicObjects:
 
     def copies_view(self, object_id: int, key: str) -> dict:
         keys = self.banks_of(object_id, key)
-        overridden = [bank_key for bank_key in keys if override_key(bank_key) in self.override_banks]
-        return {"copy_count": len(keys), "copies": [bank_key.replace(":", " › bnk ") for bank_key in keys if bank_key != key][:8],
-                "overridden_count": len(overridden), "override_pck": self.override_banks.get(override_key(key), "")}
+        return {"copy_count": len(keys), "copies": [bank_key.replace(":", " › bnk ") for bank_key in keys if bank_key != key][:8]}
 
     def started_by(self, object_ids: list) -> list:
         rows, seen = [], set()

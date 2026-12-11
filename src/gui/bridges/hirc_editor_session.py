@@ -1503,13 +1503,18 @@ class EditorSession:
             return key
         return next((summary["key"] for summary in self.summary_by_key.values() if summary["bnk"] == bnk_id), None)
 
-    def restore_draft(self, state: dict):
+    def restore_draft(self, state: dict) -> int:
+        # Returns how many banks it found in another pck than the one the draft names, which the draft saved next names instead.
+        moved = 0
         for entry in state.get("banks") or []:
-            key = self.find_bank_key(entry.get("pck", ""), int(entry["bnk"]))
+            saved_pck, saved_bnk_id = entry.get("pck", ""), int(entry["bnk"])
+            key = self.find_bank_key(saved_pck, saved_bnk_id)
             if key is None:
                 logger.warning(f"bnk {entry['bnk']} of {entry.get('pck')} is not in the game right now, its edits wait in the draft")
                 self.waiting_banks.entries.append(entry)
                 continue
+            if key != bank_key(saved_pck, saved_bnk_id):
+                moved += 1
             bank = self.ensure_bank(key)
             patches = entry.get("patches") or []
             # A saved piece is made again on the bank the game ships now, and one whose switch is gone waits in the draft.
@@ -1531,6 +1536,7 @@ class EditorSession:
             for source_id in patch_source_ids(patches):
                 self.ensure_source(bank, source_id)
         self.undo_stack, self.redo_stack = deque(maxlen=UNDO_DEPTH), []
+        return moved
 
     def picker_rows(self, query: str, target: dict) -> list:
         bank = self.bank()

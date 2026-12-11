@@ -83,7 +83,8 @@ class PCKIndexer:
             self._validate_header(f)
 
             header_size = self._read_uint32(f)
-            version = self._read_uint32(f)
+            # The version is skipped, since the layout of every pck the games ship reads the same.
+            self._read_uint32(f)
             sec1_size = self._read_uint32(f)
             sec2_size = self._read_uint32(f)
             sec3_size = self._read_uint32(f)

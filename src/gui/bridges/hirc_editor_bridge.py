@@ -381,7 +381,9 @@ class HircEditorBridge(QObject):
             except (OSError, ValueError) as e:
                 logger.warning(f"Draft not loaded: {e}")
             else:
-                self.restore_editor_draft(state)
+                # A draft whose banks a game update moved names their new pcks from now on.
+                if self.restore_editor_draft(state):
+                    self.save_draft()
                 # A WEM the saved draft no longer lists is left over from a reset or an undone add, so it goes before any new undo history can want it.
                 kept = {f"{source['id']}.wem" for entry in self._session.draft_state()["banks"] for source in entry["added"]}
                 wem_dir = get_game_hirc_draft_wem_dir(self._session.game_id)
@@ -394,7 +396,8 @@ class HircEditorBridge(QObject):
             state = self._session.draft_state()
             self._session.banks = {}
             self._session.waiting_banks.entries = []
-            self._session.restore_draft(state)
+            if self._session.restore_draft(state):
+                self.save_draft()
         playlist_count = sum(len(summary["playlists"]) for summary in library["summaries"])
         page, key, playlist_id, switch_id, segment_id = selection
         if key in self._session.summary_by_key:
@@ -418,10 +421,11 @@ class HircEditorBridge(QObject):
     def editor_draft_state(self) -> dict:
         return dict(self._session.draft_state(), objects=self._objects.draft_state(), states=self._states.draft_state())
 
-    def restore_editor_draft(self, state: dict):
+    def restore_editor_draft(self, state: dict) -> int:
         # A draft from the file or from a mod; one saved before Properties and states came in has neither.
-        self._session.restore_draft(state)
-        self._objects.restore_draft(state.get("objects") or [])
+        # Returns how many of its banks and edits it found in another pck, as after a game update moved them.
+        moved = self._session.restore_draft(state)
+        moved += self._objects.restore_draft(state.get("objects") or [])
         self._states.restore_draft(state.get("states") or {})
         # A track edited in Properties marks its segment in the music list, which needs the track's bank loaded to find the segment.
         for edit in self._objects.edits.values():
@@ -431,6 +435,7 @@ class HircEditorBridge(QObject):
                 key = self._session.find_bank_key(pck_name, int(bnk_id))
             if key is not None:
                 self._session.ensure_bank(key)
+        return moved
 
     def save_draft(self):
         draft_file = get_game_hirc_draft_file(self._session.game_id)

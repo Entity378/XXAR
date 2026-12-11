@@ -25,7 +25,7 @@ Item {
     signal changeLoopPointManualMsSet(string pckKey, string replacementKey, string durationText)
     signal changeVolumeEnabledSet(string pckKey, string replacementKey, bool enabled)
     signal changeVolumeDbSet(string pckKey, string replacementKey, string volumeDb)
-    signal treeItemExpanded(string itemId, string itemType)
+    signal treeItemExpanded(string itemId, string itemType, string pckPath, string langId)
 
     signal treeItemDoubleClicked(string itemId, string itemType, string pckPath)
     signal tagSoundRequested(string itemId, string itemType, string pckPath)
@@ -959,7 +959,7 @@ Item {
                                         if (model.itemType === "PCK") {
                                             audioBrowserBackend.expandPckItem(model.pckPath)
                                         } else {
-                                            treeItemExpanded(model.itemId, model.itemType)
+                                            treeItemExpanded(model.itemId, model.itemType, model.pckPath, model.langId)
                                         }
                                     } else {
                                         var parentDepth = model.depth || 0
@@ -974,7 +974,7 @@ Item {
                                         }
 
                                         var collapseId = model.itemType === "PCK" ? model.pckPath : model.itemId
-                                        audioBrowserBackend.onItemCollapsed(collapseId, model.itemType)
+                                        audioBrowserBackend.onItemCollapsed(collapseId, model.itemType, model.pckPath, model.langId)
                                     }
                                 }
                             }
@@ -1277,7 +1277,8 @@ Item {
         if (firstItem.parentBnk) {
             for (var k = 0; k < treeModel.count; k++) {
                 if (treeModel.get(k).itemId === firstItem.parentBnk &&
-                    treeModel.get(k).pckPath === firstItem.pckPath) {
+                    treeModel.get(k).pckPath === firstItem.pckPath &&
+                    treeModel.get(k).langId === (firstItem.parentLang || "")) {
                     insertIndex = k + 1
 
                     while (insertIndex < treeModel.count &&
@@ -1317,7 +1318,8 @@ Item {
                 "pckPath": items[i].pckPath || "",
                 "isModified": items[i].isModified || false,
                 "parentBnk": items[i].parentBnk || "",
-                "parentPck": items[i].parentPck || ""
+                "parentPck": items[i].parentPck || "",
+                "langId": items[i].langId || ""
             }
             if (insertIndex >= 0) {
                 treeModel.insert(insertIndex + i, row)
@@ -1528,64 +1530,7 @@ Item {
             }
         }
 
-        var items = []
-        for (var i = 0; i < treeModel.count; i++) {
-            var item = treeModel.get(i)
-            items.push({
-                fileName: item.fileName,
-                itemId: item.itemId,
-                fileSize: item.fileSize,
-                duration: item.duration,
-                fileSizeBytes: parseSizeToBytes(item.fileSize),
-                itemType: item.itemType,
-                merged: item.merged,
-                tags: item.tags,
-                hasChildren: item.hasChildren,
-                expanded: item.expanded,
-                depth: item.depth,
-                pckPath: item.pckPath,
-                isModified: item.isModified,
-                parentPck: item.parentPck || "",
-                parentBnk: item.parentBnk || ""
-            })
-        }
-
-        function sortAtDepth(depth) {
-            var depthItems = []
-            var depthIndices = []
-
-            for (var i = 0; i < items.length; i++) {
-                if (items[i].depth === depth) {
-                    depthItems.push(items[i])
-                    depthIndices.push(i)
-                }
-            }
-
-            depthItems.sort(function(a, b) {
-                if (sortBySizeAsc) {
-                    return a.fileSizeBytes - b.fileSizeBytes
-                } else {
-                    return b.fileSizeBytes - a.fileSizeBytes
-                }
-            })
-
-            for (var j = 0; j < depthItems.length; j++) {
-                items[depthIndices[j]] = depthItems[j]
-            }
-        }
-
-        var maxDepth = 0
-        for (var k = 0; k < items.length; k++) {
-            if (items[k].depth > maxDepth) maxDepth = items[k].depth
-        }
-        for (var d = 0; d <= maxDepth; d++) {
-            sortAtDepth(d)
-        }
-
-        treeModel.clear()
-        for (var m = 0; m < items.length; m++) {
-            treeModel.append(items[m])
-        }
+        sortTreeRows(function(row) { return parseSizeToBytes(row.fileSize) }, sortBySizeAsc)
     }
 
     function sortTreeByDuration() {
@@ -1600,64 +1545,58 @@ Item {
             return mins * 60 + secs
         }
 
-        var items = []
+        sortTreeRows(function(row) { return parseDurationToSeconds(row.duration) }, sortByDurationAsc)
+    }
+
+    function sortTreeRows(sortValueOf, ascending) {
+        // Each row moves with the rows under it, so a sort orders the rows of each parent and never puts a row under another.
+        var rootNodes = []
+        var openNodes = []
         for (var i = 0; i < treeModel.count; i++) {
-            var item = treeModel.get(i)
-            items.push({
-                fileName: item.fileName,
-                itemId: item.itemId,
-                fileSize: item.fileSize,
-                duration: item.duration,
-                durationSeconds: parseDurationToSeconds(item.duration),
-                itemType: item.itemType,
-                merged: item.merged,
-                tags: item.tags,
-                hasChildren: item.hasChildren,
-                expanded: item.expanded,
-                depth: item.depth,
-                pckPath: item.pckPath,
-                isModified: item.isModified,
-                parentPck: item.parentPck || "",
-                parentBnk: item.parentBnk || ""
-            })
+            var row = treeModel.get(i)
+            var node = {
+                row: {
+                    fileName: row.fileName,
+                    itemId: row.itemId,
+                    fileSize: row.fileSize,
+                    duration: row.duration,
+                    itemType: row.itemType,
+                    merged: row.merged,
+                    tags: row.tags,
+                    hasChildren: row.hasChildren,
+                    expanded: row.expanded,
+                    depth: row.depth,
+                    pckPath: row.pckPath,
+                    isModified: row.isModified,
+                    parentPck: row.parentPck || "",
+                    parentBnk: row.parentBnk || "",
+                    langId: row.langId || ""
+                },
+                sortValue: sortValueOf(row),
+                children: []
+            }
+            while (openNodes.length > 0 && openNodes[openNodes.length - 1].row.depth >= node.row.depth)
+                openNodes.pop()
+            if (openNodes.length > 0)
+                openNodes[openNodes.length - 1].children.push(node)
+            else
+                rootNodes.push(node)
+            openNodes.push(node)
         }
 
-        function sortAtDepth(depth) {
-            var depthItems = []
-            var depthIndices = []
-
-            for (var i = 0; i < items.length; i++) {
-                if (items[i].depth === depth) {
-                    depthItems.push(items[i])
-                    depthIndices.push(i)
-                }
-            }
-
-            depthItems.sort(function(a, b) {
-                if (sortByDurationAsc) {
-                    return a.durationSeconds - b.durationSeconds
-                } else {
-                    return b.durationSeconds - a.durationSeconds
-                }
-            })
-
-            for (var j = 0; j < depthItems.length; j++) {
-                items[depthIndices[j]] = depthItems[j]
+        var sortedRows = []
+        function appendSortedRows(nodes) {
+            nodes.sort(function(a, b) { return ascending ? a.sortValue - b.sortValue : b.sortValue - a.sortValue })
+            for (var n = 0; n < nodes.length; n++) {
+                sortedRows.push(nodes[n].row)
+                appendSortedRows(nodes[n].children)
             }
         }
-
-        var maxDepth = 0
-        for (var k = 0; k < items.length; k++) {
-            if (items[k].depth > maxDepth) maxDepth = items[k].depth
-        }
-        for (var d = 0; d <= maxDepth; d++) {
-            sortAtDepth(d)
-        }
+        appendSortedRows(rootNodes)
 
         treeModel.clear()
-        for (var m = 0; m < items.length; m++) {
-            treeModel.append(items[m])
-        }
+        for (var m = 0; m < sortedRows.length; m++)
+            treeModel.append(sortedRows[m])
     }
 
     Item {

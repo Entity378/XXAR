@@ -26,6 +26,19 @@ def _patchable_pck(pck_path, streaming_root, game) -> bool:
     return pck_path is not None and pck_path.is_file() and pck_path.is_relative_to(streaming_root) and not game.is_protected_pck(pck_path.name)
 
 
+def named_patch_banks(patch_groups, streaming_root, game) -> set:
+    # The (pck name, bnk id) of every patch group that names a pck the game has, which apply_hirc_patches changes in that pck.
+    banks = set()
+    for group in patch_groups:
+        if not group.get("pck_name") or group.get("bnk_id") is None:
+            continue
+        pck_path = locate_source_pck(streaming_root, group["pck_name"])
+        if _patchable_pck(pck_path, streaming_root, game):
+            pck_name = pck_path.relative_to(streaming_root).as_posix()
+            banks.add((pck_name, int(group["bnk_id"])))
+    return banks
+
+
 def bank_pcks(streaming_root, named_pcks, game):
     # GI keeps many music banks outside the soundbank glob (Minimum, BeyondUGC, MusicGame), and the protected overrides are never written.
     candidates = [locate_source_pck(streaming_root, pck_name) for pck_name in named_pcks if pck_name]
@@ -127,10 +140,15 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
     for bank_pck in bank_pcks(streaming_root, named_pcks, game):
         if not unresolved_bnk_ids and not unresolved_named_pcks:
             break
+        # The patches are worked out on the pck the overlay starts from, so a pck they leave as it is is never copied or written.
+        # Its bnks come from there too, since a rebuilt overlay can hold a bnk only an override had, or have other offsets than StreamingAssets.
+        overlay_pck = persistent_root / bank_pck.relative_to(streaming_root)
+        source_pck = overlay_pck if overlay_pck.exists() else bank_pck
         try:
-            bnk_ids_in_pck = {bank["id"] for bank in PCKIndexer(str(bank_pck)).build_index().get("banks", [])}
+            source_banks = PCKIndexer(str(source_pck)).build_index().get("banks", [])
         except Exception:
             continue
+        bnk_ids_in_pck = {bank["id"] for bank in source_banks}
         pck_name = bank_pck.relative_to(streaming_root).as_posix()
         named_here = pck_name in unresolved_named_pcks
         node_patches_here = node_patches_by_pck.get(pck_name, {}) if named_here else {}
@@ -146,14 +164,8 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
             continue
         unresolved_bnk_ids -= matched_bnk_ids
 
-        # The patches are worked out on the pck the overlay starts from, so a pck they leave as it is is never copied or written.
-        overlay_pck = persistent_root / bank_pck.relative_to(streaming_root)
-        source_pck = overlay_pck if overlay_pck.exists() else bank_pck
         try:
-            # The source is indexed again, since a rebuilt overlay can have other bnk offsets than StreamingAssets.
-            bank_info_by_id = {
-                bank["id"]: bank for bank in PCKIndexer(str(source_pck)).build_index().get("banks", [])
-            }
+            bank_info_by_id = {bank["id"]: bank for bank in source_banks}
             # Patch each bnk in memory, since an object rewrite or an inserted property can change its size.
             modified = {}
             resized = False

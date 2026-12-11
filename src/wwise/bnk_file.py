@@ -222,10 +222,29 @@ class BNKFile:
 
         logger.info(f"  Replaced WEM {wem_id} in BNK ({len(wem_bytes)} bytes)")
 
-    def add_wem(self, wem_id, wem_bytes):
-        if "DATA" not in self.data:
+    def _ensure_media_chunks(self):
+        # A bank that embeds no WEM gets its DIDX and DATA right after BKHD, where Wwise writes them and _correct_offsets expects them.
+        if "DATA" in self.data:
             return
+        chunks = OrderedDict()
+        for tag, chunk in self.data.items():
+            chunks[tag] = chunk
+            if tag == "BKHD":
+                chunks["DIDX"] = DIDX(BytesIO())
+                chunks["DATA"] = DATA(BytesIO())
+        self.data = chunks
+
+    def add_wem(self, wem_id, wem_bytes):
+        self._ensure_media_chunks()
         self.data["DATA"].wem_data[wem_id] = WEM(wem_bytes)
+        self._correct_offsets()
+
+    def set_wems(self, wem_bytes_by_id):
+        self._ensure_media_chunks()
+        wem_data = OrderedDict()
+        for wem_id, wem_bytes in wem_bytes_by_id.items():
+            wem_data[wem_id] = WEM(wem_bytes)
+        self.data["DATA"].wem_data = wem_data
         self._correct_offsets()
 
     def remove_wem(self, wem_id):
@@ -246,12 +265,13 @@ class BNKFile:
 
         # The DIDX size comes from the actual WEM count, 12 bytes each, not from the stale DIDX buffer.
         didx_size = len(self.data["DATA"].wem_data) * 0xC
-
-        self.data["DATA"].start_pos = (
-            8 + len(self.data["BKHD"]) +
-            8 + didx_size +
-            8
-        )
+        # Wwise pads BKHD with zeros past its 20 bytes of fields so that the WEMs of DATA start on 16 bytes, so another WEM count moves the padding.
+        bkhd_fields = self.data["BKHD"].data.getvalue()[:20]
+        data_start = 8 + len(bkhd_fields) + 8 + didx_size + 8
+        padding = align16(data_start)
+        padded_bkhd = bkhd_fields + bytes(padding)
+        self.data["BKHD"].data = BytesIO(padded_bkhd)
+        self.data["DATA"].start_pos = data_start + padding
 
         new_wem_offsets = self.data["DATA"].setdata()
 

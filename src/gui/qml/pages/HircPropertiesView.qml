@@ -13,18 +13,9 @@ Item {
     onShownObjectChanged: cardsScroll.contentY = 0
 
     function copiesNote() {
-        if (!view.hasObject)
+        if (!view.hasObject || view.properties.copy_count <= 1)
             return ""
-        var parts = []
-        if (view.properties.copy_count > 1)
-            parts.push(qsTranslate("Application", "Wwise put this object in %1 banks; an edit goes to all of them.").arg(view.properties.copy_count))
-        if (view.properties.override_pck !== "")
-            parts.push(qsTranslate("Application", "The game loads this bank from %1 instead, so an edit here is not heard.").arg(view.properties.override_pck))
-        else if (view.properties.overridden_count === 1)
-            parts.push(qsTranslate("Application", "1 of those banks is loaded from Patch.pck instead: that copy keeps the game's values."))
-        else if (view.properties.overridden_count > 1)
-            parts.push(qsTranslate("Application", "%1 of those banks are loaded from Patch.pck instead: those copies keep the game's values.").arg(view.properties.overridden_count))
-        return parts.join(" ")
+        return qsTranslate("Application", "Wwise put this object in %1 banks; an edit goes to all of them.").arg(view.properties.copy_count)
     }
 
     Text {
@@ -53,7 +44,7 @@ Item {
             Layout.fillWidth: true
             visible: view.copiesNote() !== ""
             text: view.copiesNote()
-            color: view.hasObject && (view.properties.override_pck !== "" || view.properties.overridden_count > 0) ? Theme.warning : Theme.textMuted
+            color: Theme.textMuted
             font.family: Theme.fontFamily
             font.pixelSize: 12
             wrapMode: Text.WordWrap

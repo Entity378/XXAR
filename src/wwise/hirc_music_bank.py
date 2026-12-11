@@ -318,6 +318,15 @@ def _prop_bundle_offset(node_params: bytes) -> int:
     return 2 + (1 + fx_count * _FX_ENTRY_SIZE if fx_count else 0) + 1 + 4 + 4 + 1
 
 
+def track_prop_bundle_offset(bnk_bytes: bytes, data_start: int, data_end: int) -> int:
+    # Where the property bundle of a music track starts in the bank, read the way every music track of the three games round-trips.
+    # Its NodeBaseParams end where the track type, the switch parameters and the 4-byte look-ahead begin.
+    _, layout = _read_track(bnk_bytes, data_start, data_end)
+    node_params = layout["node_params"]
+    node_start = data_end - 4 - len(layout["switch_params"]) - 1 - len(node_params)
+    return node_start + _prop_bundle_offset(node_params)
+
+
 def _node_volume(node_params: bytes):
     offset = _prop_bundle_offset(node_params)
     prop_ids = node_params[offset + 1:offset + 1 + node_params[offset]]

@@ -181,12 +181,21 @@ def migrate_legacy_mod_tracker(game_id):
 
 def move_legacy_patch_backups(persistent_root: Path, game) -> int:
     # Older versions kept the pristine Patch.pck and Hotfix.pck next to the live files, where the game's wipes of Persistent took them.
+    # A copy that does not match the game's tag of the current original goes, since restoring it would make the game download its files again.
+    current_tag_by_override = patch_backup.listed_override_tags(persistent_root, game)
     moved = 0
     for old_backup in persistent_root.rglob(f"*{patch_backup.BACKUP_SUFFIX}"):
         live_pck = old_backup.with_suffix("")
         if not game.is_protected_pck(live_pck.name):
             continue
         try:
+            live_rel = live_pck.relative_to(persistent_root).as_posix()
+            current_tag = current_tag_by_override.get(live_rel)
+            if current_tag is not None and xxh64_tag(old_backup) != current_tag:
+                old_backup.chmod(0o644)
+                old_backup.unlink()
+                logger.info(f"Removed the legacy backup {old_backup.name}, which is not the current original")
+                continue
             if not patch_backup.store_backup_copy(old_backup, live_pck, persistent_root, game):
                 continue
             old_backup.chmod(0o644)

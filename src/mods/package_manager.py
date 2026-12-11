@@ -12,10 +12,10 @@ from PIL import Image
 
 from src.games.app_config import APP_VERSION as app_version
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
-from src.mods.applied_changes import MOD_MANAGER, has_changes, page_changes
+from src.mods.applied_changes import MOD_MANAGER, has_changes, hirc_patch_groups, page_changes
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.legacy_mods import convert_first_editor_mod
-from src.mods.mod_relinker import GameAudioIndex, relink_metadata
+from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_metadata
 from src.mods.persistent_originals import canonical_pck_key
 from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import (
@@ -23,6 +23,7 @@ from src.settings.config_manager import (
     load_settings,
     resolve_mod_library_dir,
 )
+from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
 from src.system.logger import get_logger
 
@@ -157,9 +158,10 @@ class ModPackageManager:
             }
 
     def save_config(self):
+        # A file cut short reads as empty, and the next save would then drop every installed mod from the list.
         try:
-            with open(self.config_path, "w", encoding="utf-8") as f:
-                json.dump(self.mod_config, f, indent=2)
+            with replaced_when_written(self.config_path) as partial_config:
+                partial_config.write_text(json.dumps(self.mod_config, indent=2), encoding="utf-8")
         except Exception as e:
             logger.warning(f"Failed to save mod config: {e}")
 
@@ -355,8 +357,10 @@ class ModPackageManager:
         if not game_audio_dir or not Path(game_audio_dir).exists():
             return 0
         game = game or get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
+        index = index or GameAudioIndex(game_audio_dir, game)
         try:
             relinked = relink_metadata(metadata, game_audio_dir, game, index=index).get("relinked", 0)
+            relinked += relink_hirc_patches(hirc_patch_groups(metadata), game_audio_dir, game, index=index)
         except Exception as e:
             logger.error(f"Relink failed for {mod_uuid}: {e}")
             relinked = 0

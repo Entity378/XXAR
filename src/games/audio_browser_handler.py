@@ -5,6 +5,7 @@ from pathlib import Path
 
 from src.games.game_registry import get_game
 from src.mods.hirc_music_index import load_music_track_pcks
+from src.mods.patch_target_resolver import override_music_wem_ids_by_bank
 from src.mods.replacement_keys import replacement_wem_id
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized, translatable
@@ -42,10 +43,18 @@ class AudioBrowserHandler:
         self._status_callback = status_callback
         self.music_track_pcks = None
 
-    def load_music_tracks(self, streaming_root, cancel_event=None):
+    def load_music_tracks(self, streaming_root, cancel_event=None, persistent_root=None):
         pck_keys_by_wem_id = load_music_track_pcks(self.game, streaming_root, cancel_event)
-        if pck_keys_by_wem_id is not None:
-            self.music_track_pcks = pck_keys_by_wem_id
+        if pck_keys_by_wem_id is None:
+            return
+        if persistent_root is not None:
+            # A WEM only the music of an override's banks plays has no pck here, since the rebuild moves those banks into a pck of their folder.
+            pck_keys_by_wem_id = dict(pck_keys_by_wem_id)
+            music_wem_ids_by_bank = override_music_wem_ids_by_bank(persistent_root, self.game)
+            for music_wem_ids in music_wem_ids_by_bank.values():
+                for wem_id in music_wem_ids:
+                    pck_keys_by_wem_id.setdefault(wem_id, [])
+        self.music_track_pcks = pck_keys_by_wem_id
 
     def _reset_bridge_state(self, data_folder):
         b = self.bridge
@@ -83,7 +92,8 @@ class AudioBrowserHandler:
             return
 
         b._audio_root = audio_root
-        b._load_music_tracks(audio_root)
+        persistent_root = data_folder.joinpath(*self.game.persistent_audio_subpath)
+        b._load_music_tracks(audio_root, persistent_root)
         b.language_folders = {}
         language_mapping = dict(self.game.language_folders)
         special_dirs = set(self.game.special_audio_dirs)
@@ -112,7 +122,7 @@ class AudioBrowserHandler:
                 "pck_count": len(pck_files),
             }
 
-        persistent_main_dir = data_folder.joinpath(*self.game.persistent_audio_subpath, *self.game.main_audio_subpath)
+        persistent_main_dir = persistent_root.joinpath(*self.game.main_audio_subpath)
         if persistent_main_dir.exists():
             for subfolder in persistent_main_dir.iterdir():
                 if not subfolder.is_dir():
@@ -249,7 +259,10 @@ class AudioBrowserHandler:
             return False
         # The Browser loads the index off the GUI thread when its tabs load, and here only if that is not done yet.
         if self.music_track_pcks is None:
-            self.load_music_tracks(self.bridge._audio_root)
+            persistent_root = None
+            if self.bridge.game_data_dir:
+                persistent_root = Path(self.bridge.game_data_dir).joinpath(*self.game.persistent_audio_subpath)
+            self.load_music_tracks(self.bridge._audio_root, persistent_root=persistent_root)
         return replacement_wem_id(replacement_key, replacement) in self.music_track_pcks
 
     @classmethod
@@ -364,18 +377,27 @@ class AudioBrowserHandler:
             return None
         return None
 
+    def track_patch_targets(self, replacements, streaming_root: Path, persistent_root: Path):
+        self.load_music_tracks(streaming_root, persistent_root=persistent_root)
+        duration_ms_by_track = self._collect_loop_patch_targets(replacements)
+        volume_db_by_track = self._collect_volume_patch_targets(replacements)
+        return duration_ms_by_track, volume_db_by_track
+
     def apply_post_mod_manager_steps(
         self,
-        replacements,
+        duration_ms_by_track,
+        volume_db_by_track,
         streaming_root: Path,
         persistent_root: Path,
         resolved_pck_names=None,
+        override_bank_pcks=(),
+        written_paths=None,
     ):
-        self.load_music_tracks(streaming_root)
-        duration_ms_by_track = self._collect_loop_patch_targets(replacements)
-        volume_db_by_track = self._collect_volume_patch_targets(replacements)
+        # The overrides are never written, since the rebuild already put their banks with these tracks into the pcks override_bank_pcks names.
+        # Each pck written goes into the caller's written_paths at once, so it is recorded even when a later one fails.
         if not duration_ms_by_track and not volume_db_by_track:
             return {"patched_files": 0, "patched_ids": 0}
+        self.load_music_tracks(streaming_root)
 
         if not persistent_root:
             raise FileNotFoundError(
@@ -391,12 +413,14 @@ class AudioBrowserHandler:
         source_ids = set(duration_ms_by_track.keys()) | set(volume_db_by_track.keys())
         patched_file_count = 0
         patched_track_ids = set()
-        volume_patched_count = 0
-        written_paths = []
+        if written_paths is None:
+            written_paths = []
 
         # Only the pcks whose banks hold the tracks of these WEMs are read, whatever their names.
-        track_pck_keys = sorted({pck_key for source_id in source_ids for pck_key in self.music_track_pcks[source_id]})
-        for pck_key in track_pck_keys:
+        track_pck_keys = set(override_bank_pcks)
+        for source_id in source_ids:
+            track_pck_keys.update(self.music_track_pcks.get(source_id, []))
+        for pck_key in sorted(track_pck_keys):
             source_pck = streaming_root / pck_key
             target_pck = persistent_root / pck_key
             target_pck.parent.mkdir(parents=True, exist_ok=True)
@@ -420,23 +444,6 @@ class AudioBrowserHandler:
                 patched_file_count += 1
                 written_paths.append(target_pck)
 
-        # Protected override PCKs (Patch.pck/Hotfix.pck) still hold the HIRC Wwise loads for any BNK that wasn't nulled, so patch them too.
-        # allow_grow=False keeps these size-preserving: loop points and existing-volume overwrites apply, a volume insert is skipped (a grow would corrupt the file and trigger a re-download).
-        for override_pck in self._find_override_pcks(persistent_root):
-            try:
-                override_pck.chmod(0o644)
-                raw = override_pck.read_bytes()
-            except Exception:
-                continue
-
-            did_patch = self._patch_bank_content(
-                raw, override_pck, override_pck, source_ids,
-                duration_ms_by_track, volume_db_by_track,
-                patched_track_ids, allow_grow=False,
-            )
-            if did_patch:
-                patched_file_count += 1
-
         result = {
             "patched_files": patched_file_count,
             "patched_ids": len(patched_track_ids),
@@ -453,7 +460,7 @@ class AudioBrowserHandler:
     def _patch_bank_content(
         raw, target_path, base_file, source_ids,
         duration_ms_by_track, volume_db_by_track,
-        patched_track_ids, allow_grow=True,
+        patched_track_ids,
     ):
         # Patch in-memory on a bytearray so volume insertions don't shift duration offsets mid-pass.
         # A single write happens at the end.
@@ -471,11 +478,6 @@ class AudioBrowserHandler:
             (not volume_patch.has_existing_volume) and volume_patch.source_id in volume_db_by_track
             for volume_patch in targets.volume_patches
         )
-        if needs_insert and not allow_grow:
-            # Protected override PCKs (Patch.pck/Hotfix.pck) must keep their on-disk size, or the game re-downloads them.
-            # So a volume insert is skipped here; loop points and existing-volume overwrites below stay size-preserving.
-            logger.info(f"{target_path.name}: skipping volume insert on protected PCK (size must stay fixed)")
-            needs_insert = False
         if needs_insert:
             return AudioBrowserHandler._rebuild_pck_with_hirc_patches(
                 raw, target_path, base_file, source_ids,
@@ -613,15 +615,6 @@ class AudioBrowserHandler:
             (p for p in audio_root.rglob("*.pck") if p.name.lower() in names),
             key=lambda p: _natural_sort_key(p.name),
         )
-
-    def _find_override_pcks(self, persistent_root: Path):
-        if not persistent_root or not persistent_root.exists():
-            return []
-        return [
-            p
-            for p in persistent_root.rglob("*.pck")
-            if p.name in self.game.protected_pcks
-        ]
 
     def _collect_loop_patch_targets(self, replacements):
         duration_ms_by_track = {}
