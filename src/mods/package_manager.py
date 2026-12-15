@@ -46,7 +46,7 @@ _HIRC_PATCH_METADATA_KEYS = (
     "hirc_playlist_patches",
     "hirc_object_patches",
     "hirc_node_prop_patches",
-    "hirc_bank_edits",
+    "hirc_bnk_edits",
 )
 
 
@@ -57,7 +57,7 @@ def _escapes_mod_dir(wem_file):
 
 
 def count_replacements(metadata):
-    # Total replacements; handles v1.0 flat and v2.0/v3.0 per-bnk layouts.
+    # Total replacements; handles v1.0 flat and v2.0/v3.0 per-bank layouts.
     # HIRC-only add-mods (no WEM replacements) count their track patches so they don't read as empty.
     replacements = metadata.get("replacements", {}) if isinstance(metadata, dict) else {}
     fmt = metadata.get("format_version", "1.0") if isinstance(metadata, dict) else "1.0"
@@ -74,7 +74,7 @@ def count_replacements(metadata):
         total += sum(len(group.get("objects") or []) for group in metadata.get("hirc_object_patches", []) or [])
         total += sum(len(group.get("objects") or []) for group in metadata.get("hirc_node_prop_patches", []) or [])
         total += sum(len(edit.get("register_state_groups") or []) + len(edit.get("event_actions") or [])
-                     for edit in metadata.get("hirc_bank_edits", []) or [])
+                     for edit in metadata.get("hirc_bnk_edits", []) or [])
     return total
 
 
@@ -166,7 +166,7 @@ class ModPackageManager:
             logger.warning(f"Failed to save mod config: {e}")
 
     def _normalize_metadata_replacements(self, metadata):
-        # v1.0 is already flat; v2.0+ nests per-bnk and gets flattened here.
+        # v1.0 is already flat; v2.0+ nests per-bank and gets flattened here.
         format_version = metadata.get("format_version", "1.0")
         replacements = metadata.get("replacements", {})
 
@@ -185,7 +185,7 @@ class ModPackageManager:
                     except ValueError:
                         bnk_id = None
                 for file_id, replacement in files.items():
-                    # Compound key needed because the same WEM ID can appear in multiple BNKs.
+                    # Compound key needed because the same WEM ID can appear in multiple banks.
                     key = replacement_key(bnk_id, file_id)
                     entry = {
                         "wem_file": replacement.get("wem_file", ""),
@@ -647,14 +647,14 @@ class ModPackageManager:
             replacements=self.resolve_conflicts(game_audio_dir, preferences=conflict_preferences),
             hirc_object_patches=self._collect_in_load_order("hirc_object_patches"),
             hirc_node_prop_patches=self._collect_in_load_order("hirc_node_prop_patches"),
-            hirc_bank_edits=self._collect_in_load_order("hirc_bank_edits"),
+            hirc_bnk_edits=self._collect_in_load_order("hirc_bnk_edits"),
         )
         if not has_changes(mod_changes) and progress_callback:
             progress_callback(localized("No mods enabled - cleaning up..."), 0, 1)
         return apply_page_changes(game.id, MOD_MANAGER, mod_changes, game_audio_dir, persistent_audio_dir, progress_callback)
 
     def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None, hirc_playlist_patches=None,
-                           hirc_object_patches=None, hirc_node_prop_patches=None, hirc_bank_edits=None, hirc_editor_draft=None):
+                           hirc_object_patches=None, hirc_node_prop_patches=None, hirc_bnk_edits=None, hirc_editor_draft=None):
         output_path = Path(output_path)
 
         temp_dir = Path(tempfile.mkdtemp(prefix="mod_export_", dir=str(get_temp_dir())))
@@ -734,8 +734,8 @@ class ModPackageManager:
                 metadata_content["hirc_object_patches"] = hirc_object_patches
             if hirc_node_prop_patches:
                 metadata_content["hirc_node_prop_patches"] = hirc_node_prop_patches
-            if hirc_bank_edits:
-                metadata_content["hirc_bank_edits"] = hirc_bank_edits
+            if hirc_bnk_edits:
+                metadata_content["hirc_bnk_edits"] = hirc_bnk_edits
             # The music editor's own draft, which its Import for Editing reads back as it was; the apply never uses it.
             if hirc_editor_draft:
                 metadata_content["hirc_editor_draft"] = hirc_editor_draft

@@ -97,12 +97,12 @@ class AudioMatcher:
             n_fft = max(256, len(audio_data) // 4)
             hop = n_fft // 4
 
-        f, t, Sxx = signal.spectrogram(
+        f, t, spectrogram = signal.spectrogram(
             audio_data, sample_rate, nperseg=n_fft, noverlap=n_fft - hop,
             window="hann", mode="magnitude"
         )
 
-        power = Sxx ** 2
+        power = spectrogram ** 2
 
         fingerprint = {
             "mfcc": self._extract_mfcc(power, sample_rate, n_fft),
@@ -191,8 +191,8 @@ class AudioMatcher:
 
     def _zero_crossing_rate(self, audio_data):
         zero_crossings = np.sum(np.abs(np.diff(np.sign(audio_data)))) / 2
-        zcr = zero_crossings / len(audio_data)
-        return float(zcr)
+        zero_crossing_rate = zero_crossings / len(audio_data)
+        return float(zero_crossing_rate)
 
     def _spectral_rolloff(self, f, power_spectrogram, rolloff_percent=0.85):
         total_energy = np.sum(power_spectrogram, axis=0)
@@ -234,51 +234,51 @@ class AudioMatcher:
             "max": float(np.max(onset))
         }
 
-    def compare_fingerprints(self, fp1, fp2, weights=None):
-        if fp1 is None or fp2 is None:
+    def compare_fingerprints(self, first_fingerprint, second_fingerprint, weights=None):
+        if first_fingerprint is None or second_fingerprint is None:
             return 0.0
 
         w = weights if weights is not None else DEFAULT_WEIGHTS
 
-        mfcc1 = np.array(fp1["mfcc"]["mean"])
-        mfcc2 = np.array(fp2["mfcc"]["mean"])
+        mfcc1 = np.array(first_fingerprint["mfcc"]["mean"])
+        mfcc2 = np.array(second_fingerprint["mfcc"]["mean"])
         mfcc_cos = self._cosine_similarity(mfcc1, mfcc2)
-        mfcc_std1 = np.array(fp1["mfcc"]["std"])
-        mfcc_std2 = np.array(fp2["mfcc"]["std"])
+        mfcc_std1 = np.array(first_fingerprint["mfcc"]["std"])
+        mfcc_std2 = np.array(second_fingerprint["mfcc"]["std"])
         mfcc_std_cos = self._cosine_similarity(mfcc_std1, mfcc_std2)
         mfcc_score = 100 * (0.7 * max(0, mfcc_cos) + 0.3 * max(0, mfcc_std_cos))
 
-        chroma1 = np.array(fp1["chroma"])
-        chroma2 = np.array(fp2["chroma"])
+        chroma1 = np.array(first_fingerprint["chroma"])
+        chroma2 = np.array(second_fingerprint["chroma"])
         chroma_cos = self._cosine_similarity(chroma1, chroma2)
         chroma_score = 100 * max(0, chroma_cos)
 
-        contrast1 = np.array(fp1["spectral_contrast"])
-        contrast2 = np.array(fp2["spectral_contrast"])
+        contrast1 = np.array(first_fingerprint["spectral_contrast"])
+        contrast2 = np.array(second_fingerprint["spectral_contrast"])
         contrast_cos = self._cosine_similarity(contrast1, contrast2)
         contrast_score = 100 * max(0, contrast_cos)
 
-        centroid_diff = abs(fp1["spectral_centroid"]["mean"] - fp2["spectral_centroid"]["mean"])
-        max_centroid = max(fp1["spectral_centroid"]["mean"], fp2["spectral_centroid"]["mean"], 1.0)
+        centroid_diff = abs(first_fingerprint["spectral_centroid"]["mean"] - second_fingerprint["spectral_centroid"]["mean"])
+        max_centroid = max(first_fingerprint["spectral_centroid"]["mean"], second_fingerprint["spectral_centroid"]["mean"], 1.0)
         centroid_score = 100 * np.exp(-centroid_diff / (max_centroid * 0.3))
 
-        energy_mean_diff = abs(fp1["energy"]["mean"] - fp2["energy"]["mean"])
-        max_energy = max(fp1["energy"]["mean"], fp2["energy"]["mean"], 0.001)
+        energy_mean_diff = abs(first_fingerprint["energy"]["mean"] - second_fingerprint["energy"]["mean"])
+        max_energy = max(first_fingerprint["energy"]["mean"], second_fingerprint["energy"]["mean"], 0.001)
         energy_score = 100 * np.exp(-energy_mean_diff / (max_energy * 0.5))
 
-        zcr_diff = abs(fp1["zero_crossing_rate"] - fp2["zero_crossing_rate"])
-        max_zcr = max(fp1["zero_crossing_rate"], fp2["zero_crossing_rate"], 0.001)
+        zcr_diff = abs(first_fingerprint["zero_crossing_rate"] - second_fingerprint["zero_crossing_rate"])
+        max_zcr = max(first_fingerprint["zero_crossing_rate"], second_fingerprint["zero_crossing_rate"], 0.001)
         zcr_score = 100 * np.exp(-zcr_diff / (max_zcr * 0.5))
 
-        rolloff_diff = abs(fp1["spectral_rolloff"]["mean"] - fp2["spectral_rolloff"]["mean"])
-        max_rolloff = max(fp1["spectral_rolloff"]["mean"], fp2["spectral_rolloff"]["mean"], 1.0)
+        rolloff_diff = abs(first_fingerprint["spectral_rolloff"]["mean"] - second_fingerprint["spectral_rolloff"]["mean"])
+        max_rolloff = max(first_fingerprint["spectral_rolloff"]["mean"], second_fingerprint["spectral_rolloff"]["mean"], 1.0)
         rolloff_score = 100 * np.exp(-rolloff_diff / (max_rolloff * 0.3))
 
-        flatness_diff = abs(fp1["spectral_flatness"]["mean"] - fp2["spectral_flatness"]["mean"])
+        flatness_diff = abs(first_fingerprint["spectral_flatness"]["mean"] - second_fingerprint["spectral_flatness"]["mean"])
         flatness_score = 100 * np.exp(-flatness_diff / 0.15)
 
-        onset1 = fp1.get("onset_strength", {"mean": 0, "std": 0})
-        onset2 = fp2.get("onset_strength", {"mean": 0, "std": 0})
+        onset1 = first_fingerprint.get("onset_strength", {"mean": 0, "std": 0})
+        onset2 = second_fingerprint.get("onset_strength", {"mean": 0, "std": 0})
         onset_mean_diff = abs(onset1["mean"] - onset2["mean"])
         max_onset = max(onset1["mean"], onset2["mean"], 0.001)
         onset_score = 100 * np.exp(-onset_mean_diff / (max_onset * 0.5))
@@ -295,8 +295,8 @@ class AudioMatcher:
             + w["onset"]    * onset_score
         )
 
-        dur1 = fp1["duration"]
-        dur2 = fp2["duration"]
+        dur1 = first_fingerprint["duration"]
+        dur2 = second_fingerprint["duration"]
         if max(dur1, dur2) > 0:
             duration_ratio = min(dur1, dur2) / max(dur1, dur2)
         else:

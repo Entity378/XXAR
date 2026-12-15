@@ -37,30 +37,30 @@ def extract_hashes(audio_data, sample_rate=SAMPLE_RATE):
     if audio_data is None or len(audio_data) < N_FFT:
         return []
 
-    f, t, Sxx = signal.spectrogram(
+    f, t, spectrogram = signal.spectrogram(
         audio_data, sample_rate,
         nperseg=N_FFT, noverlap=N_FFT - HOP,
         window="hann", mode="magnitude",
     )
-    if Sxx.size == 0:
+    if spectrogram.size == 0:
         return []
 
     footprint = np.ones((PEAK_FREQ_WINDOW, PEAK_TIME_WINDOW))
-    local_max = maximum_filter(Sxx, footprint=footprint, mode="constant", cval=0.0)
-    peak_mask = (Sxx == local_max) & (Sxx > 0)
+    local_max = maximum_filter(spectrogram, footprint=footprint, mode="constant", cval=0.0)
+    peak_mask = (spectrogram == local_max) & (spectrogram > 0)
 
     if not peak_mask.any():
         return []
 
-    thresh = np.percentile(Sxx[peak_mask], PEAK_PERCENTILE)
-    peak_mask &= (Sxx >= thresh)
+    thresh = np.percentile(spectrogram[peak_mask], PEAK_PERCENTILE)
+    peak_mask &= (spectrogram >= thresh)
 
     f_idx, t_idx = np.nonzero(peak_mask)
     if len(f_idx) == 0:
         return []
 
     if PEAKS_PER_SECOND > 0:
-        mags = Sxx[f_idx, t_idx]
+        mags = spectrogram[f_idx, t_idx]
         bucket = t[t_idx].astype(int)
         keep = np.ones(len(f_idx), dtype=bool)
         for b in np.unique(bucket):

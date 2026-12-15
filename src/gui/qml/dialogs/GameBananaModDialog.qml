@@ -570,7 +570,7 @@ UiOverlayDialog {
                                                 font.pixelSize: 12
                                             }
                                             Text {
-                                                text: qsTranslate("Application", "%1 downloads").arg(modelData.downloads)
+                                                text: (modelData.downloads !== 1 ? qsTranslate("Application", "%1 downloads") : qsTranslate("Application", "%1 download")).arg(modelData.downloads)
                                                 color: Theme.textOnCardMuted
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: 12
@@ -686,7 +686,7 @@ UiOverlayDialog {
                                                 font.pixelSize: 12
                                             }
                                             Text {
-                                                text: qsTranslate("Application", "%1 downloads").arg(modelData.downloads)
+                                                text: (modelData.downloads !== 1 ? qsTranslate("Application", "%1 downloads") : qsTranslate("Application", "%1 download")).arg(modelData.downloads)
                                                 color: Theme.textOnCardMuted
                                                 font.family: Theme.fontFamily
                                                 font.pixelSize: 12
@@ -946,7 +946,7 @@ UiOverlayDialog {
                         implicitWidth: 120
                         implicitHeight: 45
                         text: modChooser.checkedNames.length > 1
-                              ? qsTranslate("Application", "Install") + " (" + modChooser.checkedNames.length + ")"
+                              ? qsTranslate("Application", "Install (%1)").arg(modChooser.checkedNames.length)
                               : qsTranslate("Application", "Install")
                         hoverColor: Theme.accent
                         pressedColor: Theme.accent

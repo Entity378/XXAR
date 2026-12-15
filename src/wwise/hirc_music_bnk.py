@@ -13,7 +13,7 @@ from src.wwise.hirc_objects import (
     HIRC_TYPE_MUSIC_TRACK,
     TRACK_TYPE_SWITCH,
     VOLUME_PROP_ID,
-    bank_version,
+    bnk_version,
     read_hirc_object,
 )
 from src.wwise.wem_format import VORBIS_PLUGIN_ID
@@ -195,7 +195,7 @@ def _read_rules(reader: _Reader):
     return rules, true_flag
 
 
-def bank_true_flag(layouts: dict) -> int:
+def bnk_true_flag(layouts: dict) -> int:
     # The byte the bank's rules write for true, as every music object of a bank writes it the same way.
     return next((layout["true_flag"] for layout in layouts.values() if layout.get("true_flag")), 1)
 
@@ -373,7 +373,7 @@ def _read_track_tail(bnk_bytes: bytes, data_start: int, body_start: int, data_en
             break
     normal_offset = data_end - 5 if data_end - 5 >= body_start and bnk_bytes[data_end - 5] in (0, 1, 2) else None
     if switch_offset is not None and normal_offset is not None:
-        fields = read_hirc_object(HIRC_TYPE_MUSIC_TRACK, bank_version(bnk_bytes), bnk_bytes, data_start, data_end)
+        fields = read_hirc_object(HIRC_TYPE_MUSIC_TRACK, bnk_version(bnk_bytes), bnk_bytes, data_start, data_end)
         if fields["track_type"] != TRACK_TYPE_SWITCH:
             return normal_offset
         return data_end - 4 - _TRACK_TRANS_PARAMS_SIZE - 14 - 4 * len(fields["switch_params"]["switch_associations"])
@@ -426,7 +426,7 @@ def _read_track(bnk_bytes: bytes, data_start: int, data_end: int):
     return track, layout
 
 
-def parse_music_bank(bnk_bytes: bytes):
+def parse_music_bnk(bnk_bytes: bytes):
     objects = list(iter_hirc_objects(bnk_bytes))
     all_ids = {object_id for _, object_id, _, _ in objects}
     track_ids = {object_id for object_type, object_id, _, _ in objects if object_type == HIRC_TYPE_MUSIC_TRACK}
@@ -485,7 +485,7 @@ def parse_music_bank(bnk_bytes: bytes):
         parent_id = parent_by_child.get(playlist_id)
         playlist["sw"] = parent_id if parent_id in model["switches"] else None
     # A playlist whose rules set no flag writes them like the rest of the bank.
-    true_flag = bank_true_flag(layouts)
+    true_flag = bnk_true_flag(layouts)
     for layout in layouts.values():
         if "true_flag" in layout and not layout["true_flag"]:
             layout["true_flag"] = true_flag
@@ -520,10 +520,10 @@ def _write_segment(segment: dict, layout: dict) -> bytes:
             + layout["stingers"] + struct.pack("<dI", segment["dur"], len(markers)) + b"".join(markers))
 
 
-def _source_entries(src_list: list, original_entries: list, bank_entries_by_id: dict, plugin_id_of_wem) -> list:
+def _source_entries(src_list: list, original_entries: list, bnk_entries_by_id: dict, plugin_id_of_wem) -> list:
     # A WEM some track of the bank already loads keeps that entry, and a new one takes the shape of the entry it replaces.
     # A new WEM lives in a media pck, never in this bank, so it is always streamed, and it names the codec plugin_id_of_wem reads in its file.
-    entries_by_id = dict(bank_entries_by_id)
+    entries_by_id = dict(bnk_entries_by_id)
     for entry in original_entries:
         entries_by_id[entry["source_id"]] = entry
     entries = []
@@ -563,10 +563,10 @@ def _clip_automations(clips: list) -> list:
     return automations
 
 
-def _write_track(track: dict, layout: dict, bank_entries_by_id: dict, plugin_id_of_wem) -> bytes:
+def _write_track(track: dict, layout: dict, bnk_entries_by_id: dict, plugin_id_of_wem) -> bytes:
     if track["type"] == TRACK_TYPE_SWITCH and not layout["switch_params"]:
         raise ValueError("a track can't become a Switch track")
-    entries = _source_entries(track["src_list"], layout["source_entries"], bank_entries_by_id, plugin_id_of_wem)
+    entries = _source_entries(track["src_list"], layout["source_entries"], bnk_entries_by_id, plugin_id_of_wem)
     parts = [layout["head"], struct.pack("<I", len(entries))]
     parts += [struct.pack(_SOURCE_ENTRY_FORMAT, entry["plugin_id"], entry["stream_type"], entry["source_id"], entry["media_size"],
                           entry["source_bits"]) for entry in entries]
@@ -631,8 +631,8 @@ def write_music_object(model: dict, layouts: dict, object_type: int, object_id: 
     if object_type == HIRC_TYPE_MUSIC_SEGMENT:
         return _write_segment(model["segments"][object_id], layouts[object_id])
     if object_type == HIRC_TYPE_MUSIC_TRACK:
-        bank_entries_by_id = {entry["source_id"]: entry for layout in layouts.values() for entry in layout.get("source_entries", ())}
-        return _write_track(model["tracks"][object_id], layouts[object_id], bank_entries_by_id, plugin_id_of_wem)
+        bnk_entries_by_id = {entry["source_id"]: entry for layout in layouts.values() for entry in layout.get("source_entries", ())}
+        return _write_track(model["tracks"][object_id], layouts[object_id], bnk_entries_by_id, plugin_id_of_wem)
     if object_type == HIRC_TYPE_MUSIC_RANSEQ:
         return _write_playlist(model["playlists"][object_id], layouts[object_id])
     raise ValueError(f"music object type {object_type:#x} is not writable")
@@ -652,10 +652,10 @@ def rebuild_hirc(bnk_bytes: bytes, replaced: dict, inserted_before: dict, append
     return bnk_bytes[:span[0] - 8] + b"HIRC" + struct.pack("<I", len(hirc)) + hirc + bnk_bytes[span[1]:]
 
 
-def write_music_bank(bnk_bytes: bytes, model: dict, layouts: dict, object_ids: set, plugin_id_of_wem=None) -> bytes:
+def write_music_bnk(bnk_bytes: bytes, model: dict, layouts: dict, object_ids: set, plugin_id_of_wem=None) -> bytes:
     payload = chunk_span(bnk_bytes, b"HIRC")
     if payload is None:
-        raise ValueError("the bnk has no HIRC chunk")
+        raise ValueError("the bank has no HIRC chunk")
     start, end = payload
     parts = [bnk_bytes[start:start + 4]]
     for object_type, object_id, data_start, data_end in iter_hirc_objects(bnk_bytes):
@@ -691,7 +691,7 @@ def apply_patches_to_model(model: dict, patches: list) -> set:
         kind, object_id = patch.get("kind"), patch.get("id")
         music_object = model_object(model, kind, object_id) if kind in PATCH_FIELDS else None
         if music_object is None:
-            logger.warning(f"No readable {kind} {object_id} in this bnk, its patch is skipped")
+            logger.warning(f"No readable {kind} {object_id} in this bank, its patch is skipped")
             continue
         for field, value in (patch.get("fields") or {}).items():
             if field in PATCH_FIELDS[kind]:
@@ -726,12 +726,12 @@ def apply_object_patches(bnk_bytes: bytes, patches: list, plugin_id_of_wem=None)
     # The result is parsed again, so a patch that would leave an object unreadable fails before anything is written.
     if not patches:
         return bnk_bytes, 0
-    model, layouts = parse_music_bank(bnk_bytes)
+    model, layouts = parse_music_bnk(bnk_bytes)
     patched_ids = apply_patches_to_model(model, patches)
     if not patched_ids:
         return bnk_bytes, 0
-    new_content = write_music_bank(bnk_bytes, model, layouts, patched_ids, plugin_id_of_wem)
-    check_model, _ = parse_music_bank(new_content)
+    new_content = write_music_bnk(bnk_bytes, model, layouts, patched_ids, plugin_id_of_wem)
+    check_model, _ = parse_music_bnk(new_content)
     broken = sorted(item["id"] for item in check_model["unreadable"] if item["id"] in patched_ids)
     if broken:
         raise ValueError(f"patched music objects would not read back: {broken}")

@@ -142,7 +142,7 @@ class ImportWizardConnector:
             logger.info("Save cancelled")
             return
 
-        if not save_path.endswith(app_config.MOD_FILE_EXT):
+        if not save_path.lower().endswith(app_config.MOD_FILE_EXT.lower()):
             save_path += app_config.MOD_FILE_EXT
 
         logger.info(f"Saving to: {save_path}")

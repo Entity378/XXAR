@@ -151,7 +151,7 @@ class BNKFile:
     def _parse_bnk(self, stream):
         magic = stream.read(4)
         if magic != b"BKHD":
-            raise ValueError(f"Invalid BNK file: expected BKHD, got {magic}")
+            raise ValueError(f"Invalid bank file: expected BKHD, got {magic}")
 
         stream.seek(0)
 
@@ -174,7 +174,7 @@ class BNKFile:
                 elif tag_str == "HIRC":
                     self.data["HIRC"] = HIRC(chunk_data)
                 else:
-                    logger.debug(f"  Unknown BNK chunk: {tag_str} ({size} bytes)")
+                    logger.debug(f"  Unknown bank chunk: {tag_str} ({size} bytes)")
                     self.data[tag_str] = RawChunk(tag, chunk_data)
 
             except (struct_error, UnicodeDecodeError):
@@ -190,10 +190,10 @@ class BNKFile:
 
     def extract_wem(self, wem_id, output_path=None):
         if "DATA" not in self.data:
-            raise ValueError("BNK has no DATA section")
+            raise ValueError("Bank has no DATA section")
 
         if wem_id not in self.data["DATA"].wem_data:
-            raise KeyError(f"WEM ID {wem_id} not found in BNK")
+            raise KeyError(f"WEM ID {wem_id} not found in bank")
 
         wem_data = self.data["DATA"].wem_data[wem_id].getdata()
 
@@ -205,7 +205,7 @@ class BNKFile:
 
     def replace_wem(self, wem_id, wem_path=None, wem_bytes=None):
         if "DATA" not in self.data:
-            raise ValueError("BNK has no DATA section")
+            raise ValueError("Bank has no DATA section")
 
         if wem_path:
             with open(wem_path, "rb") as f:
@@ -214,13 +214,13 @@ class BNKFile:
             raise ValueError("Must provide either wem_path or wem_bytes")
 
         if wem_id not in self.data["DATA"].wem_data:
-            raise KeyError(f"WEM ID {wem_id} not found in BNK. Available IDs: {self.list_wems()}")
+            raise KeyError(f"WEM ID {wem_id} not found in bank. Available IDs: {self.list_wems()}")
 
         self.data["DATA"].wem_data[wem_id] = WEM(wem_bytes)
 
         self._correct_offsets()
 
-        logger.info(f"  Replaced WEM {wem_id} in BNK ({len(wem_bytes)} bytes)")
+        logger.info(f"  Replaced WEM {wem_id} in bank ({len(wem_bytes)} bytes)")
 
     def _ensure_media_chunks(self):
         # A bank that embeds no WEM gets its DIDX and DATA right after BKHD, where Wwise writes them and _correct_offsets expects them.
@@ -256,7 +256,7 @@ class BNKFile:
 
         del self.data["DATA"].wem_data[wem_id]
         self._correct_offsets()
-        logger.info(f"  Removed WEM {wem_id} from BNK")
+        logger.info(f"  Removed WEM {wem_id} from bank")
         return True
 
     def _correct_offsets(self):

@@ -190,13 +190,13 @@ class PCKPacker:
         return bnk_file.read(size)
 
     def merge_bnk_wems(self, bnk_id, mod_wem_map, patch_bnk_wems=None, lang_id=0):
-        # The pristine Patch.pck WEMs the bnk lacks come over from patch_bnk_wems, so nulling the override drops no audio.
+        # The pristine Patch.pck WEMs the bank lacks come over from patch_bnk_wems, so nulling the override drops no audio.
         # A mod WEM wins over the StreamingAssets original, which wins over the Patch.pck one.
         lang_name = self.language_names.get(lang_id, f"lang_{lang_id}")
-        logger.info(f"\n  Merging BNK {bnk_id} (lang_id={lang_id}, {lang_name})...")
+        logger.info(f"\n  Merging bank {bnk_id} (lang_id={lang_id}, {lang_name})...")
 
         if lang_id not in self.soundbank_titles or bnk_id not in self.soundbank_titles[lang_id]:
-            logger.error(f"    Error: BNK {bnk_id} not found in original PCK with lang_id={lang_id} ({lang_name})")
+            logger.error(f"    Error: bank {bnk_id} not found in original PCK with lang_id={lang_id} ({lang_name})")
             return
 
         # A bank that does not read stops the merge, since an Apply that went on would leave out its WEMs and still null the override's copy.
@@ -237,7 +237,7 @@ class PCKPacker:
 
         self.soundbank_titles[lang_id][bnk_id] = [(new_file_index, len(modified_bnk_bytes), 0)]
 
-        logger.info(f"Merged BNK {bnk_id}: {replaced} mod WEM(s), {transported} transported, new size: {len(modified_bnk_bytes)} bytes")
+        logger.info(f"Merged bank {bnk_id}: {replaced} mod WEM(s), {transported} transported, new size: {len(modified_bnk_bytes)} bytes")
 
     def _append_bnk_raw(self, bnk_id, bnk_bytes, lang_id):
         # Append the bytes as a new file and point soundbank_titles at them.
@@ -247,33 +247,33 @@ class PCKPacker:
         self.soundbank_titles.setdefault(lang_id, {})[bnk_id] = [(new_file_index, len(bnk_bytes), 0)]
 
     def replace_bnk_raw(self, bnk_id, new_bnk_bytes, lang_id=0):
-        # Swap a BNK's bytes wholesale (used after HIRC patching changed its size).
+        # Swap a bank's bytes wholesale (used after HIRC patching changed its size).
         if lang_id not in self.soundbank_titles or bnk_id not in self.soundbank_titles[lang_id]:
-            logger.warning(f"  replace_bnk_raw: BNK {bnk_id} not found (lang_id={lang_id})")
+            logger.warning(f"  replace_bnk_raw: bank {bnk_id} not found (lang_id={lang_id})")
             return False
         self._append_bnk_raw(bnk_id, new_bnk_bytes, lang_id)
-        logger.info(f"  replace_bnk_raw: BNK {bnk_id} -> {len(new_bnk_bytes)} bytes")
+        logger.info(f"  replace_bnk_raw: bank {bnk_id} -> {len(new_bnk_bytes)} bytes")
         return True
 
     def add_bnk_raw(self, bnk_id, bnk_bytes, lang_id=0):
-        # Add a brand-new BNK to this pck (an orphan Patch.pck BNK with no SoundBank home).
+        # Add a brand-new bank to this pck (an orphan Patch.pck bank with no SoundBank home).
         if lang_id in self.soundbank_titles and bnk_id in self.soundbank_titles[lang_id]:
-            logger.warning(f"  add_bnk_raw: BNK {bnk_id} already present (lang_id={lang_id})")
+            logger.warning(f"  add_bnk_raw: bank {bnk_id} already present (lang_id={lang_id})")
             return False
         self._append_bnk_raw(bnk_id, bnk_bytes, lang_id)
-        logger.info(f"  add_bnk_raw: added BNK {bnk_id} -> {len(bnk_bytes)} bytes (lang_id={lang_id})")
+        logger.info(f"  add_bnk_raw: added bank {bnk_id} -> {len(bnk_bytes)} bytes (lang_id={lang_id})")
         return True
 
-    def bank_copy_lang_id(self, bnk_id, lang_id):
-        # A pck of several languages holds a bnk once per language with other WEMs, so the copy of the language asked comes first, else the first copy.
+    def bnk_copy_lang_id(self, bnk_id, lang_id):
+        # A pck of several languages holds a bank once per language with other WEMs, so the copy of the language asked comes first, else the first copy.
         copy_lang_ids = [title_lang_id for title_lang_id, titles_by_bnk_id in self.soundbank_titles.items() if bnk_id in titles_by_bnk_id]
         if lang_id in copy_lang_ids:
             return lang_id
         return copy_lang_ids[0] if copy_lang_ids else None
 
     def add_or_replace_bnk_raw(self, bnk_id, bnk_bytes, lang_id=0):
-        # Replace the copy bank_copy_lang_id picks, else add the BNK under lang_id.
-        copy_lang_id = self.bank_copy_lang_id(bnk_id, lang_id)
+        # Replace the copy bnk_copy_lang_id picks, else add the bank under lang_id.
+        copy_lang_id = self.bnk_copy_lang_id(bnk_id, lang_id)
         if copy_lang_id is not None:
             return self.replace_bnk_raw(bnk_id, bnk_bytes, copy_lang_id)
         return self.add_bnk_raw(bnk_id, bnk_bytes, lang_id)

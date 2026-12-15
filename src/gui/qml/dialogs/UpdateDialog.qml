@@ -109,10 +109,12 @@ UiOverlayDialog {
                         id: changelogText
                         width: changelogFlickable.width - 10
                         text: root.changelog
+                        textFormat: Text.MarkdownText
                         color: Theme.textBody
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
                         wrapMode: Text.WordWrap
+                        onLinkActivated: Qt.openUrlExternally(link)
                         lineHeight: 1.4
                     }
                 }

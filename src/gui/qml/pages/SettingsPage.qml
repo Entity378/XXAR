@@ -819,7 +819,7 @@ Item {
                         }
 
                         Text {
-                            text: modsDirectory.length > 0 ? qsTranslate("Application", "Custom mods directory set") : qsTranslate("Application", "Using default: ") + defaultModsDirectory
+                            text: modsDirectory.length > 0 ? qsTranslate("Application", "Custom mods directory set") : qsTranslate("Application", "Using default: %1").arg(defaultModsDirectory)
                             color: modsDirectory.length > 0 ? Theme.accentDark : Theme.textDescription
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
@@ -1455,7 +1455,7 @@ Item {
                         }
 
                         Text {
-                                text: qsTranslate("Application", "Some of the awsesome people who made this posible")
+                                text: qsTranslate("Application", "Some of the awesome people who made this possible")
                                 color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 16
@@ -1494,7 +1494,7 @@ Item {
                                 width: parent.width
                             }
                             Text {
-                                text: qsTranslate("Application", "For making PCK extraction and packing scripts which have been used as refrence.")
+                                text: qsTranslate("Application", "For making PCK extraction and packing scripts which have been used as reference.")
                                 color: Theme.textDescription
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 14

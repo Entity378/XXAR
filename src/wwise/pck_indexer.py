@@ -12,7 +12,7 @@ class PCKIndexer:
     def __init__(self, pck_path):
         self.pck_path = Path(pck_path)
         self.index_data = {
-            "banks": [],
+            "bnks": [],
             "sounds": [],
             "externals": []
         }
@@ -126,7 +126,7 @@ class PCKIndexer:
 
             f.seek(strings_offset + sec1_size)
 
-            banks = self._parse_file_table(f, sec2_size, use_8byte_id=False)
+            bnks = self._parse_file_table(f, sec2_size, use_8byte_id=False)
 
             sounds = self._parse_file_table(f, sec3_size, use_8byte_id=False)
 
@@ -135,7 +135,7 @@ class PCKIndexer:
             else:
                 externals = []
 
-            self.index_data["banks"] = banks
+            self.index_data["bnks"] = bnks
             self.index_data["sounds"] = sounds
             self.index_data["externals"] = externals
             self._lookup = None
@@ -147,7 +147,7 @@ class PCKIndexer:
         # setdefault keeps the first match, the entry the linear scan used to return.
         self._lookup = {"bnk": {}, "wem": {}}
         for kind, file_lists in (
-            ("bnk", [self.index_data["banks"]]),
+            ("bnk", [self.index_data["bnks"]]),
             ("wem", [self.index_data["sounds"], self.index_data["externals"]]),
         ):
             table = self._lookup[kind]
@@ -158,14 +158,14 @@ class PCKIndexer:
                             table[lookup_key] = info
 
     def get_file_list(self, file_type="all"):
-        if file_type == "banks":
-            return self.index_data["banks"]
+        if file_type == "bnks":
+            return self.index_data["bnks"]
         elif file_type == "sounds":
             return self.index_data["sounds"]
         elif file_type == "externals":
             return self.index_data["externals"]
         elif file_type == "all":
-            return (self.index_data["banks"] +
+            return (self.index_data["bnks"] +
                     self.index_data["sounds"] +
                     self.index_data["externals"])
         else:
@@ -190,7 +190,7 @@ class PCKIndexer:
     def extract_all(self, output_dir, extract_bnk=False):
         output_dir = Path(output_dir)
 
-        if not self.index_data["sounds"] and not self.index_data["banks"]:
+        if not self.index_data["sounds"] and not self.index_data["bnks"]:
             self.build_index()
 
         wem_files = self.index_data["sounds"] + self.index_data["externals"]
@@ -209,15 +209,15 @@ class PCKIndexer:
                     except Exception as e:
                         logger.error(f"Error extracting WEM {file_info['id']}: {e}")
 
-            if extract_bnk and self.index_data["banks"]:
-                for bank_info in self.index_data["banks"]:
+            if extract_bnk and self.index_data["bnks"]:
+                for bnk_info in self.index_data["bnks"]:
                     try:
-                        lang_dir = output_dir / bank_info["lang_name"]
+                        lang_dir = output_dir / bnk_info["lang_name"]
                         lang_dir.mkdir(parents=True, exist_ok=True)
-                        f.seek(bank_info["offset"])
-                        file_data = f.read(bank_info["size"])
-                        out_file = lang_dir / f"{bank_info['id']}.bnk"
+                        f.seek(bnk_info["offset"])
+                        file_data = f.read(bnk_info["size"])
+                        out_file = lang_dir / f"{bnk_info['id']}.bnk"
                         with open(out_file, "wb") as output:
                             output.write(file_data)
                     except Exception as e:
-                        logger.error(f"Error extracting BNK {bank_info['id']}: {e}")
+                        logger.error(f"Error extracting bank {bnk_info['id']}: {e}")

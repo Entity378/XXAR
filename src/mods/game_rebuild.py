@@ -7,7 +7,7 @@ from pathlib import Path
 from src.games.audio_browser_handler import AudioBrowserHandler
 from src.games.game_registry import get_game
 from src.mods.applied_changes import HIRC_PATCH_KEYS, PAGES, hirc_patch_groups, load_applied_changes, save_applied_changes
-from src.mods.hirc_mod_apply import apply_hirc_patches, named_patch_banks
+from src.mods.hirc_mod_apply import apply_hirc_patches, named_patch_bnks
 from src.mods.legacy_mods import upgrade_legacy_game_state
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_replacements
 from src.mods.original_id_index import allocate_free_ids, build_override_id_index, get_original_id_index
@@ -17,10 +17,10 @@ from src.mods.patch_target_resolver import (
     canonicalize_pck_keys,
     host_override_patch_groups,
     install_whole_patch_bnks,
-    override_music_track_banks,
+    override_music_track_bnks,
     resolve_and_extract,
     streamed_wem_pcks,
-    whole_override_banks,
+    whole_override_bnks,
 )
 from src.mods.persistent_originals import cleanup_persistent_overlay, locate_pck_paths, record_written_overlays
 from src.mods.replacement_keys import replacement_key, replacement_wem_id
@@ -29,8 +29,8 @@ from src.system.atomic_files import remove_partial_files, replaced_when_written
 from src.system.filesystem_errors import exists_or_raise
 from src.system.localization import localized
 from src.system.logger import get_logger
-from src.wwise.hirc_bank_edits import patched_with_override
-from src.wwise.hirc_music_bank import patch_source_ids, rename_patch_sources
+from src.wwise.hirc_bnk_edits import patched_with_override
+from src.wwise.hirc_music_bnk import patch_source_ids, rename_patch_sources
 from src.wwise.pck_packer import PCKPacker
 
 logger = get_logger(__name__)
@@ -97,8 +97,8 @@ def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_
         try:
             packer.load_original_pck()
             direct_wems = {}
-            # A pck of several languages holds a bnk once per language, so a replacement goes to the copy of its own language.
-            wem_paths_by_bank_copy = defaultdict(dict)
+            # A pck of several languages holds a bank once per language, so a replacement goes to the copy of its own language.
+            wem_paths_by_bnk_copy = defaultdict(dict)
             bnk_lang_ids = {}
             for key, replacement in entries.items():
                 wem_path = replacement["wem_path"]
@@ -111,7 +111,7 @@ def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_
                     continue
                 lang_id = replacement.get("lang_id", 0)
                 if replacement.get("bnk_id"):
-                    wem_paths_by_bank_copy[(replacement["bnk_id"], lang_id)][wem_id] = wem_path
+                    wem_paths_by_bnk_copy[(replacement["bnk_id"], lang_id)][wem_id] = wem_path
                     bnk_lang_ids[replacement["bnk_id"]] = lang_id
                 else:
                     direct_wems[wem_id] = (wem_path, lang_id)
@@ -119,13 +119,13 @@ def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_
             for wem_id, (wem_path, lang_id) in direct_wems.items():
                 packer.replace_file(wem_id, wem_path, lang_id=lang_id)
 
-            # A whole bnk from the override of its folder, the copy the game plays, patches this pck's copy, as the HIRC editor shows it.
-            # Every other overridden bnk is merged even when no page touches it, so its pristine Patch.pck WEMs survive when the override is nulled.
+            # A whole bank from the override of its folder, the copy the game plays, patches this pck's copy, as the HIRC editor shows it.
+            # Every other overridden bank is merged even when no page touches it, so its pristine Patch.pck WEMs survive when the override is nulled.
             installed_content = dict(pck_patch_content)
-            replaced_bnk_ids = {bnk_id for bnk_id, _ in wem_paths_by_bank_copy}
+            replaced_bnk_ids = {bnk_id for bnk_id, _ in wem_paths_by_bnk_copy}
             for patch_bnk_id, content in pck_patch_content.items():
                 host_lang_id = content.get("host_lang_id", 0)
-                copy_lang_id = packer.bank_copy_lang_id(patch_bnk_id, host_lang_id)
+                copy_lang_id = packer.bnk_copy_lang_id(patch_bnk_id, host_lang_id)
                 if copy_lang_id is None:
                     continue
                 if content.get("full_bnk_bytes"):
@@ -134,14 +134,14 @@ def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_
                     patched_content["full_bnk_bytes"] = patched_with_override(pck_bnk, content["full_bnk_bytes"])
                     installed_content[patch_bnk_id] = patched_content
                 elif patch_bnk_id not in replaced_bnk_ids:
-                    wem_paths_by_bank_copy[(patch_bnk_id, copy_lang_id)] = {}
+                    wem_paths_by_bnk_copy[(patch_bnk_id, copy_lang_id)] = {}
             install_whole_patch_bnks(packer, installed_content.keys(), installed_content, bnk_lang_ids)
 
-            # The language of a copy is picked after the whole bnks went in, since an orphan bnk only then joins the pck.
-            for (bnk_id, replacement_lang_id), wem_paths_by_id in wem_paths_by_bank_copy.items():
-                copy_lang_id = packer.bank_copy_lang_id(bnk_id, replacement_lang_id)
+            # The language of a copy is picked after the whole banks went in, since an orphan bank only then joins the pck.
+            for (bnk_id, replacement_lang_id), wem_paths_by_id in wem_paths_by_bnk_copy.items():
+                copy_lang_id = packer.bnk_copy_lang_id(bnk_id, replacement_lang_id)
                 if copy_lang_id is None:
-                    logger.warning(f"BNK {bnk_id} not found in {original_pck.name}, skipping merge")
+                    logger.warning(f"Bank {bnk_id} not found in {original_pck.name}, skipping merge")
                     continue
                 patch_wems = pck_patch_content[bnk_id].get("wems") if bnk_id in pck_patch_content else None
                 packer.merge_bnk_wems(bnk_id, wem_paths_by_id, patch_bnk_wems=patch_wems, lang_id=copy_lang_id)
@@ -201,14 +201,17 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     try:
         hosted = host_override_patch_groups(patch_groups, streaming_root, persistent_root, game)
         if hosted:
-            logger.info(f"Hosted {hosted} HIRC patch group(s) of bnks only an override holds in a SoundBank pck of its folder")
+            logger.info(f"Hosted {hosted} HIRC patch group(s) of banks only an override holds in a SoundBank pck of its folder")
     except Exception as e:
-        logger.warning(f"Hosting the HIRC patches of the bnks only an override holds failed: {e}")
+        logger.warning(f"Hosting the HIRC patches of the banks only an override holds failed: {e}")
 
     try:
         new_id_by_old_id = _reallocate_add_collisions(replacements, streaming_root, persistent_root, game, object_patches)
-        if new_id_by_old_id:
-            report(localized("Reallocated %1 colliding WEM id(s) to free id(s)", len(new_id_by_old_id)), 0, 1)
+        reallocated_count = len(new_id_by_old_id)
+        if reallocated_count == 1:
+            report(localized("Reallocated 1 colliding WEM id to a free id"), 0, 1)
+        elif reallocated_count:
+            report(localized("Reallocated %1 colliding WEM ids to free ids", reallocated_count), 0, 1)
     except Exception as e:
         logger.error(f"Add-collision reallocation failed: {e}")
 
@@ -220,7 +223,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         if patch_info.get("remapped"):
             logger.info(f"Remapped {patch_info['remapped']} protected-PCK entries to SoundBank/Streamed targets")
         if patch_info.get("orphan_added"):
-            logger.info(f"Added {patch_info['orphan_added']} orphan Patch BNK(s) whole into a host SoundBank")
+            logger.info(f"Added {patch_info['orphan_added']} orphan Patch bank(s) whole into a host SoundBank")
         if patch_info.get("dropped"):
             logger.warning(f"{patch_info['dropped']} protected-PCK entries had no matching PCK, dropped")
     except Exception as e:
@@ -231,7 +234,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     try:
         mirrored = add_streamed_duplicates(replacements, streaming_root, game, streamed_index=streamed_index)
         if mirrored:
-            logger.info(f"Mirrored {mirrored} BNK patch(es) into their streamed duplicate pck")
+            logger.info(f"Mirrored {mirrored} bank patch(es) into their streamed duplicate pck")
     except Exception as e:
         logger.warning(f"Streamed-duplicate mirroring failed: {e}")
     try:
@@ -241,21 +244,21 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e
     # The game plays a bank an override holds from there.
     # So the pck's copy of a bank the HIRC patches or the loop and volume step change takes the override's first.
-    bank_ids_by_override, override_bank_pcks = {}, set()
+    bnk_ids_by_override, override_bnk_pcks = {}, set()
     try:
-        hirc_banks = named_patch_banks(patch_groups, streaming_root, game)
+        hirc_bnks = named_patch_bnks(patch_groups, streaming_root, game)
         track_wem_ids = set(duration_ms_by_track) | set(volume_db_by_track)
-        track_banks = override_music_track_banks(track_wem_ids, persistent_root, game, audio_index)
-        override_bank_keys = hirc_banks | track_banks
-        whole_banks, bank_ids_by_override = whole_override_banks(override_bank_keys, persistent_root, game)
-        for pck_name, content_by_bnk_id in whole_banks.items():
+        track_bnks = override_music_track_bnks(track_wem_ids, persistent_root, game, audio_index)
+        override_bnk_keys = hirc_bnks | track_bnks
+        whole_bnks, bnk_ids_by_override = whole_override_bnks(override_bnk_keys, persistent_root, game)
+        for pck_name, content_by_bnk_id in whole_bnks.items():
             if pck_name not in replacements:
                 replacements[pck_name] = {}
             pck_content = patch_bnk_content.setdefault(pck_name, {})
             for bnk_id, content in content_by_bnk_id.items():
                 if bnk_id not in pck_content:
                     pck_content[bnk_id] = content
-        override_bank_pcks = {pck_name for pck_name, _ in track_banks}
+        override_bnk_pcks = {pck_name for pck_name, _ in track_bnks}
     except Exception as e:
         logger.warning(f"Moving the overridden banks of the HIRC patches and of the loop and volume step failed: {e}")
 
@@ -288,14 +291,14 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
 
         try:
             patch_override_pcks(persistent_root, replacements, game, streaming_root=streaming_root, status_callback=report_step,
-                                bank_ids_by_override=bank_ids_by_override)
+                                bnk_ids_by_override=bnk_ids_by_override)
         except Exception as e:
             logger.warning(f"Override PCK patching failed: {e}")
 
         try:
             AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=report_step).apply_post_mod_manager_steps(
                 duration_ms_by_track, volume_db_by_track, streaming_root=streaming_root, persistent_root=persistent_root,
-                resolved_pck_names=pck_names, override_bank_pcks=override_bank_pcks, written_paths=written_paths,
+                resolved_pck_names=pck_names, override_bnk_pcks=override_bnk_pcks, written_paths=written_paths,
             )
         except Exception as e:
             raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e
@@ -310,7 +313,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
                     if wem_id is not None and replacement.get("wem_path"):
                         replaced_wem_paths.setdefault(wem_id, replacement["wem_path"])
             hirc_summary = apply_hirc_patches(streaming_root, persistent_root, status_callback=report_step, object_patches=object_patches,
-                                              node_prop_patches=hirc_patches["hirc_node_prop_patches"], bank_edits=hirc_patches["hirc_bank_edits"],
+                                              node_prop_patches=hirc_patches["hirc_node_prop_patches"], bnk_edits=hirc_patches["hirc_bnk_edits"],
                                               replaced_wem_paths=replaced_wem_paths)
             written_paths += hirc_summary["written_paths"]
         except Exception as e:
@@ -319,10 +322,14 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         # Every pck written is recorded, even when a later step fails, so the next cleanup knows it as XXAR's.
         record_written_overlays(game.id, persistent_root, written_paths)
 
-    if skipped_missing_original:
-        report(localized("Applied %1 of %2 PCK(s); %3 skipped (original audio missing)", applied_pcks, total_pcks, len(skipped_missing_original)),
-               total_pcks, total_pcks)
+    skipped_count = len(skipped_missing_original)
+    if skipped_count and total_pcks == 1:
+        report(localized("Applied %1 of 1 PCK; %2 skipped (original audio missing)", applied_pcks, skipped_count), total_pcks, total_pcks)
+    elif skipped_count:
+        report(localized("Applied %1 of %2 PCKs; %3 skipped (original audio missing)", applied_pcks, total_pcks, skipped_count), total_pcks, total_pcks)
+    elif total_pcks == 1:
+        report(localized("Applied 1 PCK successfully"), total_pcks, total_pcks)
     elif total_pcks:
-        report(localized("Applied %1 PCK(s) successfully", total_pcks), total_pcks, total_pcks)
+        report(localized("Applied %1 PCKs successfully", total_pcks), total_pcks, total_pcks)
     return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original,
             "failed_pcks": hirc_summary["failed_pcks"], "missing_bnk_ids": hirc_summary["missing_bnk_ids"]}

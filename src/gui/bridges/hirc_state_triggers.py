@@ -1,10 +1,10 @@
 import copy
 from collections import defaultdict
 
-from src.gui.bridges.hirc_editor_model import change_rev, split_bank_key, split_change_rev
+from src.gui.bridges.hirc_editor_model import change_rev, split_bnk_key, split_change_rev
 from src.gui.bridges.hirc_music_cards import column, table
 from src.system.localization import localized
-from src.wwise.hirc_music_bank import fnv1_hash
+from src.wwise.hirc_music_bnk import fnv1_hash
 
 STATE_EDITS_KEY = "states"
 GROUP_TARGET = "stgroups"
@@ -26,15 +26,15 @@ def parse_name_or_id(text) -> tuple:
     return fnv1_hash(text), text
 
 
-def banks_text(keys: list) -> str:
-    pck_name, bnk_id = split_bank_key(keys[0])
+def bnks_text(keys: list) -> str:
+    pck_name, bnk_id = split_bnk_key(keys[0])
     return localized("%1 · bnk %2", pck_name, bnk_id) + (localized(" and %1 more", len(keys) - 1) if len(keys) > 1 else "")
 
 
 def pcks_text(keys: list) -> str:
     pck_names = []
     for key in keys:
-        pck_name, _ = split_bank_key(key)
+        pck_name, _ = split_bnk_key(key)
         if pck_name not in pck_names:
             pck_names.append(pck_name)
     return pck_names[0] + (localized(" +%1", len(pck_names) - 1) if len(pck_names) > 1 else "")
@@ -50,13 +50,13 @@ class StateTriggers:
         # The states the last edit renamed in place, by group, for the page to carry the switches' paths along.
         self.renamed_states = {}
         self.names = {}
-        self.event_banks = {}
+        self.event_bnks = {}
         self.init_keys = []
         self.game_group_ids = set()
 
     def set_library(self, library: dict):
-        self.event_banks = library.get("event_banks", {})
-        self.init_keys = list(library.get("init_banks") or [])
+        self.event_bnks = library.get("event_bnks", {})
+        self.init_keys = list(library.get("init_bnks") or [])
         self.game_group_ids = set(library.get("init_state_groups") or [])
 
     def snapshot(self) -> dict:
@@ -129,26 +129,26 @@ class StateTriggers:
 
     def where_short(self, trigger: dict) -> str:
         # The table says only which pcks; Show Changes says the banks and what is missing.
-        keys = self.event_banks.get(self.event_id(trigger)) or [] if trigger["event"].strip() else []
+        keys = self.event_bnks.get(self.event_id(trigger)) or [] if trigger["event"].strip() else []
         if keys:
             return pcks_text(keys)
         host_keys = []
         if trigger["next_to"].strip():
-            host_keys = self.event_banks.get(parse_name_or_id(trigger["next_to"])[0]) or []
+            host_keys = self.event_bnks.get(parse_name_or_id(trigger["next_to"])[0]) or []
         return localized("New in %1", pcks_text(host_keys)) if host_keys else localized("Not in the game")
 
     def where_text(self, trigger: dict) -> str:
         if not trigger["event"].strip():
             return localized("Write the event the game posts")
-        keys = self.event_banks.get(self.event_id(trigger)) or []
+        keys = self.event_bnks.get(self.event_id(trigger)) or []
         if keys:
-            return banks_text(keys)
+            return bnks_text(keys)
         if not trigger["next_to"].strip():
             return localized("No bank has it: pick an event to make it next to")
-        host_keys = self.event_banks.get(parse_name_or_id(trigger["next_to"])[0]) or []
+        host_keys = self.event_bnks.get(parse_name_or_id(trigger["next_to"])[0]) or []
         if not host_keys:
             return localized("No bank has it, nor %1", trigger["next_to"])
-        return localized("Made in %1", banks_text(host_keys))
+        return localized("Made in %1", bnks_text(host_keys))
 
     def view(self, read_group_ids: list) -> dict:
         group_rows = [{"cells": {"name": group["name"], "states": ", ".join(state["name"] for state in group["states"]), "id": str(group["id"]),
@@ -163,7 +163,7 @@ class StateTriggers:
             options = list(group_options)
             if str(trigger["group_id"]) not in {option["value"] for option in options}:
                 options.append({"text": self.group_label(trigger["group_id"]), "value": str(trigger["group_id"])})
-            found = bool(self.event_banks.get(self.event_id(trigger)))
+            found = bool(self.event_bnks.get(self.event_id(trigger)))
             if group:
                 state_text = str(trigger["state_id"])
             else:
@@ -341,7 +341,7 @@ class StateTriggers:
             return True
         return False
 
-    def bank_edits(self) -> list:
+    def bnk_edits(self) -> list:
         edits = defaultdict(lambda: {"register_state_groups": [], "event_actions": []})
         if self.groups:
             for key in self.init_keys:
@@ -350,17 +350,17 @@ class StateTriggers:
             event_id = self.event_id(trigger)
             if not event_id or not trigger["group_id"]:
                 continue
-            keys, create = self.event_banks.get(event_id) or [], False
+            keys, create = self.event_bnks.get(event_id) or [], False
             if not keys:
-                keys, create = self.event_banks.get(parse_name_or_id(trigger["next_to"])[0]) or [], True
+                keys, create = self.event_bnks.get(parse_name_or_id(trigger["next_to"])[0]) or [], True
             for key in keys:
                 edits[key]["event_actions"].append({"event_id": event_id, "group_id": trigger["group_id"], "state_id": trigger["state_id"], "create": create})
-        bank_edits = []
+        bnk_edits = []
         for key, edit in edits.items():
-            pck_name, bnk_id = split_bank_key(key)
-            bank_edits.append(dict(edit, pck_name=pck_name, bnk_id=bnk_id))
-        return bank_edits
+            pck_name, bnk_id = split_bnk_key(key)
+            bnk_edits.append(dict(edit, pck_name=pck_name, bnk_id=bnk_id))
+        return bnk_edits
 
     def skipped_triggers(self) -> int:
         return sum(1 for trigger in self.triggers if not self.event_id(trigger) or not trigger["group_id"]
-                   or not (self.event_banks.get(self.event_id(trigger)) or self.event_banks.get(parse_name_or_id(trigger["next_to"])[0])))
+                   or not (self.event_bnks.get(self.event_id(trigger)) or self.event_bnks.get(parse_name_or_id(trigger["next_to"])[0])))

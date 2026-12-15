@@ -168,29 +168,29 @@ def chart(name: str, unit: str, points: list, x_label: str) -> dict:
 
 
 class CardContext:
-    def __init__(self, objects, bank, object_id: int, labeler):
+    def __init__(self, objects, bnk, object_id: int, labeler):
         self.objects = objects
-        self.draft = bank
-        self.key = bank.key
+        self.draft = bnk
+        self.key = bnk.key
         self.object_id = object_id
         self.labeler = labeler
-        self.object_bank = objects.object_bank(bank.key)
-        self.version = self.object_bank.version
-        self.object_type = self.object_bank.type_of(object_id)
+        self.object_bnk = objects.object_bnk(bnk.key)
+        self.version = self.object_bnk.version
+        self.object_type = self.object_bnk.type_of(object_id)
         self.kind = MUSIC_KINDS.get(self.object_type, "")
-        self.game = self.object_bank.fields(object_id)
-        self.current = objects.current_fields(bank, object_id)
+        self.game = self.object_bnk.fields(object_id)
+        self.current = objects.current_fields(bnk, object_id)
         self.chain = [(object_id, self.current)]
         parent_id = props_holder(self.current)["direct_parent_id"] if self.current else 0
-        while parent_id and self.object_bank.type_of(parent_id) in MUSIC_KINDS and parent_id not in [node_id for node_id, _ in self.chain]:
-            parent_fields = objects.current_fields(bank, parent_id)
+        while parent_id and self.object_bnk.type_of(parent_id) in MUSIC_KINDS and parent_id not in [node_id for node_id, _ in self.chain]:
+            parent_fields = objects.current_fields(bnk, parent_id)
             if parent_fields is None:
                 break
             self.chain.append((parent_id, parent_fields))
             parent_id = props_holder(parent_fields)["direct_parent_id"]
 
     def node_path(self, object_id: int = None) -> str:
-        return NODE_PATHS[self.object_bank.type_of(self.object_id if object_id is None else object_id)]
+        return NODE_PATHS[self.object_bnk.type_of(self.object_id if object_id is None else object_id)]
 
     def target(self, kind: str, *parts, object_id: int = None) -> str:
         return "|".join([kind, self.key, str(self.object_id if object_id is None else object_id)] + [str(part) for part in parts])
@@ -422,12 +422,12 @@ def rtpc_card(context: CardContext) -> dict:
 
 
 def bus_chain(context: CardContext, bus_id: int) -> str:
-    init_bank = context.objects.init_bank()
+    init_bnk = context.objects.init_bnk()
     names, seen = [], set()
     while bus_id and bus_id not in seen:
         seen.add(bus_id)
         names.append(KNOWN_BUS_NAMES.get(bus_id, str(bus_id)))
-        bus = init_bank.fields(bus_id) if init_bank and bus_id in init_bank.spans else None
+        bus = init_bnk.fields(bus_id) if init_bnk and bus_id in init_bnk.spans else None
         if not bus:
             break
         bus_id = bus.get("override_bus_id", 0)
@@ -464,7 +464,7 @@ def effects_card(context: CardContext) -> dict:
     fields = [context.path_field(localized("Own effects"), "check", f"{node_path}.fx.override_parent")]
     setter_id, setter_fields = context.setter(lambda node: node["fx"]["override_parent"])
     fx = props_holder(setter_fields)["fx"]
-    game_fx = props_holder(context.objects.object_bank(context.key).fields(setter_id))["fx"]
+    game_fx = props_holder(context.objects.object_bnk(context.key).fields(setter_id))["fx"]
     tables = []
     for slot in fx["slots"]:
         effect = context.objects.plain_fields(context.key, slot["fx_id"])
@@ -482,7 +482,7 @@ def effects_card(context: CardContext) -> dict:
                             bool(fx.get("bypass_bits", 0) & bit), bool(game_fx.get("bypass_bits", 0) & bit)))
         params = effect.get("plugin_params") if effect else None
         if isinstance(params, dict):
-            game_params = (context.objects.object_bank(context.key).fields(slot["fx_id"]) or {}).get("plugin_params") or {}
+            game_params = (context.objects.object_bnk(context.key).fields(slot["fx_id"]) or {}).get("plugin_params") or {}
             rows = [{"cells": {"name": name_key, "value": number_text(value)}, "edited": value != game_params.get(name_key)}
                     for name_key, value in params.items() if isinstance(value, (int, float)) and not isinstance(value, bool)]
             if rows:
@@ -538,17 +538,17 @@ def started_by_card(context: CardContext) -> dict:
     fields = []
     for row in rows[:MAX_STARTED_BY]:
         if row["via_id"] != context.object_id:
-            where = localized("%1 · %2", row["bank"], context.origin(row["via_id"]))
+            where = localized("%1 · %2", row["bnk_label"], context.origin(row["via_id"]))
         else:
-            where = row["bank"]
+            where = row["bnk_label"]
         fields.append(info(action_label(row["action_type"]), localized("Event %1", row["event_id"]), where))
     if len(rows) > MAX_STARTED_BY:
         fields.append(info("", localized("and %1 more", len(rows) - MAX_STARTED_BY)))
     return card("started_by", localized("Started by"), localized("The events whose actions act on this object or on a container above it."), fields)
 
 
-def property_cards(objects, bank, object_id: int, labeler) -> list:
-    context = CardContext(objects, bank, object_id, labeler)
+def property_cards(objects, bnk, object_id: int, labeler) -> list:
+    context = CardContext(objects, bnk, object_id, labeler)
     if context.current is None:
         return []
     cards = [properties_card(context)]

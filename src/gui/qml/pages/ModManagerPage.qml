@@ -169,7 +169,7 @@ Item {
 
             UiComboBox {
                 id: sortCombo
-                displayText: qsTranslate("Application", "Sort: ") + currentText
+                displayText: qsTranslate("Application", "Sort: %1").arg(currentText)
                 allowDuringWrite: true
                 anchors.left: parent.left
                 width: Math.max(installButton.width, implicitWidth)
@@ -303,7 +303,7 @@ Item {
                             font.pixelSize: 16
                             font.weight: Font.Normal
                             horizontalAlignment: Text.AlignLeft
-                            text: qsTranslate("Application", "By: ") + model.author
+                            text: qsTranslate("Application", "By: %1").arg(model.author)
                             textFormat: Text.PlainText
                             verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
@@ -479,7 +479,7 @@ Item {
                             font.family: Theme.fontFamily
                             font.pixelSize: 13
                             horizontalAlignment: Text.AlignLeft
-                            text: qsTranslate("Application", "By: ") + model.author
+                            text: qsTranslate("Application", "By: %1").arg(model.author)
                             elide: Text.ElideRight
                         }
 

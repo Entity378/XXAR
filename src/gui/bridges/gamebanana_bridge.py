@@ -1212,6 +1212,9 @@ class GameBananaBridge(QObject):
                 self._combined_mods.append(mod)
                 self._mod_item_types[mod["id"]] = "Sound"
                 self._sound_mod_ids.append(mod["id"])
+        else:
+            self.errorOccurred.emit(localized("Failed to Load Mods"), str(data))
+            logger.error(f"Sound mods fetch failed: {data}")
         self._pending_fetch_count -= 1
         self._maybe_emit_combined()
 
@@ -1344,13 +1347,15 @@ class GameBananaBridge(QObject):
         if self._workers.is_running("install") or game_lock_holder() is not None:
             self._install_queue.append((archive_path, chosen_mod, gamebanana_id, download_url, item_type))
             return
+        self._start_install_worker(archive_path, chosen_mod, gamebanana_id, download_url, item_type)
+
+    def _start_install_worker(self, archive_path, chosen_mod, gamebanana_id, download_url, item_type):
         worker = InstallModWorker(archive_path, chosen_mod, gamebanana_id, download_url, item_type, game_id=self._active_game_id)
         worker.finished.connect(self._on_install_finished)
-        captured_url = download_url
 
         def _on_multiple_found(names):
-            if captured_url:
-                _cache_set("mod_totals_by_url", captured_url, len(names))
+            if download_url:
+                _cache_set("mod_totals_by_url", download_url, len(names))
                 _save_cache()
             self.multipleModsFound.emit(names, archive_path)
         worker.multipleFound.connect(_on_multiple_found)
@@ -1381,12 +1386,7 @@ class GameBananaBridge(QObject):
         if not self._install_queue or self._workers.is_running("install") or game_lock_holder() is not None:
             return
         next_path, next_mod, next_gid, next_url, next_type = self._install_queue.pop(0)
-        worker = InstallModWorker(next_path, next_mod, next_gid, next_url, next_type, game_id=self._active_game_id)
-        worker.finished.connect(self._on_install_finished)
-        worker.multipleFound.connect(
-            lambda names: self.multipleModsFound.emit(names, next_path)
-        )
-        self._workers.start("install", worker, holds_game_lock=True)
+        self._start_install_worker(next_path, next_mod, next_gid, next_url, next_type)
 
     @pyqtSlot(result="QVariantList")
     def getInstalledModNames(self):

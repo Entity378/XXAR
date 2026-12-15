@@ -275,7 +275,7 @@ Item {
                 Layout.fillWidth: true
                 Layout.preferredHeight: Theme.buttonHeightLarge
                 text: converting ? qsTranslate("Application", "Converting...") : qsTranslate("Application", "Convert Audio")
-                enabled: !converting && inputPath !== ""
+                enabled: !converting && inputField.text !== ""
                 buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                 fontSize: Theme.fontSizeNormal
                 onClicked: {

@@ -43,7 +43,11 @@ class ConversionWorker(BaseWorker):
                     result = self.converter.batch_wem_to_wav(
                         str(input_p), str(output_p) if output_p else None
                     )
-                    self.conversionDone.emit(True, localized("Converted %1 WEM files to WAV", len(result)))
+                    converted_count = len(result)
+                    if converted_count == 1:
+                        self.conversionDone.emit(True, localized("Converted 1 WEM file to WAV"))
+                    else:
+                        self.conversionDone.emit(True, localized("Converted %1 WEM files to WAV", converted_count))
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
                     output_file = self._single_output(input_p, output_p, ".wav")
@@ -57,7 +61,11 @@ class ConversionWorker(BaseWorker):
                         str(input_p), str(output_p) if output_p else None,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
                     )
-                    self.conversionDone.emit(True, localized("Converted %1 files to WAV", len(result)))
+                    converted_count = len(result)
+                    if converted_count == 1:
+                        self.conversionDone.emit(True, localized("Converted 1 file to WAV"))
+                    else:
+                        self.conversionDone.emit(True, localized("Converted %1 files to WAV", converted_count))
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
                     output_file = self._single_output(input_p, output_p, ".wav")
@@ -74,7 +82,11 @@ class ConversionWorker(BaseWorker):
                         str(input_p), str(output_p) if output_p else None,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
                     )
-                    self.conversionDone.emit(True, localized("Converted %1 WAV files to WEM", len(result)))
+                    converted_count = len(result)
+                    if converted_count == 1:
+                        self.conversionDone.emit(True, localized("Converted 1 WAV file to WEM"))
+                    else:
+                        self.conversionDone.emit(True, localized("Converted %1 WAV files to WEM", converted_count))
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
                     output_file = self._single_output(input_p, output_p, ".wem")

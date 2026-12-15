@@ -1,4 +1,5 @@
 from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
+from PyQt6.QtGui import QColor, QGuiApplication, QPalette
 
 from src.games.game_registry import DEFAULT_GAME_ID
 from src.gui import themes
@@ -62,5 +63,10 @@ class UIThemeBridge(QObject):
         if new_state == (self._game_id, self._custom_theme_id, self._colors, self._assets):
             return False
         self._game_id, self._custom_theme_id, self._colors, self._assets = new_state
+        # Markdown and rich text take their links' color from the app palette, since they ignore an item's link color.
+        link_color = QColor(self._colors["textAccent"])
+        palette = QGuiApplication.palette()
+        palette.setColor(QPalette.ColorRole.Link, link_color)
+        QGuiApplication.setPalette(palette)
         self.themeChanged.emit()
         return True

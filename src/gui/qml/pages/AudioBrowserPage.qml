@@ -1368,7 +1368,7 @@ Item {
         tagNameInput.text = soundInfo.name || ""
         tagTagsInput.text = soundInfo.tags || ""
         tagNotesInput.text = soundInfo.notes || ""
-        tagHashLabel.text = qsTranslate("Application", "Hash: ") + (soundInfo.hash || qsTranslate("Application", "Unknown"))
+        tagHashLabel.text = qsTranslate("Application", "Hash: %1").arg(soundInfo.hash || qsTranslate("Application", "Unknown"))
 
         tagOverlay.currentItemId = soundInfo.itemId || ""
         tagOverlay.currentItemType = soundInfo.itemType || ""
@@ -1432,7 +1432,7 @@ Item {
         }
         changesOverlay.loopColumnVisible = changes.length > 0
         changesOverlay.volumeColumnVisible = anyVolumeEditable
-        changesTitle.text = qsTranslate("Application", "Current Changes") + " (" + (changes.length !== 1 ? qsTranslate("Application", "%1 replacements") : qsTranslate("Application", "%1 replacement")).arg(changes.length) + ")"
+        changesTitle.text = (changes.length !== 1 ? qsTranslate("Application", "Current Changes (%1 replacements)") : qsTranslate("Application", "Current Changes (%1 replacement)")).arg(changes.length)
         changesOverlay.visible = true
         changesOverlay.closing = false
     }
@@ -1779,7 +1779,7 @@ Item {
                         }
                         Text {
                             visible: model.bnkId !== ""
-                            text: model.bnkId !== "" ? qsTranslate("Application", "BNK: ") + model.bnkId : ""
+                            text: model.bnkId !== "" ? qsTranslate("Application", "BNK: %1").arg(model.bnkId) : ""
                             color: Theme.textSecondary
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall - 1
@@ -3129,7 +3129,7 @@ Item {
             }
 
             Text {
-                text: qsTranslate("Application", "Downloaded %1 tag entries.\n\nHow would you like to apply them?").arg(tagDatabaseEntryCount)
+                text: (tagDatabaseEntryCount !== 1 ? qsTranslate("Application", "Downloaded %1 tag entries.\n\nHow would you like to apply them?") : qsTranslate("Application", "Downloaded %1 tag entry.\n\nHow would you like to apply it?")).arg(tagDatabaseEntryCount)
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 16
@@ -3260,7 +3260,7 @@ Item {
             }
 
             Text {
-                text: qsTranslate("Application", "%1 tag entries are available for download.").arg(tagDatabaseNewCount)
+                text: (tagDatabaseNewCount !== 1 ? qsTranslate("Application", "%1 tag entries are available for download.") : qsTranslate("Application", "%1 tag entry is available for download.")).arg(tagDatabaseNewCount)
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: 15

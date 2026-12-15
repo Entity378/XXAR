@@ -57,7 +57,7 @@ class ModManagerConnector:
         logger.info("Opening file dialog for mod installation...")
 
         file_paths = FileDialogs.get_open_files(
-            localized("Select %1 Mod Package(s)", app_config.MOD_FILE_EXT),
+            localized("Select %1 Mod Packages", app_config.MOD_FILE_EXT),
             filter_str=localized("%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
             remember_key="install_mod",
         )

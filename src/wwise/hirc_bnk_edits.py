@@ -4,13 +4,13 @@ from io import BytesIO
 
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile, RawChunk
-from src.wwise.hirc_objects import HIRC_TYPE_ACTION, HIRC_TYPE_EVENT, bank_version, read_hirc_object, write_hirc_object
-from src.wwise.hirc_music_bank import chunk_span, fnv1_hash, iter_hirc_objects, rebuild_hirc
+from src.wwise.hirc_objects import HIRC_TYPE_ACTION, HIRC_TYPE_EVENT, bnk_version, read_hirc_object, write_hirc_object
+from src.wwise.hirc_music_bnk import chunk_span, fnv1_hash, iter_hirc_objects, rebuild_hirc
 
 logger = get_logger(__name__)
 
 # Every Wwise project registers its state groups in the bank named Init, whose id is the FNV hash of that name.
-INIT_BANK_ID = fnv1_hash("Init")
+INIT_BNK_ID = fnv1_hash("Init")
 SET_STATE_ACTION = 0x1204
 STMG_COUNT_OFFSET = 8
 STATE_GROUP_ENTRY = struct.Struct("<III")
@@ -55,7 +55,7 @@ def with_state_groups(bnk_bytes: bytes, group_ids: list):
 
 
 def with_event_actions(bnk_bytes: bytes, event_actions: list):
-    version = bank_version(bnk_bytes)
+    version = bnk_version(bnk_bytes)
     states_by_event, created = defaultdict(list), set()
     for item in event_actions:
         state = (int(item["group_id"]), int(item["state_id"]))
@@ -108,7 +108,7 @@ def with_event_actions(bnk_bytes: bytes, event_actions: list):
     return rebuild_hirc(bnk_bytes, replaced, inserted_before, appended), added
 
 
-def apply_bank_edits(bnk_bytes: bytes, edits: list):
+def apply_bnk_edits(bnk_bytes: bytes, edits: list):
     count = 0
     group_ids = [group_id for edit in edits for group_id in edit.get("register_state_groups") or []]
     if group_ids:

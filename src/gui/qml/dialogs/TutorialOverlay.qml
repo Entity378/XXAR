@@ -701,18 +701,17 @@ Item {
 
                 Text {
                     text: qsTranslate("Application", "Skip tutorial")
-                    color: Theme.textDescription
+                    color: skipMouse.containsMouse ? Theme.accent : Theme.textDescription
                     font.family: Theme.fontFamilyChat
                     font.pixelSize: 12
                     topPadding: 12
                     anchors.horizontalCenter: parent.horizontalCenter
 
                     MouseArea {
+                        id: skipMouse
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         hoverEnabled: true
-                        onEntered: parent.color = Theme.accent
-                        onExited: parent.color = Theme.textDescription
                         onClicked: finish()
                     }
                 }

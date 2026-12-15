@@ -1,5 +1,5 @@
-# Nulling the file_id of a bnk or a streamed WEM in Patch.pck or Hotfix.pck makes Wwise skip it and play the modded SoundBank or Streamed pck in Persistent.
-# The rebuild has already patched that pck's copy of the bnk with the override's, and patch_backup keeps the originals to restore them.
+# Nulling the file_id of a bank or a streamed WEM in Patch.pck or Hotfix.pck makes Wwise skip it and play the modded SoundBank or Streamed pck in Persistent.
+# The rebuild has already patched that pck's copy of the bank with the override's, and patch_backup keeps the originals to restore them.
 
 import struct
 from pathlib import Path
@@ -16,7 +16,7 @@ logger = get_logger(__name__)
 
 
 def _targets_by_bnk_id(replacements, game):
-    # bnk_id -> set(wem_id) the mods replace, and bnk_id -> the folders of the pcks they write the bnk in.
+    # bnk_id -> set(wem_id) the mods replace, and bnk_id -> the folders of the pcks they write the bank in.
     # An entry that still names an override was not resolved to a pck of StreamingAssets, so it nulls nothing.
     target_wem_ids_by_bnk_id, target_folders_by_bnk_id = {}, {}
     for pck_name, files in (replacements or {}).items():
@@ -38,8 +38,8 @@ def _targets_by_bnk_id(replacements, game):
 
 
 def _owners_by_bnk_id(override_pcks, target_wem_ids_by_bnk_id, persistent_root, game):
-    # bnk_id -> set of override paths whose pristine copy of that bnk holds a modded WEM (its language).
-    # Read from the pristine backup when valid, so a bnk already nulled by a prior apply is still seen.
+    # bnk_id -> set of override paths whose pristine copy of that bank holds a modded WEM (its language).
+    # Read from the pristine backup when valid, so a bank already nulled by a prior apply is still seen.
     owners_by_bnk_id = {}
     for override_pck in override_pcks:
         read_path = patch_backup.pristine_path(override_pck, persistent_root, game)
@@ -48,15 +48,15 @@ def _owners_by_bnk_id(override_pcks, target_wem_ids_by_bnk_id, persistent_root, 
         except Exception as e:
             logger.error(f"Failed to index {Path(read_path).name} for ownership: {e}")
             continue
-        bank_by_id = {entry["id"]: entry for entry in index.get("banks", [])}
+        bnk_by_id = {entry["id"]: entry for entry in index.get("bnks", [])}
         with open(read_path, "rb") as handle:
             for bnk_id, target_wem_ids in target_wem_ids_by_bnk_id.items():
-                bank = bank_by_id.get(bnk_id)
-                if not bank or not target_wem_ids:
+                bnk = bnk_by_id.get(bnk_id)
+                if not bnk or not target_wem_ids:
                     continue
                 try:
-                    handle.seek(bank["offset"])
-                    embedded_wem_ids = set(BNKFile(bnk_bytes=handle.read(bank["size"])).list_wems())
+                    handle.seek(bnk["offset"])
+                    embedded_wem_ids = set(BNKFile(bnk_bytes=handle.read(bnk["size"])).list_wems())
                 except Exception:
                     continue
                 if embedded_wem_ids & target_wem_ids:
@@ -64,16 +64,16 @@ def _owners_by_bnk_id(override_pcks, target_wem_ids_by_bnk_id, persistent_root, 
     return owners_by_bnk_id
 
 
-def patch_override_pcks(persistent_root: Path, replacements, game, streaming_root=None, status_callback=None, bank_ids_by_override=None):
+def patch_override_pcks(persistent_root: Path, replacements, game, streaming_root=None, status_callback=None, bnk_ids_by_override=None):
     if not persistent_root or not persistent_root.exists():
         return _empty_result()
 
-    # The WEM id is unique per language, so the modded WEMs tell which language's override owns each targeted bnk.
+    # The WEM id is unique per language, so the modded WEMs tell which language's override owns each targeted bank.
     # A nulled override entry makes Wwise fall back to the modded SoundBank/Streamed PCK.
     target_wem_ids_by_bnk_id, target_folders_by_bnk_id = _targets_by_bnk_id(replacements, game)
     target_bnk_ids = set(target_wem_ids_by_bnk_id)
     # The banks whose pck copy the rebuild patched with the override's, for the HIRC patches or the loop and volume step, are nulled in that override.
-    bank_ids_by_override = bank_ids_by_override or {}
+    bnk_ids_by_override = bnk_ids_by_override or {}
     # A streamed WEM a replacement writes into a pck is nulled in the override of that folder, which the game would read it from first.
     streamed_wem_ids_by_folder = {}
     for pck_name, entries in (replacements or {}).items():
@@ -85,7 +85,7 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
             if replacement.get("bnk_id") is None and wem_id is not None:
                 streamed_wem_ids_by_folder.setdefault(pck_folder, set()).add(wem_id)
 
-    if not target_bnk_ids and not bank_ids_by_override and not streamed_wem_ids_by_folder:
+    if not target_bnk_ids and not bnk_ids_by_override and not streamed_wem_ids_by_folder:
         return _empty_result()
 
     override_pcks = [
@@ -125,19 +125,19 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
             logger.error(f"Failed to index {override_pck.name}: {e}")
             continue
 
-        pck_bnk_ids = {entry["id"] for entry in index["banks"]}
+        pck_bnk_ids = {entry["id"] for entry in index["bnks"]}
         override_folder = override_pck.parent.relative_to(persistent_root).as_posix()
-        # Null the bnk in the override that owns it by WEM.
+        # Null the bank in the override that owns it by WEM.
         # Without an owner only the overrides of the folders the replacements write it in null it, so another language keeps its copy.
         bnk_ids_to_null = set()
         for bnk_id in pck_bnk_ids & target_bnk_ids:
-            bank_owners = owners_by_bnk_id.get(bnk_id)
-            if bank_owners:
-                if override_pck in bank_owners:
+            bnk_owners = owners_by_bnk_id.get(bnk_id)
+            if bnk_owners:
+                if override_pck in bnk_owners:
                     bnk_ids_to_null.add(bnk_id)
             elif override_folder in target_folders_by_bnk_id[bnk_id]:
                 bnk_ids_to_null.add(bnk_id)
-        bnk_ids_to_null |= bank_ids_by_override.get(str(override_pck), set()) & pck_bnk_ids
+        bnk_ids_to_null |= bnk_ids_by_override.get(str(override_pck), set()) & pck_bnk_ids
         bnk_ids_to_null_by_folder.setdefault(override_folder, set()).update(bnk_ids_to_null)
         override_streamed_ids = {entry["id"] for entry in index["sounds"] + index["externals"]}
         streamed_ids_to_null = streamed_wem_ids_by_folder.get(override_folder, set()) & override_streamed_ids
@@ -146,7 +146,7 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
     patched_pcks = 0
     all_nulled_bnk_ids = set()
     for override_pck, backup_path, override_folder, pck_bnk_ids, streamed_ids_to_null in restored_overrides:
-        # The game reads every override of a folder before the pck a bnk moved to, so the bnk is nulled in each one that holds it.
+        # The game reads every override of a folder before the pck a bank moved to, so the bank is nulled in each one that holds it.
         bnk_ids_to_null = bnk_ids_to_null_by_folder[override_folder] & pck_bnk_ids
         if not bnk_ids_to_null and not streamed_ids_to_null:
             continue
@@ -165,9 +165,13 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
             patched_pcks += 1
         if nulled_bnk_ids:
             all_nulled_bnk_ids.update(nulled_bnk_ids)
-            logger.info(f"Nulled {len(nulled_bnk_ids)} BNK ID(s) in {override_pck.name}: {nulled_bnk_ids}")
+            logger.info(f"Nulled {len(nulled_bnk_ids)} bank id(s) in {override_pck.name}: {nulled_bnk_ids}")
             if status_callback:
-                status_callback(localized("Patched %1 (%2 BNK conflicts)", override_pck.name, len(nulled_bnk_ids)))
+                nulled_count = len(nulled_bnk_ids)
+                if nulled_count == 1:
+                    status_callback(localized("Patched %1 (1 BNK conflict)", override_pck.name))
+                else:
+                    status_callback(localized("Patched %1 (%2 BNK conflicts)", override_pck.name, nulled_count))
         if nulled_streamed_ids:
             logger.info(f"Nulled {len(nulled_streamed_ids)} streamed WEM ID(s) in {override_pck.name}: {nulled_streamed_ids}")
 
@@ -197,10 +201,10 @@ def _null_file_ids(pck_path, target_bnk_ids, target_streamed_ids):
         if sec_sum < header_size:
             sec4_size = struct.unpack("<I", f.read(4))[0]
 
-        banks_start = f.tell() + sec1_size
-        tables = ((banks_start, sec2_size, 4, target_bnk_ids, nulled_bnk_ids),
-                  (banks_start + sec2_size, sec3_size, 4, target_streamed_ids, nulled_streamed_ids),
-                  (banks_start + sec2_size + sec3_size, sec4_size, 8, target_streamed_ids, nulled_streamed_ids))
+        bnks_start = f.tell() + sec1_size
+        tables = ((bnks_start, sec2_size, 4, target_bnk_ids, nulled_bnk_ids),
+                  (bnks_start + sec2_size, sec3_size, 4, target_streamed_ids, nulled_streamed_ids),
+                  (bnks_start + sec2_size + sec3_size, sec4_size, 8, target_streamed_ids, nulled_streamed_ids))
         for table_start, table_size, id_size, target_ids, nulled_ids in tables:
             if table_size == 0 or not target_ids:
                 continue

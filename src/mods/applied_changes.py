@@ -14,15 +14,15 @@ BROWSER = "browser"
 HIRC_EDITOR = "hirc_editor"
 # The rebuild stacks the pages in this order, so on the same sound or object field the later page wins.
 PAGES = (MOD_MANAGER, BROWSER, HIRC_EDITOR)
-HIRC_PATCH_KEYS = ("hirc_object_patches", "hirc_node_prop_patches", "hirc_bank_edits")
+HIRC_PATCH_KEYS = ("hirc_object_patches", "hirc_node_prop_patches", "hirc_bnk_edits")
 
 
-def page_changes(replacements=None, hirc_object_patches=None, hirc_node_prop_patches=None, hirc_bank_edits=None) -> dict:
+def page_changes(replacements=None, hirc_object_patches=None, hirc_node_prop_patches=None, hirc_bnk_edits=None) -> dict:
     return {
         "replacements": replacements or {},
         "hirc_object_patches": hirc_object_patches or [],
         "hirc_node_prop_patches": hirc_node_prop_patches or [],
-        "hirc_bank_edits": hirc_bank_edits or [],
+        "hirc_bnk_edits": hirc_bnk_edits or [],
     }
 
 

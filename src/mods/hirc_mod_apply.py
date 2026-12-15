@@ -8,9 +8,9 @@ from src.mods.persistent_originals import locate_source_pck
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
 from src.system.logger import get_logger
-from src.wwise.hirc_bank_edits import apply_bank_edits
+from src.wwise.hirc_bnk_edits import apply_bnk_edits
 from src.wwise.hirc_node_props import apply_node_prop_patches
-from src.wwise.hirc_music_bank import apply_object_patches
+from src.wwise.hirc_music_bnk import apply_object_patches
 from src.wwise.hirc_music_pieces import PIECE_KIND, with_music_pieces
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
@@ -26,20 +26,20 @@ def _patchable_pck(pck_path, streaming_root, game) -> bool:
     return pck_path is not None and pck_path.is_file() and pck_path.is_relative_to(streaming_root) and not game.is_protected_pck(pck_path.name)
 
 
-def named_patch_banks(patch_groups, streaming_root, game) -> set:
+def named_patch_bnks(patch_groups, streaming_root, game) -> set:
     # The (pck name, bnk id) of every patch group that names a pck the game has, which apply_hirc_patches changes in that pck.
-    banks = set()
+    bnks = set()
     for group in patch_groups:
         if not group.get("pck_name") or group.get("bnk_id") is None:
             continue
         pck_path = locate_source_pck(streaming_root, group["pck_name"])
         if _patchable_pck(pck_path, streaming_root, game):
             pck_name = pck_path.relative_to(streaming_root).as_posix()
-            banks.add((pck_name, int(group["bnk_id"])))
-    return banks
+            bnks.add((pck_name, int(group["bnk_id"])))
+    return bnks
 
 
-def bank_pcks(streaming_root, named_pcks, game):
+def bnk_pcks(streaming_root, named_pcks, game):
     # GI keeps many music banks outside the soundbank glob (Minimum, BeyondUGC, MusicGame), and the protected overrides are never written.
     candidates = [locate_source_pck(streaming_root, pck_name) for pck_name in named_pcks if pck_name]
     candidates += sorted(streaming_root.rglob(game.soundbank_pck_glob)) + sorted(streaming_root.rglob("*.pck"))
@@ -102,12 +102,12 @@ class _WemHeads:
             return pck_file.read(_WEM_HEAD_SIZE)
 
 
-def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, object_patches=None, node_prop_patches=None, bank_edits=None,
+def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, object_patches=None, node_prop_patches=None, bnk_edits=None,
                        replaced_wem_paths=None):
     # Object patches rewrite whole objects and run first, so property patches and bank edits stack on them.
     apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": []}
     missing_bnk_ids = set()
-    if not object_patches and not node_prop_patches and not bank_edits:
+    if not object_patches and not node_prop_patches and not bnk_edits:
         return apply_summary
     streaming_root = Path(streaming_root) if streaming_root else None
     persistent_root = Path(persistent_root) if persistent_root else None
@@ -118,67 +118,67 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
     wem_heads = _WemHeads(streaming_root, game, replaced_wem_paths or {})
 
     # An object group goes to the pck it names, as the editor patches each copy of a bank on its own.
-    # A group whose pck is gone, as in a mod made before a game update, goes by bnk id to the first pck that holds the bnk.
+    # A group whose pck is gone, as in a mod made before a game update, goes by bnk id to the first pck that holds the bank.
     object_groups = [(int(group["bnk_id"]), group.get("pck_name"), group.get("objects") or [])
                      for group in object_patches or [] if group.get("bnk_id") is not None]
     present_object_pcks = {pck_name for _, pck_name, _ in object_groups
                            if pck_name and _patchable_pck(locate_source_pck(streaming_root, pck_name), streaming_root, game)}
-    # Property patches stay in the pck they name, since a voice bnk has the same id in every language pck.
+    # Property patches stay in the pck they name, since a voice bank has the same id in every language pck.
     node_patches_by_pck = defaultdict(lambda: defaultdict(list))
     for group in node_prop_patches or []:
         if group.get("bnk_id") is not None and group.get("pck_name"):
             node_patches_by_pck[group["pck_name"]][int(group["bnk_id"])].extend(group.get("objects") or [])
     # The state groups and triggers name their banks the same way, since a copy of Init or of an event bank lives in several pcks.
-    bank_edits_by_pck = defaultdict(lambda: defaultdict(list))
-    for edit in bank_edits or []:
+    bnk_edits_by_pck = defaultdict(lambda: defaultdict(list))
+    for edit in bnk_edits or []:
         if edit.get("bnk_id") is not None and edit.get("pck_name"):
-            bank_edits_by_pck[edit["pck_name"]][int(edit["bnk_id"])].append(edit)
+            bnk_edits_by_pck[edit["pck_name"]][int(edit["bnk_id"])].append(edit)
     unresolved_bnk_ids = {bnk_id for bnk_id, pck_name, _ in object_groups if pck_name not in present_object_pcks}
-    unresolved_named_pcks = set(node_patches_by_pck) | set(bank_edits_by_pck) | present_object_pcks
-    named_pcks = [patch.get("pck_name") for patch in [*(node_prop_patches or []), *(bank_edits or []), *(object_patches or [])]]
+    unresolved_named_pcks = set(node_patches_by_pck) | set(bnk_edits_by_pck) | present_object_pcks
+    named_pcks = [patch.get("pck_name") for patch in [*(node_prop_patches or []), *(bnk_edits or []), *(object_patches or [])]]
 
-    for bank_pck in bank_pcks(streaming_root, named_pcks, game):
+    for bnk_pck in bnk_pcks(streaming_root, named_pcks, game):
         if not unresolved_bnk_ids and not unresolved_named_pcks:
             break
         # The patches are worked out on the pck the overlay starts from, so a pck they leave as it is is never copied or written.
-        # Its bnks come from there too, since a rebuilt overlay can hold a bnk only an override had, or have other offsets than StreamingAssets.
-        overlay_pck = persistent_root / bank_pck.relative_to(streaming_root)
-        source_pck = overlay_pck if overlay_pck.exists() else bank_pck
+        # Its banks come from there too, since a rebuilt overlay can hold a bank only an override had, or have other offsets than StreamingAssets.
+        overlay_pck = persistent_root / bnk_pck.relative_to(streaming_root)
+        source_pck = overlay_pck if overlay_pck.exists() else bnk_pck
         try:
-            source_banks = PCKIndexer(str(source_pck)).build_index().get("banks", [])
+            source_bnks = PCKIndexer(str(source_pck)).build_index().get("bnks", [])
         except Exception:
             continue
-        bnk_ids_in_pck = {bank["id"] for bank in source_banks}
-        pck_name = bank_pck.relative_to(streaming_root).as_posix()
+        bnk_ids_in_pck = {bnk["id"] for bnk in source_bnks}
+        pck_name = bnk_pck.relative_to(streaming_root).as_posix()
         named_here = pck_name in unresolved_named_pcks
         node_patches_here = node_patches_by_pck.get(pck_name, {}) if named_here else {}
-        bank_edits_here = bank_edits_by_pck.get(pck_name, {}) if named_here else {}
+        bnk_edits_here = bnk_edits_by_pck.get(pck_name, {}) if named_here else {}
         object_bnk_ids_here = {bnk_id for bnk_id, group_pck, _ in object_groups if group_pck == pck_name} if named_here else set()
         unresolved_named_pcks.discard(pck_name)
-        for bnk_id in (set(node_patches_here) | set(bank_edits_here) | object_bnk_ids_here) - bnk_ids_in_pck:
-            logger.warning(f"bnk {bnk_id} is not in {pck_name}, the patches that name that pck are skipped")
+        for bnk_id in (set(node_patches_here) | set(bnk_edits_here) | object_bnk_ids_here) - bnk_ids_in_pck:
+            logger.warning(f"Bank {bnk_id} is not in {pck_name}, the patches that name that pck are skipped")
             missing_bnk_ids.add(bnk_id)
         matched_bnk_ids = unresolved_bnk_ids & bnk_ids_in_pck
-        named_bnk_ids = (set(node_patches_here) | set(bank_edits_here) | object_bnk_ids_here) & bnk_ids_in_pck
+        named_bnk_ids = (set(node_patches_here) | set(bnk_edits_here) | object_bnk_ids_here) & bnk_ids_in_pck
         if not matched_bnk_ids and not named_bnk_ids:
             continue
         unresolved_bnk_ids -= matched_bnk_ids
 
         try:
-            bank_info_by_id = {bank["id"]: bank for bank in source_banks}
-            # Patch each bnk in memory, since an object rewrite or an inserted property can change its size.
+            bnk_info_by_id = {bnk["id"]: bnk for bnk in source_bnks}
+            # Patch each bank in memory, since an object rewrite or an inserted property can change its size.
             modified = {}
             resized = False
             with open(source_pck, "rb") as source_file:
                 for bnk_id in matched_bnk_ids | named_bnk_ids:
-                    bank_info = bank_info_by_id.get(bnk_id)
-                    if bank_info is None:
+                    bnk_info = bnk_info_by_id.get(bnk_id)
+                    if bnk_info is None:
                         continue
                     # A bnk id the patches by id already found in an earlier pck takes here only the patches that name this pck.
                     # The object groups keep the order of their list, so a later page still wins the same field.
                     found_by_id = bnk_id in matched_bnk_ids
-                    source_file.seek(bank_info["offset"])
-                    source_bytes = source_file.read(bank_info["size"])
+                    source_file.seek(bnk_info["offset"])
+                    source_bytes = source_file.read(bnk_info["size"])
                     objects = [patch for group_bnk_id, group_pck, group_objects in object_groups if group_bnk_id == bnk_id
                                and (group_pck == pck_name and named_here if group_pck in present_object_pcks else found_by_id) for patch in group_objects]
                     # New pieces of music go in first, so the patches that set their fields find them.
@@ -188,12 +188,12 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
                                                                    wem_heads.plugin_id)
                     object_count += created_count
                     new_bytes, node_count = apply_node_prop_patches(new_bytes, node_patches_here.get(bnk_id, []))
-                    new_bytes, edit_count = apply_bank_edits(new_bytes, bank_edits_here.get(bnk_id, []))
+                    new_bytes, edit_count = apply_bnk_edits(new_bytes, bnk_edits_here.get(bnk_id, []))
                     object_count += node_count + edit_count
                     if object_count <= 0 or new_bytes == source_bytes:
                         continue
-                    modified[bnk_id] = (bank_info["lang_id"], bytes(new_bytes))
-                    if len(new_bytes) != bank_info["size"]:
+                    modified[bnk_id] = (bnk_info["lang_id"], bytes(new_bytes))
+                    if len(new_bytes) != bnk_info["size"]:
                         resized = True
                     logger.info(f"{pck_name}:{bnk_id} -> {object_count} object(s)")
 
@@ -216,7 +216,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
                     shutil.copyfile(source_pck, partial_pck)
                     with open(partial_pck, "r+b") as overlay_file:
                         for bnk_id, (_, new_bytes) in modified.items():
-                            overlay_file.seek(bank_info_by_id[bnk_id]["offset"])
+                            overlay_file.seek(bnk_info_by_id[bnk_id]["offset"])
                             overlay_file.write(new_bytes)
             apply_summary["written_paths"].append(overlay_pck)
             apply_summary["patched_bnks"] += len(modified)
@@ -226,12 +226,15 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
             apply_summary["failed_pcks"].append(pck_name)
 
     if unresolved_bnk_ids:
-        logger.warning(f"bnk(s) not found in any pck, skipped: {sorted(unresolved_bnk_ids)}")
+        logger.warning(f"Bank(s) not found in any pck, skipped: {sorted(unresolved_bnk_ids)}")
     if unresolved_named_pcks:
         logger.warning(f"pck(s) of property patches and state edits not found, skipped: {sorted(unresolved_named_pcks)}")
-    missing_bnk_ids |= unresolved_bnk_ids | {bnk_id for patches_by_pck in (node_patches_by_pck, bank_edits_by_pck)
+    missing_bnk_ids |= unresolved_bnk_ids | {bnk_id for patches_by_pck in (node_patches_by_pck, bnk_edits_by_pck)
                                              for pck_name in unresolved_named_pcks for bnk_id in patches_by_pck.get(pck_name, {})}
     apply_summary["missing_bnk_ids"] = sorted(missing_bnk_ids)
-    if status_callback and apply_summary["patched_files"]:
-        status_callback(localized("HIRC patches applied in %1 bank file(s).", apply_summary["patched_files"]))
+    patched_files = apply_summary["patched_files"]
+    if status_callback and patched_files == 1:
+        status_callback(localized("HIRC patches applied in 1 bank file."))
+    elif status_callback and patched_files:
+        status_callback(localized("HIRC patches applied in %1 bank files.", patched_files))
     return apply_summary

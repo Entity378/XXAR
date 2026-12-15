@@ -163,7 +163,7 @@ ApplicationWindow {
     function urlToLocalPath(url) {
         var path = url.toString()
         if (Qt.platform.os === "windows") {
-            path = path.replace(/^file:\/\/\//, "")
+            path = path.replace(/^file:\/\/\//, "").replace(/^file:/, "")
         } else {
             path = path.replace(/^file:\/\//, "")
         }
@@ -1282,7 +1282,7 @@ ApplicationWindow {
                     }
 
                     Text {
-                        text: qsTranslate("Application", "Drop %1 mod(s) here to install").arg(activeModFileExt)
+                        text: qsTranslate("Application", "Drop %1 mods here to install").arg(activeModFileExt)
                         color: Theme.accent
                         font.family: Theme.fontFamily
                         font.pixelSize: 28

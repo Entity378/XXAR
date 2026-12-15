@@ -104,7 +104,7 @@ namespace XXAR.Setup.Steps
         private bool AskToRetry()
         {
             var answer = MessageBox.Show(Window.GetWindow(this),
-                "XXAR is currently running.\n\nClose it, then click Retry to continue.",
+                "XXAR is currently running.\n\nClose it, then click OK to continue.",
                 "XXAR Installer", MessageBoxButton.OKCancel, MessageBoxImage.Warning);
             return answer == MessageBoxResult.OK;
         }

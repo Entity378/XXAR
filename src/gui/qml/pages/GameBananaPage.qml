@@ -65,7 +65,7 @@ Item {
         if (visible && !_hasLoaded) {
             _hasLoaded = true
             currentPage = 1
-            loadModsRequested(1, "default")
+            loadModsRequested(1, currentSort)
         }
     }
     signal downloadModRequested(string downloadUrl, string filename, string modName, int modId)
@@ -75,9 +75,11 @@ Item {
         currentPage = 1
         totalPages = 1
         modsList = []
-        isLoading = true
-        _hasLoaded = true
-        loadModsRequested(1, currentSort)
+        // A hidden page loads the new game's mods when it shows, so a switch made offline reports no error on another page.
+        _hasLoaded = visible
+        isLoading = visible
+        if (visible)
+            loadModsRequested(1, currentSort)
     }
 
     function _refreshInstallState() {
@@ -225,7 +227,7 @@ Item {
 
                 UiComboBox {
                     id: sortComboBox
-                    displayText: qsTranslate("Application", "Sort: ") + currentText
+                    displayText: qsTranslate("Application", "Sort: %1").arg(currentText)
                     allowDuringWrite: true
                     objectName: "tutorialGameBananaSort"
                     height: Theme.buttonHeight

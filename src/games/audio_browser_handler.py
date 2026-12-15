@@ -5,7 +5,7 @@ from pathlib import Path
 
 from src.games.game_registry import get_game
 from src.mods.hirc_music_index import load_music_track_pcks
-from src.mods.patch_target_resolver import override_music_wem_ids_by_bank
+from src.mods.patch_target_resolver import override_music_wem_ids_by_bnk
 from src.mods.replacement_keys import replacement_wem_id
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized, translatable
@@ -15,7 +15,7 @@ from src.wwise.hirc_replacement_patcher import (
     apply_duration_patches,
     apply_volume_inserts,
     apply_volume_patches,
-    scan_bank_for_patch_targets,
+    scan_bnk_for_patch_targets,
 )
 from src.wwise.pck_indexer import PCKIndexer
 from src.wwise.pck_packer import PCKPacker
@@ -50,8 +50,8 @@ class AudioBrowserHandler:
         if persistent_root is not None:
             # A WEM only the music of an override's banks plays has no pck here, since the rebuild moves those banks into a pck of their folder.
             pck_keys_by_wem_id = dict(pck_keys_by_wem_id)
-            music_wem_ids_by_bank = override_music_wem_ids_by_bank(persistent_root, self.game)
-            for music_wem_ids in music_wem_ids_by_bank.values():
+            music_wem_ids_by_bnk = override_music_wem_ids_by_bnk(persistent_root, self.game)
+            for music_wem_ids in music_wem_ids_by_bnk.values():
                 for wem_id in music_wem_ids:
                     pck_keys_by_wem_id.setdefault(wem_id, [])
         self.music_track_pcks = pck_keys_by_wem_id
@@ -390,10 +390,10 @@ class AudioBrowserHandler:
         streaming_root: Path,
         persistent_root: Path,
         resolved_pck_names=None,
-        override_bank_pcks=(),
+        override_bnk_pcks=(),
         written_paths=None,
     ):
-        # The overrides are never written, since the rebuild already put their banks with these tracks into the pcks override_bank_pcks names.
+        # The overrides are never written, since the rebuild already put their banks with these tracks into the pcks override_bnk_pcks names.
         # Each pck written goes into the caller's written_paths at once, so it is recorded even when a later one fails.
         if not duration_ms_by_track and not volume_db_by_track:
             return {"patched_files": 0, "patched_ids": 0}
@@ -417,7 +417,7 @@ class AudioBrowserHandler:
             written_paths = []
 
         # Only the pcks whose banks hold the tracks of these WEMs are read, whatever their names.
-        track_pck_keys = set(override_bank_pcks)
+        track_pck_keys = set(override_bnk_pcks)
         for source_id in source_ids:
             track_pck_keys.update(self.music_track_pcks.get(source_id, []))
         for pck_key in sorted(track_pck_keys):
@@ -435,7 +435,7 @@ class AudioBrowserHandler:
             except Exception:
                 continue
 
-            did_patch = self._patch_bank_content(
+            did_patch = self._patch_bnk_content(
                 raw, target_pck, base_file, source_ids,
                 duration_ms_by_track, volume_db_by_track,
                 patched_track_ids,
@@ -451,20 +451,27 @@ class AudioBrowserHandler:
         }
         if result["patched_files"] > 0:
             label = self.game.short_label
-            self._emit_status(
-                localized("%3 HIRC patched in %1 bank file(s) for %2 track ID(s).", result["patched_files"], result["patched_ids"], label)
-            )
+            patched_files = result["patched_files"]
+            patched_ids = result["patched_ids"]
+            if patched_files == 1 and patched_ids == 1:
+                self._emit_status(localized("%1 HIRC patched in 1 bank file for 1 track ID.", label))
+            elif patched_files == 1:
+                self._emit_status(localized("%1 HIRC patched in 1 bank file for %2 track IDs.", label, patched_ids))
+            elif patched_ids == 1:
+                self._emit_status(localized("%1 HIRC patched in %2 bank files for 1 track ID.", label, patched_files))
+            else:
+                self._emit_status(localized("%1 HIRC patched in %2 bank files for %3 track IDs.", label, patched_files, patched_ids))
         return result
 
     @staticmethod
-    def _patch_bank_content(
+    def _patch_bnk_content(
         raw, target_path, base_file, source_ids,
         duration_ms_by_track, volume_db_by_track,
         patched_track_ids,
     ):
         # Patch in-memory on a bytearray so volume insertions don't shift duration offsets mid-pass.
         # A single write happens at the end.
-        targets = scan_bank_for_patch_targets(raw, source_ids)
+        targets = scan_bnk_for_patch_targets(raw, source_ids)
         has_duration = targets.tracks or targets.segments
         has_volume = targets.volume_patches and volume_db_by_track
         if not has_duration and not has_volume:
@@ -472,8 +479,8 @@ class AudioBrowserHandler:
 
         logger.info(f"{target_path.name}: {len(targets.tracks)} track(s), {len(targets.segments)} seg(s), {len(targets.volume_patches)} vol target(s), has_volume={has_volume}")
 
-        # Inserting a missing Volume grows the bnk and shifts every pck offset.
-        # The in-place poke below can't do that, so escalate to a per-bnk rebuild.
+        # Inserting a missing Volume grows the bank and shifts every pck offset.
+        # The in-place poke below can't do that, so escalate to a per-bank rebuild.
         needs_insert = has_volume and any(
             (not volume_patch.has_existing_volume) and volume_patch.source_id in volume_db_by_track
             for volume_patch in targets.volume_patches
@@ -497,7 +504,7 @@ class AudioBrowserHandler:
 
         # If volume insertions shifted bytes, re-scan for duration offsets.
         if vol_result["inserted"] > 0 and has_duration:
-            targets = scan_bank_for_patch_targets(bytes(content), source_ids)
+            targets = scan_bnk_for_patch_targets(bytes(content), source_ids)
 
         dur_result = {"patched_offsets": 0, "patched_source_ids": set()}
         if has_duration and duration_ms_by_track:
@@ -518,7 +525,7 @@ class AudioBrowserHandler:
 
     @staticmethod
     def _patch_bnk_bytes(bnk_bytes, source_ids, duration_ms_by_track, volume_db_by_track):
-        # Patch one isolated bnk: insert missing volumes, overwrite existing ones, apply durations.
+        # Patch one isolated bank: insert missing volumes, overwrite existing ones, apply durations.
         # Returns (modified_bytes, patched_source_ids), or (None, set()) when nothing changed.
         try:
             bnk = BNKFile(bnk_bytes=bnk_bytes)
@@ -529,7 +536,7 @@ class AudioBrowserHandler:
 
         # Operate on the HIRC chunk bytes (header + payload) so scan offsets are local to it.
         mini = bytearray(bnk.data["HIRC"].getdata())
-        targets = scan_bank_for_patch_targets(mini, source_ids)
+        targets = scan_bnk_for_patch_targets(mini, source_ids)
         if not (targets.tracks or targets.segments or targets.volume_patches):
             return None, set()
 
@@ -540,7 +547,7 @@ class AudioBrowserHandler:
             )["inserted"]
             if inserted:
                 # Inserts grew the blob; re-scan so overwrite + duration offsets are fresh.
-                targets = scan_bank_for_patch_targets(bytes(mini), source_ids)
+                targets = scan_bnk_for_patch_targets(bytes(mini), source_ids)
 
         vol_patched = 0
         if targets.volume_patches and volume_db_by_track:
@@ -563,7 +570,7 @@ class AudioBrowserHandler:
         raw, target_path, base_file, source_ids,
         duration_ms_by_track, volume_db_by_track, patched_track_ids,
     ):
-        # Repack base_file into target_path, swapping in the HIRC-patched bnks.
+        # Repack base_file into target_path, swapping in the HIRC-patched banks.
         # Used when a Volume must be inserted (size grows), which the in-place poke can't do.
         try:
             index = PCKIndexer(base_file).build_index()
@@ -571,23 +578,23 @@ class AudioBrowserHandler:
             logger.exception(f"rebuild: failed to index {base_file}")
             return False
 
-        banks = index.get("banks", [])
-        if not banks:
+        bnks = index.get("bnks", [])
+        if not bnks:
             return False
 
         patches = []
-        for bank in banks:
-            off, size = bank["offset"], bank["size"]
+        for bnk in bnks:
+            off, size = bnk["offset"], bnk["size"]
             new_bytes, psids = AudioBrowserHandler._patch_bnk_bytes(
                 raw[off:off + size], source_ids, duration_ms_by_track, volume_db_by_track
             )
             if new_bytes is not None:
-                patches.append((bank["id"], bank["lang_id"], new_bytes, psids))
+                patches.append((bnk["id"], bnk["lang_id"], new_bytes, psids))
 
         if not patches:
             return False
 
-        # The patches come from base_file's own index, so every bnk is found.
+        # The patches come from base_file's own index, so every bank is found.
         target_path.parent.mkdir(parents=True, exist_ok=True)
         try:
             with replaced_when_written(target_path) as partial_pck:
@@ -603,7 +610,7 @@ class AudioBrowserHandler:
         except Exception:
             logger.exception(f"rebuild failed for {target_path.name}")
             return False
-        logger.info(f"Rebuilt {target_path.name}: {len(patches)} bnk(s) patched (volume-insert path)")
+        logger.info(f"Rebuilt {target_path.name}: {len(patches)} bank(s) patched (volume-insert path)")
         return True
 
     def _find_titlescreen_pcks(self, audio_root: Path):
@@ -656,16 +663,19 @@ class AudioBrowserHandler:
                     continue
                 duration_ms_by_track[track_id] = duration_ms
 
-        if invalid_manual:
-            self._emit_status(
-                localized("Loop point Manual mode ignored for %1 track(s) with invalid manual duration.", len(invalid_manual))
-            )
+        invalid_manual_count = len(invalid_manual)
+        if invalid_manual_count == 1:
+            self._emit_status(localized("Loop point Manual mode ignored for 1 track with invalid manual duration."))
+        elif invalid_manual_count:
+            self._emit_status(localized("Loop point Manual mode ignored for %1 tracks with invalid manual duration.", invalid_manual_count))
 
         if missing_durations:
             shown_ids = ", ".join(str(track_id) for track_id in sorted(missing_durations)[:8])
-            self._emit_status(
-                localized("Could not determine duration for %1 track(s): %2", len(missing_durations), shown_ids)
-            )
+            missing_count = len(missing_durations)
+            if missing_count == 1:
+                self._emit_status(localized("Could not determine duration for 1 track: %1", shown_ids))
+            else:
+                self._emit_status(localized("Could not determine duration for %1 tracks: %2", missing_count, shown_ids))
         return duration_ms_by_track
 
     def _collect_volume_patch_targets(self, replacements):

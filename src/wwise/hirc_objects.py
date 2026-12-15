@@ -5,7 +5,7 @@ import struct
 from src.wwise.hirc_codec import HircLayoutError, read_layout, write_layout
 from src.wwise.hirc_plugins import plugin_params
 
-SUPPORTED_BANK_VERSIONS = (134, 135)
+SUPPORTED_BNK_VERSIONS = (134, 135)
 SOURCE_PLUGIN_TYPE = 2
 ATTENUATION_CURVE_COUNT = 7
 AUX_SEND_COUNT = 4
@@ -232,7 +232,7 @@ def _children(codec):
     codec.values("children", count, "u32")
 
 
-def _bank_source(codec):
+def _bnk_source(codec):
     plugin_id = codec.u32("plugin_id")
     codec.u8("stream_type")
     codec.u32("source_id")
@@ -256,7 +256,7 @@ def _state(codec):
 
 def _sound(codec):
     codec.u32("id")
-    codec.group("source", _bank_source)
+    codec.group("source", _bnk_source)
     codec.group("node_base", _node_base_params)
 
 
@@ -598,7 +598,7 @@ def _music_track(codec):
     codec.u32("id")
     _midi_bits(codec)
     count = codec.count("sources", "u32")
-    codec.list("sources", count, _bank_source)
+    codec.list("sources", count, _bnk_source)
     count = codec.count("clips", "u32")
     codec.list("clips", count, _clip)
     if count:
@@ -826,7 +826,7 @@ def hirc_object_kind(object_type: int) -> str:
 
 
 def _layout_for(object_type: int, version: int):
-    if version not in SUPPORTED_BANK_VERSIONS:
+    if version not in SUPPORTED_BNK_VERSIONS:
         raise HircLayoutError(f"bank version {version} is not supported")
     if object_type not in HIRC_OBJECT_LAYOUTS:
         raise HircLayoutError(f"object type {object_type:#04x} is not supported")
@@ -841,7 +841,7 @@ def write_hirc_object(object_type: int, version: int, fields: dict) -> bytes:
     return write_layout(_layout_for(object_type, version), version, fields)
 
 
-def bank_version(bnk_bytes: bytes) -> int:
+def bnk_version(bnk_bytes: bytes) -> int:
     if bnk_bytes[:4] != b"BKHD" or len(bnk_bytes) < 12:
         raise HircLayoutError("not a bank")
     return struct.unpack_from("<I", bnk_bytes, 8)[0]

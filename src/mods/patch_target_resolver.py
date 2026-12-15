@@ -1,5 +1,5 @@
 # Remaps mod entries that target a protected override pck (Patch.pck, Hotfix.pck) to the matching SoundBank or Streamed pck in StreamingAssets.
-# It also extracts the pristine bnk content the rebuild carries over.
+# It also extracts the pristine bank content the rebuild carries over.
 
 from pathlib import Path
 
@@ -37,7 +37,7 @@ def find_patch_pck_sources(persistent_root: Path, game):
     return [(str(path), path.name) for path in overrides]
 
 
-def override_bank_locations(persistent_root: Path, game):
+def override_bnk_locations(persistent_root: Path, game):
     # Where each bank of a Patch.pck or Hotfix.pck keeps its pristine bytes, by the override's folder and the bnk id.
     # The pristine copy is read, since an Apply nulls the live entries.
     locations = {}
@@ -49,22 +49,22 @@ def override_bank_locations(persistent_root: Path, game):
         except Exception as e:
             logger.warning(f"Could not index {Path(read_path).name}: {e}")
             continue
-        for bank in index.get("banks") or []:
-            location_key = (folder, bank["id"])
+        for bnk in index.get("bnks") or []:
+            location_key = (folder, bnk["id"])
             # The game plays the copy of the first override of the folder that holds the bank.
             if location_key not in locations:
-                locations[location_key] = {"override": live_path, "path": read_path, "offset": bank["offset"], "size": bank["size"], "lang_id": bank["lang_id"]}
+                locations[location_key] = {"override": live_path, "path": read_path, "offset": bnk["offset"], "size": bnk["size"], "lang_id": bnk["lang_id"]}
     return locations
 
 
-def whole_override_banks(bank_keys, persistent_root: Path, game):
+def whole_override_bnks(bnk_keys, persistent_root: Path, game):
     # The pristine bank an override of the same folder holds for each (pck name, bnk id), so the rebuild patches that pck's copy with it.
     # It also gives the bnk ids to null in each override, so the game loads the copy in that pck.
-    if not bank_keys:
+    if not bnk_keys:
         return {}, {}
-    locations = override_bank_locations(persistent_root, game)
-    patch_bnk_content, bank_ids_by_override = {}, {}
-    for pck_name, bnk_id in sorted(bank_keys):
+    locations = override_bnk_locations(persistent_root, game)
+    patch_bnk_content, bnk_ids_by_override = {}, {}
+    for pck_name, bnk_id in sorted(bnk_keys):
         folder = Path(pck_name).parent.as_posix()
         location = locations.get((folder, bnk_id))
         if location is None:
@@ -76,12 +76,12 @@ def whole_override_banks(bank_keys, persistent_root: Path, game):
         source = f"{override_pck.parent.name}/{override_pck.name}"
         entry = {"source": source, "wems": {}, "full_bnk_bytes": bnk_bytes, "host_lang_id": location["lang_id"]}
         patch_bnk_content.setdefault(pck_name, {})[bnk_id] = entry
-        bank_ids_by_override.setdefault(location["override"], set()).add(bnk_id)
-    return patch_bnk_content, bank_ids_by_override
+        bnk_ids_by_override.setdefault(location["override"], set()).add(bnk_id)
+    return patch_bnk_content, bnk_ids_by_override
 
 
 def soundbank_host(streaming_root: Path, game, folder: str):
-    # The smallest SoundBank pck of a folder takes in a bnk only an override holds, as resolve_and_extract places a whole bnk with no counterpart.
+    # The smallest SoundBank pck of a folder takes in a bank only an override holds, as resolve_and_extract places a whole bank with no counterpart.
     soundbank_pcks = list((streaming_root / folder).glob(_soundbank_scan_glob(game)))
     smallest = min(soundbank_pcks, key=lambda pck_path: pck_path.stat().st_size, default=None)
     if smallest is None:
@@ -89,45 +89,45 @@ def soundbank_host(streaming_root: Path, game, folder: str):
     return smallest.relative_to(streaming_root).as_posix()
 
 
-def override_music_wem_ids_by_bank(persistent_root: Path, game) -> dict:
+def override_music_wem_ids_by_bnk(persistent_root: Path, game) -> dict:
     # The WEMs the music tracks of each override bank play, by the override's folder and the bnk id, in the copy the game plays.
     locations_by_path = {}
-    for location_key, location in override_bank_locations(persistent_root, game).items():
+    for location_key, location in override_bnk_locations(persistent_root, game).items():
         locations_by_path.setdefault(location["path"], []).append((location_key, location))
-    music_wem_ids_by_bank = {}
+    music_wem_ids_by_bnk = {}
     for read_path, path_locations in sorted(locations_by_path.items()):
         with open(read_path, "rb") as handle:
             for location_key, location in path_locations:
                 hirc_chunk = read_hirc_chunk(handle, location["offset"], location["size"])
                 music_wem_ids = music_track_source_ids(hirc_chunk)
                 if music_wem_ids:
-                    music_wem_ids_by_bank[location_key] = music_wem_ids
-    return music_wem_ids_by_bank
+                    music_wem_ids_by_bnk[location_key] = music_wem_ids
+    return music_wem_ids_by_bnk
 
 
-def override_music_track_banks(wem_ids, persistent_root: Path, game, audio_index) -> set:
+def override_music_track_bnks(wem_ids, persistent_root: Path, game, audio_index) -> set:
     # The (pck name, bnk id) of each bank an override holds whose music tracks play one of these WEMs, so the loop and volume step patches the copy the game plays.
     # A bank no pck of its folder holds goes to its soundbank_host.
     if not wem_ids:
         return set()
-    banks = set()
-    music_wem_ids_by_bank = override_music_wem_ids_by_bank(persistent_root, game)
-    for (folder, bnk_id), music_wem_ids in sorted(music_wem_ids_by_bank.items()):
+    bnks = set()
+    music_wem_ids_by_bnk = override_music_wem_ids_by_bnk(persistent_root, game)
+    for (folder, bnk_id), music_wem_ids in sorted(music_wem_ids_by_bnk.items()):
         if not music_wem_ids & wem_ids:
             continue
-        pck_name = audio_index.streaming_bank_pck(bnk_id, folder=folder)
+        pck_name = audio_index.streaming_bnk_pck(bnk_id, folder=folder)
         if pck_name is None:
             pck_name = soundbank_host(audio_index.game_audio_dir, game, folder)
         if pck_name is None:
-            logger.warning(f"bnk {bnk_id} of {folder} has music tracks to patch, but its folder has no SoundBank pck to take it")
+            logger.warning(f"Bank {bnk_id} of {folder} has music tracks to patch, but its folder has no SoundBank pck to take it")
             continue
-        banks.add((pck_name, bnk_id))
-    return banks
+        bnks.add((pck_name, bnk_id))
+    return bnks
 
 
 def host_override_patch_groups(patch_groups, streaming_root: Path, persistent_root: Path, game) -> int:
-    # A HIRC patch group on a bnk an override holds alone goes, for this rebuild, to the soundbank_host of the override's folder.
-    # The rebuild then puts the whole bnk there and nulls it in the override, as it does for the WEMs of such a bnk.
+    # A HIRC patch group on a bank an override holds alone goes, for this rebuild, to the soundbank_host of the override's folder.
+    # The rebuild then puts the whole bank there and nulls it in the override, as it does for the WEMs of such a bank.
     locations = None
     hosted = 0
     for group in patch_groups:
@@ -135,7 +135,7 @@ def host_override_patch_groups(patch_groups, streaming_root: Path, persistent_ro
         if group.get("bnk_id") is None or not game.is_protected_pck(Path(pck_name).name):
             continue
         if locations is None:
-            locations = override_bank_locations(persistent_root, game)
+            locations = override_bnk_locations(persistent_root, game)
         folder = Path(pck_name).parent.as_posix()
         if (folder, int(group["bnk_id"])) not in locations:
             continue
@@ -187,7 +187,7 @@ def soundbank_bnk_ids_by_folder(streaming_root: Path, game):
             logger.warning(f"Could not index {pck_file.name}: {e}")
             continue
         folder = pck_file.parent.relative_to(streaming_root).as_posix()
-        bnk_ids_by_folder.setdefault(folder, set()).update(bank["id"] for bank in index.get("banks", []))
+        bnk_ids_by_folder.setdefault(folder, set()).update(bnk["id"] for bnk in index.get("bnks", []))
     return bnk_ids_by_folder
 
 
@@ -210,14 +210,14 @@ def streamed_wem_pcks(streaming_root: Path, game):
 
 def streamed_copies_for_pck(streamed_copies, pck_name):
     # The streamed copies in the folder of the pck that names the WEM, as the languages keep apart lines with one id.
-    # Else every copy, since a voice bnk may prefetch a sound Full streams.
+    # Else every copy, since a voice bank may prefetch a sound Full streams.
     pck_folder = Path(pck_name).parent
     copies_in_folder = [(streamed_pck, lang_id) for streamed_pck, lang_id in streamed_copies if Path(streamed_pck).parent == pck_folder]
     return copies_in_folder or streamed_copies
 
 
 def add_streamed_duplicates(resolved, streaming_root, game, streamed_index=None):
-    # Mirror each bnk-embedded replacement into the Streamed_*.pck holding the same WEM id, patching both copies.
+    # Mirror each bank-embedded replacement into the Streamed_*.pck holding the same WEM id, patching both copies.
     # Mutates `resolved` in place and returns the mirror count; a caller-provided index avoids re-indexing.
     if streamed_index is None:
         streamed_index = streamed_wem_pcks(streaming_root, game)
@@ -236,7 +236,7 @@ def add_streamed_duplicates(resolved, streaming_root, game, streamed_index=None)
                 streamed_key = str(wem_id)
                 if Path(streamed_pck).name == Path(pck_name).name or streamed_key in resolved.get(streamed_pck, {}):
                     continue
-                # A plain streamed copy of the same mod WEM: keep wem_path, drop the bnk binding.
+                # A plain streamed copy of the same mod WEM: keep wem_path, drop the bank binding.
                 streamed_replacement = dict(replacement)
                 streamed_replacement["file_type"] = "wem"
                 streamed_replacement["bnk_id"] = None
@@ -244,12 +244,12 @@ def add_streamed_duplicates(resolved, streaming_root, game, streamed_index=None)
                 streamed_replacement["lang_id"] = lang_id
                 resolved.setdefault(streamed_pck, {})[streamed_key] = streamed_replacement
                 mirrored += 1
-                logger.info(f"WEM {wem_id}: mirrored {pck_name} BNK patch into streamed {streamed_pck}")
+                logger.info(f"WEM {wem_id}: mirrored {pck_name} bank patch into streamed {streamed_pck}")
     return mirrored
 
 
 def install_whole_patch_bnks(packer, bnk_ids, patch_bnk_content, bnk_lang_ids):
-    # Bring whole pristine Patch BNKs into a pck so a later merge has a target.
+    # Bring whole pristine Patch banks into a pck so a later merge has a target.
     # Replace the counterpart's old copy when it exists, or add it when this pck is the orphan host.
     for bnk_id in list(bnk_ids):
         content = patch_bnk_content.get(bnk_id)
@@ -273,7 +273,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
     soundbank_bnk_index = None  # {bnk_id: [(pck_path, indexer), ...]} across languages
     streamed_wem_index = streamed_index  # {wem_id: [(pck_name, lang_id)]}; reuse the caller's when provided
     soundbank_bnk_wems = {}     # (pck_path, bnk_id) -> set(wem_id)
-    host_by_folder = {}         # language folder -> SoundBank pck that hosts an orphan Patch BNK of that language
+    host_by_folder = {}         # language folder -> SoundBank pck that hosts an orphan Patch bank of that language
     whole_bnk_targets = set()   # (target_pck, bnk_id) brought in whole (no counterpart, or counterpart lacks the WEM)
 
     override_index_cache = {}    # override_path -> (read_path, index_dict)
@@ -291,34 +291,34 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
         return override_index_cache
 
     def _winning_override(bnk_id, wem_id, override_folder=None):
-        # The override whose copy of this bnk holds the modded WEM tells its language, and of that folder the game plays the copy it reads first.
-        # Without such a copy the first override holding the bnk wins, among the overrides of the folder when one is given.
+        # The override whose copy of this bank holds the modded WEM tells its language, and of that folder the game plays the copy it reads first.
+        # Without such a copy the first override holding the bank wins, among the overrides of the folder when one is given.
         cache_key = (bnk_id, wem_id, override_folder)
         if cache_key in winning_override_cache:
             return winning_override_cache[cache_key]
-        bank_copies, owner_folder = [], None
+        bnk_copies, owner_folder = [], None
         for override_pck, (read_path, index) in _override_index().items():
             if override_folder is not None and override_pck.parent.relative_to(persistent_root).as_posix() != override_folder:
                 continue
-            bank = next((entry for entry in index.get("banks", []) if entry["id"] == bnk_id), None)
-            if bank is None:
+            bnk = next((entry for entry in index.get("bnks", []) if entry["id"] == bnk_id), None)
+            if bnk is None:
                 continue
             try:
                 with open(read_path, "rb") as handle:
-                    handle.seek(bank["offset"])
-                    bnk_bytes = handle.read(bank["size"])
+                    handle.seek(bnk["offset"])
+                    bnk_bytes = handle.read(bnk["size"])
                 embedded_wems = set(BNKFile(bnk_bytes=bnk_bytes).list_wems())
             except Exception as e:
-                logger.warning(f"Failed to read BNK {bnk_id} from {Path(read_path).name}: {e}")
+                logger.warning(f"Failed to read bank {bnk_id} from {Path(read_path).name}: {e}")
                 continue
-            bank_copies.append((override_pck, bank, bnk_bytes))
+            bnk_copies.append((override_pck, bnk, bnk_bytes))
             if wem_id in embedded_wems:
                 owner_folder = override_pck.parent
                 break
         winner = None
-        for override_pck, bank, bnk_bytes in bank_copies:
+        for override_pck, bnk, bnk_bytes in bnk_copies:
             if owner_folder is None or override_pck.parent == owner_folder:
-                winner = (override_pck, bank, bnk_bytes)
+                winner = (override_pck, bnk, bnk_bytes)
                 break
         winning_override_cache[cache_key] = winner
         return winner
@@ -359,7 +359,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
 
     def _soundbank_meta():
         # One {name, size, folder} per SoundBank pck; folder is the language subdir or the root name.
-        # Scans pcks directly (not the bnk index, which dedups by bnk_id and would drop one language's pck).
+        # Scans pcks directly (not the bank index, which dedups by bnk_id and would drop one language's pck).
         soundbank_pcks = []
         if not streaming_root or not streaming_root.exists():
             return soundbank_pcks
@@ -398,21 +398,21 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
             except Exception as e:
                 logger.warning(f"Failed to index {pck_file.name}: {e}")
                 continue
-            for bank in indexer.index_data.get("banks", []):
+            for bnk in indexer.index_data.get("bnks", []):
                 # En and Jp SoundBanks share every bnk_id, so a single pck per bnk_id would hide a language.
                 # The right counterpart is the one whose copy holds the WEM.
-                result.setdefault(bank["id"], []).append((pck_file, indexer))
+                result.setdefault(bnk["id"], []).append((pck_file, indexer))
         return result
 
     def _counterpart_has_wem(counterpart, bnk_id, wem_id):
-        # Does the SoundBank copy of this bnk already contain the WEM (so a plain merge suffices)?
+        # Does the SoundBank copy of this bank already contain the WEM (so a plain merge suffices)?
         # Reuses the indexer built in _build_bnk_index so the pck isn't parsed twice.
         pck_file, indexer = counterpart
         cache_key = (str(pck_file), bnk_id)
         if cache_key not in soundbank_bnk_wems:
             try:
-                bank = next(b for b in indexer.index_data["banks"] if b["id"] == bnk_id)
-                didx = BNKIndexer(indexer.extract_single_file(bnk_id, "bnk", bank["lang_id"]))
+                bnk = next(b for b in indexer.index_data["bnks"] if b["id"] == bnk_id)
+                didx = BNKIndexer(indexer.extract_single_file(bnk_id, "bnk", bnk["lang_id"]))
                 didx.parse_didx()
                 soundbank_bnk_wems[cache_key] = set(didx.get_wem_ids())
             except Exception:
@@ -453,7 +453,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
                     # The SoundBank copy already holds the WEM: a plain merge there suffices.
                     target_pck = chosen_counterpart[0].relative_to(streaming_root).as_posix()
                 else:
-                    # No SoundBank copy holds the WEM, so bring the whole Patch BNK in.
+                    # No SoundBank copy holds the WEM, so bring the whole Patch bank in.
                     # Target a counterpart in the WEM's language, else a fresh host in that folder.
                     winner = _winning_override(bnk_id, wem_id)
                     folder = winner[0].parent.name if winner else ""
@@ -466,7 +466,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
                     else:
                         target_pck = _pick_host_soundbank(folder)
                     if not target_pck:
-                        logger.info(f"BNK {bnk_id} has no host SoundBank, dropping entry {key}")
+                        logger.info(f"Bank {bnk_id} has no host SoundBank, dropping entry {key}")
                         dropped += 1
                         continue
                     whole_bnk_targets.add((target_pck, bnk_id))
@@ -501,7 +501,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
             dest[key] = replacement
             if is_whole:
                 orphan_added += 1
-                logger.info(f"BNK {replacement.get('bnk_id')} -> whole BNK into {target_pck}")
+                logger.info(f"Bank {replacement.get('bnk_id')} -> whole bank into {target_pck}")
             else:
                 remapped += 1
 
@@ -509,7 +509,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
     if not persistent_overrides:
         return {"remapped": remapped, "orphan_added": orphan_added, "dropped": dropped, "patch_bnk_content": patch_bnk_content}
 
-    # A WEM a bnk only prefetches and only an override of its folder streams is hosted beside it as a streamed WEM, as a streamed entry of it would be.
+    # A WEM a bank only prefetches and only an override of its folder streams is hosted beside it as a streamed WEM, as a streamed entry of it would be.
     # Then the override's streamed entry is nulled too, and the game streams the mod instead of the original.
     if streamed_wem_index is None:
         streamed_wem_index = streamed_wem_pcks(streaming_root, game)
@@ -532,7 +532,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
             streamed_replacement["file_id"] = wem_id
             streamed_replacement["lang_id"] = lang_id
             resolved.setdefault(home_pck, {}).setdefault(str(wem_id), streamed_replacement)
-            logger.info(f"WEM {wem_id}: the streamed copy only an override held goes to {home_pck} beside the {pck_name} bnk")
+            logger.info(f"WEM {wem_id}: the streamed copy only an override held goes to {home_pck} beside the {pck_name} bank")
 
     # Take pristine WEMs per (target pck, bnk_id) from the language that owns the WEM.
     # So an En SoundBank never gets Jp audio under the same colliding bnk_id, and En+Jp mods feed each rebuild.
@@ -547,8 +547,8 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
                 continue
             if bnk_id in patch_bnk_content.get(pck_name, {}):
                 continue
-            # A bnk the pck already holds takes the copy of an override of its own folder, so another language's WEMs never come over.
-            # A whole bnk hosted from an override may have come from another folder.
+            # A bank the pck already holds takes the copy of an override of its own folder, so another language's WEMs never come over.
+            # A whole bank hosted from an override may have come from another folder.
             pck_folder = None
             if (pck_name, bnk_id) not in whole_bnk_targets:
                 pck_folder = Path(pck_name).parent.as_posix()
@@ -556,19 +556,19 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
             winner = _winning_override(bnk_id, modded_wem_id, pck_folder)
             if winner is None:
                 continue
-            override_pck, bank, bnk_bytes = winner
+            override_pck, bnk, bnk_bytes = winner
             try:
                 bnk_file = BNKFile(bnk_bytes=bnk_bytes)
                 wem_map = {wem_id: bnk_file.extract_wem(wem_id) for wem_id in bnk_file.list_wems()}
             except Exception as e:
-                logger.warning(f"Failed to parse BNK {bnk_id} from {override_pck.name}: {e}")
+                logger.warning(f"Failed to parse bank {bnk_id} from {override_pck.name}: {e}")
                 continue
             entry = {"source": f"{override_pck.parent.name}/{override_pck.name}", "wems": wem_map}
-            # The game plays the override's copy of a bnk its folder holds, HIRC included, so that copy comes whole to patch the pck's and the mods go on top.
+            # The game plays the override's copy of a bank its folder holds, HIRC included, so that copy comes whole to patch the pck's and the mods go on top.
             same_folder = override_pck.relative_to(persistent_root).parent.as_posix() == Path(pck_name).parent.as_posix()
             if (pck_name, bnk_id) in whole_bnk_targets or same_folder:
                 entry["full_bnk_bytes"] = bnk_bytes
-                entry["host_lang_id"] = bank["lang_id"]
+                entry["host_lang_id"] = bnk["lang_id"]
             patch_bnk_content.setdefault(pck_name, {})[bnk_id] = entry
 
     return {

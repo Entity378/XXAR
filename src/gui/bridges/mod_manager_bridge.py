@@ -484,7 +484,10 @@ class ModManagerBridge(QObject):
                 errors.append(str(e))
 
         if removed > 0:
-            self.progressUpdate.emit(localized("%1 mod(s) removed", removed))
+            if removed == 1:
+                self.progressUpdate.emit(localized("1 mod removed"))
+            else:
+                self.progressUpdate.emit(localized("%1 mods removed", removed))
             self.refreshMods()
 
         if errors:
@@ -641,7 +644,11 @@ class ModManagerBridge(QObject):
                 skipped = summary.get("skipped_missing_original") or []
                 if skipped:
                     logger.warning(f"{len(skipped)} PCK(s) skipped, original audio missing: {skipped}")
-                    message = localized("Applied with warnings: %1 PCK(s) skipped", len(skipped))
+                    skipped_count = len(skipped)
+                    if skipped_count == 1:
+                        message = localized("Applied with warnings: 1 PCK skipped")
+                    else:
+                        message = localized("Applied with warnings: %1 PCKs skipped", skipped_count)
                     self.progressUpdate.emit(message)
                     self.applySucceeded.emit(message)
                     self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
@@ -854,7 +861,7 @@ class ModManagerBridge(QObject):
             hirc_playlist_patches = full_metadata.get("hirc_playlist_patches")
             hirc_object_patches = full_metadata.get("hirc_object_patches")
             hirc_node_prop_patches = full_metadata.get("hirc_node_prop_patches")
-            hirc_bank_edits = full_metadata.get("hirc_bank_edits")
+            hirc_bnk_edits = full_metadata.get("hirc_bnk_edits")
             hirc_editor_draft = full_metadata.get("hirc_editor_draft")
 
             def work():
@@ -869,7 +876,7 @@ class ModManagerBridge(QObject):
                         hirc_playlist_patches=hirc_playlist_patches,
                         hirc_object_patches=hirc_object_patches,
                         hirc_node_prop_patches=hirc_node_prop_patches,
-                        hirc_bank_edits=hirc_bank_edits,
+                        hirc_bnk_edits=hirc_bnk_edits,
                         hirc_editor_draft=hirc_editor_draft,
                     )
                     logger.info(f"Mod exported successfully to: {save_path}")

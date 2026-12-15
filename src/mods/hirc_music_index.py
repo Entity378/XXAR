@@ -61,10 +61,10 @@ def load_music_track_pcks(game, streaming_root, cancel_event=None):
                     return None
                 pck_key = pck_path.relative_to(streaming_root).as_posix()
                 try:
-                    banks = PCKIndexer(str(pck_path)).build_index().get("banks") or []
+                    bnks = PCKIndexer(str(pck_path)).build_index().get("bnks") or []
                     with open(pck_path, "rb") as pck_file:
-                        for bank in banks:
-                            for wem_id in music_track_source_ids(read_hirc_chunk(pck_file, bank["offset"], bank["size"])):
+                        for bnk in bnks:
+                            for wem_id in music_track_source_ids(read_hirc_chunk(pck_file, bnk["offset"], bnk["size"])):
                                 found_pck_keys.setdefault(wem_id, set()).add(pck_key)
                 except Exception as e:
                     logger.warning(f"Skipping {pck_key}: {e}")

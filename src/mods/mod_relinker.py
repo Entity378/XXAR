@@ -40,9 +40,9 @@ class GameAudioIndex:
         self._pck_cache = {}        # path -> PCKIndexer (index built)
         self._bnk_wems = {}         # (path, bnk_id, lang_id) -> set(wem_id)
         self._direct_index = None   # wem_id -> [pck path relative to game_audio_dir]
-        self._bank_pcks = None      # bnk_id -> [pck path relative to game_audio_dir]
+        self._bnk_pcks = None      # bnk_id -> [pck path relative to game_audio_dir]
         self._embedded_index = None  # wem_id -> [(pck relative path, bnk_id)]
-        self._patch_index = None    # wem_id -> [(override_name, bnk_id, override folder relative to the persistent root)] of each override bnk embedding it
+        self._patch_index = None    # wem_id -> [(override_name, bnk_id, override folder relative to the persistent root)] of each override bank embedding it
         self._patch_streamed_ids = set()  # wem_id of every streamed WEM and voice line of the overrides
 
     def _indexer(self, path):
@@ -54,7 +54,7 @@ class GameAudioIndex:
         return self._pck_cache[path]
 
     def _bnk_wem_ids(self, pck_path, bnk_id, lang_id):
-        # A pck of several languages holds the bnk once per language with other WEMs.
+        # A pck of several languages holds the bank once per language with other WEMs.
         cache_key = (str(pck_path), bnk_id, lang_id)
         if cache_key not in self._bnk_wems:
             bnk_bytes = self._indexer(pck_path).extract_single_file(bnk_id, "bnk", lang_id)
@@ -74,8 +74,8 @@ class GameAudioIndex:
         return candidates[0] if candidates else None
 
     def _build_patch_index(self):
-        # wem_id -> every (override_name, bnk_id, folder) of a Patch.pck/Hotfix.pck BNK embedding it, and the ids of their streamed WEMs.
-        # Reads only each bnk's leading bytes: DIDX sits near the start, so we skip its (large) DATA payload.
+        # wem_id -> every (override_name, bnk_id, folder) of a Patch.pck/Hotfix.pck bank embedding it, and the ids of their streamed WEMs.
+        # Reads only each bank's leading bytes: DIDX sits near the start, so we skip its (large) DATA payload.
         if self._patch_index is not None:
             return
         self._patch_index = {}
@@ -88,49 +88,49 @@ class GameAudioIndex:
                 index_data = self._indexer(read_path).index_data
                 self._patch_streamed_ids |= {entry["id"] for entry in index_data["sounds"] + index_data["externals"]}
                 with open(read_path, "rb") as f:
-                    for bank in index_data["banks"]:
-                        f.seek(bank["offset"])
-                        didx = BNKIndexer(f.read(min(bank["size"], 131072)))
+                    for bnk in index_data["bnks"]:
+                        f.seek(bnk["offset"])
+                        didx = BNKIndexer(f.read(min(bnk["size"], 131072)))
                         didx.parse_didx()
                         for wem_id in didx.get_wem_ids():
-                            self._patch_index.setdefault(wem_id, []).append((override_name, bank["id"], folder))
+                            self._patch_index.setdefault(wem_id, []).append((override_name, bnk["id"], folder))
             except Exception as e:
                 logger.warning(f"Could not scan {Path(read_path).name}: {e}")
 
     def patch_homes(self, wem_id: int) -> list:
-        # A sound often sits in several bnks, so each override bnk embedding the wem is a home, in the order the game reads them.
+        # A sound often sits in several banks, so each override bank embedding the wem is a home, in the order the game reads them.
         self._build_patch_index()
         return self._patch_index.get(wem_id, [])
 
     def patch_home(self, wem_id: int):
-        # (override_name, bnk_id, folder) of the first override bnk embedding the wem, else None.
+        # (override_name, bnk_id, folder) of the first override bank embedding the wem, else None.
         homes = self.patch_homes(wem_id)
         return homes[0] if homes else None
 
-    def streaming_bank_pck(self, bnk_id, wem_id=None, folder=None):
-        # The pck of StreamingAssets that holds the bnk, in that folder when one is given and with the WEM in its copy when one is given.
+    def streaming_bnk_pck(self, bnk_id, wem_id=None, folder=None):
+        # The pck of StreamingAssets that holds the bank, in that folder when one is given and with the WEM in its copy when one is given.
         self._build_pck_tables()
-        for pck_name in self._bank_pcks.get(bnk_id, []):
+        for pck_name in self._bnk_pcks.get(bnk_id, []):
             if folder is not None and Path(pck_name).parent.as_posix() != folder:
                 continue
             if wem_id is None:
                 return pck_name
             live = self.game_audio_dir / pck_name
-            for bank in self._indexer(live).index_data["banks"]:
-                if bank["id"] == bnk_id and wem_id in self._bnk_wem_ids(live, bnk_id, bank["lang_id"]):
+            for bnk in self._indexer(live).index_data["bnks"]:
+                if bnk["id"] == bnk_id and wem_id in self._bnk_wem_ids(live, bnk_id, bnk["lang_id"]):
                     return pck_name
         return None
 
     def entry_is_valid(self, pck_name, file_type, bnk_id, wem_id):
-        # A WEM override bnks hold stays on the bnk an entry names when that bnk holds it, so a prefetch and its streamed copy stay replaced together.
-        # An override's bnk counts in the pck of its folder that holds the bnk too, else in the override, whose bnk the apply hosts.
+        # A WEM override banks hold stays on the bank an entry names when that bank holds it, so a prefetch and its streamed copy stay replaced together.
+        # An override's bank counts in the pck of its folder that holds the bank too, else in the override, whose bank the apply hosts.
         homes = self.patch_homes(wem_id)
         if homes and (file_type != "bnk" or bnk_id is None):
             return False
         for override_name, patch_bnk_id, folder in homes:
             if int(bnk_id) != patch_bnk_id:
                 continue
-            streaming_pck = self.streaming_bank_pck(patch_bnk_id, folder=folder)
+            streaming_pck = self.streaming_bnk_pck(patch_bnk_id, folder=folder)
             if streaming_pck is None:
                 if Path(pck_name).name == override_name:
                     return True
@@ -147,8 +147,8 @@ class GameAudioIndex:
         data = self._indexer(live).index_data
 
         if file_type == "bnk" and bnk_id is not None:
-            for bank in data["banks"]:
-                if bank["id"] == bnk_id and wem_id in self._bnk_wem_ids(live, bnk_id, bank["lang_id"]):
+            for bnk in data["bnks"]:
+                if bnk["id"] == bnk_id and wem_id in self._bnk_wem_ids(live, bnk_id, bnk["lang_id"]):
                     return True
             return False
 
@@ -156,10 +156,10 @@ class GameAudioIndex:
         return wem_id in sound_ids
 
     def _build_pck_tables(self):
-        # The streamed WEMs and the bnks of every pck of StreamingAssets, from the pck tables alone.
+        # The streamed WEMs and the banks of every pck of StreamingAssets, from the pck tables alone.
         if self._direct_index is not None:
             return
-        self._direct_index, self._bank_pcks = {}, {}
+        self._direct_index, self._bnk_pcks = {}, {}
         for pck in sorted(self.game_audio_dir.rglob("*.pck")):
             if self.game.is_protected_pck(pck.name):
                 continue
@@ -171,8 +171,8 @@ class GameAudioIndex:
             pck_name = pck.relative_to(self.game_audio_dir).as_posix()
             for entry in data["sounds"] + data["externals"]:
                 self._direct_index.setdefault(entry["id"], []).append(pck_name)
-            for bank in data["banks"]:
-                self._bank_pcks.setdefault(bank["id"], []).append(pck_name)
+            for bnk in data["bnks"]:
+                self._bnk_pcks.setdefault(bnk["id"], []).append(pck_name)
 
     def _build_embedded_index(self, status_callback=None):
         if self._embedded_index is not None:
@@ -186,14 +186,14 @@ class GameAudioIndex:
                 status_callback(localized("Scanning %1 for relocated sounds...", pck.name))
             try:
                 indexer = self._indexer(pck)
-                for bank in indexer.index_data["banks"]:
-                    bnk_bytes = indexer.extract_single_file(bank["id"], "bnk", bank["lang_id"])
+                for bnk in indexer.index_data["bnks"]:
+                    bnk_bytes = indexer.extract_single_file(bnk["id"], "bnk", bnk["lang_id"])
                     wem_ids = set(BNKFile(bnk_bytes=bnk_bytes).list_wems())
-                    self._bnk_wems[(str(pck), bank["id"], bank["lang_id"])] = wem_ids
+                    self._bnk_wems[(str(pck), bnk["id"], bnk["lang_id"])] = wem_ids
                     for wem_id in wem_ids:
-                        self._embedded_index.setdefault(wem_id, []).append((pck.relative_to(self.game_audio_dir).as_posix(), bank["id"]))
+                        self._embedded_index.setdefault(wem_id, []).append((pck.relative_to(self.game_audio_dir).as_posix(), bnk["id"]))
             except Exception as e:
-                logger.warning(f"Could not scan bnks in {pck.name}: {e}")
+                logger.warning(f"Could not scan banks in {pck.name}: {e}")
 
     def _folder_name(self, pck_name):
         # Folder name of the pck a broken entry pointed at, so a relink stays in that language (or in the SFX folder).
@@ -223,7 +223,7 @@ class GameAudioIndex:
         return names[0]
 
     def locate(self, wem_id, status_callback=None, near_pck=None, bnk_id=None):
-        # A WEM override bnks hold goes to the one the entry names, else to the first: in the pck of its folder that holds the bnk too, else in the override, whose bnk the apply hosts.
+        # A WEM override banks hold goes to the one the entry names, else to the first: in the pck of its folder that holds the bank too, else in the override, whose bank the apply hosts.
         home = self.patch_home(wem_id)
         for override_name, patch_bnk_id, folder in self.patch_homes(wem_id):
             if bnk_id is not None and patch_bnk_id == int(bnk_id):
@@ -231,11 +231,11 @@ class GameAudioIndex:
                 break
         if home is not None:
             override_name, patch_bnk_id, folder = home
-            streaming_pck = self.streaming_bank_pck(patch_bnk_id, folder=folder)
+            streaming_pck = self.streaming_bnk_pck(patch_bnk_id, folder=folder)
             return {"pck_name": streaming_pck or override_name, "file_type": "bnk", "bnk_id": patch_bnk_id}
-        # The bnk the entry names comes first while it still holds the WEM, so a prefetch and its streamed copy both stay replaced.
+        # The bank the entry names comes first while it still holds the WEM, so a prefetch and its streamed copy both stay replaced.
         if bnk_id is not None:
-            streaming_pck = self.streaming_bank_pck(int(bnk_id), wem_id)
+            streaming_pck = self.streaming_bnk_pck(int(bnk_id), wem_id)
             if streaming_pck:
                 return {"pck_name": streaming_pck, "file_type": "bnk", "bnk_id": int(bnk_id)}
 
@@ -275,8 +275,11 @@ def relink_replacements(replacements, game_audio_dir, game, status_callback=None
     if not broken:
         return {"relinked": 0, "unresolved": []}
 
-    if status_callback:
-        status_callback(localized("Repairing %1 mod target(s) for the current game version...", len(broken)))
+    broken_count = len(broken)
+    if status_callback and broken_count == 1:
+        status_callback(localized("Repairing 1 mod target for the current game version..."))
+    elif status_callback:
+        status_callback(localized("Repairing %1 mod targets for the current game version...", broken_count))
 
     relinked = 0
     unresolved = []
@@ -308,7 +311,7 @@ def relink_replacements(replacements, game_audio_dir, game, status_callback=None
 
 
 def relink_hirc_patches(patch_groups, game_audio_dir, game, index=None) -> int:
-    # A HIRC patch group that names Patch.pck or Hotfix.pck names the pck of the same folder that holds its bnk once StreamingAssets has it.
+    # A HIRC patch group that names Patch.pck or Hotfix.pck names the pck of the same folder that holds its bank once StreamingAssets has it.
     # Mutates the groups in place; the caller saves them, so the move happens once.
     index = index or GameAudioIndex(game_audio_dir, game)
     relinked = 0
@@ -317,9 +320,9 @@ def relink_hirc_patches(patch_groups, game_audio_dir, game, index=None) -> int:
         if group.get("bnk_id") is None or not index.game.is_protected_pck(Path(pck_name).name):
             continue
         folder = Path(pck_name).parent.as_posix()
-        streaming_pck = index.streaming_bank_pck(int(group["bnk_id"]), folder=folder)
+        streaming_pck = index.streaming_bnk_pck(int(group["bnk_id"]), folder=folder)
         if streaming_pck:
-            logger.info(f"HIRC patches of bnk {group['bnk_id']}: {pck_name} -> {streaming_pck}")
+            logger.info(f"HIRC patches of bank {group['bnk_id']}: {pck_name} -> {streaming_pck}")
             group["pck_name"] = streaming_pck
             relinked += 1
     return relinked
@@ -408,8 +411,11 @@ def relink_metadata(metadata, game_audio_dir, game, status_callback=None, index=
     if not broken:
         return {"relinked": 0, "unresolved": []}
 
-    if status_callback:
-        status_callback(localized("Repairing %1 mod target(s) for the current game version...", len(broken)))
+    broken_count = len(broken)
+    if status_callback and broken_count == 1:
+        status_callback(localized("Repairing 1 mod target for the current game version..."))
+    elif status_callback:
+        status_callback(localized("Repairing %1 mod targets for the current game version...", broken_count))
 
     relinked = 0
     unresolved = []

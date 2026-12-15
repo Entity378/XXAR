@@ -13,6 +13,7 @@ namespace XXAR.Uninstall
     {
         public string Title { get; set; }
         public string Detail { get; set; }
+        public string ProgressText { get; set; }
         public List<string> Folders { get; } = new List<string>();
         public long Bytes { get; set; }
         public bool Selected { get; set; } = true;
@@ -92,6 +93,7 @@ namespace XXAR.Uninstall
             {
                 Title = "XXAR",
                 Detail = "The application itself and its shortcut.",
+                ProgressText = "Removing XXAR...",
                 Required = true,
             };
             if (InstalledRoot != null)
@@ -101,6 +103,7 @@ namespace XXAR.Uninstall
             {
                 Title = "Downloaded tools and caches",
                 Detail = "FFmpeg and vgmstream, plus caches and logs. They are downloaded again on demand.",
+                ProgressText = "Removing downloaded tools and caches...",
             };
             foreach (var folder in RemovalLocations.RuntimeDataFolders)
                 Tools.Folders.Add(Path.Combine(RemovalLocations.LocalDataRoot, folder));
@@ -109,6 +112,7 @@ namespace XXAR.Uninstall
             {
                 Title = "Mods and settings",
                 Detail = "Your mod library and configuration. Leave unchecked to keep them for a future reinstall.",
+                ProgressText = "Removing mods and settings...",
                 Selected = false,
             };
             UserData.Folders.Add(RemovalLocations.UserDataRoot);

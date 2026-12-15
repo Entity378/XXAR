@@ -126,7 +126,7 @@ class ImportWizardWorker(BaseWorker):
                 self.progress.emit(localized("Extracting audio from PCK files..."))
                 self.progressPercent.emit(5)
 
-                # A WEM id can exist as a bnk-embedded prefetch and as a loose full copy, so each kind is kept and compared apart.
+                # A WEM id can exist as a bank-embedded prefetch and as a loose full copy, so each kind is kept and compared apart.
                 extracted_loose_wems = {}
                 extracted_embedded_wems = {}
                 total_pcks_to_extract = len(files)
@@ -158,7 +158,11 @@ class ImportWizardWorker(BaseWorker):
                         except Exception as e:
                             self.progress.emit(localized("Warning: Could not parse BNK %1: %2", bnk_file.name, e))
 
-                    self.progress.emit(localized("Found %1 audio files in %2", len(loose_wem_files) + len(embedded_wem_files), pck_name))
+                    audio_file_count = len(loose_wem_files) + len(embedded_wem_files)
+                    if audio_file_count == 1:
+                        self.progress.emit(localized("Found 1 audio file in %1", pck_name))
+                    else:
+                        self.progress.emit(localized("Found %1 audio files in %2", audio_file_count, pck_name))
                     pck_progress = int(5 + ((pck_idx + 1) / max(total_pcks_to_extract, 1)) * 25)
                     self.progressPercent.emit(pck_progress)
 
@@ -201,7 +205,7 @@ class ImportWizardWorker(BaseWorker):
                             indexer = PCKIndexer(str(game_pck_path))
                             indexer.build_index()
 
-                            for bnk_info in indexer.index_data["banks"]:
+                            for bnk_info in indexer.index_data["bnks"]:
                                 bnk_id = bnk_info["id"]
                                 try:
                                     bnk_bytes = indexer.extract_single_file(bnk_id, "bnk", bnk_info["lang_id"])
@@ -240,11 +244,19 @@ class ImportWizardWorker(BaseWorker):
                             self.progress.emit(localized("Warning: Could not scan %1: %2", game_pck_path.name, e))
 
                 identical_count = len(target_wem_ids) - len(file_id_to_pck)
-                self.progress.emit(localized("Found %1 modified WEM file(s) (%2 identical, skipped)", len(file_id_to_pck), identical_count))
-                if skipped_bnks or skipped_wems:
-                    self.progress.emit(
-                        localized("Warning: %1 BNK(s) and %2 WEM(s) could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.", skipped_bnks, skipped_wems)
-                    )
+                modified_count = len(file_id_to_pck)
+                if modified_count == 1:
+                    self.progress.emit(localized("Found 1 modified WEM file (%1 identical, skipped)", identical_count))
+                else:
+                    self.progress.emit(localized("Found %1 modified WEM files (%2 identical, skipped)", modified_count, identical_count))
+                if skipped_bnks == 1 and skipped_wems == 1:
+                    self.progress.emit(localized("Warning: 1 BNK and 1 WEM could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target."))
+                elif skipped_bnks == 1:
+                    self.progress.emit(localized("Warning: 1 BNK and %1 WEMs could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.", skipped_wems))
+                elif skipped_wems == 1:
+                    self.progress.emit(localized("Warning: %1 BNKs and 1 WEM could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.", skipped_bnks))
+                elif skipped_bnks or skipped_wems:
+                    self.progress.emit(localized("Warning: %1 BNKs and %2 WEMs could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.", skipped_bnks, skipped_wems))
                 self.progressPercent.emit(58)
 
                 for file_id in file_id_to_pck:
@@ -260,7 +272,7 @@ class ImportWizardWorker(BaseWorker):
                         bnk_key = "direct"
 
                     sub_dir.mkdir(parents=True, exist_ok=True)
-                    # The loose copy is the full audio, so it wins over a bnk prefetch whenever it changed.
+                    # The loose copy is the full audio, so it wins over a bank prefetch whenever it changed.
                     if file_id in modified_loose_ids:
                         modded_wem_path = extracted_loose_wems[file_id]
                     else:
@@ -283,7 +295,10 @@ class ImportWizardWorker(BaseWorker):
 
                 for pck_name, pck_files_map in replacements.items():
                     file_count = sum(len(files) for files in pck_files_map.values())
-                    self.progress.emit(localized("  %1: %2 file(s)", pck_name, file_count))
+                    if file_count == 1:
+                        self.progress.emit(localized("  %1: 1 file", pck_name))
+                    else:
+                        self.progress.emit(localized("  %1: %2 files", pck_name, file_count))
 
             elif import_mode in ["wem_file", "wem_folder"]:
                 # Normalize 16-char hex IDs to decimal up front.
@@ -305,7 +320,11 @@ class ImportWizardWorker(BaseWorker):
                         target_id_to_key[int_id] = file_id
                     except (ValueError, TypeError):
                         pass
-                self.progress.emit(localized("Looking for %1 WEM file(s) in game PCKs...", len(target_wem_ids)))
+                target_count = len(target_wem_ids)
+                if target_count == 1:
+                    self.progress.emit(localized("Looking for 1 WEM file in game PCKs..."))
+                else:
+                    self.progress.emit(localized("Looking for %1 WEM files in game PCKs...", target_count))
 
                 file_id_to_pck = {}
 
@@ -326,7 +345,7 @@ class ImportWizardWorker(BaseWorker):
                         indexer.build_index()
 
                         bnk_wems = 0
-                        for bnk_info in indexer.index_data["banks"]:
+                        for bnk_info in indexer.index_data["bnks"]:
                             bnk_id = bnk_info["id"]
 
                             try:
@@ -368,7 +387,15 @@ class ImportWizardWorker(BaseWorker):
                 if temp_bnk_dir.exists():
                     shutil.rmtree(temp_bnk_dir)
 
-                self.progress.emit(localized("Found %1 file IDs in %2 PCK files", len(file_id_to_pck), total_pcks))
+                found_id_count = len(file_id_to_pck)
+                if found_id_count == 1 and total_pcks == 1:
+                    self.progress.emit(localized("Found 1 file ID in 1 PCK file"))
+                elif found_id_count == 1:
+                    self.progress.emit(localized("Found 1 file ID in %1 PCK files", total_pcks))
+                elif total_pcks == 1:
+                    self.progress.emit(localized("Found %1 file IDs in 1 PCK file", found_id_count))
+                else:
+                    self.progress.emit(localized("Found %1 file IDs in %2 PCK files", found_id_count, total_pcks))
                 self.progressPercent.emit(60)
 
                 for file_id, wem_info in files.items():
@@ -425,11 +452,23 @@ class ImportWizardWorker(BaseWorker):
                         "file_type": "bnk" if bnk_id is not None else "wem"
                     }
 
-                self.progress.emit(localized("Processed %1 WEM files into %2 PCK(s)", len(files), len(replacements)))
+                processed_count = len(files)
+                target_pck_count = len(replacements)
+                if processed_count == 1 and target_pck_count == 1:
+                    self.progress.emit(localized("Processed 1 WEM file into 1 PCK"))
+                elif processed_count == 1:
+                    self.progress.emit(localized("Processed 1 WEM file into %1 PCKs", target_pck_count))
+                elif target_pck_count == 1:
+                    self.progress.emit(localized("Processed %1 WEM files into 1 PCK", processed_count))
+                else:
+                    self.progress.emit(localized("Processed %1 WEM files into %2 PCKs", processed_count, target_pck_count))
 
                 for pck_name, pck_files in replacements.items():
                     file_count = sum(len(files) for files in pck_files.values())
-                    self.progress.emit(localized("  %1: %2 file(s)", pck_name, file_count))
+                    if file_count == 1:
+                        self.progress.emit(localized("  %1: 1 file", pck_name))
+                    else:
+                        self.progress.emit(localized("  %1: %2 files", pck_name, file_count))
 
             self.progress.emit(localized("Creating %1 package...", app_config.MOD_FILE_EXT))
             self.progressPercent.emit(70)

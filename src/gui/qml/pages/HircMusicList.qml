@@ -99,18 +99,18 @@ Rectangle {
                 width: ListView.view.width
                 height: model.kind === "empty" ? Math.max(30, emptyText.implicitHeight + 14) : 46
                 radius: 10
-                readonly property bool isBank: model.kind === "bank"
+                readonly property bool isBnk: model.kind === "bnk"
                 readonly property bool selectable: model.kind === "playlist" || model.kind === "switch" || model.kind === "segment"
                 readonly property int indent: Math.min(model.depth || 0, 10) * 12
                 color: model.on ? Theme.editorButton
-                     : row.isBank ? (rowMouse.containsMouse ? Theme.fieldHover : Theme.page)
+                     : row.isBnk ? (rowMouse.containsMouse ? Theme.fieldHover : Theme.page)
                      : rowMouse.containsMouse && model.kind !== "empty" ? Theme.editorRowHover : "transparent"
                 border.width: list.flashIndex === index ? 2 : 0
                 border.color: Theme.accent
 
                 function toggle() {
-                    if (model.kind === "bank")
-                        hircEditorBackend.toggleBank(model.key)
+                    if (model.kind === "bnk")
+                        hircEditorBackend.toggleBnk(model.key)
                     else if (model.kind === "switch")
                         hircEditorBackend.toggleSwitch(model.key, model.rowId)
                 }
@@ -157,7 +157,7 @@ Rectangle {
                     }
 
                     UiSvgIcon {
-                        visible: !row.isBank
+                        visible: !row.isBnk
                         Layout.preferredWidth: 13
                         Layout.preferredHeight: 13
                         name: model.icon ? model.icon : model.kind === "switch" ? "switch" : "note"
@@ -181,7 +181,7 @@ Rectangle {
                             }
                             Rectangle {
                                 id: editDot
-                                visible: model.edited && !row.isBank
+                                visible: model.edited && !row.isBnk
                                 width: 7
                                 height: 7
                                 radius: 3.5
@@ -201,10 +201,10 @@ Rectangle {
                     }
 
                     UiSvgIcon {
-                        visible: row.isBank
+                        visible: row.isBnk
                         Layout.preferredWidth: 13
                         Layout.preferredHeight: 13
-                        name: "bank"
+                        name: "bnk"
                         color: Theme.textMuted
                     }
                 }

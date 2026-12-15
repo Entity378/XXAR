@@ -11,10 +11,11 @@ from src.gui.bridges.hirc_editor_model import (
     number_text,
     parse_number,
     same_as_game,
-    split_bank_key,
+    bnk_label,
+    split_bnk_key,
 )
 from src.gui.bridges.hirc_music_cards import NODE_PATHS, parameter_name, path_label, prop_label, prop_typed
-from src.gui.bridges.hirc_music_library import read_bank_bytes
+from src.gui.bridges.hirc_music_library import read_bnk_bytes
 from src.gui.bridges.hirc_switch_model import switch_patch
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
@@ -26,10 +27,10 @@ from src.wwise.hirc_objects import (
     HIRC_TYPE_MUSIC_SWITCH,
     HIRC_TYPE_MUSIC_TRACK,
     HIRC_TYPE_STATE,
-    bank_version,
+    bnk_version,
     read_hirc_object,
 )
-from src.wwise.hirc_music_bank import iter_hirc_objects, write_music_object
+from src.wwise.hirc_music_bnk import iter_hirc_objects, write_music_object
 from src.wwise.hirc_music_pieces import PIECE_KIND, with_music_pieces
 
 logger = get_logger(__name__)
@@ -50,12 +51,12 @@ def typed_like(game_value, value):
     return value
 
 
-class ObjectBank:
+class ObjectBNK:
     def __init__(self, key: str, bnk_bytes: bytes, pieces: dict = None):
         self.key = key
         self.bnk_bytes = bnk_bytes
         self.pieces = pieces or {}
-        self.version = bank_version(bnk_bytes)
+        self.version = bnk_version(bnk_bytes)
         self.spans = {object_id: (object_type, data_start, data_end) for object_type, object_id, data_start, data_end in iter_hirc_objects(bnk_bytes)}
         self.parsed = {}
 
@@ -76,70 +77,70 @@ class ObjectBank:
 
 class MusicObjects:
     def __init__(self):
-        self.object_banks = {}
-        self.bank_entries = {}
+        self.object_bnks = {}
+        self.bnk_entries = {}
         self.events_by_target = {}
-        self.init_bank_entry = None
-        self.loaded_banks = {}
+        self.init_bnk_entry = None
+        self.loaded_bnks = {}
         self.edits = {}
         self.draft_pieces = None
 
     def set_library(self, library: dict):
-        self.object_banks = library.get("object_banks", {})
-        self.bank_entries = library.get("bank_entries", {})
-        self.init_bank_entry = library.get("init_bank")
+        self.object_bnks = library.get("object_bnks", {})
+        self.bnk_entries = library.get("bnk_entries", {})
+        self.init_bnk_entry = library.get("init_bnk")
         self.events_by_target = {}
         for key, event_id, action_type, target_id in library.get("event_actions", []):
             self.events_by_target.setdefault(target_id, []).append((key, event_id, action_type))
-        self.loaded_banks = {}
+        self.loaded_bnks = {}
 
-    def object_bank(self, key: str):
+    def object_bnk(self, key: str):
         # A bank holds the draft's new pieces of music as the Apply writes them, so their Properties show and take edits like the game's objects.
         pieces = self.draft_pieces(key) if self.draft_pieces else {}
-        cached = self.loaded_banks.get(key)
+        cached = self.loaded_bnks.get(key)
         if cached is not None and cached.pieces == pieces:
             return cached
-        entry = self.bank_entries.get(key)
+        entry = self.bnk_entries.get(key)
         if entry is None:
             return None
-        bnk_bytes = read_bank_bytes(entry["pck_path"], entry["offset"], entry["size"])
+        bnk_bytes = read_bnk_bytes(entry["pck_path"], entry["offset"], entry["size"])
         if pieces:
             bnk_bytes, _ = with_music_pieces(bnk_bytes, [{"kind": PIECE_KIND, "id": playlist_id, "fields": fields} for playlist_id, fields in pieces.items()])
-        self.loaded_banks[key] = ObjectBank(key, bnk_bytes, copy.deepcopy(pieces))
-        return self.loaded_banks[key]
+        self.loaded_bnks[key] = ObjectBNK(key, bnk_bytes, copy.deepcopy(pieces))
+        return self.loaded_bnks[key]
 
-    def init_bank(self):
+    def init_bnk(self):
         # The buses sit in the Init bank, which holds no music, so the library keeps where it is apart.
-        entry = self.init_bank_entry
+        entry = self.init_bnk_entry
         if entry is None:
             return None
-        if "init" not in self.loaded_banks:
-            self.loaded_banks["init"] = ObjectBank("init", read_bank_bytes(entry["pck_path"], entry["offset"], entry["size"]))
-        return self.loaded_banks["init"]
+        if "init" not in self.loaded_bnks:
+            self.loaded_bnks["init"] = ObjectBNK("init", read_bnk_bytes(entry["pck_path"], entry["offset"], entry["size"]))
+        return self.loaded_bnks["init"]
 
-    def banks_of(self, object_id: int, key: str) -> list:
-        return self.object_banks.get(object_id) or [key]
+    def bnks_of(self, object_id: int, key: str) -> list:
+        return self.object_bnks.get(object_id) or [key]
 
-    def current_fields(self, bank, object_id: int):
+    def current_fields(self, bnk, object_id: int):
         # The draft's own edits first: segments, tracks and playlists as its music bank writer writes them, a switch with its paths and rules.
-        object_bank = self.object_bank(bank.key)
-        object_type = object_bank.type_of(object_id) if object_bank else None
-        game_fields = object_bank.fields(object_id) if object_bank else None
+        object_bnk = self.object_bnk(bnk.key)
+        object_type = object_bnk.type_of(object_id) if object_bnk else None
+        game_fields = object_bnk.fields(object_id) if object_bnk else None
         if game_fields is None:
             return None
         try:
-            if object_type in WRITTEN_BY_DRAFT and object_id in bank.layouts:
-                body = write_music_object(bank.cur, bank.layouts, object_type, object_id)
-                fields = read_hirc_object(object_type, object_bank.version, body)
+            if object_type in WRITTEN_BY_DRAFT and object_id in bnk.layouts:
+                body = write_music_object(bnk.cur, bnk.layouts, object_type, object_id)
+                fields = read_hirc_object(object_type, object_bnk.version, body)
             else:
                 fields = copy.deepcopy(game_fields)
-                if object_type == HIRC_TYPE_MUSIC_SWITCH and "rules" in (bank.cur["switches"].get(object_id) or {}):
-                    bank_true_flag = next((switch["true_flag"] for switch in bank.orig["switches"].values() if switch.get("true_flag")), 1)
-                    patch = switch_patch(object_id, bank.orig["switches"][object_id], bank.cur["switches"][object_id], bank_true_flag)
+                if object_type == HIRC_TYPE_MUSIC_SWITCH and "rules" in (bnk.cur["switches"].get(object_id) or {}):
+                    bnk_true_flag = next((switch["true_flag"] for switch in bnk.orig["switches"].values() if switch.get("true_flag")), 1)
+                    patch = switch_patch(object_id, bnk.orig["switches"][object_id], bnk.cur["switches"][object_id], bnk_true_flag)
                     if patch:
                         apply_edit_to_fields(fields, patch)
         except (HircLayoutError, ValueError, KeyError) as e:
-            logger.warning(f"Object {object_id} of {bank.key} shown as the game has it: {e}")
+            logger.warning(f"Object {object_id} of {bnk.key} shown as the game has it: {e}")
             fields = copy.deepcopy(game_fields)
         edit = self.edits.get(object_id)
         if fields is not None and edit:
@@ -147,8 +148,8 @@ class MusicObjects:
         return fields
 
     def plain_fields(self, key: str, object_id: int):
-        object_bank = self.object_bank(key)
-        game_fields = object_bank.fields(object_id) if object_bank else None
+        object_bnk = self.object_bnk(key)
+        game_fields = object_bnk.fields(object_id) if object_bnk else None
         if game_fields is None:
             return None
         fields = copy.deepcopy(game_fields)
@@ -164,7 +165,7 @@ class MusicObjects:
         before = self.edits.get(object_id)
         after = None
         if set_values or removed or field_values:
-            after = {"type": self.object_bank(key).type_of(object_id), "id": object_id, "key": before["key"] if before else key,
+            after = {"type": self.object_bnk(key).type_of(object_id), "id": object_id, "key": before["key"] if before else key,
                      "set": [{"id": prop_id, "value": value} for prop_id, value in sorted(set_values.items())], "remove": sorted(removed),
                      "fields": dict(sorted(field_values.items()))}
             if before and "owner" in before:
@@ -178,11 +179,11 @@ class MusicObjects:
         return True
 
     def game_props(self, key: str, object_id: int) -> dict:
-        holder = props_holder(self.object_bank(key).fields(object_id))
+        holder = props_holder(self.object_bnk(key).fields(object_id))
         return {prop["id"]: prop["value"] for prop in holder["props"]} if holder else {}
 
     def set_prop(self, key: str, object_id: int, prop_id: int, value) -> bool:
-        if props_holder(self.object_bank(key).fields(object_id)) is None:
+        if props_holder(self.object_bnk(key).fields(object_id)) is None:
             return False
         set_values, removed, field_values = self.edit_parts(object_id)
         removed.discard(prop_id)
@@ -193,7 +194,7 @@ class MusicObjects:
         return self.store_edit(key, object_id, set_values, removed, field_values)
 
     def remove_prop(self, key: str, object_id: int, prop_id: int) -> bool:
-        if props_holder(self.object_bank(key).fields(object_id)) is None:
+        if props_holder(self.object_bnk(key).fields(object_id)) is None:
             return False
         set_values, removed, field_values = self.edit_parts(object_id)
         set_values.pop(prop_id, None)
@@ -203,13 +204,13 @@ class MusicObjects:
 
     def game_value(self, key: str, object_id: int, path: str):
         try:
-            return field_value(self.object_bank(key).fields(object_id), path)
+            return field_value(self.object_bnk(key).fields(object_id), path)
         except (KeyError, IndexError, TypeError, ValueError):
             return None
 
     def set_path(self, key: str, object_id: int, path: str, value) -> bool:
         # A field equal to the game's value leaves the edit, so reverting a field by hand reverts it.
-        if self.object_bank(key) is None or self.object_bank(key).fields(object_id) is None:
+        if self.object_bnk(key) is None or self.object_bnk(key).fields(object_id) is None:
             return False
         set_values, removed, field_values = self.edit_parts(object_id)
         if same_as_game(self.game_value(key, object_id, path), value):
@@ -254,10 +255,10 @@ class MusicObjects:
             object_id = int(edit["id"])
             self.edits[object_id] = {"set": [], "remove": [], "fields": {}}
             self.edits[object_id].update(edit)
-            if edit["key"] in self.bank_entries:
+            if edit["key"] in self.bnk_entries:
                 continue
-            _, bnk_id = split_bank_key(edit["key"])
-            moved_key = next((key for key, entry in self.bank_entries.items() if entry["bnk"] == bnk_id), None)
+            _, bnk_id = split_bnk_key(edit["key"])
+            moved_key = next((key for key, entry in self.bnk_entries.items() if entry["bnk"] == bnk_id), None)
             if moved_key is not None:
                 self.edits[object_id]["key"] = moved_key
                 moved += 1
@@ -267,20 +268,20 @@ class MusicObjects:
         objects_by_key = {}
         for object_id, edit in self.edits.items():
             patch = {name: edit[name] for name in ("type", "id", "set", "remove", "fields")}
-            for key in self.banks_of(object_id, edit["key"]):
+            for key in self.bnks_of(object_id, edit["key"]):
                 if key == edit["key"] or self.same_fields(edit["key"], key, object_id, edit["fields"]):
                     objects_by_key.setdefault(key, []).append(patch)
                 else:
                     logger.warning(f"The copy of {object_id} in {key} differs where the edit writes, so it keeps the game's values")
         patch_groups = []
         for key, objects in objects_by_key.items():
-            pck_name, bnk_id = split_bank_key(key)
+            pck_name, bnk_id = split_bnk_key(key)
             patch_groups.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": objects})
         return patch_groups
 
     def copies_view(self, object_id: int, key: str) -> dict:
-        keys = self.banks_of(object_id, key)
-        return {"copy_count": len(keys), "copies": [bank_key.replace(":", " › bnk ") for bank_key in keys if bank_key != key][:8]}
+        keys = self.bnks_of(object_id, key)
+        return {"copy_count": len(keys), "copies": [bnk_label(bnk_key) for bnk_key in keys if bnk_key != key][:8]}
 
     def started_by(self, object_ids: list) -> list:
         rows, seen = [], set()
@@ -289,7 +290,7 @@ class MusicObjects:
                 if (event_id, action_type, node_id) in seen:
                     continue
                 seen.add((event_id, action_type, node_id))
-                rows.append({"event_id": event_id, "action_type": action_type, "via_id": node_id, "bank": key.replace(":", " › bnk ")})
+                rows.append({"event_id": event_id, "action_type": action_type, "via_id": node_id, "bnk_label": bnk_label(key)})
         return rows
 
     def edited_ids(self) -> set:
@@ -298,36 +299,36 @@ class MusicObjects:
     def edits_owned_by(self, owner_ids) -> set:
         return {object_id for object_id, edit in self.edits.items() if edit.get("owner") in owner_ids}
 
-    def edit_target(self, bank, target: str, value, row: int = -1, column: str = "", action: str = "set") -> bool:
+    def edit_target(self, bnk, target: str, value, row: int = -1, column: str = "", action: str = "set") -> bool:
         # Each object an edit changes is written once before the edit stays, and an edit that fails leaves the others as they were.
         before = self.snapshot()
         try:
-            changed = self.apply_target(bank, target, value, row, column, action)
+            changed = self.apply_target(bnk, target, value, row, column, action)
             for object_id in set(before) | set(self.edits):
                 edit = self.edits.get(object_id)
                 if before.get(object_id) == edit:
                     continue
-                object_bank = self.object_bank(edit["key"]) if edit else None
-                if object_bank is None:
+                object_bnk = self.object_bnk(edit["key"]) if edit else None
+                if object_bnk is None:
                     continue
-                if bank is not None and bank.key == edit["key"]:
-                    fields = self.current_fields(bank, object_id)
+                if bnk is not None and bnk.key == edit["key"]:
+                    fields = self.current_fields(bnk, object_id)
                 else:
                     fields = self.plain_fields(edit["key"], object_id)
                 if fields is not None:
-                    check_fields_fit(object_bank.type_of(object_id), object_bank.version, fields)
+                    check_fields_fit(object_bnk.type_of(object_id), object_bnk.version, fields)
         except Exception:
             self.restore(before)
             raise
         return changed
 
-    def apply_target(self, bank, target: str, value, row: int, column: str, action: str) -> bool:
+    def apply_target(self, bnk, target: str, value, row: int, column: str, action: str) -> bool:
         kind, key, object_text, *rest = target.split("|")
         object_id = int(object_text)
-        if self.object_bank(key) is None:
+        if self.object_bnk(key) is None:
             return False
         if action == "reset":
-            return self.reset_field(bank, target)
+            return self.reset_field(bnk, target)
         if kind == "prop":
             prop_id = int(rest[0])
             if action == "clear" or str(value).strip() == "":
@@ -337,11 +338,11 @@ class MusicObjects:
             prop_id = int(parse_number(value))
             return prop_id >= 0 and self.set_prop(key, object_id, prop_id, prop_typed(prop_id, 0.0))
         if kind == "path":
-            return self.edit_path(bank, key, object_id, rest[0], value)
+            return self.edit_path(bnk, key, object_id, rest[0], value)
         if kind in ("list", "values"):
-            return self.edit_list(bank, key, object_id, rest[0], value, row, column, action)
+            return self.edit_list(bnk, key, object_id, rest[0], value, row, column, action)
         if kind == "states":
-            group = props_holder(self.current_fields(bank, object_id))["states"]["state_groups"][int(rest[0])]
+            group = props_holder(self.current_fields(bnk, object_id))["states"]["state_groups"][int(rest[0])]
             state_id = group["states"][row]["state_instance_id"]
             if str(value).strip() == "":
                 changed = self.remove_prop(key, state_id, int(column))
@@ -356,8 +357,8 @@ class MusicObjects:
             names = [name for name, param in params.items() if isinstance(param, (int, float)) and not isinstance(param, bool)]
             name = names[row]
             return self.set_path(key, object_id, f"plugin_params.{name}", typed_like(params[name], parse_number(value)))
-        node_path = NODE_PATHS[self.object_bank(key).type_of(object_id)]
-        node = props_holder(self.current_fields(bank, object_id))
+        node_path = NODE_PATHS[self.object_bnk(key).type_of(object_id)]
+        node = props_holder(self.current_fields(bnk, object_id))
         if kind == "auxid":
             aux_path = f"{node_path}.aux.aux_ids"
             aux_ids = list(node["aux"].get("aux_ids") or [0, 0, 0, 0])
@@ -373,7 +374,7 @@ class MusicObjects:
             return self.set_path(key, object_id, f"{node_path}.fx.bypass_bits", bits | bit if value else bits & ~bit)
         return False
 
-    def reset_field(self, bank, target: str) -> bool:
+    def reset_field(self, bnk, target: str) -> bool:
         kind, key, object_text, *rest = target.split("|")
         object_id = int(object_text)
         set_values, removed, field_values = self.edit_parts(object_id)
@@ -385,18 +386,18 @@ class MusicObjects:
             field_values.pop(rest[0], None)
             changed = self.store_edit(key, object_id, set_values, removed, field_values)
             if ".meter." in rest[0]:
-                changed = self.settle_meter_override(bank, key, object_id, rest[0]) or changed
+                changed = self.settle_meter_override(bnk, key, object_id, rest[0]) or changed
             return changed
         # A user aux bus and an effect bypass are a part of a value they share with others, so only that part takes the game's value.
-        node = props_holder(self.object_bank(key).fields(object_id))
+        node = props_holder(self.object_bnk(key).fields(object_id))
         if kind == "auxid":
-            return self.edit_target(bank, target, (node["aux"].get("aux_ids") or [0, 0, 0, 0])[int(rest[0])])
+            return self.edit_target(bnk, target, (node["aux"].get("aux_ids") or [0, 0, 0, 0])[int(rest[0])])
         if kind == "fxbypass":
-            return self.edit_target(bank, target, bool(node["fx"].get("bypass_bits", 0) & 1 << int(rest[0])))
+            return self.edit_target(bnk, target, bool(node["fx"].get("bypass_bits", 0) & 1 << int(rest[0])))
         return False
 
-    def edit_path(self, bank, key: str, object_id: int, path: str, value) -> bool:
-        fields = self.current_fields(bank, object_id)
+    def edit_path(self, bnk, key: str, object_id: int, path: str, value) -> bool:
+        fields = self.current_fields(bnk, object_id)
         current, game = field_value(fields, path), self.game_value(key, object_id, path)
         if isinstance(value, bool) and isinstance(game, bool):
             new_value = value
@@ -408,16 +409,16 @@ class MusicObjects:
             new_value = typed_like(current, number_in_range(value, *limits) if limits else parse_number(value))
         changed = self.set_path(key, object_id, path, new_value)
         if ".meter." in path:
-            changed = self.settle_meter_override(bank, key, object_id, path) or changed
+            changed = self.settle_meter_override(bnk, key, object_id, path) or changed
         return changed
 
-    def settle_meter_override(self, bank, key: str, object_id: int, meter_path: str) -> bool:
+    def settle_meter_override(self, bnk, key: str, object_id: int, meter_path: str) -> bool:
         # A container that follows its parent's tempo gets its own while one of its meter values differs from the game's, and follows again once none does.
         base = meter_path.rsplit(".meter.", 1)[0]
         override_path = base + ".meter_override"
         set_values, removed, field_values = self.edit_parts(object_id)
         meter_edited = any(path.startswith(base + ".meter.") for path in field_values)
-        if meter_edited and not field_value(self.current_fields(bank, object_id), override_path):
+        if meter_edited and not field_value(self.current_fields(bnk, object_id), override_path):
             override_game = self.game_value(key, object_id, override_path)
             return self.set_path(key, object_id, override_path, override_game if override_game else 1)
         if not meter_edited and override_path in field_values:
@@ -425,8 +426,8 @@ class MusicObjects:
             return self.store_edit(key, object_id, set_values, removed, field_values)
         return False
 
-    def edit_list(self, bank, key: str, object_id: int, path: str, value, row: int, column: str, action: str) -> bool:
-        items = copy.deepcopy(field_value(self.current_fields(bank, object_id), path)) or []
+    def edit_list(self, bnk, key: str, object_id: int, path: str, value, row: int, column: str, action: str) -> bool:
+        items = copy.deepcopy(field_value(self.current_fields(bnk, object_id), path)) or []
         if action == "remove":
             if not 0 <= row < len(items):
                 return False
@@ -458,7 +459,7 @@ class MusicObjects:
 
     def same_object(self, key: str, other_key: str, object_id: int) -> bool:
         # A copy takes a patch made on another only when the game has it byte for byte the same.
-        first, second = self.object_bank(key), self.object_bank(other_key)
+        first, second = self.object_bnk(key), self.object_bnk(other_key)
         if first is None or second is None or object_id not in first.spans or object_id not in second.spans:
             return False
         _, first_start, first_end = first.spans[object_id]
@@ -467,7 +468,7 @@ class MusicObjects:
 
     def same_fields(self, key: str, other_key: str, object_id: int, paths) -> bool:
         # A copy that differs only where a patch doesn't write, like a switch whose copy lists fewer children, takes the patch too.
-        first, second = self.object_bank(key), self.object_bank(other_key)
+        first, second = self.object_bnk(key), self.object_bnk(other_key)
         if first is None or second is None or first.type_of(object_id) is None or first.type_of(object_id) != second.type_of(object_id):
             return False
         first_fields, second_fields = first.fields(object_id), second.fields(object_id)
@@ -486,19 +487,19 @@ class MusicObjects:
         short_kinds = {HIRC_TYPE_MUSIC_SEGMENT: "seg", HIRC_TYPE_MUSIC_TRACK: "trk", HIRC_TYPE_MUSIC_SWITCH: "sw", HIRC_TYPE_MUSIC_RANSEQ: "pl"}
         rows = []
         for object_id, edit in self.edits.items():
-            keys = self.banks_of(edit["id"], edit["key"])
+            keys = self.bnks_of(edit["id"], edit["key"])
             many = len(keys) > 1
             if many:
-                pck_count = len({split_bank_key(key)[0] for key in keys})
+                pck_count = len({split_bnk_key(key)[0] for key in keys})
                 if pck_count == 1:
                     target = localized("%1 banks in 1 pck", len(keys))
                 else:
                     target = localized("%1 banks in %2 pcks", len(keys), pck_count)
             else:
-                target, _ = split_bank_key(edit["key"])
-            object_bank = self.object_bank(edit["key"])
-            game = self.game_props(edit["key"], object_id) if object_bank else {}
-            version = object_bank.version if object_bank else 135
+                target, _ = split_bnk_key(edit["key"])
+            object_bnk = self.object_bnk(edit["key"])
+            game = self.game_props(edit["key"], object_id) if object_bnk else {}
+            version = object_bnk.version if object_bnk else 135
 
             def label(prop_id):
                 return parameter_name(version, prop_id) if edit["type"] == HIRC_TYPE_STATE else prop_label(prop_id)
@@ -509,7 +510,7 @@ class MusicObjects:
             for path, value in edit["fields"].items():
                 if path.endswith("aux.bits.has_aux"):
                     continue
-                old = self.game_value(edit["key"], object_id, path) if object_bank else None
+                old = self.game_value(edit["key"], object_id, path) if object_bnk else None
                 if path.endswith(("meter_override", "override_parent")) or "bits." in path:
                     lines.append(localized("%1: %2 → %3", path_label(path), localized("on") if old else localized("off"),
                                            localized("on") if value else localized("off")))
@@ -518,7 +519,7 @@ class MusicObjects:
                 else:
                     lines.append(localized("%1 changed", path_label(path)))
             named = f"{short_kinds.get(edit['type'], 'id')} {object_id}"
-            _, bnk_id = split_bank_key(edit["key"])
+            _, bnk_id = split_bnk_key(edit["key"])
             sub = named if many else f"bnk {bnk_id} · {named}"
             rows.append({"kind": localized(kinds.get(edit["type"], translatable("OBJECT"))), "cls": "", "target": target, "sub": sub, "lines": lines, "rev": change_rev("", "obj", object_id)})
         return rows

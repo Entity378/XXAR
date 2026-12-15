@@ -68,10 +68,9 @@ def no_streamed_pcks():
 def damaged_streamed_pcks(problem_details):
     return (
         localized("Missing Streaming Audio Files"),
-        problem_details + "\n\n" +
-        localized("Your game installation may be incomplete or corrupted. "
+        localized("%1\n\nYour game installation may be incomplete or corrupted. "
         "Some audio mods may not work correctly without these files.\n\n"
-        "Please repair your game files through the game launcher."),
+        "Please repair your game files through the game launcher.", problem_details),
         "",
     )
 

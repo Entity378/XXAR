@@ -7,20 +7,20 @@ from src.wwise.hirc_objects import (
     HIRC_TYPE_MUSIC_SWITCH,
     HIRC_TYPE_MUSIC_TRACK,
     TRACK_TYPE_NORMAL,
-    bank_version,
+    bnk_version,
     read_hirc_object,
     write_hirc_object,
 )
-from src.wwise.hirc_music_bank import (
+from src.wwise.hirc_music_bnk import (
     ANY_OBJECT_ID,
     CURVE_LINEAR,
     RS_TYPE_CONTINUOUS_SEQUENCE,
     RS_TYPE_LEAF,
     STREAM_TYPE_STREAMING,
-    bank_true_flag,
+    bnk_true_flag,
     fnv1_hash,
     iter_hirc_objects,
-    parse_music_bank,
+    parse_music_bnk,
     rebuild_hirc,
 )
 from src.wwise.wem_format import STREAM_LOOK_AHEAD_MS, VORBIS_PLUGIN_ID
@@ -108,10 +108,10 @@ def with_music_pieces(bnk_bytes: bytes, pieces: list, plugin_id_of_wem=None, med
     # A piece whose switch the bank lacks is skipped, so the patches that follow it find nothing to change.
     if not pieces:
         return bnk_bytes, 0
-    version = bank_version(bnk_bytes)
+    version = bnk_version(bnk_bytes)
     spans = {(object_type, object_id): (start, end) for object_type, object_id, start, end in iter_hirc_objects(bnk_bytes)}
     taken = {object_id for _, object_id in spans}
-    true_flag = bank_true_flag(parse_music_bank(bnk_bytes)[1])
+    true_flag = bnk_true_flag(parse_music_bnk(bnk_bytes)[1])
     switches, inserted_before, created_ids = {}, {}, []
     for piece in pieces:
         new_ids = piece_object_ids(piece)
@@ -141,7 +141,7 @@ def with_music_pieces(bnk_bytes: bytes, pieces: list, plugin_id_of_wem=None, med
         return bnk_bytes, 0
     replaced = {(HIRC_TYPE_MUSIC_SWITCH, switch_id): write_hirc_object(HIRC_TYPE_MUSIC_SWITCH, version, switch) for switch_id, switch in switches.items()}
     new_content = rebuild_hirc(bnk_bytes, replaced, inserted_before, [])
-    unreadable = sorted(item["id"] for item in parse_music_bank(new_content)[0]["unreadable"] if item["id"] in set(created_ids) | set(switches))
+    unreadable = sorted(item["id"] for item in parse_music_bnk(new_content)[0]["unreadable"] if item["id"] in set(created_ids) | set(switches))
     if unreadable:
         raise ValueError(f"new music pieces would not read back: {unreadable}")
     return new_content, len(created_ids)

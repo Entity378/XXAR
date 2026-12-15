@@ -14,7 +14,7 @@ from src.gui.bridges.hirc_switch_model import SWITCH_FIELDS, switch_draft_patch,
 from src.system.localization import localized
 from src.wwise.hirc_codec import HircCodec
 from src.wwise.hirc_objects import HIRC_OBJECT_LAYOUTS, TRACK_TYPE_SWITCH
-from src.wwise.hirc_music_bank import (
+from src.wwise.hirc_music_bnk import (
     ANY_OBJECT_ID,
     CURVE_CONSTANT,
     CURVE_LINEAR,
@@ -27,7 +27,7 @@ from src.wwise.hirc_music_bank import (
     fnv1_hash,
     model_object,
     object_patches,
-    parse_music_bank,
+    parse_music_bnk,
     tree_leaves,
 )
 from src.wwise.hirc_music_pieces import PIECE_KIND, piece_object_ids, with_music_pieces
@@ -403,21 +403,26 @@ def created_piece_objects(bnk_bytes: bytes, piece: dict):
     bnk_bytes_with_piece, created = with_music_pieces(bnk_bytes, [piece])
     if not created:
         return None
-    model, layouts = parse_music_bank(bnk_bytes_with_piece)
+    model, layouts = parse_music_bnk(bnk_bytes_with_piece)
     playlist_id, segment_id, track_id = piece_object_ids(piece)
     objects = {"playlists": {playlist_id: model["playlists"][playlist_id]}, "segments": {segment_id: model["segments"][segment_id]},
                "tracks": {track_id: model["tracks"][track_id]}}
     return objects, {object_id: layouts[object_id] for object_id in (playlist_id, segment_id, track_id)}
 
 
-def bank_key(pck_name: str, bnk_id: int) -> str:
+def join_bnk_key(pck_name: str, bnk_id: int) -> str:
     # The same bnk id sits in several pcks, so a bank of the library is keyed by both.
     return f"{pck_name}:{bnk_id}"
 
 
-def split_bank_key(key: str) -> tuple:
+def split_bnk_key(key: str) -> tuple:
     pck_name, _, bnk_id = key.rpartition(":")
     return pck_name, int(bnk_id)
+
+
+def bnk_label(key: str) -> str:
+    pck_name, bnk_id = split_bnk_key(key)
+    return f"{pck_name} › bnk {bnk_id}"
 
 
 def change_rev(owner: str, kind: str, number: int) -> str:
@@ -430,7 +435,7 @@ def split_change_rev(rev: str) -> tuple:
     return owner, kind, int(number)
 
 
-class BankDraft:
+class BNKDraft:
     def __init__(self, key: str, pck_name: str, bnk_id: int, model: dict):
         self.key = key
         self.pck = pck_name
@@ -484,8 +489,8 @@ class BankDraft:
             switch["children"] = sorted(set(switch["children"]) | {playlist_id})
 
     def switch_write_patches(self) -> list:
-        bank_true_flag = next((switch["true_flag"] for switch in self.orig["switches"].values() if switch.get("true_flag")), 1)
-        patches = [switch_patch(switch_id, self.orig["switches"][switch_id], switch, bank_true_flag)
+        bnk_true_flag = next((switch["true_flag"] for switch in self.orig["switches"].values() if switch.get("true_flag")), 1)
+        patches = [switch_patch(switch_id, self.orig["switches"][switch_id], switch, bnk_true_flag)
                    for switch_id, switch in self.cur["switches"].items() if "rules" in switch]
         return [patch for patch in patches if patch]
 

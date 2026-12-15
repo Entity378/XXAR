@@ -320,7 +320,7 @@ class AudioBrowserBridge(QObject):
         # The mapping is cached per game so tab switches don't redo the scan.
         self._patch_pck_wems_by_bnk = None
         self._patch_pck_cache_key = None
-        # {bnk_id: {"path", "lang_id", "override"}} for Patch/Hotfix BNKs with no SoundBank counterpart.
+        # {bnk_id: {"path", "lang_id", "override"}} for Patch/Hotfix banks with no SoundBank counterpart.
         self._orphan_patch_bnks = None
         self._orphan_bnks_cache_key = None
         # {override path: {wem_id: entry}} for the streamed WEMs and voice lines only a Patch/Hotfix pck holds in its folder.
@@ -408,7 +408,7 @@ class AudioBrowserBridge(QObject):
             self._load_pck_files(self.language_folders[self.current_language_folder]["path"])
 
     def _pristine_read_path(self, pck_path):
-        # Protected overrides (Patch.pck/Hotfix.pck) get their modded BNKs nulled in the live file on apply.
+        # Protected overrides (Patch.pck/Hotfix.pck) get their modded banks nulled in the live file on apply.
         # Read the pristine source instead: the state-dir backup when valid, else the live file.
         path = Path(pck_path)
         if path.name.endswith(BACKUP_SUFFIX):
@@ -688,7 +688,11 @@ class AudioBrowserBridge(QObject):
                 except Exception as e:
                     logger.error(f"Patch.pck index merge on restore failed: {e}")
                 self.index_ready = True
-                self.statusUpdate.emit(localized("Index ready - %1 unique file IDs", len(self.file_id_index)))
+                file_id_count = len(self.file_id_index)
+                if file_id_count == 1:
+                    self.statusUpdate.emit(localized("Index ready - 1 unique file ID"))
+                else:
+                    self.statusUpdate.emit(localized("Index ready - %1 unique file IDs", file_id_count))
             else:
                 self._build_file_index(cached["pck_files"])
 
@@ -733,7 +737,7 @@ class AudioBrowserBridge(QObject):
                 "path": pck_path,
             }
 
-        # Surface Patch.pck/Hotfix.pck (which live in Persistent) carrying orphan BNKs, or streamed WEMs and voice lines, no pck of the folder has.
+        # Surface Patch.pck/Hotfix.pck (which live in Persistent) carrying orphan banks, or streamed WEMs and voice lines, no pck of the folder has.
         # Only the override for the tab being listed, mirroring how SoundBank pcks are listed per language folder.
         persistent_dir = Path(str(directory).replace("StreamingAssets", "Persistent"))
         orphan_sources = {}
@@ -761,7 +765,11 @@ class AudioBrowserBridge(QObject):
         }
 
         self.treeItemsReady.emit(items)
-        self.statusUpdate.emit(localized("Found %1 PCK files - building index...", len(items)))
+        pck_count = len(items)
+        if pck_count == 1:
+            self.statusUpdate.emit(localized("Found 1 PCK file - building index..."))
+        else:
+            self.statusUpdate.emit(localized("Found %1 PCK files - building index...", pck_count))
 
         self._build_file_index(pck_files)
 
@@ -769,8 +777,8 @@ class AudioBrowserBridge(QObject):
     def onTreeItemExpanded(self, item_id, item_type, pck_path, lang_id):
         # A pck may hold a bank once per language, so a bank row is told apart by its pck and language too.
         if item_type == "BNK":
-            bank_lang_id = int(lang_id or 0)
-            self._expand_bnk_item(item_id, pck_path, bank_lang_id)
+            bnk_lang_id = int(lang_id or 0)
+            self._expand_bnk_item(item_id, pck_path, bnk_lang_id)
 
     @pyqtSlot(str, str, str, str)
     def onItemCollapsed(self, item_id, item_type, pck_path, lang_id):
@@ -781,8 +789,8 @@ class AudioBrowserBridge(QObject):
             for k in to_remove:
                 self._bnk_loaded.pop(k, None)
         elif item_type == "BNK":
-            bank_lang_id = int(lang_id or 0)
-            self._bnk_loaded.pop(f"{pck_path}:{item_id}:{bank_lang_id}", None)
+            bnk_lang_id = int(lang_id or 0)
+            self._bnk_loaded.pop(f"{pck_path}:{item_id}:{bnk_lang_id}", None)
 
     @pyqtSlot(str)
     def expandPckItem(self, pck_path):
@@ -797,7 +805,7 @@ class AudioBrowserBridge(QObject):
             indexer = PCKIndexer(self._pristine_read_path(pck_path))
             indexer.build_index()
 
-            # A protected override source (Patch.pck/Hotfix.pck, maybe its .xxar_backup) lists only its orphan BNKs and the streamed WEMs only it holds.
+            # A protected override source (Patch.pck/Hotfix.pck, maybe its .xxar_backup) lists only its orphan banks and the streamed WEMs only it holds.
             # Counterpart-present ones are folded under their SoundBank, and pck_name carries the live name for staging.
             pck_base_name = Path(pck_path).name
             if pck_base_name.endswith(BACKUP_SUFFIX):
@@ -815,7 +823,7 @@ class AudioBrowserBridge(QObject):
             if self.hide_empty_bnk_enabled:
                 non_empty_bnk_offsets = set()
                 with open(self._pristine_read_path(pck_path), "rb") as bnk_scan:
-                    for bnk_info in indexer.index_data["banks"]:
+                    for bnk_info in indexer.index_data["bnks"]:
                         try:
                             has_wems = count_didx_wems(
                                 bnk_scan, bnk_info["offset"], bnk_info["size"]
@@ -827,10 +835,10 @@ class AudioBrowserBridge(QObject):
 
             # A pck such as GI's Banks0.pck holds a bank once per language, each copy with its own WEMs, so each row names its language.
             # The name is the word the game's tabs use for it, else the pck's own.
-            copy_count_by_bnk_id = Counter(bnk_info["id"] for bnk_info in indexer.index_data["banks"])
+            copy_count_by_bnk_id = Counter(bnk_info["id"] for bnk_info in indexer.index_data["bnks"])
             friendly_name_by_language = {friendly_name.lower(): friendly_name for _, friendly_name in self._active_game().language_folders}
 
-            for bnk_info in indexer.index_data["banks"]:
+            for bnk_info in indexer.index_data["bnks"]:
                 bnk_id = str(bnk_info["id"])
                 lang_id = bnk_info["lang_id"]
 
@@ -879,7 +887,7 @@ class AudioBrowserBridge(QObject):
                 override_only = self._get_override_only_streamed().get(pck_path, {})
                 streamed_wems = [wem_info for wem_info in streamed_wems if wem_info["id"] in override_only]
             for wem_info in streamed_wems:
-                # Merge on: skip a streamed WEM also embedded in a BNK (shown merged there); keep standalone ones.
+                # Merge on: skip a streamed WEM also embedded in a bank (shown merged there); keep standalone ones.
                 if self.merge_wem_enabled and any(
                     location.get("type") == "wem_embedded"
                     for location in self.file_id_index.get(wem_info["id"], [])
@@ -932,9 +940,12 @@ class AudioBrowserBridge(QObject):
                 })
 
             self.treeItemsReady.emit(items)
-            self.statusUpdate.emit(
-                localized("Loaded %1 files from %2", len(items), Path(pck_path).name)
-            )
+            item_count = len(items)
+            pck_file_name = Path(pck_path).name
+            if item_count == 1:
+                self.statusUpdate.emit(localized("Loaded 1 file from %1", pck_file_name))
+            else:
+                self.statusUpdate.emit(localized("Loaded %1 files from %2", item_count, pck_file_name))
 
         except Exception as e:
             logger.error(f"Expanding the pck failed: {e}")
@@ -943,7 +954,7 @@ class AudioBrowserBridge(QObject):
     def _expand_bnk_item(self, bnk_id: str, pck_path, lang_id):
         bnk_data = self._item_data.get(f"bnk:{pck_path}:{bnk_id}:{lang_id}")
         if not bnk_data:
-            logger.warning(f"BNK {bnk_id} of {Path(pck_path).name} in language {lang_id} not found in loaded items; cannot expand")
+            logger.warning(f"Bank {bnk_id} of {Path(pck_path).name} in language {lang_id} not found in loaded items; cannot expand")
             return
 
         load_key = f"{pck_path}:{bnk_id}:{lang_id}"
@@ -960,15 +971,15 @@ class AudioBrowserBridge(QObject):
 
             bnk_indexer = BNKIndexer(bnk_bytes)
             wem_list = bnk_indexer.parse_didx()
-            logger.info(f"BNK {bnk_id}: loaded {len(wem_list)} embedded WEM(s)")
+            logger.info(f"Bank {bnk_id}: loaded {len(wem_list)} embedded WEM(s)")
 
-            # Pair against the shared streamed index so merge works for SoundBank and orphan Patch.pck BNKs alike.
+            # Pair against the shared streamed index so merge works for SoundBank and orphan Patch.pck banks alike.
             streaming_wem_data = self._get_streaming_streamed_wem_index() if self.merge_wem_enabled else {}
-            # The override of the folder holds the copy of this bnk the game plays, so a WEM both copies have is shown from there, as it plays.
-            override_bank = self._override_bank_copy(bnk_data["pck_path"], bnk_data["file_id"])
+            # The override of the folder holds the copy of this bank the game plays, so a WEM both copies have is shown from there, as it plays.
+            override_bnk = self._override_bnk_copy(bnk_data["pck_path"], bnk_data["file_id"])
             override_wems = {}
-            if override_bank is not None:
-                _, override_bnk_bytes = override_bank
+            if override_bnk is not None:
+                _, override_bnk_bytes = override_bnk
                 override_bnk_indexer = BNKIndexer(override_bnk_bytes)
                 override_wems = {wem["wem_id"]: wem for wem in override_bnk_indexer.parse_didx()}
 
@@ -996,7 +1007,7 @@ class AudioBrowserBridge(QObject):
                     "lang_id": bnk_data.get("lang_id", 0),
                 }
                 if bnk_data.get("pck_name"):
-                    # Orphan BNK shown under Patch.pck: stage under the live override name, not the pristine source path.
+                    # Orphan bank shown under Patch.pck: stage under the live override name, not the pristine source path.
                     item_meta["pck_name"] = bnk_data["pck_name"]
                 if streaming:
                     streamed_wem, streamed_pck_path = streaming
@@ -1047,41 +1058,41 @@ class AudioBrowserBridge(QObject):
                     "parentLang": str(lang_id),
                 })
 
-            # Surface override-only WEMs (Patch/Hotfix BNKs) under the StreamingAssets SoundBank so staged replacements target a stable PCK name.
-            # Skipped when this BNK is itself an orphan shown under Patch.pck, since its WEMs are already listed above.
+            # Surface override-only WEMs (Patch/Hotfix banks) under the StreamingAssets SoundBank so staged replacements target a stable PCK name.
+            # Skipped when this bank is itself an orphan shown under Patch.pck, since its WEMs are already listed above.
             existing_wem_ids = {w["wem_id"] for w in wem_list}
             try:
                 if self.game_data_dir and not bnk_data.get("pck_name"):
                     persistent_root = Path(self.game_data_dir).joinpath(
                         *self._active_game().persistent_audio_subpath
                     )
-                    bank_folder = _mirrored_folder(bnk_data["pck_path"])
+                    bnk_folder = _mirrored_folder(bnk_data["pck_path"])
                     for patch_path, override_name in find_patch_pck_sources(
                         persistent_root, self._active_game()
                     ):
                         # The game plays the bank of the first override of its own folder, so the other languages and the copy it reads later stay out.
-                        if _mirrored_folder(patch_path) != bank_folder:
+                        if _mirrored_folder(patch_path) != bnk_folder:
                             continue
                         read_path = self._pristine_read_path(patch_path)
                         try:
                             patch_pck_idx = PCKIndexer(read_path).build_index()
                         except Exception:
                             continue
-                        matching_bank = next(
-                            (b for b in patch_pck_idx.get("banks", [])
+                        matching_bnk = next(
+                            (b for b in patch_pck_idx.get("bnks", [])
                              if b["id"] == bnk_data["file_id"]),
                             None,
                         )
-                        if not matching_bank:
+                        if not matching_bnk:
                             continue
                         try:
                             with open(read_path, "rb") as f:
-                                f.seek(matching_bank["offset"])
-                                patch_bnk_bytes = f.read(matching_bank["size"])
+                                f.seek(matching_bnk["offset"])
+                                patch_bnk_bytes = f.read(matching_bnk["size"])
                             patch_bnk_indexer = BNKIndexer(patch_bnk_bytes)
                             patch_wem_list = patch_bnk_indexer.parse_didx()
                         except Exception as e:
-                            logger.error(f"Failed reading {override_name} BNK {bnk_data['file_id']}: {e}")
+                            logger.error(f"Failed reading {override_name} bank {bnk_data['file_id']}: {e}")
                             continue
 
                         for p_wem_info in patch_wem_list:
@@ -1101,7 +1112,7 @@ class AudioBrowserBridge(QObject):
                                 "source_pck_path": patch_path,
                                 "source_override": override_name,
                             }
-                            # The patch BNK only carries the prefetch; pair it with the full streamed copy so playback isn't truncated.
+                            # The patch bank only carries the prefetch; pair it with the full streamed copy so playback isn't truncated.
                             p_streaming = streaming_wem_data.get(p_wem_id) if self.merge_wem_enabled else None
                             p_display_size = p_wem_info["size"]
                             p_is_merged = False
@@ -1156,7 +1167,7 @@ class AudioBrowserBridge(QObject):
                             })
                         break
             except Exception as e:
-                logger.error(f"Patch.pck merge in BNK view failed: {e}")
+                logger.error(f"Patch.pck merge in bank view failed: {e}")
 
             self.treeItemsReady.emit(items)
 
@@ -1528,7 +1539,7 @@ class AudioBrowserBridge(QObject):
         # Filter prefix covers voices too, not only Streamed_SFX_.
         streamed_prefix = self._active_game().streamed_pck_filter_prefix
         if self.merge_wem_enabled and matches:
-            # Drop a streamed copy only when the same id also lives in a non-streamed pck (its BNK/SoundBank/Patch).
+            # Drop a streamed copy only when the same id also lives in a non-streamed pck (its bank/SoundBank/Patch).
             # A streamed-only WEM (a full track with no embedded copy) has no duplicate, so keep it findable.
             tagged = [(m, Path(m["pckPath"]).name.startswith(streamed_prefix)) for m in matches]
 
@@ -1538,7 +1549,11 @@ class AudioBrowserBridge(QObject):
                        if not (streamed and m["fileId"] in non_streamed_ids)]
 
         if matches:
-            self.statusUpdate.emit(localized("Found %1 match(es) for '%2'", len(matches), query))
+            match_count = len(matches)
+            if match_count == 1:
+                self.statusUpdate.emit(localized("Found 1 match for '%1'", query))
+            else:
+                self.statusUpdate.emit(localized("Found %1 matches for '%2'", match_count, query))
             self.searchResultsReady.emit(query, matches)
         else:
             self.statusUpdate.emit(localized("No files found matching '%1'", query))
@@ -1828,7 +1843,11 @@ class AudioBrowserBridge(QObject):
             return
 
         self.changesReady.emit(changes)
-        self.statusUpdate.emit(localized("Showing %1 replacement(s)", len(changes)))
+        replacement_count = len(changes)
+        if replacement_count == 1:
+            self.statusUpdate.emit(localized("Showing 1 replacement"))
+        else:
+            self.statusUpdate.emit(localized("Showing %1 replacements", replacement_count))
 
     def _audio_roots(self):
         game = self._active_game()
@@ -1887,10 +1906,16 @@ class AudioBrowserBridge(QObject):
                 except Exception:
                     logger.exception("Relink before apply failed")
                 staged = copy.deepcopy(self._get_user_replacements(draft))
-                change_count = str(sum(len(files) for files in staged.values()))
-                self.statusUpdate.emit(localized("Applying %1 change(s)...", change_count))
+                change_count = sum(len(files) for files in staged.values())
+                if change_count == 1:
+                    self.statusUpdate.emit(localized("Applying 1 change..."))
+                else:
+                    self.statusUpdate.emit(localized("Applying %1 changes...", change_count))
                 self._put_changes_in_game(game.id, staged, streaming_root, persistent_root)
-                self.statusUpdate.emit(localized("Successfully applied %1 change(s)!", change_count))
+                if change_count == 1:
+                    self.statusUpdate.emit(localized("Successfully applied 1 change!"))
+                else:
+                    self.statusUpdate.emit(localized("Successfully applied %1 changes!", change_count))
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to apply changes"))
                 self._report_write_failure(e, localized("Failed to apply changes:\n%1", e))
@@ -2349,10 +2374,14 @@ class AudioBrowserBridge(QObject):
                     index_stats["skipped"] += 1
                     logger.debug(f"Failed to index a WEM for the audio match: {e}")
 
+            if total_pcks == 1:
+                scan_status = localized("Scanning 1 PCK file for sounds...")
+            else:
+                scan_status = localized("Scanning %1 PCK files for sounds...", total_pcks)
             QMetaObject.invokeMethod(
                 self, "_onMatchStatus",
                 Qt.ConnectionType.QueuedConnection,
-                Q_ARG(str, localized("Scanning %1 PCK files for sounds...", total_pcks)),
+                Q_ARG(str, scan_status),
             )
 
             for pck_idx, pck_file in enumerate(pck_files):
@@ -2399,7 +2428,7 @@ class AudioBrowserBridge(QObject):
                         except Exception:
                             pass
 
-                    for bnk_info in indexer.index_data["banks"]:
+                    for bnk_info in indexer.index_data["bnks"]:
                         if cancel_event.is_set():
                             return
                         if (language_only and active_lang_name and bnk_info["lang_id"] != 0
@@ -2455,7 +2484,11 @@ class AudioBrowserBridge(QObject):
                 return
 
             if index_stats["indexed"] > 0 or index_stats["skipped"] > 0:
-                summary = localized("Indexed %1 new sounds (%2 skipped)", index_stats["indexed"], index_stats["skipped"])
+                indexed_count = index_stats["indexed"]
+                if indexed_count == 1:
+                    summary = localized("Indexed 1 new sound (%1 skipped)", index_stats["skipped"])
+                else:
+                    summary = localized("Indexed %1 new sounds (%2 skipped)", indexed_count, index_stats["skipped"])
                 logger.info(f"Audio match: {summary}")
                 QMetaObject.invokeMethod(
                     self, "_onMatchStatus",
@@ -2479,10 +2512,15 @@ class AudioBrowserBridge(QObject):
                     logger.error(f"Constellation query failed: {e}")
                     shortlist_candidates = candidates
 
+            candidate_count = len(shortlist_candidates)
+            if candidate_count == 1:
+                match_status = localized("Matching against 1 sound...")
+            else:
+                match_status = localized("Matching against %1 sounds...", candidate_count)
             QMetaObject.invokeMethod(
                 self, "_onMatchStatus",
                 Qt.ConnectionType.QueuedConnection,
-                Q_ARG(str, localized("Matching against %1 sounds...", len(shortlist_candidates))),
+                Q_ARG(str, match_status),
             )
 
             def progress_callback(current, total):
@@ -2570,7 +2608,10 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(int, int)
     def _onMatchProgress(self, current, total):
-        self.statusUpdate.emit(localized("Matching... %1/%2 sounds", current, total))
+        if total == 1:
+            self.statusUpdate.emit(localized("Matching... %1/%2 sound", current, total))
+        else:
+            self.statusUpdate.emit(localized("Matching... %1/%2 sounds", current, total))
         if hasattr(self, "audio_browser_match_dialog") and self.audio_browser_match_dialog:
             QMetaObject.invokeMethod(
                 self.audio_browser_match_dialog, "setProgress",
@@ -2582,7 +2623,10 @@ class AudioBrowserBridge(QObject):
         self.matchResultsReady.emit(results)
         count = len(results)
         if count > 0:
-            status_msg = localized("Found %1 match(es) -- best score: %2%", count, results[0]["score"])
+            if count == 1:
+                status_msg = localized("Found 1 match -- best score: %1%", results[0]["score"])
+            else:
+                status_msg = localized("Found %1 matches -- best score: %2%", count, results[0]["score"])
             self.statusUpdate.emit(status_msg)
         else:
             status_msg = localized("No matches found")
@@ -2752,9 +2796,10 @@ class AudioBrowserBridge(QObject):
                         except Exception:
                             logger.exception("Mod target relink failed")
 
-                        self.statusUpdate.emit(
-                            localized("Imported '%1' - %2 replacement(s) loaded. You can now view, edit, or add more replacements.", mod_name, replacement_count)
-                        )
+                        if replacement_count == 1:
+                            self.statusUpdate.emit(localized("Imported '%1' - 1 replacement loaded. You can now view, edit, or add more replacements.", mod_name))
+                        else:
+                            self.statusUpdate.emit(localized("Imported '%1' - %2 replacements loaded. You can now view, edit, or add more replacements.", mod_name, replacement_count))
 
                         self.successDialogRequested.emit(
                             localized("Mod Imported for Editing"),
@@ -2810,28 +2855,28 @@ class AudioBrowserBridge(QObject):
                     patch_idx = PCKIndexer(read_path).build_index()
                 except Exception:
                     continue
-                for bank in patch_idx.get("banks", []):
+                for bnk in patch_idx.get("bnks", []):
                     try:
                         with open(read_path, "rb") as f:
-                            f.seek(bank["offset"])
-                            patch_bnk_bytes = f.read(bank["size"])
+                            f.seek(bnk["offset"])
+                            patch_bnk_bytes = f.read(bnk["size"])
                         patch_bnk_indexer = BNKIndexer(patch_bnk_bytes)
                         patch_bnk_indexer.parse_didx()
                     except Exception:
                         continue
-                    bnk_map = result.setdefault((patch_path, bank["id"]), {})
+                    bnk_map = result.setdefault((patch_path, bnk["id"]), {})
                     for wem in patch_bnk_indexer.wem_list:
                         bnk_map.setdefault(
-                            wem["wem_id"], (override_name, bank["lang_id"])
+                            wem["wem_id"], (override_name, bnk["lang_id"])
                         )
         except Exception as e:
-            logger.error(f"Patch.pck BNK scan failed: {e}")
+            logger.error(f"Patch.pck bank scan failed: {e}")
         self._patch_pck_cache_key = cache_key
         self._patch_pck_wems_by_bnk = result
         return result
 
     def _get_orphan_patch_bnks(self):
-        # {(path, bnk_id): {...}} for Patch/Hotfix BNKs no SoundBank pck of their folder holds, each under the first override of the folder, whose copy the game loads.
+        # {(path, bnk_id): {...}} for Patch/Hotfix banks no SoundBank pck of their folder holds, each under the first override of the folder, whose copy the game loads.
         # "path" is the live override under Persistent (its folder scopes it to a tab); reads redirect to the pristine backup.
         if not self.game_data_dir:
             return {}
@@ -2844,21 +2889,21 @@ class AudioBrowserBridge(QObject):
             streaming_root = Path(self.game_data_dir).joinpath(*game.game_audio_subpath)
             persistent_root = Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
             counterpart_ids_by_folder = soundbank_bnk_ids_by_folder(streaming_root, game)
-            listed_folder_banks = set()
+            listed_folder_bnks = set()
             for patch_path, override_name in find_patch_pck_sources(persistent_root, game):
                 read_path = self._pristine_read_path(patch_path)
                 try:
-                    banks = PCKIndexer(read_path).build_index().get("banks", [])
+                    bnks = PCKIndexer(read_path).build_index().get("bnks", [])
                 except Exception:
                     continue
                 override_folder = Path(patch_path).parent.relative_to(persistent_root).as_posix()
                 counterpart_ids = counterpart_ids_by_folder.get(override_folder, set())
-                for bank in banks:
-                    folder_bank_key = (override_folder, bank["id"])
-                    if bank["id"] in counterpart_ids or folder_bank_key in listed_folder_banks:
+                for bnk in bnks:
+                    folder_bnk_key = (override_folder, bnk["id"])
+                    if bnk["id"] in counterpart_ids or folder_bnk_key in listed_folder_bnks:
                         continue
-                    listed_folder_banks.add(folder_bank_key)
-                    result[(patch_path, bank["id"])] = {"path": patch_path, "bnk_id": bank["id"], "lang_id": bank.get("lang_id", 0), "override": override_name}
+                    listed_folder_bnks.add(folder_bnk_key)
+                    result[(patch_path, bnk["id"])] = {"path": patch_path, "bnk_id": bnk["id"], "lang_id": bnk.get("lang_id", 0), "override": override_name}
         except Exception as e:
             logger.error(f"Orphan Patch.pck scan failed: {e}")
         self._orphan_bnks_cache_key = cache_key
@@ -2867,7 +2912,7 @@ class AudioBrowserBridge(QObject):
 
     def _get_override_only_streamed(self):
         # {live override path: {wem_id: index entry}} for the streamed WEMs and voice lines a Patch/Hotfix pck holds and no pck of its folder in StreamingAssets does.
-        # They are listed under the first override of the folder that holds them, as its orphan bnks are, and an apply hosts them in a pck of that folder.
+        # They are listed under the first override of the folder that holds them, as its orphan banks are, and an apply hosts them in a pck of that folder.
         if not self.game_data_dir:
             return {}
         cache_key = str(self.game_data_dir)
@@ -2938,28 +2983,28 @@ class AudioBrowserBridge(QObject):
                 folder = _mirrored_folder(patch_path)
                 if folder not in result:
                     result[folder] = ({}, {})
-                streamed, banks = result[folder]
+                streamed, bnks = result[folder]
                 # An Apply removes the backups it no longer needs, so the live path is kept and the copy to read is found when reading.
                 for entry in index.get("sounds", []) + index.get("externals", []):
                     if entry["id"] not in streamed:
                         streamed[entry["id"]] = (patch_path, entry)
-                for entry in index.get("banks", []):
-                    if entry["id"] not in banks:
-                        banks[entry["id"]] = (patch_path, entry)
+                for entry in index.get("bnks", []):
+                    if entry["id"] not in bnks:
+                        bnks[entry["id"]] = (patch_path, entry)
         except Exception as e:
             logger.error(f"Scan of the overrides' copies failed: {e}")
         self._override_copies_key = cache_key
         self._override_copies = result
         return result
 
-    def _override_bank_copy(self, pck_path, bnk_id):
-        # (read path, bytes) of the override's copy of a bnk the pck's folder holds, or None.
+    def _override_bnk_copy(self, pck_path, bnk_id):
+        # (read path, bytes) of the override's copy of a bank the pck's folder holds, or None.
         folder = _mirrored_folder(pck_path)
-        _, banks = self._get_override_copies().get(folder, ({}, {}))
-        bank_copy = banks.get(int(bnk_id))
-        if bank_copy is None:
+        _, bnks = self._get_override_copies().get(folder, ({}, {}))
+        bnk_copy = bnks.get(int(bnk_id))
+        if bnk_copy is None:
             return None
-        live_path, entry = bank_copy
+        live_path, entry = bnk_copy
         read_path = self._pristine_read_path(live_path)
         with open(read_path, "rb") as handle:
             handle.seek(entry["offset"])
@@ -2987,7 +3032,7 @@ class AudioBrowserBridge(QObject):
         return wem_bytes, read_path
 
     def _embedded_wem_bytes(self, metadata):
-        # An embedded WEM as the game plays it, its paired streamed copy or else the override's copy of the bnk when that holds it, and the file it was read from.
+        # An embedded WEM as the game plays it, its paired streamed copy or else the override's copy of the bank when that holds it, and the file it was read from.
         # The playback cache keys a decoded copy by that file's name, so switching to the game's copy decodes it anew.
         if "streaming_wem" in metadata and "streaming_pck_path" in metadata:
             streamed_wem = metadata["streaming_wem"]
@@ -2997,9 +3042,9 @@ class AudioBrowserBridge(QObject):
             wem_bytes = indexer.extract_single_file(streamed_wem["id"], "wem", streamed_wem["lang_id"])
             return wem_bytes, read_path
         wem_id = metadata.get("wem_id") or metadata.get("file_id")
-        bank_copy = self._override_bank_copy(metadata["pck_path"], metadata["bnk_id"])
-        if bank_copy is not None:
-            read_path, override_bnk_bytes = bank_copy
+        bnk_copy = self._override_bnk_copy(metadata["pck_path"], metadata["bnk_id"])
+        if bnk_copy is not None:
+            read_path, override_bnk_bytes = bnk_copy
             bnk_indexer = BNKIndexer(override_bnk_bytes)
             bnk_indexer.parse_didx()
             if wem_id in bnk_indexer.get_wem_ids():
@@ -3027,7 +3072,7 @@ class AudioBrowserBridge(QObject):
         try:
             game = self._active_game()
             # The full streamed copy of new patch content lives only inside Patch.pck, and the game plays its copy of what StreamingAssets streams too.
-            # So the overrides come first, and a Patch BNK prefetch pairs with the full WEM, not the ~0.5s prefetch.
+            # So the overrides come first, and a Patch bank prefetch pairs with the full WEM, not the ~0.5s prefetch.
             persistent_root = Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
             for patch_path, _override_name in sorted(find_patch_pck_sources(persistent_root, game)):
                 read_path = self._pristine_read_path(patch_path)
@@ -3102,7 +3147,7 @@ class AudioBrowserBridge(QObject):
             if folder_key(Path(patch_path).parent) != tab_folder:
                 continue
             is_orphan = (patch_path, bnk_id) in orphan_keys
-            # Counterpart-present BNKs map to their SoundBank; orphans map to the Patch source so search reaches them.
+            # Counterpart-present banks map to their SoundBank; orphans map to the Patch source so search reaches them.
             target_pck = bnk_to_streaming_pck.get(bnk_id) or (patch_path if is_orphan else None)
             if not target_pck:
                 continue
@@ -3175,7 +3220,7 @@ class AudioBrowserBridge(QObject):
                 indexer = PCKIndexer(pck_path)
                 indexer.build_index()
 
-                for bnk_info in indexer.index_data["banks"]:
+                for bnk_info in indexer.index_data["bnks"]:
                     if cancel_event.is_set():
                         return
 
@@ -3222,7 +3267,10 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(int, int)
     def _updateIndexProgress(self, current, total):
-        self.statusUpdate.emit(localized("Indexing... %1/%2 PCK files", current, total))
+        if total == 1:
+            self.statusUpdate.emit(localized("Indexing... %1/%2 PCK file", current, total))
+        else:
+            self.statusUpdate.emit(localized("Indexing... %1/%2 PCK files", current, total))
 
     @pyqtSlot(object, str, int)
     def _finalizeIndex(self, index_data, tab_key, index_seq):
@@ -3235,7 +3283,11 @@ class AudioBrowserBridge(QObject):
             return
         self.file_id_index = index_data
         self.index_ready = True
-        self.statusUpdate.emit(localized("Index ready - %1 unique file IDs", len(self.file_id_index)))
+        file_id_count = len(self.file_id_index)
+        if file_id_count == 1:
+            self.statusUpdate.emit(localized("Index ready - 1 unique file ID"))
+        else:
+            self.statusUpdate.emit(localized("Index ready - %1 unique file IDs", file_id_count))
 
     def _resolve_pck_path(self, pck_key):
         for data in self._item_data.values():
@@ -3415,9 +3467,10 @@ class AudioBrowserBridge(QObject):
             data = json.loads(raw.decode("utf-8"))
             entry_count = len(data)
             self.tagDatabaseDownloadReady.emit(entry_count)
-            self.statusUpdate.emit(
-                localized("Official tag database downloaded (%1 entries)", entry_count)
-            )
+            if entry_count == 1:
+                self.statusUpdate.emit(localized("Official tag database downloaded (1 entry)"))
+            else:
+                self.statusUpdate.emit(localized("Official tag database downloaded (%1 entries)", entry_count))
         except Exception as e:
             self.tagDatabaseDownloadError.emit(localized("Failed to read downloaded database: %1", e))
 
@@ -3435,8 +3488,12 @@ class AudioBrowserBridge(QObject):
         try:
             count = self.sound_tags.import_from_file(self._tag_database_temp_path, merge=merge)
             self.tagDatabaseImportComplete.emit(count)
-            if merge:
+            if merge and count == 1:
+                self.statusUpdate.emit(localized("Merged tag database -- 1 entry imported"))
+            elif merge:
                 self.statusUpdate.emit(localized("Merged tag database -- %1 entries imported", count))
+            elif count == 1:
+                self.statusUpdate.emit(localized("Replaced tag database -- 1 entry imported"))
             else:
                 self.statusUpdate.emit(localized("Replaced tag database -- %1 entries imported", count))
 

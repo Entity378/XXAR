@@ -13,7 +13,7 @@ from src.gui.bridges.hirc_audio_media import OUTPUT_RATE
 from src.gui.bridges.hirc_editor_model import PLAIN_RULE, PlaylistWalker, curve_values, rule_for, sub_count
 from src.system.logger import get_logger
 from src.wwise.hirc_objects import TRACK_TYPE_RANDOM_STEP, TRACK_TYPE_SEQUENCE_STEP, TRACK_TYPE_SWITCH
-from src.wwise.hirc_music_bank import clip_span, tree_leaves
+from src.wwise.hirc_music_bnk import clip_span, tree_leaves
 
 logger = get_logger(__name__)
 

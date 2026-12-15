@@ -29,7 +29,7 @@ def build_original_id_index(streaming_root: Path) -> set:
         except Exception as e:
             logger.warning(f"Skipping {pck.name}: {e}")
             continue
-        for section in ("sounds", "externals", "banks"):
+        for section in ("sounds", "externals", "bnks"):
             for entry in (data.get(section) or []):
                 try:
                     ids.add(int(entry["id"]))
@@ -66,7 +66,7 @@ def build_override_id_index(persistent_root: Path, game) -> set:
         except Exception as e:
             logger.warning(f"Skipping {Path(read_path).name}: {e}")
             continue
-        for section in ("sounds", "externals", "banks"):
+        for section in ("sounds", "externals", "bnks"):
             override_ids.update(entry["id"] for entry in override_index.get(section) or [])
     return override_ids
 

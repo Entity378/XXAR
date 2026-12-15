@@ -104,18 +104,18 @@ Item {
             }
             Row {
                 spacing: 0
-                Crumb { text: head.openPage.pck || ""; onActivated: head.reveal("bank") }
+                Crumb { text: head.openPage.pck || ""; onActivated: head.reveal("bnk") }
                 Separator {}
-                Crumb { text: qsTranslate("Application", "bnk %1").arg(String(head.openPage.bnk)); onActivated: head.reveal("bank") }
+                Crumb { text: qsTranslate("Application", "bnk %1").arg(String(head.openPage.bnk)); onActivated: head.reveal("bnk") }
                 Text {
-                    visible: (head.openPage.bank_copies || []).length > 0
-                    text: " +" + (head.openPage.bank_copies || []).length
+                    visible: (head.openPage.bnk_copies || []).length > 0
+                    text: " +" + (head.openPage.bnk_copies || []).length
                     color: Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: 12
                     height: 18
                     verticalAlignment: Text.AlignVCenter
-                    UiTipArea { text: qsTranslate("Application", "The same music is also in %1; every edit goes there too.").arg((head.openPage.bank_copies || []).join(", ")) }
+                    UiTipArea { text: qsTranslate("Application", "The same music is also in %1; every edit goes there too.").arg((head.openPage.bnk_copies || []).join(", ")) }
                 }
             }
         }

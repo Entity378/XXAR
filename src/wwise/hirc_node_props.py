@@ -2,8 +2,8 @@
 
 import copy
 
-from src.wwise.hirc_objects import bank_version, read_hirc_object, write_hirc_object
-from src.wwise.hirc_music_bank import chunk_span, iter_hirc_objects, rebuild_hirc
+from src.wwise.hirc_objects import bnk_version, read_hirc_object, write_hirc_object
+from src.wwise.hirc_music_bnk import chunk_span, iter_hirc_objects, rebuild_hirc
 
 
 def props_holder(fields: dict):
@@ -48,8 +48,8 @@ def apply_node_prop_patches(bnk_bytes: bytes, patches: list):
     if not patches:
         return bnk_bytes, 0
     if chunk_span(bnk_bytes, b"HIRC") is None:
-        raise ValueError("the bnk has no HIRC chunk")
-    version = bank_version(bnk_bytes)
+        raise ValueError("the bank has no HIRC chunk")
+    version = bnk_version(bnk_bytes)
     # An object can take several patches, like a switch's paths and its volume, which apply in the order given.
     patches_by_id = {}
     for patch in patches:

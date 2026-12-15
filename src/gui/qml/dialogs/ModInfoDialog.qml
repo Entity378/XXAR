@@ -222,7 +222,7 @@ UiOverlayDialog {
                             width: 100
                         }
                         Text {
-                            text: qsTranslate("Application", "%1 replacement(s)").arg(modFileCount)
+                            text: (modFileCount !== 1 ? qsTranslate("Application", "%1 replacements") : qsTranslate("Application", "%1 replacement")).arg(modFileCount)
                             color: Theme.textBody
                             font.family: Theme.fontFamily
                             font.pixelSize: 13
@@ -239,7 +239,10 @@ UiOverlayDialog {
                             width: 100
                         }
                         Text {
-                            text: qsTranslate("Application", "%1 PCK file(s)").arg(Object.keys(modReplacements).length)
+                            text: {
+                                var pckCount = Object.keys(modReplacements).length
+                                return (pckCount !== 1 ? qsTranslate("Application", "%1 PCK files") : qsTranslate("Application", "%1 PCK file")).arg(pckCount)
+                            }
                             color: Theme.textBody
                             font.family: Theme.fontFamily
                             font.pixelSize: 13

@@ -9,7 +9,7 @@ from src.games.game_registry import get_audio_settings_keys, get_game, get_suppo
 from src.mods import patch_backup
 from src.mods.applied_changes import BROWSER, MOD_MANAGER, PAGES, load_applied_changes, save_applied_changes
 from src.mods.game_audio_lists import xxh64_tag
-from src.mods.hirc_mod_apply import bank_pcks
+from src.mods.hirc_mod_apply import bnk_pcks
 from src.mods.original_id_index import get_original_id_index
 from src.mods.persistent_originals import (
     load_manifest_md5s,
@@ -314,27 +314,27 @@ def first_editor_object_patches(track_patches: list, playlist_patches: list, str
     for patch in playlist_patches:
         patches_by_bnk_id[int(patch["bnk_id"])][1].append(patch)
     groups, left_track_patches, left_playlist_patches = [], [], []
-    for bnk_id, (bank_track_patches, bank_playlist_patches) in patches_by_bnk_id.items():
-        found = _original_bank(streaming_root, [patch.get("pck_name") for patch in bank_track_patches + bank_playlist_patches], bnk_id, game)
+    for bnk_id, (bnk_track_patches, bnk_playlist_patches) in patches_by_bnk_id.items():
+        found = _original_bnk(streaming_root, [patch.get("pck_name") for patch in bnk_track_patches + bnk_playlist_patches], bnk_id, game)
         if found is None:
-            logger.warning(f"bnk {bnk_id} of the first editor's patches is in no pck of the game now, so they wait")
-            left_track_patches += bank_track_patches
-            left_playlist_patches += bank_playlist_patches
+            logger.warning(f"Bank {bnk_id} of the first editor's patches is in no pck of the game now, so they wait")
+            left_track_patches += bnk_track_patches
+            left_playlist_patches += bnk_playlist_patches
             continue
         pck_name, bnk_bytes = found
-        objects = legacy_object_patches(bnk_bytes, bank_track_patches, bank_playlist_patches)
+        objects = legacy_object_patches(bnk_bytes, bnk_track_patches, bnk_playlist_patches)
         if objects:
             groups.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": objects})
     return groups, left_track_patches, left_playlist_patches
 
 
-def _original_bank(streaming_root: Path, named_pcks: list, bnk_id: int, game):
-    for pck_path in bank_pcks(streaming_root, named_pcks, game):
+def _original_bnk(streaming_root: Path, named_pcks: list, bnk_id: int, game):
+    for pck_path in bnk_pcks(streaming_root, named_pcks, game):
         try:
             indexer = PCKIndexer(str(pck_path))
-            bank = next((entry for entry in indexer.build_index().get("banks") or [] if entry["id"] == bnk_id), None)
-            if bank is not None:
-                return pck_path.relative_to(streaming_root).as_posix(), indexer.extract_single_file(bnk_id, "bnk", bank["lang_id"])
+            bnk = next((entry for entry in indexer.build_index().get("bnks") or [] if entry["id"] == bnk_id), None)
+            if bnk is not None:
+                return pck_path.relative_to(streaming_root).as_posix(), indexer.extract_single_file(bnk_id, "bnk", bnk["lang_id"])
         except Exception:
-            logger.exception(f"{pck_path.name} could not be read while looking for bnk {bnk_id}")
+            logger.exception(f"{pck_path.name} could not be read while looking for bank {bnk_id}")
     return None

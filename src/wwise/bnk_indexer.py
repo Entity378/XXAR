@@ -83,7 +83,7 @@ class BNKIndexer:
                 break
 
         if not wem_info:
-            raise KeyError(f"WEM {wem_id} not found in BNK")
+            raise KeyError(f"WEM {wem_id} not found in bank")
 
         absolute_offset = self.data_offset + wem_info["offset"]
         wem_bytes = self.bnk_bytes[absolute_offset:absolute_offset + wem_info["size"]]

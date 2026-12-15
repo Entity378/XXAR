@@ -166,7 +166,7 @@ UiOverlayDialog {
                             }
 
                             Text {
-                                text: qsTranslate("Application", "PCK files must match the current game version. Using PCK files from a different game version will cause issues, if you dont know what your doing use the WEM file option.")
+                                text: qsTranslate("Application", "PCK files must match the current game version. Using PCK files from a different game version will cause issues. If you don't know what you're doing, use the WEM file option.")
                                 color: Theme.errorText
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 12
@@ -197,7 +197,7 @@ UiOverlayDialog {
                     spacing: 10
 
                     Text {
-                        text: importMode.indexOf("folder") >= 0 ? qsTranslate("Application", "Folder:") : qsTranslate("Application", "File(s):")
+                        text: importMode.indexOf("folder") >= 0 ? qsTranslate("Application", "Folder:") : qsTranslate("Application", "Files:")
                         color: Theme.textLabel
                         font.family: Theme.fontFamily
                         font.pixelSize: 14
@@ -216,9 +216,15 @@ UiOverlayDialog {
                         Text {
                             anchors.fill: parent
                             anchors.margins: 10
-                            text: importMode.indexOf("folder") >= 0 ?
-                                  (selectedFolder || qsTranslate("Application", "No folder selected")) :
-                                  (selectedFiles.length > 0 ? qsTranslate("Application", "%1 file(s) selected").arg(selectedFiles.length) : qsTranslate("Application", "No files selected"))
+                            text: {
+                                if (importMode.indexOf("folder") >= 0)
+                                    return selectedFolder || qsTranslate("Application", "No folder selected")
+                                if (selectedFiles.length === 0)
+                                    return qsTranslate("Application", "No files selected")
+                                if (selectedFiles.length === 1)
+                                    return qsTranslate("Application", "%1 file selected").arg(selectedFiles.length)
+                                return qsTranslate("Application", "%1 files selected").arg(selectedFiles.length)
+                            }
                             color: selectedFiles.length > 0 || selectedFolder ? Theme.text : Theme.textSecondary
                             font.family: Theme.fontFamily
                             font.pixelSize: 14
@@ -752,7 +758,7 @@ UiOverlayDialog {
             for (var i = 0; i < selectedFiles.length; i++) {
                 summary += "  - " + selectedFiles[i] + "\n"
             }
-            summary += "\n" + qsTranslate("Application", "Total: %1 file(s)").arg(selectedFiles.length)
+            summary += "\n" + (selectedFiles.length !== 1 ? qsTranslate("Application", "Total: %1 files") : qsTranslate("Application", "Total: %1 file")).arg(selectedFiles.length)
             detectedFilesSummary = summary
         }
 

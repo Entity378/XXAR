@@ -3,7 +3,7 @@
 import copy
 
 from src.wwise.hirc_objects import HIRC_TYPE_MUSIC_SWITCH
-from src.wwise.hirc_music_bank import CURVE_LINEAR
+from src.wwise.hirc_music_bnk import CURVE_LINEAR
 
 SWITCH_FIELDS = ("rules", "paths", "arguments", "mode", "continue_playback")
 # An edit of the paths writes these two fields, so a bank takes it where its copy of the switch has the same two.
@@ -158,10 +158,10 @@ def switch_extras(fields: dict) -> dict:
     }
 
 
-def switch_patch(switch_id: int, original: dict, edited: dict, bank_true_flag: int):
+def switch_patch(switch_id: int, original: dict, edited: dict, bnk_true_flag: int):
     fields = {}
     if edited["rules"] != original["rules"]:
-        true_flag = edited.get("true_flag") or bank_true_flag or 1
+        true_flag = edited.get("true_flag") or bnk_true_flag or 1
         fields["transition_node.rules"] = [hirc_rule(rule, true_flag) for rule in edited["rules"]]
     if edited["continue_playback"] != original["continue_playback"]:
         fields["is_continue_playback"] = edited["continue_playback"]

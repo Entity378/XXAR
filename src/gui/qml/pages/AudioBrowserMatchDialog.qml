@@ -199,7 +199,7 @@ UiOverlayDialog {
             }
 
             Text {
-                text: root.matchStatus || (qsTranslate("Application", "Matching... %1/%2 sounds").arg(root.matchCurrent).arg(root.matchTotal))
+                text: root.matchStatus || (root.matchTotal !== 1 ? qsTranslate("Application", "Matching... %1/%2 sounds") : qsTranslate("Application", "Matching... %1/%2 sound")).arg(root.matchCurrent).arg(root.matchTotal)
                 color: Theme.textDescription
                 font.family: Theme.fontFamily
                 font.pixelSize: 13

@@ -2,7 +2,7 @@ import struct
 from dataclasses import dataclass, field
 
 from src.system.logger import get_logger
-from src.wwise.hirc_music_bank import iter_hirc_objects, track_prop_bundle_offset
+from src.wwise.hirc_music_bnk import iter_hirc_objects, track_prop_bundle_offset
 from src.wwise.hirc_objects import ENTRY_CUE_ID, EXIT_CUE_ID, HIRC_TYPE_MUSIC_SEGMENT, HIRC_TYPE_MUSIC_TRACK, VOLUME_PROP_ID
 
 logger = get_logger(__name__)
@@ -53,16 +53,16 @@ class SegmentPatchInfo:
 
 
 @dataclass
-class BankPatchTargets:
+class BNKPatchTargets:
     tracks: list = field(default_factory=list)
     segments: list = field(default_factory=list)
     volume_patches: list = field(default_factory=list)
 
 
-def scan_bank_for_patch_targets(content, source_ids):
+def scan_bnk_for_patch_targets(content, source_ids):
     # Find MusicTrack/MusicSegment HIRC objects referencing source_ids; return absolute duration-field offsets.
     if not source_ids:
-        return BankPatchTargets()
+        return BNKPatchTargets()
 
     source_id_set = set(int(source_id) for source_id in source_ids)
     all_tracks = []
@@ -140,13 +140,13 @@ def scan_bank_for_patch_targets(content, source_ids):
 
         all_tracks.extend(section_tracks)
 
-    return BankPatchTargets(
+    return BNKPatchTargets(
         tracks=all_tracks, segments=all_segments, volume_patches=all_volume,
     )
 
 
 def music_track_source_ids(bnk_bytes):
-    # The WEMs the MusicTracks of a bank play, read with the clip parser of scan_bank_for_patch_targets.
+    # The WEMs the MusicTracks of a bank play, read with the clip parser of scan_bnk_for_patch_targets.
     # So a WEM counts as music exactly when the patches below find a track to change for it.
     source_ids = set()
     for object_type, _, data_start, data_end in iter_hirc_objects(bnk_bytes):
@@ -181,7 +181,7 @@ def apply_volume_patches(content, volume_patches, volume_db_by_source):
 
 
 def apply_volume_inserts(content, volume_patches, volume_db_by_source):
-    # Insert a Volume (0x00) prop into MusicTracks that lack one, growing an isolated bnk buffer.
+    # Insert a Volume (0x00) prop into MusicTracks that lack one, growing an isolated bank buffer.
     # 0x00 sorts to the front so the bundle stays ascending, and only the object size field is bumped.
     inserts = {}
     for volume_patch in volume_patches:
@@ -442,25 +442,25 @@ def _parse_track_clips(content, data_start, object_size):
     if num_sources > 100:
         return None
 
-    p = data_start + 9
-    source_end = p + num_sources * _SOURCE_DATA_SIZE
+    offset = data_start + 9
+    source_end = offset + num_sources * _SOURCE_DATA_SIZE
     if source_end > end:
         return None
 
     track_source_ids = set()
     for _ in range(num_sources):
-        source_id = struct.unpack_from("<I", content, p + _SOURCE_ID_OFFSET_IN_SOURCE)[0]
+        source_id = struct.unpack_from("<I", content, offset + _SOURCE_ID_OFFSET_IN_SOURCE)[0]
         track_source_ids.add(source_id)
-        p += _SOURCE_DATA_SIZE
+        offset += _SOURCE_DATA_SIZE
 
-    if p + 4 > end:
+    if offset + 4 > end:
         return None
-    num_playlist = struct.unpack_from("<I", content, p)[0]
-    p += 4
+    num_playlist = struct.unpack_from("<I", content, offset)[0]
+    offset += 4
     if num_playlist > 100:
         return None
 
-    items_end = p + num_playlist * _TRACK_SRC_INFO_SIZE
+    items_end = offset + num_playlist * _TRACK_SRC_INFO_SIZE
     if items_end > end:
         return None
 
@@ -468,14 +468,14 @@ def _parse_track_clips(content, data_start, object_size):
     for _ in range(num_playlist):
         clips.append(
             TrackPatchInfo(
-                source_id=struct.unpack_from("<I", content, p + 4)[0],
-                source_duration_offset=p + _TRACK_SRC_DURATION_OFFSET_IN_ITEM,
-                play_at_offset=p + _TRACK_SRC_PLAY_AT_OFFSET_IN_ITEM,
-                clear_region_offset=p + 8,
+                source_id=struct.unpack_from("<I", content, offset + 4)[0],
+                source_duration_offset=offset + _TRACK_SRC_DURATION_OFFSET_IN_ITEM,
+                play_at_offset=offset + _TRACK_SRC_PLAY_AT_OFFSET_IN_ITEM,
+                clear_region_offset=offset + 8,
             )
         )
-        p += _TRACK_SRC_INFO_SIZE
-    return object_id, track_source_ids, clips, p
+        offset += _TRACK_SRC_INFO_SIZE
+    return object_id, track_source_ids, clips, offset
 
 
 def _parse_music_track(content, data_start, object_size, parsed_track, source_ids):
@@ -505,7 +505,7 @@ def _parse_music_track(content, data_start, object_size, parsed_track, source_id
 
 
 def _parse_volume_from_track(content, data_start, end, track_patches, object_size_field_offset=0):
-    # The Volume property sits in the AkPropBundle of the track's NodeBaseParams, which hirc_music_bank finds field by field.
+    # The Volume property sits in the AkPropBundle of the track's NodeBaseParams, which hirc_music_bnk finds field by field.
     prop_count_offset = track_prop_bundle_offset(content, data_start, end)
     prop_count = content[prop_count_offset]
     ids_start_offset = prop_count_offset + 1
@@ -543,28 +543,28 @@ def _parse_music_segment(content, data_start, object_size):
         if marker_count < 1 or marker_count > 500:
             continue
 
-        p = try_offset + 4
+        offset = try_offset + 4
         parsed_ok = True
         last_id = None
         last_position_data_offset = None
         entry_position_data_offset = None
 
         for _ in range(marker_count):
-            if p + 16 > object_size:
+            if offset + 16 > object_size:
                 parsed_ok = False
                 break
-            marker_id = struct.unpack_from("<I", data, p)[0]
-            name_length = struct.unpack_from("<I", data, p + 12)[0]
+            marker_id = struct.unpack_from("<I", data, offset)[0]
+            name_length = struct.unpack_from("<I", data, offset + 12)[0]
             if name_length > 500:
                 parsed_ok = False
                 break
             if marker_id == ENTRY_CUE_ID:
-                entry_position_data_offset = p + 4
+                entry_position_data_offset = offset + 4
             last_id = marker_id
-            last_position_data_offset = p + 4  # fPosition is 4 bytes after marker start
-            p += 16 + name_length
+            last_position_data_offset = offset + 4  # fPosition is 4 bytes after marker start
+            offset += 16 + name_length
 
-        if not parsed_ok or p != object_size or last_id != EXIT_CUE_ID:
+        if not parsed_ok or offset != object_size or last_id != EXIT_CUE_ID:
             continue
 
         return SegmentPatchInfo(

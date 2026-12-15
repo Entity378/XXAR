@@ -721,14 +721,10 @@ class SettingsConnector:
                     self.audio_page, "setGameDirectory",
                     Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", game_dir),
                 )
-                if self.audio_browser_bridge:
-                    self.audio_browser_bridge.scanLanguageFolders(game_dir)
 
             self.mod_manager_bridge.setModCreationMode(mod_creation)
-
-            if game_dir:
-                self.mod_manager_bridge.reload_settings()
-                self.mod_manager_bridge.refreshMods()
+            # The dialog switched the active game without its managers, so they reload as a switch from the game menu does.
+            self._request_bridge_reload(active_game_id, game_dir)
 
             self.show_success_toast(localized("Welcome setup complete! Settings have been saved."))
 
@@ -770,7 +766,7 @@ class SettingsConnector:
 
         if dirname:
             selected_path = normalize_game_data_dir(dirname)
-            if not is_valid_game_data_dir(selected_path):
+            if not is_valid_game_data_dir(selected_path) or selected_path.name != game_data_folder:
                 self.show_alert_dialog(localized("Invalid Directory"), localized("Please select the %1 folder.\n\nThis folder should contain 'StreamingAssets' and other game data folders.", game_data_folder))
                 return
 

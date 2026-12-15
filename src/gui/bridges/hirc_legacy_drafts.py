@@ -8,7 +8,7 @@ from src.mods.legacy_mods import first_editor_object_patches
 from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file
 from src.system.atomic_files import replaced_when_written
 from src.system.logger import get_logger
-from src.wwise.hirc_music_bank import patch_source_ids
+from src.wwise.hirc_music_bnk import patch_source_ids
 
 logger = get_logger(__name__)
 
@@ -30,7 +30,7 @@ def upgrade_first_editor_draft(game_id: str, summary_by_key: dict):
         state = json.loads(draft_file.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return
-    if not state or "banks" in state:
+    if not state or "bnks" in state:
         return
     added = {int(media_add["wem_id"]): added_source(media_add.get("source_name") or f"{media_add['wem_id']}.wem", 0.0, media_add.get("pck_name", ""))
              for media_add in state.get("media_adds") or []}
@@ -41,13 +41,13 @@ def upgrade_first_editor_draft(game_id: str, summary_by_key: dict):
 
 
 def imported_draft_state(summary_by_key: dict, object_patch_groups: list, added_sources: dict) -> dict:
-    banks = [{"pck": group.get("pck_name") or "", "bnk": int(group["bnk_id"]), "patches": group.get("objects") or [], "added": []}
+    bnks = [{"pck": group.get("pck_name") or "", "bnk": int(group["bnk_id"]), "patches": group.get("objects") or [], "added": []}
              for group in object_patch_groups]
     first_summary = next(iter(summary_by_key.values()), None)
-    if not banks and added_sources and first_summary is not None:
-        banks.append({"pck": first_summary["pck"], "bnk": first_summary["bnk"], "patches": [], "added": []})
+    if not bnks and added_sources and first_summary is not None:
+        bnks.append({"pck": first_summary["pck"], "bnk": first_summary["bnk"], "patches": [], "added": []})
     for wem_id, source in added_sources.items():
-        home = next((bank for bank in banks if wem_id in patch_source_ids(bank["patches"])), banks[0] if banks else None)
+        home = next((bnk for bnk in bnks if wem_id in patch_source_ids(bnk["patches"])), bnks[0] if bnks else None)
         if home is not None:
             home["added"].append(dict(source, id=wem_id))
-    return {"banks": banks}
+    return {"bnks": bnks}

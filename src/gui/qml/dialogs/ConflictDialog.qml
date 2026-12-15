@@ -11,12 +11,8 @@ UiOverlayDialog {
     cardRadius: Theme.radiusMedium
     cardBorderColor: Theme.frame
     onDismissed: {
-        closing = true
+        hide()
         cancelled()
-        Qt.callLater(function() {
-            visible = false
-            closing = false
-        })
     }
     objectName: "conflictDialog"
     z: 2500
@@ -159,7 +155,7 @@ UiOverlayDialog {
                                 width: parent.width - 20
 
                                 Text {
-                                    text: modelData.sound_name || qsTranslate("Application", "File ID: ") + modelData.file_id
+                                    text: modelData.sound_name || qsTranslate("Application", "File ID: %1").arg(modelData.file_id)
                                     color: Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 15
@@ -320,12 +316,8 @@ UiOverlayDialog {
                             modManager.saveConflictPreferences(JSON.stringify(prefs))
                         }
 
-                        root.closing = true
+                        root.hide()
                         root.resolved()
-                        Qt.callLater(function() {
-                            root.visible = false
-                            root.closing = false
-                        })
                     }
                 }
 

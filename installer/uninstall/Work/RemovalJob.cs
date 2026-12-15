@@ -18,8 +18,7 @@ namespace XXAR.Uninstall
             for (int done = 0; done < chosen.Count; done++)
             {
                 var group = chosen[done];
-                progress?.Report(new StepProgress(done * 70 / Math.Max(1, chosen.Count),
-                                                  $"Removing {group.Title.ToLowerInvariant()}..."));
+                progress?.Report(new StepProgress(done * 70 / Math.Max(1, chosen.Count), group.ProgressText));
                 foreach (var folder in group.Folders)
                     Disk.DeleteTree(folder);
             }
