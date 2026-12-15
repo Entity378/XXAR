@@ -79,7 +79,9 @@ class ModManagerConnector:
             )
 
     def on_remove_mods_clicked(self, mod_uuids):
-        uuids = mod_uuids.toVariant()
+        uuids = mod_uuids
+        if hasattr(uuids, "toVariant"):
+            uuids = uuids.toVariant()
         if not uuids:
             logger.info("No mods selected for removal")
             self.mod_manager_bridge.progressUpdate.emit(

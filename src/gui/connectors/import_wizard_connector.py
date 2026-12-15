@@ -117,7 +117,9 @@ class ImportWizardConnector:
             self.show_alert_dialog(*alert_dialogs.write_in_progress())
             return
 
-        wizard_data = wizard_data_js.toVariant()
+        wizard_data = wizard_data_js
+        if hasattr(wizard_data, "toVariant"):
+            wizard_data = wizard_data.toVariant()
         logger.info(f"Data: {wizard_data}")
 
         settings = load_settings()
