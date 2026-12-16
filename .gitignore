@@ -36,9 +36,8 @@ prototypes*/
 # Archived code kept out of the app (e.g. retired HoYo API downloader)
 archive/
 
-# Tests, their configuration and developer scripts stay on the developer's disk, out of the repo
+# Tests, their configuration and the developer scripts in tests/scripts stay on the developer's disk, out of the repo
 tests/
-scripts/
 pytest.ini
 requirements-dev.txt
 

@@ -22,10 +22,3 @@ xxhash==3.8.1
 
 # Build / packaging
 pyinstaller==6.20.0
-
-# --- Optional: developer scripts only (scripts/) ---
-# Used by scripts/transcribe_tag.py and scripts/speaker_cluster.py.
-# Not required to run the main app.
-# torch==2.0.0
-# openai-whisper==20231117
-# speechbrain==0.5.16

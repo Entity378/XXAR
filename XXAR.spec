@@ -129,7 +129,7 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
-        # Heavy ML libraries used only by scripts/, not by the app.
+        # Heavy ML libraries used only by developer scripts kept out of the repo, not by the app.
         # Without these excludes pyinstaller-hooks-contrib collects torch with CUDA and the bundle grows to several GB.
         "torch",
         "torchvision",
