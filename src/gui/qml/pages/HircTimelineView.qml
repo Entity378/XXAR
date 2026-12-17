@@ -774,7 +774,8 @@ ColumnLayout {
                 hircEditorBackend.setSubtrackChoice(trackId, Number(action.slice(4)))
             else if (action === "addwem") {
                 var fields = hircEditorBackend.timelineFields
-                addWemOverlay.openFor({ tid: trackId, ci: fields.track_id === trackId && fields.clip_index !== undefined ? fields.clip_index : 0, new_sub: false })
+                var clipIndex = fields.track_id === trackId && fields.clip_index !== undefined ? fields.clip_index : 0
+                addWemOverlay.openFor({ tid: trackId, ci: clipIndex, new_sub: track.clips.length === 0 })
             } else if (action === "addsub")
                 sourcePicker.openForTarget(anchor, { tid: trackId, ci: 0, new_sub: true })
             else

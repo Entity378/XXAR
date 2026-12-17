@@ -125,6 +125,11 @@ def new_group(item_id: int, kids: list) -> dict:
             "avoid": 0, "shuffle": False, "kids": kids}
 
 
+def track_takes_audio(track: dict) -> bool:
+    # A Switch track ties each subtrack to a value of its group, so one with no clips takes no audio, as it takes no new subtrack.
+    return bool(track["clips"]) or track["type"] != TRACK_TYPE_SWITCH
+
+
 class EditorSession:
     def __init__(self, game_id: str):
         self.game_id = game_id
@@ -585,7 +590,7 @@ class EditorSession:
                 src_label = f"WEM {first['src']}"
             tracks.append({
                 "id": track_id, "type": track["type"], "type_name": track_type_names()[track["type"]], "nsub": sub_count(track),
-                "vol": track["vol"], "clips": clips, "src_label": src_label,
+                "vol": track["vol"], "clips": clips, "src_label": src_label, "takes_audio": track_takes_audio(track),
             })
         return {
             "key": bnk.key, "id": segment["id"], "label": bnk.seg_label(segment["id"]), "label_is_id": bnk.seg_label_is_id(segment["id"]),
@@ -1267,10 +1272,11 @@ class EditorSession:
         replaced = original is not None and (
             track["src_list"] != original["src_list"] or track["type"] != original["type"] or len(track["clips"]) != len(original["clips"])
             or any(clip["src"] != old["src"] for clip, old in zip(track["clips"], original["clips"])))
+        takes_audio = track_takes_audio(track)
         items = [
             {"head": localized("Track %1", track_id)},
-            {"label": localized("Replace audio…"), "action": "replace", "disabled": not track["clips"]},
-            {"label": localized("Add WEM…"), "action": "addwem", "disabled": False},
+            {"label": localized("Replace audio…"), "action": "replace", "disabled": not takes_audio},
+            {"label": localized("Add WEM…"), "action": "addwem", "disabled": not takes_audio},
             {"label": localized("Add subtrack…"), "action": "addsub", "disabled": switch_track},
             {"label": localized("Remove subtrack %1", self.subtrack_to_remove(track_id) + 1), "action": "removesub", "disabled": not self.can_remove_subtrack(track_id)},
             {"label": localized("Restore the segment"), "action": "restore", "disabled": not replaced},
@@ -1471,7 +1477,11 @@ class EditorSession:
         bnk = self.bnks.get(bnk_key)
         track = bnk.track(track_id) if bnk else None
         segment = bnk.segment_of_track(track_id) if bnk else None
-        if segment is None or track is None or not 0 <= clip_index < len(track["clips"]):
+        if segment is None or track is None or not track_takes_audio(track):
+            return False
+        if not track["clips"]:
+            return self.fill_empty_track(bnk, segment, track, wem_id, file_name, length_ms)
+        if not 0 <= clip_index < len(track["clips"]):
             return False
         old_id = track["clips"][clip_index]["src"]
         pck_name = self.home_pck(bnk, old_id)
@@ -1491,6 +1501,25 @@ class EditorSession:
         else:
             tail = localized(" Exit moves only when the segment ended with this clip.")
         self.status = localized("Staged %1 as WEM %2 on track %3 (%4).", file_name, wem_id, track_id, fmt_short(length_ms)) + tail
+        return True
+
+    def fill_empty_track(self, bnk: BNKDraft, segment: dict, track: dict, wem_id: int, file_name: str, length_ms: float) -> bool:
+        # The games leave a Normal track without clips only in a segment that is a pause, so the audio goes in at 0 as its first subtrack.
+        silent = not bnk.clip_refs(segment)
+        pck_name = self.music_pcks[0]["name"] if self.music_pcks else ""
+
+        def change(draft):
+            draft.cur["sources"][wem_id] = added_source(file_name, length_ms, pck_name)
+            self.add_subtrack(track, wem_id, draft)
+            if silent:
+                segment["dur"] = max(float(length_ms), segment["entry"] + 100)
+                segment["exit"] = segment["dur"]
+
+        if not self.edit("", change, bnk):
+            return False
+        if bnk is self.bnk():
+            self.segment_id = segment["id"]
+        self.status = localized("Staged %1 as WEM %2 on track %3 (%4).", file_name, wem_id, track["id"], fmt_short(length_ms))
         return True
 
     def draft_state(self) -> dict:

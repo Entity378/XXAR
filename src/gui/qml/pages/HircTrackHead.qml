@@ -96,6 +96,8 @@ Rectangle {
             PanelButton {
                 text: qsTranslate("Application", "Replace…")
                 allowDuringWrite: false
+                enabled: head.track.takes_audio === true
+                opacity: enabled ? 1 : 0.5
                 onClicked: head.replaceRequested()
             }
         }
