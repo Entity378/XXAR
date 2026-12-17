@@ -46,15 +46,20 @@ Item {
         var start = dragStartClip
         var clip = Object.assign({}, start)
         var ms = timelineView.posMs(x)
+        var clipOwner = "clip " + track.id + " " + dragIndex
         if (dragKind === "move") {
-            var audibleStart = timelineView.snap(start.play_at + start.begin_trim + (x - dragStartX) / timelineView.pixelsPerSecond * 1000, free)
+            var movedStart = start.play_at + start.begin_trim + (x - dragStartX) / timelineView.pixelsPerSecond * 1000
+            var heardLength = start.src_dur + start.end_trim - start.begin_trim
+            var audibleStart = timelineView.snapClipStart(movedStart, heardLength, free, clipOwner)
             clip.play_at = audibleStart - start.begin_trim
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "Clip starts") + "</b> " + qsTranslate("Application", "at %1 · fPlayAt %2").arg(hircEditorBackend.formatTime(audibleStart)).arg(hircEditorBackend.formatTime(clip.play_at))
         } else if (dragKind === "trim-l") {
-            clip.begin_trim = timelineView.clamp(Math.round(timelineView.snap(ms, free) - start.play_at), 0, start.src_dur + start.end_trim - 100)
+            var trimmedStart = timelineView.snap(ms, free, clipOwner)
+            clip.begin_trim = timelineView.clamp(Math.round(trimmedStart - start.play_at), 0, start.src_dur + start.end_trim - 100)
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "Begin trim") + "</b> " + hircEditorBackend.formatTime(clip.begin_trim)
         } else if (dragKind === "trim-r") {
-            clip.end_trim = timelineView.clamp(Math.round(timelineView.snap(ms, free) - start.play_at - start.src_dur), -(start.src_dur - start.begin_trim - 100), 0)
+            var trimmedEnd = timelineView.snap(ms, free, clipOwner)
+            clip.end_trim = timelineView.clamp(Math.round(trimmedEnd - start.play_at - start.src_dur), -(start.src_dur - start.begin_trim - 100), 0)
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "End trim") + "</b> " + hircEditorBackend.formatTime(clip.end_trim)
         } else {
             var spanStart = start.play_at + start.begin_trim

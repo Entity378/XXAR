@@ -18,7 +18,30 @@ ColumnLayout {
     property bool fitPending: true
     property string timeFormat: "time"
     property bool snapOn: true
-    property string snapMode: "beat"
+    property string snapMode: "points"
+    readonly property int snapPixels: 8
+    readonly property var snapPoints: {
+        var points = []
+        points.push({ owner: "start", ms: 0 })
+        points.push({ owner: "entry", ms: segment.entry || 0 })
+        points.push({ owner: "exit", ms: segment.exit || 0 })
+        points.push({ owner: "cursor", ms: cursor })
+        var cues = segment.cues || []
+        for (var i = 0; i < cues.length; i++)
+            points.push({ owner: "cue " + i, ms: cues[i].ms })
+        for (var t = 0; t < tracks.length; t++) {
+            var clips = tracks[t].clips || []
+            for (var c = 0; c < clips.length; c++) {
+                var clip = clips[c]
+                var owner = "clip " + tracks[t].id + " " + c
+                var heardStart = clip.play_at + clip.begin_trim
+                var heardEnd = clip.play_at + clip.src_dur + clip.end_trim
+                points.push({ owner: owner, ms: heardStart })
+                points.push({ owner: owner, ms: heardEnd })
+            }
+        }
+        return points
+    }
     property var selectionFromMs: null
     property var selectionToMs: null
     property real cursor: 0
@@ -91,14 +114,54 @@ ColumnLayout {
     function posX(ms) { return msToX(ms - viewStart) }
     function posMs(x) { return x / pixelsPerSecond * 1000 + viewStart }
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)) }
-    // Cues, trims, clips and selections snap to the chosen step, counted from the Entry as the ruler counts its bars.
-    // The grid offset moves only the grid of the transitions that leave at Next grid.
-    function snap(ms, free) {
+    function snap(ms, free, moving) {
         if (!snapOn || free)
             return Math.round(ms)
-        var step = snapMode === "bar" ? segment.bar_ms : snapMode === "beat" ? segment.beat_ms : snapMode === "eighth" ? segment.beat_ms / 2 : 10
-        var origin = snapMode === "ms10" ? 0 : segment.entry
-        return Math.round(origin + Math.round((ms - origin) / step) * step)
+        if (snapMode === "ms10")
+            return Math.round(ms / 10) * 10
+        if (snapMode === "ms100")
+            return Math.round(ms / 100) * 100
+        var point = nearestPoint(ms, moving)
+        if (point === null)
+            return Math.round(ms)
+        return point.ms
+    }
+
+    function snapClipStart(start, length, free, moving) {
+        if (!snapOn || free)
+            return Math.round(start)
+        if (snapMode !== "points")
+            return snap(start, free, moving)
+        var end = start + length
+        var startPoint = nearestPoint(start, moving)
+        var endPoint = nearestPoint(end, moving)
+        if (startPoint === null && endPoint === null)
+            return Math.round(start)
+        if (endPoint === null)
+            return startPoint.ms
+        if (startPoint === null)
+            return endPoint.ms - length
+        var startDistance = Math.abs(startPoint.ms - start)
+        var endDistance = Math.abs(endPoint.ms - end)
+        if (endDistance < startDistance)
+            return endPoint.ms - length
+        return startPoint.ms
+    }
+
+    function nearestPoint(ms, moving) {
+        var reach = snapPixels / pixelsPerSecond * 1000
+        var nearest = null
+        for (var i = 0; i < snapPoints.length; i++) {
+            var point = snapPoints[i]
+            if (point.owner === moving)
+                continue
+            var distance = Math.abs(point.ms - ms)
+            if (distance > reach)
+                continue
+            if (nearest === null || distance < Math.abs(nearest.ms - ms))
+                nearest = point
+        }
+        return nearest
     }
     function maxPixelsPerSecond() { return Math.min(400, 30000 / (viewLength / 1000)) }
 
@@ -142,7 +205,8 @@ ColumnLayout {
     }
 
     function cursorMsAt(x, free) {
-        return clamp(snap(posMs(x), free), 0, segment.view_end)
+        var ms = snap(posMs(x), free, "cursor")
+        return clamp(ms, 0, segment.view_end)
     }
 
     function skipToStart() {
@@ -660,7 +724,10 @@ ColumnLayout {
                         checked: timeline.snapOn
                         allowDuringWrite: true
                         onToggledByUser: function(on) { timeline.snapOn = on }
-                        UiTipArea { text: qsTranslate("Application", "Cues, trims, clips and selections snap to these steps. Hold Alt while dragging to skip snapping."); hoverSource: parent }
+                        UiTipArea {
+                            text: qsTranslate("Application", "Points: nearby cues, clip edges, cursor and start.\n10 ms: multiples of 10 ms.\n100 ms: multiples of 100 ms.\nHold Alt to skip snapping.")
+                            hoverSource: parent
+                        }
                     }
                     UiSelectBox {
                         width: 104
@@ -668,10 +735,9 @@ ColumnLayout {
                         enabled: timeline.snapOn
                         opacity: enabled ? 1 : 0.5
                         options: [
-                            { text: qsTranslate("Application", "Bars"), value: "bar" },
-                            { text: qsTranslate("Application", "Beats"), value: "beat" },
-                            { text: qsTranslate("Application", "1/8 notes"), value: "eighth" },
-                            { text: qsTranslate("Application", "10 ms"), value: "ms10" }
+                            { text: qsTranslate("Application", "Points"), value: "points" },
+                            { text: qsTranslate("Application", "10 ms"), value: "ms10" },
+                            { text: qsTranslate("Application", "100 ms"), value: "ms100" }
                         ]
                         value: timeline.snapMode
                         onPicked: function(value) { timeline.snapMode = value }
@@ -850,6 +916,7 @@ ColumnLayout {
         property string text: ""
         property real ms: 0
         readonly property int order: which === "entry" ? 0 : which === "exit" ? 1 : 2 + cueIndex
+        readonly property string snapOwner: custom ? "cue " + cueIndex : which
         readonly property var ledFlagTexts: {
             var texts = []
             for (var otherOrder = order + 1; otherOrder < timeline.flags.length; otherOrder++) {
@@ -903,17 +970,18 @@ ColumnLayout {
                 if (!pressed)
                     return
                 var free = (mouse.modifiers & Qt.AltModifier) !== 0
-                var ms = timeline.snap(timeline.posMs(mapToItem(cueLane, mouse.x, mouse.y).x), free)
+                var pointerMs = timeline.posMs(mapToItem(cueLane, mouse.x, mouse.y).x)
+                var ms = timeline.snap(pointerMs, free, flag.snapOwner)
                 var segment = timeline.segment
                 if (flag.which === "custom") {
                     timeline.liveCueIndex = flag.cueIndex
                     timeline.liveCueMs = timeline.clamp(ms, 0, segment.view_end)
                     timeline.statusOverride = "<b>" + flag.text + "</b> " + hircEditorBackend.formatTime(timeline.liveCueMs)
                 } else if (flag.which === "entry") {
-                    timeline.liveEntry = timeline.clamp(Math.round(ms), 0, timeline.exitMs - 100)
+                    timeline.liveEntry = timeline.clamp(ms, 0, timeline.exitMs - 100)
                     timeline.statusOverride = "<b>" + qsTranslate("Application", "Entry") + "</b> " + hircEditorBackend.formatTime(timeline.liveEntry)
                 } else {
-                    timeline.liveExit = Math.max(Math.round(ms), timeline.entryMs + 100)
+                    timeline.liveExit = Math.max(ms, timeline.entryMs + 100)
                     timeline.statusOverride = "<b>" + qsTranslate("Application", "Exit") + "</b> " + hircEditorBackend.formatTime(timeline.liveExit)
                 }
             }
