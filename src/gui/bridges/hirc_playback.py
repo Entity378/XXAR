@@ -329,7 +329,8 @@ class PlaybackEngine:
             resumed.plain = state.get("plain", False)
             self.passes.append(resumed)
             self.current = resumed
-            self.history.append(resumed)
+            # The passes it cuts off are no longer shown, so the cursor goes to the new position at once, while the sink plays out what it holds.
+            self.history = deque([resumed], maxlen=PASS_HISTORY_LENGTH)
             self.playing = True
 
     def start_first(self, step: dict, start_ms: float, from_zero: bool = False):

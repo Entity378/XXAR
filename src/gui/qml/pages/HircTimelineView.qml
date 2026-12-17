@@ -141,6 +141,10 @@ ColumnLayout {
             hircEditorBackend.seek(ms)
     }
 
+    function cursorMsAt(x, free) {
+        return clamp(snap(posMs(x), free), 0, segment.view_end)
+    }
+
     function skipToStart() {
         var start = playsSelection ? Math.min(selectionFromMs, selectionToMs) : 0
         setCursor(start)
@@ -473,10 +477,7 @@ ColumnLayout {
                             allowDuringWrite: true
                             dimParentWhileLocked: false
                             cursorShape: Qt.PointingHandCursor
-                            onPressed: function(mouse) {
-                                var free = (mouse.modifiers & Qt.AltModifier) !== 0
-                                timeline.setCursor(timeline.clamp(timeline.snap(timeline.posMs(mouse.x), free), 0, timeline.segment.view_end))
-                            }
+                            onPressed: function(mouse) { timeline.setCursor(timeline.cursorMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0)) }
                         }
 
                         Repeater {
@@ -516,6 +517,14 @@ ColumnLayout {
                             height: 51
                             Rectangle { width: parent.width; height: 1; color: Theme.divider }
                             Rectangle { y: 1; width: parent.width; height: 50; color: Theme.window }
+                            UiMouseArea {
+                                y: 1
+                                width: parent.width
+                                height: 50
+                                allowDuringWrite: true
+                                dimParentWhileLocked: false
+                                onPressed: function(mouse) { timeline.setCursor(timeline.cursorMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0)) }
+                            }
 
                             Rectangle {
                                 x: timeline.posX(timeline.entryMs)

@@ -14,6 +14,7 @@ Item {
     property var dragClip: null
     property string dragKind: ""
     property real dragStartX: 0
+    property bool dragMoved: false
     property var dragStartClip: null
     property real pressX: 0
     property real pressMs: 0
@@ -26,6 +27,8 @@ Item {
         dragKind = kind
         dragIndex = index
         dragStartX = item.mapToItem(lane, mouse.x, mouse.y).x
+        dragMoved = false
+        pressMs = timelineView.cursorMsAt(dragStartX, (mouse.modifiers & Qt.AltModifier) !== 0)
         dragStartClip = Object.assign({}, track.clips[index])
         dragClip = Object.assign({}, track.clips[index])
         if (kind === "move")
@@ -35,10 +38,13 @@ Item {
     function moveDrag(item, mouse) {
         if (dragIndex < 0)
             return
+        var x = item.mapToItem(lane, mouse.x, mouse.y).x
+        if (!dragMoved && Math.abs(x - dragStartX) < 4)
+            return
+        dragMoved = true
         var free = (mouse.modifiers & Qt.AltModifier) !== 0
         var start = dragStartClip
         var clip = Object.assign({}, start)
-        var x = item.mapToItem(lane, mouse.x, mouse.y).x
         var ms = timelineView.posMs(x)
         if (dragKind === "move") {
             var audibleStart = timelineView.snap(start.play_at + start.begin_trim + (x - dragStartX) / timelineView.pixelsPerSecond * 1000, free)
@@ -80,9 +86,13 @@ Item {
         var labels = { "move": qsTranslate("Application", "Clip moved."), "trim-l": qsTranslate("Application", "Trim changed."),
                        "trim-r": qsTranslate("Application", "Trim changed."), "fade-in": qsTranslate("Application", "Fade changed."),
                        "fade-out": qsTranslate("Application", "Fade changed.") }
-        if (field && clip[field] !== start[field])
+        if (field && clip[field] !== start[field]) {
             hircEditorBackend.commitClip(track.id, index, { [field]: clip[field] }, labels[kind])
-        else if (kind !== "move")
+            return
+        }
+        if (!dragMoved)
+            timelineView.setCursor(pressMs)
+        if (kind !== "move")
             hircEditorBackend.selectClip(track.id, index)
     }
 
@@ -106,9 +116,8 @@ Item {
         dimParentWhileLocked: false
         preventStealing: true
         onPressed: function(mouse) {
-            var free = (mouse.modifiers & Qt.AltModifier) !== 0
             lane.pressX = mouse.x
-            lane.pressMs = lane.timelineView.clamp(lane.timelineView.snap(lane.timelineView.posMs(mouse.x), free), 0, lane.timelineView.segment.view_end)
+            lane.pressMs = lane.timelineView.cursorMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0)
             var hit = lane.childAt(mouse.x, mouse.y)
             lane.pressHit = hit && hit.clipIndex !== undefined ? hit.clipIndex : -1
             lane.timelineView.selectionFromMs = lane.pressMs
