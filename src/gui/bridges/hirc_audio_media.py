@@ -21,6 +21,10 @@ PCM_CACHE_BYTES = 512 * 1024 * 1024
 PEAK_CACHE_BYTES = 64 * 1024 * 1024
 
 
+def wave_needs_samples(pixels_per_second: float) -> bool:
+    return pixels_per_second * PEAK_STEP_MS > 1000
+
+
 class DecodedAudio:
     # Interleaved 16-bit PCM of one WEM, always two channels so every clip mixes the same way.
 
@@ -113,10 +117,14 @@ class MediaStore:
         if not peaks_path.exists():
             return False
         try:
-            self.remember_peaks(wem_id, np.load(peaks_path))
-            return True
+            peaks = np.load(peaks_path)
         except (OSError, ValueError):
             return False
+        # Older builds kept one level per block instead of its lowest and highest sample, so their file is decoded again and rewritten.
+        if peaks.ndim != 3:
+            return False
+        self.remember_peaks(wem_id, peaks)
+        return True
 
     def decode(self, wem_id: int) -> DecodedAudio:
         if self.converter is None:
@@ -173,8 +181,11 @@ class MediaStore:
         count = math.ceil(len(audio.frames) / step)
         padded = np.zeros((count * step, 2), dtype=np.int16)
         padded[:len(audio.frames)] = audio.frames
-        blocks = np.abs(padded.reshape(count, step, 2).astype(np.int32)).max(axis=1)
-        peaks = (blocks.T / 32768.0).astype(np.float32)
+        blocks = padded.reshape(count, step, 2)
+        # Each block keeps its lowest and its highest sample, so the waveform shows the shape of the signal as the samples drawn closer in do.
+        lowest = blocks.min(axis=1).T / 32768.0
+        highest = blocks.max(axis=1).T / 32768.0
+        peaks = np.stack([lowest, highest], axis=1).astype(np.float32)
         self.remember_peaks(wem_id, peaks)
         location = self.media_index.get(wem_id)
         if location is not None:

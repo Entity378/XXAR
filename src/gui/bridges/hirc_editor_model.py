@@ -101,6 +101,15 @@ def round_half_up(value: float) -> int:
     return math.floor(value + 0.5)
 
 
+def round_time(ms: float) -> float:
+    # The editor places times to the microsecond, as fine as its deepest zoom shows, and the bank stores them as doubles.
+    return round_half_up(ms * 1000) / 1000
+
+
+def fmt_ms(ms: float) -> str:
+    return f"{round_time(ms):.3f}".rstrip("0").rstrip(".")
+
+
 def clamp(value, low, high):
     return max(low, min(high, value))
 
@@ -169,8 +178,11 @@ def check_fields_fit(object_type: int, version: int, fields: dict):
 
 def fmt_time(ms: float) -> str:
     negative = ms < 0
-    whole = round_half_up(abs(ms))
-    return f"{'−' if negative else ''}{whole // 60000}:{(whole // 1000) % 60:02d}.{whole % 1000:03d}"
+    whole, micros = divmod(round_half_up(abs(ms) * 1000), 1000)
+    text = f"{'−' if negative else ''}{whole // 60000}:{(whole // 1000) % 60:02d}.{whole % 1000:03d}"
+    if micros:
+        text += f"{micros:03d}".rstrip("0")
+    return text
 
 
 def fmt_short(ms: float) -> str:
@@ -189,15 +201,18 @@ def parse_time(text) -> float:
             number = float(raw)
         except ValueError:
             return None
-        return float(round_half_up(number)) if math.isfinite(number) else None
+        return round_time(number) if math.isfinite(number) else None
     negative = raw.startswith("-")
     minutes_text, rest = raw.replace("-", "").split(":", 1)
-    seconds_text, _, millis_text = rest.partition(".")
+    seconds_text, _, fraction_text = rest.partition(".")
+    if fraction_text and not fraction_text.isdigit():
+        return None
     try:
-        value = (int(minutes_text) * 60 + int(seconds_text)) * 1000 + (int((millis_text + "000")[:3]) if millis_text else 0)
+        whole_seconds = int(minutes_text) * 60 + int(seconds_text)
     except ValueError:
         return None
-    return float(-value if negative else value)
+    value = whole_seconds * 1000 + int((fraction_text + "000000")[:6]) / 1000
+    return -value if negative else value
 
 
 def typed_time(value) -> float:
@@ -1026,8 +1041,8 @@ class BNKDraft:
             if old["dur"] != segment["dur"] and (segment["dur"] != segment["exit"] or old["exit"] == segment["exit"]):
                 lines.append(localized("Duration %1 → %2", fmt_time(old["dur"]), fmt_time(segment["dur"])))
             if (old["grid_period"], old["grid_offset"]) != (segment["grid_period"], segment["grid_offset"]):
-                lines.append(localized("Grid %1 / %2 ms → %3 / %4 ms", round_half_up(old["grid_period"] or bar_ms(old)), round_half_up(old["grid_offset"]),
-                                       round_half_up(segment["grid_period"] or bar_ms(segment)), round_half_up(segment["grid_offset"])))
+                lines.append(localized("Grid %1 / %2 ms → %3 / %4 ms", fmt_ms(old["grid_period"] or bar_ms(old)), fmt_ms(old["grid_offset"]),
+                                       fmt_ms(segment["grid_period"] or bar_ms(segment)), fmt_ms(segment["grid_offset"])))
             if old["meter_override"] != segment["meter_override"]:
                 lines.append(localized("Own tempo %1", on_off(segment["meter_override"])))
             if old["cues"] != segment["cues"]:
@@ -1069,7 +1084,7 @@ class BNKDraft:
                     lines.append(tag + localized("subtrack %1 → %2", old_clip["sub"] + 1, clip["sub"] + 1))
 
                 def fade_text(ms, curve):
-                    return f"{round_half_up(ms)} ms {curve_name(curve)}" if ms else localized("none")
+                    return f"{fmt_ms(ms)} ms {curve_name(curve)}" if ms else localized("none")
 
                 if (clip["fade_in"], clip["curve_in"]) != (old_clip["fade_in"], old_clip["curve_in"]):
                     lines.append(tag + localized("fade in %1 → %2", fade_text(old_clip["fade_in"], old_clip["curve_in"]), fade_text(clip["fade_in"], clip["curve_in"])))

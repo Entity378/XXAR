@@ -14,6 +14,7 @@ Item {
     property var dragClip: null
     property string dragKind: ""
     property real dragStartX: 0
+    property real dragStartMs: 0
     property bool dragMoved: false
     property var dragStartClip: null
     property real pressX: 0
@@ -27,8 +28,9 @@ Item {
         dragKind = kind
         dragIndex = index
         dragStartX = item.mapToItem(lane, mouse.x, mouse.y).x
+        dragStartMs = timelineView.posMs(dragStartX)
         dragMoved = false
-        pressMs = timelineView.cursorMsAt(dragStartX, (mouse.modifiers & Qt.AltModifier) !== 0)
+        pressMs = timelineView.clickMsAt(dragStartX, (mouse.modifiers & Qt.AltModifier) !== 0, "cursor")
         dragStartClip = Object.assign({}, track.clips[index])
         dragClip = Object.assign({}, track.clips[index])
         if (kind === "move")
@@ -48,29 +50,32 @@ Item {
         var ms = timelineView.posMs(x)
         var clipOwner = "clip " + track.id + " " + dragIndex
         if (dragKind === "move") {
-            var movedStart = start.play_at + start.begin_trim + (x - dragStartX) / timelineView.pixelsPerSecond * 1000
+            // The move counts in time, since the view can scroll under a drag and the lane is only as wide as the view.
+            var movedStart = start.play_at + start.begin_trim + ms - dragStartMs
             var heardLength = start.src_dur + start.end_trim - start.begin_trim
             var audibleStart = timelineView.snapClipStart(movedStart, heardLength, free, clipOwner)
             clip.play_at = audibleStart - start.begin_trim
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "Clip starts") + "</b> " + qsTranslate("Application", "at %1 · fPlayAt %2").arg(hircEditorBackend.formatTime(audibleStart)).arg(hircEditorBackend.formatTime(clip.play_at))
         } else if (dragKind === "trim-l") {
             var trimmedStart = timelineView.snap(ms, free, clipOwner)
-            clip.begin_trim = timelineView.clamp(Math.round(trimmedStart - start.play_at), 0, start.src_dur + start.end_trim - 100)
+            clip.begin_trim = timelineView.clamp(trimmedStart - start.play_at, 0, start.src_dur + start.end_trim - 100)
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "Begin trim") + "</b> " + hircEditorBackend.formatTime(clip.begin_trim)
         } else if (dragKind === "trim-r") {
             var trimmedEnd = timelineView.snap(ms, free, clipOwner)
-            clip.end_trim = timelineView.clamp(Math.round(trimmedEnd - start.play_at - start.src_dur), -(start.src_dur - start.begin_trim - 100), 0)
+            clip.end_trim = timelineView.clamp(trimmedEnd - start.play_at - start.src_dur, -(start.src_dur - start.begin_trim - 100), 0)
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "End trim") + "</b> " + hircEditorBackend.formatTime(clip.end_trim)
         } else {
             var spanStart = start.play_at + start.begin_trim
             var spanEnd = start.play_at + start.src_dur + start.end_trim
             var length = spanEnd - spanStart
             if (dragKind === "fade-in") {
-                clip.fade_in = timelineView.clamp(Math.round(ms - spanStart), 0, Math.round(length - start.fade_out))
-                timelineView.statusOverride = "<b>" + qsTranslate("Application", "Fade in") + "</b> " + clip.fade_in + " ms"
+                clip.fade_in = timelineView.clamp(timelineView.roundToZoom(ms - spanStart), 0, length - start.fade_out)
+                var fadeInMs = Math.round(clip.fade_in * 1000) / 1000
+                timelineView.statusOverride = "<b>" + qsTranslate("Application", "Fade in") + "</b> " + fadeInMs + " ms"
             } else {
-                clip.fade_out = timelineView.clamp(Math.round(spanEnd - ms), 0, Math.round(length - start.fade_in))
-                timelineView.statusOverride = "<b>" + qsTranslate("Application", "Fade out") + "</b> " + clip.fade_out + " ms"
+                clip.fade_out = timelineView.clamp(timelineView.roundToZoom(spanEnd - ms), 0, length - start.fade_in)
+                var fadeOutMs = Math.round(clip.fade_out * 1000) / 1000
+                timelineView.statusOverride = "<b>" + qsTranslate("Application", "Fade out") + "</b> " + fadeOutMs + " ms"
             }
         }
         dragClip = clip
@@ -102,11 +107,10 @@ Item {
     }
 
     WaveformLane {
-        x: lane.timelineView ? lane.timelineView.contentX : 0
-        width: lane.timelineView ? lane.timelineView.viewWidth : 0
+        width: lane.width
         height: lane.height
         clips: lane.liveClips
-        viewStartMs: lane.timelineView ? lane.timelineView.posMs(x) : 0
+        viewStartMs: lane.timelineView ? lane.timelineView.scrollMs : 0
         pixelsPerSecond: lane.timelineView ? lane.timelineView.pixelsPerSecond : 6
         subCount: lane.subCount
         audibleSub: lane.audibleSub
@@ -122,7 +126,7 @@ Item {
         preventStealing: true
         onPressed: function(mouse) {
             lane.pressX = mouse.x
-            lane.pressMs = lane.timelineView.cursorMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0)
+            lane.pressMs = lane.timelineView.clickMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0, "cursor")
             var hit = lane.childAt(mouse.x, mouse.y)
             lane.pressHit = hit && hit.clipIndex !== undefined ? hit.clipIndex : -1
             lane.timelineView.selectionFromMs = lane.pressMs
@@ -132,7 +136,7 @@ Item {
             if (!pressed)
                 return
             var free = (mouse.modifiers & Qt.AltModifier) !== 0
-            lane.timelineView.selectionToMs = lane.timelineView.clamp(lane.timelineView.snap(lane.timelineView.posMs(mouse.x), free), 0, lane.timelineView.segment.view_end)
+            lane.timelineView.selectionToMs = lane.timelineView.clickMsAt(mouse.x, free, "")
         }
         onReleased: function(mouse) {
             if (Math.abs(mouse.x - lane.pressX) < 4) {
@@ -155,11 +159,15 @@ Item {
             id: overlay
             readonly property int clipIndex: index
             readonly property var clip: lane.dragIndex === index && lane.dragClip ? lane.dragClip : modelData
-            readonly property real audibleLeft: lane.timelineView.msToX(clip.begin_trim)
-            readonly property real audibleRight: lane.timelineView.msToX(clip.src_dur + clip.end_trim)
-            x: lane.timelineView.posX(clip.play_at)
+            readonly property real clipLeft: lane.timelineView.posX(clip.play_at)
+            readonly property real clipRight: clipLeft + Math.max(4, lane.timelineView.msToX(clip.src_dur))
+            readonly property real audibleLeft: clipLeft + lane.timelineView.msToX(clip.begin_trim)
+            readonly property real audibleRight: clipLeft + lane.timelineView.msToX(clip.src_dur + clip.end_trim)
+            readonly property real shownAudibleLeft: lane.timelineView.clampToView(audibleLeft)
+            readonly property real shownAudibleRight: lane.timelineView.clampToView(audibleRight)
+            x: lane.timelineView.clampToView(clipLeft)
             y: 6 + clip.sub * lane.rowHeight
-            width: Math.max(4, lane.timelineView.msToX(clip.src_dur))
+            width: lane.timelineView.clampToView(clipRight) - x
             height: Math.max(1, lane.rowHeight - 4)
             // A row that is not heard is dimmed, apart from its subtrack label, which stays readable over the waveform.
             readonly property real fade: lane.audibleSub === -1 || clip.sub === lane.audibleSub ? 1 : 0.35
@@ -177,14 +185,14 @@ Item {
             Rectangle {
                 id: bar
                 readonly property bool roomForText: height >= 14
-                x: overlay.audibleLeft
-                width: Math.max(4, overlay.audibleRight - overlay.audibleLeft)
+                x: overlay.shownAudibleLeft - overlay.x
+                width: Math.max(4, overlay.shownAudibleRight - overlay.shownAudibleLeft)
                 height: Math.min(18, overlay.height)
                 opacity: overlay.fade
                 color: Theme.accentDark
                 clip: true
-                topLeftRadius: overlay.audibleLeft < 1 ? 6 : 0
-                topRightRadius: overlay.width - overlay.audibleRight < 1 ? 6 : 0
+                topLeftRadius: overlay.audibleLeft - overlay.clipLeft < 1 ? 6 : 0
+                topRightRadius: overlay.clipRight - overlay.audibleRight < 1 ? 6 : 0
                 Row {
                     id: clipName
                     visible: bar.roomForText
@@ -227,10 +235,10 @@ Item {
                 }
             }
 
-            TrimHandle { x: overlay.audibleLeft - 1; opacity: overlay.fade; kind: "trim-l"; clipIndex: index }
-            TrimHandle { x: overlay.audibleRight - 8; opacity: overlay.fade; kind: "trim-r"; clipIndex: index }
-            FadeHandle { x: lane.timelineView.msToX(overlay.clip.begin_trim + overlay.clip.fade_in) - 5; opacity: overlay.fade; kind: "fade-in"; clipIndex: index }
-            FadeHandle { x: lane.timelineView.msToX(overlay.clip.src_dur + overlay.clip.end_trim - overlay.clip.fade_out) - 5; opacity: overlay.fade; kind: "fade-out"; clipIndex: index }
+            TrimHandle { x: overlay.shownAudibleLeft - overlay.x - 1; opacity: overlay.fade; kind: "trim-l"; clipIndex: index }
+            TrimHandle { x: overlay.shownAudibleRight - overlay.x - 8; opacity: overlay.fade; kind: "trim-r"; clipIndex: index }
+            FadeHandle { x: lane.timelineView.clampToView(overlay.audibleLeft + lane.timelineView.msToX(overlay.clip.fade_in)) - overlay.x - 5; opacity: overlay.fade; kind: "fade-in"; clipIndex: index }
+            FadeHandle { x: lane.timelineView.clampToView(overlay.audibleRight - lane.timelineView.msToX(overlay.clip.fade_out)) - overlay.x - 5; opacity: overlay.fade; kind: "fade-out"; clipIndex: index }
 
             Rectangle {
                 visible: lane.subCount > 1 && overlay.height >= bar.height + 18

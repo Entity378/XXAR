@@ -63,10 +63,13 @@ ColumnLayout {
     property var openedSegmentKey: ""
     readonly property real viewStart: segment.view_start || 0
     readonly property real viewLength: Math.max(1000, (segment.view_end || 1000) - viewStart)
-    readonly property real contentX: flick.contentX
-    readonly property real viewWidth: flick.width
-    readonly property real laneWidth: Math.max(Math.ceil(msToX(viewLength)), flick.width)
-    readonly property bool sideways: laneWidth > flick.width + 0.5
+    // The lanes are only as wide as the view and draw from scrollMs on, so a zoom down to the samples never builds an item millions of pixels wide.
+    property real scrollMs: 0
+    readonly property real viewWidth: lanesView.width
+    readonly property bool sideways: msToX(viewLength) > viewWidth + 0.5
+    readonly property real maxPixelsPerSecond: 48000 * 32
+    // Positions are cut near the view, since items millions of pixels away overflow the software renderer's fixed-point coordinates and leave stray marks.
+    readonly property int cutMargin: 1000
     readonly property int trackHeight: Math.max(18, Math.floor((area.height - (sideways ? 10 : 0) - 30 - 51) / Math.max(1, tracks.length)) - 1)
     readonly property real entryMs: liveEntry !== null ? liveEntry : (segment.entry || 0)
     readonly property real exitMs: liveExit !== null ? liveExit : (segment.exit || 0)
@@ -111,32 +114,51 @@ ColumnLayout {
     }
 
     function msToX(ms) { return ms / 1000 * pixelsPerSecond }
-    function posX(ms) { return msToX(ms - viewStart) }
-    function posMs(x) { return x / pixelsPerSecond * 1000 + viewStart }
+    function posX(ms) { return msToX(ms - scrollMs) }
+    function posMs(x) { return x / pixelsPerSecond * 1000 + scrollMs }
     function clamp(value, low, high) { return Math.max(low, Math.min(high, value)) }
+    function clampToView(x) { return clamp(x, -cutMargin, viewWidth + cutMargin) }
+
+    function scrollTo(ms) {
+        var lastStart = viewStart + Math.max(0, viewLength - viewWidth / pixelsPerSecond * 1000)
+        scrollMs = clamp(ms, viewStart, lastStart)
+    }
+
     function snap(ms, free, moving) {
         if (!snapOn || free)
-            return Math.round(ms)
+            return roundToZoom(ms)
         if (snapMode === "ms10")
             return Math.round(ms / 10) * 10
         if (snapMode === "ms100")
             return Math.round(ms / 100) * 100
         var point = nearestPoint(ms, moving)
         if (point === null)
-            return Math.round(ms)
+            return roundToZoom(ms)
         return point.ms
+    }
+
+    function roundToZoom(ms) {
+        var step = 1
+        while (msToX(step) > 2 && step > 0.001)
+            step = step / 10
+        return Math.round(ms / step) * step
+    }
+
+    function clickMsAt(x, free, moving) {
+        var ms = snap(posMs(x), free, moving)
+        return clamp(ms, 0, segment.view_end)
     }
 
     function snapClipStart(start, length, free, moving) {
         if (!snapOn || free)
-            return Math.round(start)
+            return roundToZoom(start)
         if (snapMode !== "points")
             return snap(start, free, moving)
         var end = start + length
         var startPoint = nearestPoint(start, moving)
         var endPoint = nearestPoint(end, moving)
         if (startPoint === null && endPoint === null)
-            return Math.round(start)
+            return roundToZoom(start)
         if (endPoint === null)
             return startPoint.ms
         if (startPoint === null)
@@ -163,26 +185,25 @@ ColumnLayout {
         }
         return nearest
     }
-    function maxPixelsPerSecond() { return Math.min(400, 30000 / (viewLength / 1000)) }
 
     function fitSegment() {
-        if (flick.width <= 0) {
+        if (lanesView.width <= 0) {
             fitPending = true
             return
         }
         fitPending = false
-        var available = Math.max(240, flick.width - 24)
-        pixelsPerSecond = timeline.clamp(available / (viewLength / 1000), 0.5, maxPixelsPerSecond())
+        var available = Math.max(240, lanesView.width - 24)
+        pixelsPerSecond = timeline.clamp(available / (viewLength / 1000), 0.5, maxPixelsPerSecond)
         fitted = true
-        flick.contentX = 0
+        scrollMs = viewStart
     }
 
     function zoomBy(factor, anchorX) {
         fitted = false
-        var anchor = anchorX === undefined ? flick.width / 2 : anchorX
-        var anchorMs = posMs(flick.contentX + anchor)
-        pixelsPerSecond = timeline.clamp(pixelsPerSecond * factor, 0.5, maxPixelsPerSecond())
-        Qt.callLater(function() { flick.contentX = timeline.clamp(posX(anchorMs) - anchor, 0, Math.max(0, laneWidth - flick.width)) })
+        var anchor = anchorX === undefined ? viewWidth / 2 : anchorX
+        var anchorMs = posMs(anchor)
+        pixelsPerSecond = timeline.clamp(pixelsPerSecond * factor, 0.5, maxPixelsPerSecond)
+        scrollTo(anchorMs - anchor / pixelsPerSecond * 1000)
     }
 
     function zoomToSelection() {
@@ -192,10 +213,10 @@ ColumnLayout {
         }
         var start = Math.min(selectionFromMs, selectionToMs), end = Math.max(selectionFromMs, selectionToMs)
         var before = pixelsPerSecond
-        pixelsPerSecond = timeline.clamp((flick.width - 40) / ((end - start) / 1000), 0.5, maxPixelsPerSecond())
+        pixelsPerSecond = timeline.clamp((viewWidth - 40) / ((end - start) / 1000), 0.5, maxPixelsPerSecond)
         if (pixelsPerSecond !== before)
             fitted = false
-        Qt.callLater(function() { flick.contentX = timeline.clamp(posX(start) - 20, 0, Math.max(0, laneWidth - flick.width)) })
+        scrollTo(start - 20 / pixelsPerSecond * 1000)
     }
 
     function setCursor(ms) {
@@ -204,15 +225,11 @@ ColumnLayout {
             hircEditorBackend.seek(ms)
     }
 
-    function cursorMsAt(x, free) {
-        var ms = snap(posMs(x), free, "cursor")
-        return clamp(ms, 0, segment.view_end)
-    }
-
     function skipToStart() {
         var start = playsSelection ? Math.min(selectionFromMs, selectionToMs) : 0
         setCursor(start)
-        flick.contentX = playsSelection ? clamp(posX(start) - 20, 0, Math.max(0, laneWidth - flick.width)) : 0
+        var shownStart = playsSelection ? start - 20 / pixelsPerSecond * 1000 : viewStart
+        scrollTo(shownStart)
     }
 
     // In segment mode the music stops at the end, since going on from there would only start over; a playlist goes on with its next entry.
@@ -227,7 +244,7 @@ ColumnLayout {
         hircEditorBackend.stopPlayback()
         var end = playsSelection ? Math.max(selectionFromMs, selectionToMs) : exitMs
         cursor = end
-        flick.contentX = clamp(posX(end) - flick.width + 40, 0, Math.max(0, laneWidth - flick.width))
+        scrollTo(end - (viewWidth - 40) / pixelsPerSecond * 1000)
     }
 
     function commitSelection() {
@@ -265,12 +282,15 @@ ColumnLayout {
 
     onMutedChanged: pushTrackGains()
     onSoloedChanged: pushTrackGains()
+    onPixelsPerSecondChanged: hircEditorBackend.setWaveZoom(pixelsPerSecond)
+    onViewStartChanged: scrollTo(scrollMs)
+    onViewLengthChanged: scrollTo(scrollMs)
     onShownCursorChanged: {
         if (!playingHere)
             return
         var x = posX(shownCursor)
-        if (x > flick.contentX + flick.width - 40 || x < flick.contentX)
-            flick.contentX = timeline.clamp(x - 60, 0, Math.max(0, laneWidth - flick.width))
+        if (x > viewWidth - 40 || x < 0)
+            scrollTo(shownCursor - 60 / pixelsPerSecond * 1000)
     }
 
     Connections {
@@ -281,9 +301,10 @@ ColumnLayout {
         }
     }
 
+    // A segment opened together with the call fits itself later, so the scroll waits until after that.
     function showAt(ms) {
         cursor = ms
-        Qt.callLater(function() { flick.contentX = timeline.clamp(posX(ms) - flick.width / 3, 0, Math.max(0, laneWidth - flick.width)) })
+        Qt.callLater(function() { timeline.scrollTo(ms - timeline.viewWidth / 3 / timeline.pixelsPerSecond * 1000) })
     }
 
     function subtrackChoice(track) {
@@ -480,52 +501,44 @@ ColumnLayout {
                 }
                 Rectangle { x: heads.width; width: 1; height: parent.height; color: Theme.divider; z: 5 }
 
-                Flickable {
-                    id: flick
+                Item {
+                    id: lanesView
                     x: heads.width + 1
                     width: area.width - x
                     height: area.height
-                    contentWidth: timeline.laneWidth
-                    contentHeight: height
-                    interactive: false
                     clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    onWidthChanged: if (timeline.fitted && timeline.active) Qt.callLater(timeline.fitSegment)
-
-                    ScrollBar.horizontal: ScrollBar {
-                        policy: timeline.sideways ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
-                        height: 10
-                        contentItem: Rectangle { radius: 5; color: parent.pressed ? Theme.withAlpha(Theme.text, 0.34) : Theme.withAlpha(Theme.text, 0.22) }
-                        background: Rectangle { color: Theme.withAlpha(Theme.text, 0.04) }
+                    onWidthChanged: {
+                        if (timeline.fitted && timeline.active)
+                            Qt.callLater(timeline.fitSegment)
+                        else
+                            timeline.scrollTo(timeline.scrollMs)
                     }
 
                     WheelHandler {
                         acceptedModifiers: Qt.NoModifier
                         onWheel: function(event) {
                             var delta = event.angleDelta.x !== 0 ? event.angleDelta.x : event.angleDelta.y
-                            flick.contentX = timeline.clamp(flick.contentX - delta, 0, Math.max(0, flick.contentWidth - flick.width))
+                            timeline.scrollTo(timeline.posMs(-delta))
                         }
                     }
                     WheelHandler {
                         id: zoomWheel
                         acceptedModifiers: Qt.ControlModifier
-                        // A handler declared in a Flickable lives on its content, so the pointer comes in content coordinates.
                         onWheel: function(event) {
                             if (event.angleDelta.y !== 0)
-                                timeline.zoomBy(event.angleDelta.y > 0 ? 1.25 : 0.8, zoomWheel.point.position.x - flick.contentX)
+                                timeline.zoomBy(event.angleDelta.y > 0 ? 1.25 : 0.8, zoomWheel.point.position.x)
                         }
                     }
 
                     Item {
                         id: lanes
-                        width: timeline.laneWidth
-                        height: flick.height
+                        width: lanesView.width
+                        height: lanesView.height
 
                         TimeRuler {
-                            x: flick.contentX
-                            width: flick.width
+                            width: parent.width
                             height: 30
-                            viewStartMs: timeline.posMs(x)
+                            viewStartMs: timeline.scrollMs
                             pixelsPerSecond: timeline.pixelsPerSecond
                             barsMode: timeline.timeFormat === "bars"
                             entryMs: timeline.entryMs
@@ -534,14 +547,14 @@ ColumnLayout {
                             beatsPerBar: Math.max(1, timeline.segment.sig_n || 4)
                             colors: uiTheme.colors
                         }
-                        Rectangle { x: flick.contentX; width: flick.width; height: 30; color: Theme.window; z: -1 }
+                        Rectangle { width: parent.width; height: 30; color: Theme.window; z: -1 }
                         UiMouseArea {
                             width: parent.width
                             height: 30
                             allowDuringWrite: true
                             dimParentWhileLocked: false
                             cursorShape: Qt.PointingHandCursor
-                            onPressed: function(mouse) { timeline.setCursor(timeline.cursorMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0)) }
+                            onPressed: function(mouse) { timeline.setCursor(timeline.clickMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0, "cursor")) }
                         }
 
                         Repeater {
@@ -587,13 +600,13 @@ ColumnLayout {
                                 height: 50
                                 allowDuringWrite: true
                                 dimParentWhileLocked: false
-                                onPressed: function(mouse) { timeline.setCursor(timeline.cursorMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0)) }
+                                onPressed: function(mouse) { timeline.setCursor(timeline.clickMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0, "cursor")) }
                             }
 
                             Rectangle {
-                                x: timeline.posX(timeline.entryMs)
+                                x: timeline.clampToView(timeline.posX(timeline.entryMs))
                                 y: 28
-                                width: Math.max(2, timeline.msToX(timeline.exitMs - timeline.entryMs))
+                                width: Math.max(2, timeline.clampToView(timeline.posX(timeline.exitMs)) - x)
                                 height: 17
                                 radius: 4
                                 color: Theme.accentWash
@@ -634,12 +647,13 @@ ColumnLayout {
 
                             Rectangle {
                                 visible: timeline.viewStart < 0
+                                x: timeline.clampToView(timeline.posX(timeline.viewStart))
                                 y: 30
-                                width: overlay.zeroX
+                                width: timeline.clampToView(overlay.zeroX) - x
                                 height: overlay.height - 30
                                 color: Theme.withAlpha(Theme.shadow, 0.3)
                                 Text {
-                                    visible: overlay.zeroX >= 130
+                                    visible: timeline.msToX(-timeline.viewStart) >= 130
                                     anchors.right: parent.right
                                     anchors.bottom: parent.bottom
                                     anchors.rightMargin: 8
@@ -650,35 +664,35 @@ ColumnLayout {
                                     font.pixelSize: 10
                                 }
                             }
-                            Rectangle { visible: timeline.viewStart < 0; x: overlay.zeroX; width: 1; height: overlay.height; color: Theme.timelineZero }
+                            Rectangle { visible: timeline.viewStart < 0; x: timeline.clampToView(overlay.zeroX); width: 1; height: overlay.height; color: Theme.timelineZero }
                             HatchShade {
-                                x: overlay.zeroX
+                                startX: overlay.zeroX
+                                endX: timeline.posX(timeline.entryMs)
                                 y: 30
-                                width: Math.max(0, timeline.msToX(timeline.entryMs))
                                 height: overlay.lanesBottom - 30
-                                label: width >= 70 ? qsTranslate("Application", "pre-entry") : ""
+                                label: endX - startX >= 70 ? qsTranslate("Application", "pre-entry") : ""
                             }
                             HatchShade {
-                                x: timeline.posX(timeline.exitMs)
+                                startX: timeline.posX(timeline.exitMs)
+                                endX: timeline.posX(timeline.viewStart) + Math.max(timeline.msToX(timeline.viewLength), timeline.viewWidth)
                                 y: 30
-                                width: Math.max(0, overlay.width - x)
                                 height: overlay.lanesBottom - 30
-                                label: width >= 70 ? qsTranslate("Application", "post-exit") : ""
+                                label: endX - startX >= 70 ? qsTranslate("Application", "post-exit") : ""
                             }
-                            DashedLine { x: timeline.posX(timeline.entryMs); y: 30; height: overlay.height - 30 }
-                            DashedLine { x: timeline.posX(timeline.exitMs); y: 30; height: overlay.height - 30 }
+                            DashedLine { x: timeline.clampToView(timeline.posX(timeline.entryMs)); y: 30; height: overlay.height - 30 }
+                            DashedLine { x: timeline.clampToView(timeline.posX(timeline.exitMs)); y: 30; height: overlay.height - 30 }
                             Rectangle {
                                 visible: timeline.hasSelection
-                                x: timeline.posX(Math.min(timeline.selectionFromMs || 0, timeline.selectionToMs || 0))
+                                x: timeline.clampToView(timeline.posX(Math.min(timeline.selectionFromMs || 0, timeline.selectionToMs || 0)))
                                 y: 30
-                                width: timeline.msToX(Math.abs((timeline.selectionToMs || 0) - (timeline.selectionFromMs || 0)))
+                                width: timeline.clampToView(timeline.posX(Math.max(timeline.selectionFromMs || 0, timeline.selectionToMs || 0))) - x
                                 height: overlay.lanesBottom - 30
                                 color: Theme.withAlpha(Theme.text, 0.09)
                                 Rectangle { width: 1; height: parent.height; color: Theme.withAlpha(Theme.text, 0.45) }
                                 Rectangle { x: parent.width - 1; width: 1; height: parent.height; color: Theme.withAlpha(Theme.text, 0.45) }
                             }
                             Item {
-                                x: timeline.posX(timeline.shownCursor) - 1
+                                x: timeline.clampToView(timeline.posX(timeline.shownCursor)) - 1
                                 width: 2
                                 height: overlay.height
                                 opacity: timeline.playingHere ? 1 : 0.7
@@ -703,6 +717,21 @@ ColumnLayout {
                                 }
                             }
                         }
+                    }
+
+                    ScrollBar {
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.bottom: parent.bottom
+                        height: 10
+                        orientation: Qt.Horizontal
+                        policy: timeline.sideways ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
+                        size: timeline.viewWidth / Math.max(timeline.viewWidth, timeline.msToX(timeline.viewLength))
+                        position: (timeline.scrollMs - timeline.viewStart) / timeline.viewLength
+                        minimumSize: 24 / Math.max(1, width)
+                        onPositionChanged: if (pressed) timeline.scrollTo(timeline.viewStart + position * timeline.viewLength)
+                        contentItem: Rectangle { radius: 5; color: parent.pressed ? Theme.withAlpha(Theme.text, 0.34) : Theme.withAlpha(Theme.text, 0.22) }
+                        background: Rectangle { color: Theme.withAlpha(Theme.text, 0.04) }
                     }
                 }
             }
@@ -871,15 +900,21 @@ ColumnLayout {
         color: Theme.divider
     }
 
+    // The stripes keep their place on the stretch, so they scroll with it where the view cuts it.
     component HatchShade: Item {
         id: shade
         property string label: ""
+        property real startX: 0
+        property real endX: 0
+        readonly property real cutLeft: x - startX
+        x: timeline.clampToView(startX)
+        width: Math.max(0, timeline.clampToView(endX) - x)
         clip: true
         Rectangle { anchors.fill: parent; color: Theme.withAlpha(Theme.shadow, 0.28) }
         Repeater {
             model: Math.ceil((shade.width + shade.height) / 12) + 1
             Rectangle {
-                x: index * 12 - shade.height
+                x: index * 12 - shade.height - shade.cutLeft % 12
                 y: 0
                 width: 6 * Math.SQRT2
                 height: shade.height * Math.SQRT2 + 12
@@ -926,7 +961,7 @@ ColumnLayout {
             return texts
         }
         visible: timeline.flagLead(order) === order
-        x: timeline.posX(ms) - 1
+        x: timeline.clampToView(timeline.posX(ms)) - 1
         y: 5
         width: flagRectangle.width
         height: 18

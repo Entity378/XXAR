@@ -120,7 +120,7 @@ Rectangle {
                 }
                 PropField {
                     label: qsTranslate("Application", "Grid offset (ms)"); tip: qsTranslate("Application", "Only used by transitions that leave at Next grid.")
-                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round(box.segment.grid_offset || 0)); onCommitted: function(text) { hircEditorBackend.setSegmentField("grid_offset", text) } }
+                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round((box.segment.grid_offset || 0) * 1000) / 1000); onCommitted: function(text) { hircEditorBackend.setSegmentField("grid_offset", text) } }
                 }
                 PropField {
                     label: qsTranslate("Application", "Meter")
@@ -378,7 +378,7 @@ Rectangle {
                 visible: box.fields.has_clip === true && box.advanced("clip")
                 PropField {
                     label: qsTranslate("Application", "Fade in (ms)"); tip: qsTranslate("Application", "Also set by dragging the white handle at the start of the clip.")
-                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round(box.clip.fade_in || 0)); onCommitted: function(text) { hircEditorBackend.setClipField("fade_in", text) } }
+                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round((box.clip.fade_in || 0) * 1000) / 1000); onCommitted: function(text) { hircEditorBackend.setClipField("fade_in", text) } }
                 }
                 PropField {
                     label: qsTranslate("Application", "Fade-in curve")
@@ -396,7 +396,7 @@ Rectangle {
                 }
                 PropField {
                     label: qsTranslate("Application", "Fade out (ms)"); tip: qsTranslate("Application", "Also set by dragging the white handle at the end of the clip.")
-                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round(box.clip.fade_out || 0)); onCommitted: function(text) { hircEditorBackend.setClipField("fade_out", text) } }
+                    UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round((box.clip.fade_out || 0) * 1000) / 1000); onCommitted: function(text) { hircEditorBackend.setClipField("fade_out", text) } }
                 }
                 PropField {
                     label: qsTranslate("Application", "Fade-out curve")
@@ -529,6 +529,8 @@ Rectangle {
         color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: 13
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: 10
         elide: Text.ElideRight
     }
 }

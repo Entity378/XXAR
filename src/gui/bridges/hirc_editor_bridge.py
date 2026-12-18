@@ -15,7 +15,7 @@ import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
 from src.games.game_registry import get_game
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, refuse_if_writing
-from src.gui.bridges.hirc_audio_media import MEDIA
+from src.gui.bridges.hirc_audio_media import MEDIA, wave_needs_samples
 from src.gui.bridges.hirc_editor_model import (
     added_source,
     join_bnk_key,
@@ -229,6 +229,7 @@ class HircEditorBridge(QObject):
         self._scanning = False
         self._scan_status = ""
         self._wave_revision = 0
+        self._wave_pixels_per_second = 0.0
         self._decode_queue = queue.Queue()
         self._decode_lock = threading.Lock()
         self._decode_wanted = set()
@@ -504,10 +505,21 @@ class HircEditorBridge(QObject):
         self.timelineFieldsChanged.emit()
         self.pageChanged.emit()
         self.statusChanged.emit()
+        self.request_wave_audio()
+
+    @pyqtSlot(float)
+    def setWaveZoom(self, pixels_per_second):
+        self._wave_pixels_per_second = pixels_per_second
+        self.request_wave_audio()
+
+    def request_wave_audio(self):
         bnk, segment = self._session.bnk(), self._session.segment()
-        if bnk is not None and segment is not None:
-            wem_ids = [clip["src"] for track_id in segment["tracks"] for clip in (bnk.track(track_id) or {"clips": []})["clips"]]
-            self.request_decode(wem_ids, want_pcm=False)
+        if bnk is None or segment is None:
+            return
+        wem_ids = [clip["src"] for track_id in segment["tracks"] for clip in (bnk.track(track_id) or {"clips": []})["clips"]]
+        self.request_decode(wem_ids, want_pcm=False)
+        if wave_needs_samples(self._wave_pixels_per_second):
+            self.request_decode(wem_ids, want_pcm=True)
 
     def after_edit(self, changed: bool):
         if changed:

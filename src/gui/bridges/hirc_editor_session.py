@@ -29,6 +29,7 @@ from src.gui.bridges.hirc_editor_model import (
     item_field_labels,
     iter_tree,
     round_half_up,
+    round_time,
     loop_text,
     new_rule,
     number_in_range,
@@ -937,13 +938,13 @@ class EditorSession:
         return self.edit(localized("Rule added."), lambda bnk: container["rules"].append(rule))
 
     def set_entry(self, segment: dict, ms: float):
-        segment["entry"] = float(clamp(round_half_up(ms), 0, segment["exit"] - 100))
+        segment["entry"] = float(clamp(round_time(ms), 0, segment["exit"] - 100))
 
     def set_exit(self, segment: dict, ms: float):
         # The Exit goes up to 30 s past the audio, or to the game's own Exit when that one is later, as in a segment of silence.
         original = self.bnk().orig["segments"].get(segment["id"])
         latest = max(self.bnk().content_end(segment) + 30000, original["exit"] if original else 0)
-        segment["exit"] = float(clamp(round_half_up(ms), segment["entry"] + 100, latest))
+        segment["exit"] = float(clamp(round_time(ms), segment["entry"] + 100, latest))
         if segment["dur"] < segment["exit"]:
             segment["dur"] = segment["exit"]
 
@@ -964,7 +965,7 @@ class EditorSession:
                 if key in ("sig_n", "sig_d"):
                     segment[key] = round_half_up(number)
                 elif key == "grid_offset":
-                    segment[key] = float(round_half_up(number))
+                    segment[key] = round_time(number)
                 elif key == "grid_period":
                     segment[key] = number if number > 0 else 0.0
                 else:
@@ -987,7 +988,7 @@ class EditorSession:
             elif key == "exit":
                 self.set_exit(segment, ms)
             elif key == "dur":
-                segment["dur"] = float(max(1, round_half_up(ms)))
+                segment["dur"] = float(max(1, round_time(ms)))
 
         return self.edit(localized("%1 set.", segment_key_labels()[key]), change_time)
 
@@ -1002,11 +1003,11 @@ class EditorSession:
             end = self.bnk().view_end(segment)
 
             def change(bnk):
-                moved["ms"] = float(clamp(round_half_up(ms), 0, end))
+                moved["ms"] = float(clamp(round_time(ms), 0, end))
                 segment["cues"].sort(key=lambda cue: cue["ms"])
                 self.cue_index[segment["id"]] = segment["cues"].index(moved)
 
-            return self.edit(localized("Custom cue %1 moved to %2.", moved["name"] or localized("(unnamed)"), fmt_time(clamp(round_half_up(ms), 0, end))), change)
+            return self.edit(localized("Custom cue %1 moved to %2.", moved["name"] or localized("(unnamed)"), fmt_time(clamp(round_time(ms), 0, end))), change)
         # The status names where the cue landed, which the clamp of set_entry or set_exit decides.
         setter, field = (self.set_entry, "entry") if which == "entry" else (self.set_exit, "exit")
         changed = self.edit("", lambda bnk: setter(segment, ms))
@@ -1033,7 +1034,7 @@ class EditorSession:
         segment = self.segment()
         if segment is None:
             return False
-        at = float(round_half_up(clamp(ms, 0, self.bnk().view_end(segment))))
+        at = round_time(clamp(ms, 0, self.bnk().view_end(segment)))
         # A cue's id is the hash of its name, so a new cue takes the first number no cue of the segment has.
         taken_names = {cue["name"].lower() for cue in segment["cues"]}
         number = 1
@@ -1309,19 +1310,19 @@ class EditorSession:
 
         def change(bnk):
             start, end = clip_span(clip)
-            length = round_half_up(end - start)
+            length = end - start
             if key == "begin_trim":
-                clip["begin_trim"] = float(clamp(value, 0, clip["src_dur"] + clip["end_trim"] - 100))
+                clip["begin_trim"] = float(clamp(round_time(value), 0, clip["src_dur"] + clip["end_trim"] - 100))
             elif key == "end_trim":
-                clip["end_trim"] = float(clamp(value, -(clip["src_dur"] - clip["begin_trim"] - 100), 0))
+                clip["end_trim"] = float(clamp(round_time(value), -(clip["src_dur"] - clip["begin_trim"] - 100), 0))
             elif key == "fade_in":
-                clip["fade_in"] = float(clamp(round_half_up(value), 0, length - clip["fade_out"]))
+                clip["fade_in"] = float(clamp(round_time(value), 0, length - clip["fade_out"]))
             elif key == "fade_out":
-                clip["fade_out"] = float(clamp(round_half_up(value), 0, length - clip["fade_in"]))
+                clip["fade_out"] = float(clamp(round_time(value), 0, length - clip["fade_in"]))
             elif key in ("curve_in", "curve_out", "sub"):
                 clip[key] = int(value)
             else:
-                clip["play_at"] = float(round_half_up(value))
+                clip["play_at"] = round_time(value)
 
         return self.edit(localized("%1 set.", clip_key_labels()[key]), change)
 
@@ -1331,7 +1332,7 @@ class EditorSession:
             return False
         clip = track["clips"][clip_index]
         self.clip_ref = (track_id, clip_index)
-        return self.edit(label, lambda bnk: clip.update({key: float(value) for key, value in fields.items()}))
+        return self.edit(label, lambda bnk: clip.update({key: round_time(float(value)) for key, value in fields.items()}))
 
     def revert_change(self, rev: str) -> bool:
         key, kind, number = split_change_rev(rev)
