@@ -8,6 +8,9 @@ Item {
 
     property bool checked: false
     property bool allowDuringWrite: false
+    // The knob keeps the look of the 60 by 30 switch at any size, with a margin of a fifteenth of the height.
+    // The margin is whole and places it from the top too, since anchors snap a knob of odd size half a pixel up.
+    readonly property int knobMargin: Math.round(height / 15)
     signal clicked()
 
     width: 60
@@ -15,17 +18,17 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 15
+        radius: height / 2
         color: toggle.checked ? Theme.accent : Theme.controlOff
         Behavior on color { ColorAnimation { duration: 200 } }
 
         Rectangle {
-            width: 26
-            height: 26
-            radius: 13
+            width: toggle.height - toggle.knobMargin * 2
+            height: width
+            radius: width / 2
             color: Theme.switchKnob
-            anchors.verticalCenter: parent.verticalCenter
-            x: toggle.checked ? parent.width - width - 2 : 2
+            y: toggle.knobMargin
+            x: toggle.checked ? parent.width - width - toggle.knobMargin : toggle.knobMargin
             Behavior on x { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
         }
     }

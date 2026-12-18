@@ -9,12 +9,16 @@ Rectangle {
     property int fontSize: 12
     property int tabPadding: 12
     property int tabHeight: 22
+    property int tabWidth: 0
+    property bool allowDuringWrite: false
+    readonly property bool writeLocked: !allowDuringWrite && gameWriteState.busy
     signal picked(string key)
 
     implicitWidth: row.implicitWidth + 6
     implicitHeight: tabHeight + 6
     radius: height / 2
     color: Theme.editorPanel
+    opacity: writeLocked ? 0.55 : 1.0
 
     Row {
         id: row
@@ -27,7 +31,7 @@ Rectangle {
             Rectangle {
                 id: tab
                 readonly property bool selected: modelData.key === tabs.current
-                width: label.implicitWidth + tabs.tabPadding * 2 + (countBadge.visible ? countBadge.width + 5 : 0)
+                width: tabs.tabWidth > 0 ? tabs.tabWidth : label.implicitWidth + tabs.tabPadding * 2 + (countBadge.visible ? countBadge.width + 5 : 0)
                 height: tabs.tabHeight
                 radius: height / 2
                 color: selected ? Theme.accent : "transparent"
@@ -66,7 +70,7 @@ Rectangle {
                     id: tabMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    allowDuringWrite: true
+                    allowDuringWrite: tabs.allowDuringWrite
                     dimParentWhileLocked: false
                     cursorShape: Qt.PointingHandCursor
                     onClicked: tabs.picked(modelData.key)

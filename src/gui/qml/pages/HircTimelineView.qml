@@ -364,6 +364,7 @@ ColumnLayout {
                     UiPillTabs {
                         tabPadding: timeline.narrow ? 7 : 9
                         tabHeight: timeline.narrow ? 22 : 24
+                        allowDuringWrite: true
                         current: timeline.effectiveMode
                         items: {
                             var modes = [{ key: "segment", text: qsTranslate("Application", "Segment"), tip: qsTranslate("Application", "Play the open segment on its own, looping from the Exit back to the Entry.") }]

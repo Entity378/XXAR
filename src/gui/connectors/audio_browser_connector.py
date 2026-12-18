@@ -88,6 +88,7 @@ class AudioBrowserConnector:
         browser_bridge.searchResultsReady.connect(self._on_audio_search_results)
         browser_bridge.navigateToItem.connect(self._on_audio_navigate_to_item)
         browser_bridge.changesReady.connect(self._on_audio_changes)
+        browser_bridge.changeInfoReady.connect(self._on_change_info)
         browser_bridge.closeChangesDialog.connect(self._on_close_changes_dialog)
         browser_bridge.tagDialogReady.connect(self._on_audio_tag_dialog)
         browser_bridge.tagUpdated.connect(self._on_audio_tag_updated)
@@ -220,6 +221,14 @@ class AudioBrowserConnector:
                 self.audio_page, "showChanges",
                 Qt.ConnectionType.QueuedConnection,
                 Q_ARG("QVariant", changes),
+            )
+
+    def _on_change_info(self, row_key, original_ms, replacement_ms, replacement_format):
+        if self.audio_page:
+            QMetaObject.invokeMethod(
+                self.audio_page, "setChangeInfo",
+                Qt.ConnectionType.QueuedConnection,
+                Q_ARG("QVariant", row_key), Q_ARG("QVariant", original_ms), Q_ARG("QVariant", replacement_ms), Q_ARG("QVariant", replacement_format),
             )
 
     def _on_changes_count_updated(self, count):

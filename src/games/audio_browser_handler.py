@@ -304,6 +304,13 @@ class AudioBrowserHandler:
     def _get_wem_duration_ms(wem_path: Path):
         try:
             wem_bytes = wem_path.read_bytes()
+        except OSError:
+            return None
+        return AudioBrowserHandler.wem_duration_ms(wem_bytes)
+
+    @staticmethod
+    def wem_duration_ms(wem_bytes: bytes):
+        try:
             if len(wem_bytes) < 12:
                 return None
             if wem_bytes[:4] != b"RIFF" or wem_bytes[8:12] != b"WAVE":

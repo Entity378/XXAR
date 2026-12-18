@@ -27,7 +27,12 @@ Item {
         "segment": { box: 16, paths: [{ d: "M2 4h12v8h-12z", stroke: 1.4 }, { d: "M5 7v2M7 5.5v5M9 6.5v3M11 7.5v1", stroke: 1.4 }] },
         "note": { box: 16, paths: [{ d: "M6 12V3l7-1.5v9", stroke: 1.5 }, { d: "M2.5 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M9.5 10.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", fill: true }] },
         "bnk": { box: 16, paths: [{ d: "M4 3h8a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2z", stroke: 1.5 }, { d: "M5 6.5h6M5 9.5h4", stroke: 1.5 }] },
-        "search": { box: 16, paths: [{ d: "M2.5 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0", stroke: 1.5 }, { d: "M10.5 10.5L14 14", stroke: 1.5 }] }
+        "search": { box: 16, paths: [{ d: "M2.5 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0", stroke: 1.5 }, { d: "M10.5 10.5L14 14", stroke: 1.5 }] },
+        "reveal": { box: 16, paths: [{ d: "M12.5 9.5v4h-10v-10h4", stroke: 1.5 }, { d: "M9 2.5h4.5V7M13.5 2.5L7.5 8.5", stroke: 1.5 }] },
+        "remove": { box: 16, paths: [{ d: "M4 4l8 8M12 4l-8 8", stroke: 1.6 }] },
+        "plus": { box: 16, paths: [{ d: "M8 4v8M4 8h8", stroke: 1.5 }] },
+        "minus": { box: 16, paths: [{ d: "M4 8h8", stroke: 1.5 }] },
+        "arrow": { box: 16, paths: [{ d: "M2.5 8h11M10 4.5L13.5 8L10 11.5", stroke: 1.5 }] }
     })
 
     implicitWidth: 16

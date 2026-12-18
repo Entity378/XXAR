@@ -39,7 +39,7 @@ Item {
     signal removeChangeRequested(string pckKey, string fileId)
     signal navigateToChangeRequested(string pckKey, string fileId, string itemType, string bnkId)
     signal playReplacementRequested(string wemPath)
-    signal playOriginalRequested(string fileId, string itemType, string pckPath, string bnkId)
+    signal playOriginalRequested(string fileId, string itemType, string pckPath, string bnkId, string langId)
     signal playRequested()
     signal pauseRequested()
     signal stopRequested()
@@ -79,42 +79,35 @@ Item {
     property bool sortBySizeAsc: false
     property bool sortByDurationAsc: false
 
-    readonly property var loopModeToIndex: {
-        'auto': 0,
-        'manual': 1,
-        'disabled': 2
-    }
-
-    readonly property var loopIndexToMode: [
-        'auto',
-        'manual',
-        'disabled'
-    ]
-
-    function formatDurationMs(totalMs) {
-        var ms = Math.max(0, Math.floor(Number(totalMs) || 0))
+    function formatDurationMicros(totalMicros) {
+        var micros = Math.max(0, Math.round(Number(totalMicros) || 0))
+        var ms = Math.floor(micros / 1000)
         var minutes = Math.floor(ms / 60000)
         var seconds = Math.floor((ms % 60000) / 1000)
         var millis = ms % 1000
-        return `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}.${millis.toString().padStart(3,'0')}`
+        var text = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}.${millis.toString().padStart(3,'0')}`
+        var fraction = micros % 1000
+        if (fraction > 0)
+            text += fraction.toString().padStart(3, '0').replace(/0+$/, '')
+        return text
     }
 
-    function parseDurationMs(text) {
-        // Accept "mm:ss.SSS", "mm:ss", or plain milliseconds; return integer ms or null.
+    function parseDurationMicros(text) {
+        // Accept "mm:ss.SSSSSS", "mm:ss", or plain milliseconds; return whole microseconds or null.
         var raw = String(text || "").trim()
         if (raw === "") return null
         if (raw.indexOf(":") === -1) {
             var asMs = Number(raw)
-            return isNaN(asMs) ? null : Math.round(asMs)
+            return isNaN(asMs) ? null : Math.round(asMs * 1000)
         }
         var mmss = raw.split(":")
         if (mmss.length !== 2) return null
         var secMs = mmss[1].split(".")
         var minutes = parseInt(mmss[0], 10)
         var seconds = parseInt(secMs[0], 10)
-        var millis = secMs.length > 1 ? parseInt((secMs[1] + "000").slice(0, 3), 10) : 0
-        if (isNaN(minutes) || isNaN(seconds) || isNaN(millis)) return null
-        return (minutes * 60 + seconds) * 1000 + millis
+        var micros = secMs.length > 1 ? parseInt((secMs[1] + "000000").slice(0, 6), 10) : 0
+        if (isNaN(minutes) || isNaN(seconds) || isNaN(micros)) return null
+        return (minutes * 60 + seconds) * 1000000 + micros
     }
 
     ListModel { id: languageTabsModel }
@@ -1404,12 +1397,24 @@ Item {
     }
 
     function showChanges(changes) {
+        var opening = !changesOverlay.visible || changesOverlay.closing
+        var infoByRowKey = {}
+        for (var j = 0; j < changesModel.count; j++) {
+            var shownRow = changesModel.get(j)
+            if (shownRow.infoReady)
+                infoByRowKey[shownRow.rowKey] = { originalMs: shownRow.originalMs, replacementMs: shownRow.replacementMs, replacementFormat: shownRow.replacementFormat }
+        }
         changesModel.clear()
-        var anyVolumeEditable = false
         for (var i = 0; i < changes.length; i++) {
-            if (changes[i].volumeEditable)
-                anyVolumeEditable = true
+            var info = infoByRowKey[changes[i].rowKey]
             changesModel.append({
+                "rowKey": changes[i].rowKey || "",
+                "location": changes[i].location || "",
+                "inGame": changes[i].inGame === true,
+                "originalMs": info ? info.originalMs : -1,
+                "replacementMs": info ? info.replacementMs : -1,
+                "replacementFormat": info ? info.replacementFormat : "",
+                "infoReady": info !== undefined,
                 "fileId": changes[i].fileId || "",
                 "replacementKey": changes[i].replacementKey || changes[i].fileId || "",
                 "pckKey": changes[i].pckKey || "",
@@ -1417,6 +1422,7 @@ Item {
                 "fileType": changes[i].fileType || "",
                 "itemType": changes[i].itemType || "",
                 "bnkId": changes[i].bnkId || "",
+                "langId": changes[i].langId || "0",
                 "dateModified": changes[i].dateModified || "",
                 "taggedName": changes[i].taggedName || "",
                 "sourceFile": changes[i].sourceFile || "",
@@ -1430,11 +1436,35 @@ Item {
                 "volumeDb": changes[i].volumeDb || 0.0
             })
         }
-        changesOverlay.loopColumnVisible = changes.length > 0
-        changesOverlay.volumeColumnVisible = anyVolumeEditable
-        changesTitle.text = (changes.length !== 1 ? qsTranslate("Application", "Current Changes (%1 replacements)") : qsTranslate("Application", "Current Changes (%1 replacement)")).arg(changes.length)
+        if (opening)
+            changesOverlay.searchText = ""
+        changesOverlay.countShown()
         changesOverlay.visible = true
         changesOverlay.closing = false
+    }
+
+    function setChangeInfo(rowKey, originalMs, replacementMs, replacementFormat) {
+        for (var i = 0; i < changesModel.count; i++) {
+            if (changesModel.get(i).rowKey !== rowKey)
+                continue
+            changesModel.setProperty(i, "originalMs", originalMs)
+            changesModel.setProperty(i, "replacementMs", replacementMs)
+            changesModel.setProperty(i, "replacementFormat", replacementFormat)
+            changesModel.setProperty(i, "infoReady", true)
+            return
+        }
+    }
+
+    function lengthText(ms, ready) {
+        if (!ready)
+            return "…"
+        if (ms < 0)
+            return "—"
+        var seconds = Math.round(ms / 100) / 10
+        if (seconds < 60)
+            return qsTranslate("Application", "%1 s").arg(seconds.toFixed(1))
+        var wholeSeconds = Math.floor(seconds)
+        return Math.floor(wholeSeconds / 60) + ":" + String(wholeSeconds % 60).padStart(2, "0")
     }
 
     function closeChangesDialog() {
@@ -2031,86 +2061,151 @@ Item {
 
     UiOverlayDialog {
         id: changesOverlay
-        cardWidth: Math.min(width - 40, 900
-            + (changesOverlay.loopColumnVisible ? 270 : 0)
-            + (changesOverlay.volumeColumnVisible ? 100 : 0))
-        cardHeight: Math.min(620, height - 60)
+        readonly property int controlHeight: 28
+        readonly property bool compact: cardWidth < 1240
+        readonly property int playButtonRoom: compact ? 32 : 36
+        readonly property int rowPadding: compact ? 10 : 14
+        readonly property int columnGap: compact ? 6 : 10
+        readonly property int lengthColumnWidth: compact ? 118 : 150
+        readonly property int lengthPartWidth: compact ? 48 : 64
+        readonly property var loopModes: [
+            { key: "auto", text: qsTranslate("Application", "Automatic") },
+            { key: "manual", text: qsTranslate("Application", "Manual") },
+            { key: "disabled", text: qsTranslate("Application", "Disabled") }
+        ]
+        readonly property int loopTabWidth: {
+            var widest = 0
+            for (var i = 0; i < loopModes.length; i++)
+                widest = Math.max(widest, loopTabMetrics.advanceWidth(loopModes[i].text))
+            return Math.max(64, Math.ceil(widest) + 8)
+        }
+        readonly property int loopColumnWidth: loopTabWidth * 3 + 12 + 8 + loopValueWidth
+        readonly property int loopValueWidth: compact ? 116 : 124
+        readonly property int switchHeight: 22
+        readonly property int volumeColumnWidth: compact ? 128 : 136
+        readonly property int volumeValueWidth: compact ? 76 : 84
+        readonly property int statusColumnWidth: compact ? 24 : 92
+        readonly property int actionsColumnWidth: 62
+        readonly property int fixedColumnsWidth: lengthColumnWidth + loopColumnWidth + volumeColumnWidth + statusColumnWidth + actionsColumnWidth
+        readonly property int textColumnWidth: Math.max(90, Math.floor((cardWidth - 40 - rowPadding * 2 - fixedColumnsWidth - columnGap * 6) / 2))
+        property string searchText: ""
+        property int shownCount: 0
+        property int inGameCount: 0
+        cardWidth: Math.min(width - 40, 1340)
+        cardHeight: Math.min(height - 60, 170 + Math.max(1, shownCount) * 48)
         cardRadius: Theme.radiusLarge
         cardBorderColor: Theme.card
         onDismissed: hide()
-        property bool loopColumnVisible: false
-        property bool volumeColumnVisible: false
+        onSearchTextChanged: countShown()
 
         ListModel { id: changesModel }
 
+        FontMetrics {
+            id: loopTabMetrics
+            font.family: Theme.fontFamily
+            font.pixelSize: 12
+        }
+
+        function matches(row) {
+            var query = searchText.trim().toLowerCase()
+            if (query === "")
+                return true
+            var haystack = (row.taggedName + " " + row.fileId + " " + row.sourceFile + " " + row.location).toLowerCase()
+            return haystack.indexOf(query) !== -1
+        }
+
+        function countShown() {
+            var shown = 0
+            var inGame = 0
+            for (var i = 0; i < changesModel.count; i++) {
+                var row = changesModel.get(i)
+                if (matches(row))
+                    shown++
+                if (row.inGame)
+                    inGame++
+            }
+            shownCount = shown
+            inGameCount = inGame
+        }
+
+        function markStaged(rowIndex) {
+            changesModel.setProperty(rowIndex, "inGame", false)
+            countShown()
+        }
+
         ColumnLayout {
-            id: changesColumns
             anchors.fill: parent
             anchors.margins: 20
             spacing: 12
 
-            // Fixed columns
-            property int fileIdColumnWidth: 86
-            property int taggedNameColumnWidth: 150
-            property int typeColumnWidth: 100
-            property int modifiedColumnWidth: 80
-            property int actionsColumnWidth: 190
-            // Optional columns (0 when hidden)
-            property int loopColumnWidth: changesOverlay.loopColumnVisible ? 260 : 0
-            property int volumeColumnWidth: changesOverlay.volumeColumnVisible ? 90 : 0
-            // Flexible "Replaced By" gets whatever is left
-            property int _fixedTotal: fileIdColumnWidth + taggedNameColumnWidth + typeColumnWidth + modifiedColumnWidth + actionsColumnWidth + loopColumnWidth + volumeColumnWidth
-            property int _rowSpacing: 8
-            // Row padding: 12 left + 12 right
-            property int _rowPadding: 24
-            property int _gaps: 7 * _rowSpacing
-            property int _availableWidth: changesOverlay.cardWidth - 40 - _rowPadding - _gaps
-            property int replacedByColumnWidth: Math.max(80, _availableWidth - _fixedTotal)
-
-            Text {
-                id: changesTitle
-                text: qsTranslate("Application", "Current Changes")
-                color: Theme.accent
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeNormal
-                font.bold: true
+            RowLayout {
                 Layout.fillWidth: true
+                Layout.preferredHeight: 30
+                spacing: 8
+
+                Text {
+                    text: qsTranslate("Application", "Current Changes")
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeNormal
+                    font.bold: true
+                }
+                Text {
+                    text: changesModel.count === 1 ? qsTranslate("Application", "1 replacement") : qsTranslate("Application", "%1 replacements").arg(changesModel.count)
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeNormal
+                }
+                Item { Layout.fillWidth: true }
+                UiTextBox {
+                    id: changesSearch
+                    visible: changesModel.count > 6
+                    Layout.preferredWidth: 280
+                    boxHeight: 30
+                    allowDuringWrite: true
+                    placeholder: qsTranslate("Application", "Search by name, ID or file")
+                    value: changesOverlay.searchText
+                    onCommitted: function(text) { changesOverlay.searchText = text }
+                    Connections {
+                        target: changesSearch.input
+                        function onTextEdited() { changesOverlay.searchText = changesSearch.text }
+                    }
+                }
             }
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 32
+                Layout.preferredHeight: 32
                 color: Theme.window
                 radius: 6
 
                 Row {
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
-                    spacing: changesColumns._rowSpacing
+                    x: changesOverlay.rowPadding
+                    height: parent.height
+                    spacing: changesOverlay.columnGap
 
                     Repeater {
                         model: [
-                            { label: qsTranslate("Application", "File ID"),     w: changesColumns.fileIdColumnWidth },
-                            { label: qsTranslate("Application", "Tagged Name"),  w: changesColumns.taggedNameColumnWidth },
-                            { label: qsTranslate("Application", "Replaced By"),  w: changesColumns.replacedByColumnWidth },
-                            { label: qsTranslate("Application", "Type"),         w: changesColumns.typeColumnWidth },
-                            { label: qsTranslate("Application", "Loop"),         w: changesColumns.loopColumnWidth },
-                            { label: qsTranslate("Application", "Vol (dB)"),          w: changesColumns.volumeColumnWidth },
-                            { label: qsTranslate("Application", "Modified"),     w: changesColumns.modifiedColumnWidth },
-                            { label: qsTranslate("Application", "Actions"),      w: changesColumns.actionsColumnWidth, centered: true }
+                            { label: qsTranslate("Application", "Sound"), columnWidth: changesOverlay.textColumnWidth, afterPlay: true },
+                            { label: qsTranslate("Application", "Replaced By"), columnWidth: changesOverlay.textColumnWidth, afterPlay: true },
+                            { label: qsTranslate("Application", "Duration"), columnWidth: changesOverlay.lengthColumnWidth },
+                            { label: qsTranslate("Application", "Loop"), columnWidth: changesOverlay.loopColumnWidth },
+                            { label: qsTranslate("Application", "Vol (dB)"), columnWidth: changesOverlay.volumeColumnWidth },
+                            { label: changesOverlay.compact ? "" : qsTranslate("Application", "Status"), columnWidth: changesOverlay.statusColumnWidth },
+                            { label: qsTranslate("Application", "Actions"), columnWidth: changesOverlay.actionsColumnWidth }
                         ]
                         Text {
+                            width: modelData.columnWidth
+                            height: parent.height
+                            leftPadding: modelData.afterPlay ? changesOverlay.playButtonRoom : 0
                             text: modelData.label
-                            width: modelData.w
-                            visible: modelData.w > 0
                             color: Theme.textSecondary
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeSmall
                             font.bold: true
-                            horizontalAlignment: modelData.centered ? Text.AlignHCenter : Text.AlignLeft
+                            verticalAlignment: Text.AlignVCenter
+                            horizontalAlignment: modelData.afterPlay ? Text.AlignLeft : Text.AlignHCenter
+                            elide: Text.ElideRight
                         }
                     }
                 }
@@ -2122,495 +2217,422 @@ Item {
                 Layout.fillHeight: true
                 clip: true
                 model: changesModel
-                spacing: 2
+                spacing: 0
                 boundsBehavior: Flickable.DragOverBounds
                 flickDeceleration: 5000
                 maximumFlickVelocity: 2500
 
                 ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
-                delegate: Rectangle {
+                // The 2 px between rows belong to each row, since the list's spacing would also stand around the rows the search hides.
+                delegate: Item {
+                    id: changeRow
                     property int rowIndex: index
+                    readonly property bool shown: changesOverlay.matches(model)
                     width: changesList.width
-                    height: 36
-                    color: changeMouse.containsMouse ? Theme.windowHover : Theme.window
-                    radius: 6
-                    Behavior on color { ColorAnimation { duration: 80 } }
+                    height: shown ? 48 : 0
+                    visible: shown
 
-                    Row {
-                        anchors.fill: parent
-                        anchors.leftMargin: 12
-                        anchors.rightMargin: 12
-                        spacing: changesColumns._rowSpacing
+                    Rectangle {
+                        width: parent.width
+                        height: 46
+                        color: rowHover.hovered ? Theme.windowHover : Theme.window
+                        radius: 6
+                        HoverHandler { id: rowHover }
+                        Behavior on color { ColorAnimation { duration: 80 } }
 
-                        Text {
-                            text: model.fileId
-                            width: changesColumns.fileIdColumnWidth
+                        Row {
+                            x: changesOverlay.rowPadding
                             height: parent.height
-                            verticalAlignment: Text.AlignVCenter
-                            color: Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            clip: true
-                        }
-                        Text {
-                            text: model.taggedName || "-"
-                            width: changesColumns.taggedNameColumnWidth
-                            height: parent.height
-                            verticalAlignment: Text.AlignVCenter
-                            color: model.taggedName ? Theme.accent : Theme.textSecondary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            elide: Text.ElideRight
-                            clip: true
-                        }
-                        Text {
-                            text: model.sourceFile || "-"
-                            width: changesColumns.replacedByColumnWidth
-                            height: parent.height
-                            verticalAlignment: Text.AlignVCenter
-                            color: Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            elide: Text.ElideMiddle
-                            clip: true
-                        }
-                        Text {
-                            text: model.fileType
-                            width: changesColumns.typeColumnWidth
-                            height: parent.height
-                            verticalAlignment: Text.AlignVCenter
-                            color: Theme.accentDark
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                        }
+                            spacing: changesOverlay.columnGap
 
-                        Item {
-                            visible: changesColumns.loopColumnWidth > 0
-                            width: changesColumns.loopColumnWidth
-                            height: 36
-
-                            Row {
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 6
-                                visible: loopPointEditable
-
-                                UiComboBox {
-                                    id: rowLoopModeCombo
-                                    model: [
-                                        qsTranslate("Application", "Automatic"),
-                                        qsTranslate("Application", "Manual"),
-                                        qsTranslate("Application", "Disabled")
-                                    ]
-                                    width: 130
-                                    implicitHeight: 28
-                                    currentIndex: loopModeToIndex[loopPointMode]
-
-                                    background: Rectangle {
-                                        HoverHandler { id: loopModeBackgroundHover }
-                                        color: rowLoopModeCombo.pressed ? Theme.cardPressed
-                                             : loopModeBackgroundHover.hovered ? Theme.cardHover
-                                             : Theme.card
-                                        radius: Theme.radiusSmall
-                                        border.color: "transparent"
-                                        border.width: 0
-                                        Behavior on color { ColorAnimation { duration: 120 } }
+                            Item {
+                                width: changesOverlay.textColumnWidth
+                                height: parent.height
+                                Row {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: changesOverlay.playButtonRoom - 28
+                                    UiIconButton {
+                                        compact: true
+                                        allowDuringWrite: true
+                                        icon: "play"
+                                        tip: qsTranslate("Application", "Play the original")
+                                        enabled: model.pckPath !== ""
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        onClicked: playOriginalRequested(model.fileId, model.itemType, model.pckPath, model.bnkId, model.langId)
                                     }
-
-                                    contentItem: Text {
-                                        text: rowLoopModeCombo.displayText
-                                        color: Theme.text
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        verticalAlignment: Text.AlignVCenter
-                                        leftPadding: 10
-                                        rightPadding: 26
-                                    }
-
-                                    indicator: Rectangle {
-                                        x: rowLoopModeCombo.width - width - 8
-                                        y: (rowLoopModeCombo.height - height) / 2
-                                        width: 14
-                                        height: 14
-                                        color: "transparent"
+                                    Column {
+                                        width: changesOverlay.textColumnWidth - changesOverlay.playButtonRoom
+                                        anchors.verticalCenter: parent.verticalCenter
                                         Text {
-                                            anchors.centerIn: parent
-                                            text: "\u25BC"
-                                            color: Theme.text
-                                            font.pixelSize: 9
-                                        }
-                                    }
-
-                                    delegate: ItemDelegate {
-                                        id: loopModeDelegate
-                                        width: rowLoopModeCombo.width - 8
-                                        height: 28
-                                        highlighted: rowLoopModeCombo.highlightedIndex === index
-                                        HoverHandler { id: loopModeDelegateHover }
-
-                                        background: Rectangle {
-                                            color: {
-                                                if (loopModeDelegate.highlighted) return Theme.accent
-                                                if (loopModeDelegateHover.hovered) return Theme.windowHover
-                                                return Theme.window
-                                            }
-                                            radius: Theme.radiusSmall
-                                            Behavior on color { ColorAnimation { duration: 100 } }
-                                        }
-
-                                        contentItem: Text {
-                                            text: modelData
-                                            color: loopModeDelegate.highlighted ? Theme.textOnAccent : Theme.text
+                                            width: parent.width
+                                            text: model.taggedName || qsTranslate("Application", "Untagged")
+                                            color: model.taggedName ? Theme.accent : Theme.textMuted
+                                            font.italic: !model.taggedName
                                             font.family: Theme.fontFamily
                                             font.pixelSize: Theme.fontSizeSmall
-                                            verticalAlignment: Text.AlignVCenter
-                                            leftPadding: 10
+                                            elide: Text.ElideRight
+                                        }
+                                        Text {
+                                            width: parent.width
+                                            text: model.location
+                                            color: Theme.textMuted
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 12
+                                            elide: Text.ElideRight
+                                            UiTipArea { text: parent.truncated ? model.location : "" }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Item {
+                                width: changesOverlay.textColumnWidth
+                                height: parent.height
+                                Row {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    spacing: changesOverlay.playButtonRoom - 28
+                                    UiIconButton {
+                                        compact: true
+                                        primary: true
+                                        allowDuringWrite: true
+                                        icon: "play"
+                                        tip: qsTranslate("Application", "Play the replacement")
+                                        enabled: model.wemPath !== ""
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        onClicked: playReplacementRequested(model.wemPath)
+                                    }
+                                    Column {
+                                        width: changesOverlay.textColumnWidth - changesOverlay.playButtonRoom
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        Text {
+                                            width: parent.width
+                                            text: model.sourceFile || "-"
+                                            color: Theme.text
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: Theme.fontSizeSmall
+                                            elide: Text.ElideMiddle
+                                        }
+                                        Text {
+                                            width: parent.width
+                                            visible: text !== ""
+                                            text: model.replacementFormat
+                                            color: Theme.textMuted
+                                            font.family: Theme.fontFamily
+                                            font.pixelSize: 12
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+                                }
+                            }
+
+                            // The arrow is drawn, since Alatsi has none and the font standing in for it puts it a pixel above the digits.
+                            Item {
+                                width: changesOverlay.lengthColumnWidth
+                                height: parent.height
+                                Row {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    height: parent.height
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: changesOverlay.lengthPartWidth
+                                        horizontalAlignment: Text.AlignRight
+                                        text: lengthText(model.originalMs, model.infoReady)
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fontSizeSmall
+                                    }
+                                    Item {
+                                        width: 22
+                                        height: parent.height
+                                        UiSvgIcon {
+                                            anchors.centerIn: parent
+                                            width: 14
+                                            height: 14
+                                            name: "arrow"
+                                            color: Theme.textMuted
+                                        }
+                                    }
+                                    Text {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: changesOverlay.lengthPartWidth
+                                        text: lengthText(model.replacementMs, model.infoReady)
+                                        color: Theme.text
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: Theme.fontSizeSmall
+                                    }
+                                }
+                            }
+
+                            Item {
+                                width: changesOverlay.loopColumnWidth
+                                height: parent.height
+
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 8
+                                    visible: model.loopPointEditable
+
+                                    UiPillTabs {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        tabWidth: changesOverlay.loopTabWidth
+                                        tabHeight: changesOverlay.controlHeight - 6
+                                        fontSize: 12
+                                        current: model.loopPointMode
+                                        items: changesOverlay.loopModes
+                                        onPicked: function(mode) {
+                                            if (mode === model.loopPointMode)
+                                                return
+                                            changesModel.setProperty(changeRow.rowIndex, "loopPointMode", mode)
+                                            changeLoopPointModeSet(model.pckKey, model.replacementKey, mode)
+                                            changesOverlay.markStaged(changeRow.rowIndex)
+                                            if (mode !== "manual")
+                                                return
+                                            var suggestedMicros = Math.max(1000, Math.round((model.loopPointSuggestedMs || model.loopPointManualMs || 0) * 1000))
+                                            changesModel.setProperty(changeRow.rowIndex, "loopPointManualMs", suggestedMicros / 1000)
+                                            rowLoopManualSpin.value = suggestedMicros
+                                            changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(suggestedMicros))
                                         }
                                     }
 
-                                    popup: Popup {
-                                        y: rowLoopModeCombo.height + 4
-                                        width: rowLoopModeCombo.width
-                                        padding: 4
-                                        z: 3000
+                                    Item {
+                                        width: changesOverlay.loopValueWidth
+                                        height: changesOverlay.controlHeight
+                                        anchors.verticalCenter: parent.verticalCenter
 
-                                        background: Rectangle {
-                                            color: Theme.window
-                                            radius: Theme.radiusSmall
-                                            border.color: Theme.withAlpha(Theme.text, 0.1)
-                                            border.width: 1
+                                        Rectangle {
+                                            anchors.fill: parent
+                                            visible: model.loopPointMode !== "manual"
+                                            radius: height / 2
+                                            color: Theme.inset
+                                            Text {
+                                                anchors.centerIn: parent
+                                                text: model.loopPointMode === "auto" ? formatDurationMicros(Math.round((model.loopPointSuggestedMs || 0) * 1000)) : qsTranslate("Application", "game timing")
+                                                color: Theme.textMuted
+                                                font.family: Theme.fontFamily
+                                                font.pixelSize: 12
+                                            }
                                         }
 
-                                        contentItem: ListView {
-                                            clip: true
-                                            implicitHeight: contentHeight
-                                            model: rowLoopModeCombo.popup.visible ? rowLoopModeCombo.delegateModel : null
-                                            currentIndex: rowLoopModeCombo.highlightedIndex
-                                            spacing: 2
-                                        }
-                                    }
-
-                                    onActivated: function(selectedIndex) {
-                                        var selectedMode = loopIndexToMode[selectedIndex]
-                                        if (selectedMode !== (loopPointMode || "auto")) {
-                                            changesModel.setProperty(rowIndex, "loopPointMode", selectedMode)
-                                            changeLoopPointModeSet(pckKey, replacementKey, selectedMode)
-                                            if (selectedMode === "manual") {
-                                                var suggestedMs = Math.max(
-                                                    1,
-                                                    loopPointSuggestedMs || loopPointManualMs || 0
-                                                )
-                                                changesModel.setProperty(rowIndex, "loopPointManualMs", suggestedMs)
-                                                rowLoopManualSpin.value = suggestedMs
-                                                changeLoopPointManualMsSet(
-                                                    pckKey,
-                                                    replacementKey,
-                                                    formatDurationMs(suggestedMs)
-                                                )
+                                        // It counts in microseconds, so its 32-bit range ends near 35:47, past any loop point, and - and + step by a millisecond.
+                                        UiSpinBox {
+                                            id: rowLoopManualSpin
+                                            anchors.fill: parent
+                                            visible: model.loopPointMode === "manual"
+                                            fontSize: 12
+                                            from: 1000
+                                            to: 2147483647
+                                            stepSize: 1000
+                                            editable: true
+                                            locale: Qt.locale("C")
+                                            value: Math.max(1000, Math.round((model.loopPointManualMs || 0) * 1000))
+                                            textFromValue: function(value, locale) {
+                                                return formatDurationMicros(value)
+                                            }
+                                            valueFromText: function(text, locale) {
+                                                var micros = parseDurationMicros(text)
+                                                return micros === null ? rowLoopManualSpin.value : micros
+                                            }
+                                            validator: RegularExpressionValidator { regularExpression: /^(\d{0,7}(\.\d{0,3})?|\d{0,2}:\d{0,2}(\.\d{0,6})?)$/ }
+                                            // Each key saves what the text reads so far but leaves the shown value, which would rewrite the text under the cursor, to Enter or leaving the field.
+                                            onTextEdited: function(text) {
+                                                var micros = parseDurationMicros(text)
+                                                if (micros !== null && micros >= rowLoopManualSpin.from) {
+                                                    changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(micros))
+                                                    changesOverlay.markStaged(changeRow.rowIndex)
+                                                }
+                                            }
+                                            onValueChanged: {
+                                                var storedMicros = Math.round((model.loopPointManualMs || 0) * 1000)
+                                                if (model.loopPointMode === "manual" && value !== storedMicros) {
+                                                    changesModel.setProperty(changeRow.rowIndex, "loopPointManualMs", value / 1000)
+                                                    changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(value))
+                                                    changesOverlay.markStaged(changeRow.rowIndex)
+                                                }
                                             }
                                         }
                                     }
                                 }
 
-                                UiSpinBox {
-                                    id: rowLoopManualSpin
-                                    from: 1
-                                    to: 3600000
-                                    width: 118
-                                    implicitHeight: 28
-                                    editable: true
-                                    locale: Qt.locale("C")
-                                    value: Math.max(1, loopPointManualMs || 0)
-                                    visible: (loopPointMode || "auto") === "manual"
-                                    textFromValue: function(value, locale) {
-                                        return formatDurationMs(value)
-                                    }
-                                    valueFromText: function(text, locale) {
-                                        var ms = parseDurationMs(text)
-                                        return ms === null ? rowLoopManualSpin.value : ms
-                                    }
-
-                                    background: Rectangle {
-                                        HoverHandler { id: loopSpinBackgroundHover }
-                                        color: loopSpinBackgroundHover.hovered
-                                            ? Theme.cardHover
-                                            : Theme.card
-                                        radius: Theme.radiusSmall
-                                    }
-
-                                    contentItem: TextInput {
-                                        text: rowLoopManualSpin.textFromValue(rowLoopManualSpin.value, rowLoopManualSpin.locale)
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 6
-                                        anchors.rightMargin: 22
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        color: Theme.text
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                        readOnly: !rowLoopManualSpin.editable
-                                        validator: rowLoopManualSpin.validator
-                                        inputMethodHints: Qt.ImhNone
-                                        selectByMouse: true
-                                        clip: true
-                                        onTextEdited: {
-                                            rowLoopManualSpin.value = rowLoopManualSpin.valueFromText(
-                                                text,
-                                                rowLoopManualSpin.locale
-                                            )
-                                        }
-                                    }
-
-                                    up.indicator: Rectangle {
-                                        x: parent.width - width
-                                        y: 0
-                                        width: 20
-                                        height: parent.height / 2
-                                        color: "transparent"
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: "+"
-                                            color: Theme.text
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 12
-                                        }
-                                    }
-
-                                    down.indicator: Rectangle {
-                                        x: parent.width - width
-                                        y: parent.height / 2
-                                        width: 20
-                                        height: parent.height / 2
-                                        color: "transparent"
-                                        Text {
-                                            anchors.centerIn: parent
-                                            text: "-"
-                                            color: Theme.text
-                                            font.family: Theme.fontFamily
-                                            font.pixelSize: 12
-                                        }
-                                    }
-
-                                    onValueChanged: {
-                                        if (loopPointMode === "manual"
-                                                && value !== (loopPointManualMs || 0)) {
-                                            changesModel.setProperty(rowIndex, "loopPointManualMs", value)
-                                            changeLoopPointManualMsSet(
-                                                pckKey,
-                                                replacementKey,
-                                                formatDurationMs(value)
-                                            )
-                                        }
-                                    }
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: !model.loopPointEditable
+                                    text: "—"
+                                    color: Theme.textFaint
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    UiTipArea { text: qsTranslate("Application", "Only for sounds a music track plays") }
                                 }
                             }
 
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: !loopPointEditable
-                                text: "-"
-                                color: Theme.textSecondary
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeSmall
+                            Item {
+                                width: changesOverlay.volumeColumnWidth
+                                height: parent.height
+
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 8
+                                    visible: model.volumeEditable
+
+                                    UiSwitch {
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: changesOverlay.switchHeight * 2
+                                        height: changesOverlay.switchHeight
+                                        checked: model.volumeEnabled !== false
+                                        onClicked: {
+                                            var newState = !model.volumeEnabled
+                                            changesModel.setProperty(changeRow.rowIndex, "volumeEnabled", newState)
+                                            changeVolumeEnabledSet(model.pckKey, model.replacementKey, newState)
+                                            changesOverlay.markStaged(changeRow.rowIndex)
+                                        }
+                                    }
+
+                                    Item {
+                                        width: changesOverlay.volumeValueWidth
+                                        height: changesOverlay.controlHeight
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        opacity: model.volumeEnabled !== false ? 1 : 0.35
+
+                                        UiSpinBox {
+                                            anchors.fill: parent
+                                            enabled: model.volumeEnabled !== false
+                                            fontSize: 12
+                                            from: -960
+                                            to: 240
+                                            stepSize: 5
+                                            value: Math.round((model.volumeDb || 0.0) * 10)
+                                            editable: true
+                                            locale: Qt.locale("C")
+                                            textFromValue: function(value, locale) {
+                                                return (value / 10.0).toFixed(1)
+                                            }
+                                            valueFromText: function(text, locale) {
+                                                var decibels = parseFloat(text.replace("−", "-").replace(",", "."))
+                                                if (isNaN(decibels))
+                                                    return value
+                                                return Math.round(decibels * 10)
+                                            }
+                                            validator: RegularExpressionValidator { regularExpression: /^[-−]?\d{0,2}([.,]\d?)?$/ }
+                                            onValueModified: {
+                                                var dbValue = value / 10.0
+                                                changesModel.setProperty(changeRow.rowIndex, "volumeDb", dbValue)
+                                                changeVolumeDbSet(model.pckKey, model.replacementKey, dbValue.toFixed(1))
+                                                changesOverlay.markStaged(changeRow.rowIndex)
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: !model.volumeEditable
+                                    text: "—"
+                                    color: Theme.textFaint
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSizeSmall
+                                    UiTipArea { text: qsTranslate("Application", "Only for sounds a music track plays") }
+                                }
                             }
-                        }
 
-                        // Volume column
-                        Item {
-                            visible: changesColumns.volumeColumnWidth > 0
-                            width: changesColumns.volumeColumnWidth
-                            height: 36
-
-                            Row {
-                                anchors.verticalCenter: parent.verticalCenter
-                                spacing: 4
-                                visible: volumeEditable
-
-                                UiCheckBox {
-                                    id: volEnableCheck
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    checked: volumeEnabled !== false
-                                    width: 20; height: 20
-                                    indicator: UiTickMark {
+                            Item {
+                                width: changesOverlay.statusColumnWidth
+                                height: parent.height
+                                Rectangle {
+                                    readonly property string stateText: model.inGame ? qsTranslate("Application", "In game") : qsTranslate("Application", "Staged")
+                                    readonly property string modifiedWhen: {
+                                        var date = new Date(model.dateModified)
+                                        if (isNaN(date.getTime()))
+                                            return qsTranslate("Application", "Unknown")
+                                        var diffMins = Math.floor((new Date() - date) / 60000)
+                                        var diffHours = Math.floor(diffMins / 60)
+                                        var diffDays = Math.floor(diffHours / 24)
+                                        if (diffMins < 1)
+                                            return qsTranslate("Application", "Just now")
+                                        if (diffMins < 60)
+                                            return qsTranslate("Application", "%1m ago").arg(diffMins)
+                                        if (diffHours < 24)
+                                            return qsTranslate("Application", "%1h ago").arg(diffHours)
+                                        if (diffDays < 7)
+                                            return qsTranslate("Application", "%1d ago").arg(diffDays)
+                                        return date.toLocaleDateString(Qt.locale(), Locale.ShortFormat)
+                                    }
+                                    readonly property string modifiedLine: qsTranslate("Application", "Modified %1").arg(modifiedWhen)
+                                    anchors.centerIn: parent
+                                    width: changesOverlay.compact ? 10 : 84
+                                    height: changesOverlay.compact ? 10 : changesOverlay.controlHeight
+                                    radius: height / 2
+                                    color: {
+                                        if (changesOverlay.compact)
+                                            return model.inGame ? Theme.accent : Theme.textFaint
+                                        return model.inGame ? Theme.accentWash : Theme.inset
+                                    }
+                                    Text {
                                         anchors.centerIn: parent
-                                        size: 16
-                                        borderColor: Theme.textSecondary
-                                        checked: volEnableCheck.checked
+                                        visible: !changesOverlay.compact
+                                        text: parent.stateText
+                                        color: model.inGame ? Theme.textAccent : Theme.textMuted
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 12
                                     }
-                                    onCheckedChanged: {
-                                        if (checked !== (volumeEnabled || false)) {
-                                            changesModel.setProperty(rowIndex, "volumeEnabled", checked)
-                                            changeVolumeEnabledSet(pckKey, replacementKey, checked)
+                                    UiTipArea { text: changesOverlay.compact ? parent.stateText + "\n" + parent.modifiedLine : parent.modifiedLine }
+                                }
+                            }
+
+                            Item {
+                                width: changesOverlay.actionsColumnWidth
+                                height: parent.height
+                                Row {
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    UiIconButton {
+                                        compact: true
+                                        allowDuringWrite: true
+                                        icon: "reveal"
+                                        tip: qsTranslate("Application", "Show it in the Browser")
+                                        onClicked: {
+                                            navigateToChangeRequested(model.pckKey, model.fileId, model.itemType, model.bnkId)
+                                            closeChangesDialog()
                                         }
                                     }
-                                }
-
-                                UiSpinBox {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    visible: volEnableCheck.checked
-                                    width: 62
-                                    height: 28
-                                    from: -960
-                                    to: 240
-                                    stepSize: 5
-                                    value: Math.round((volumeDb || 0.0) * 10)
-                                    editable: true
-                                    locale: Qt.locale("C")
-
-                                    textFromValue: function(value, locale) {
-                                        return (value / 10.0).toFixed(1)
-                                    }
-                                    valueFromText: function(text, locale) {
-                                        var v = parseFloat(text)
-                                        if (isNaN(v)) return 0
-                                        return Math.round(v * 10)
-                                    }
-
-                                    onValueModified: {
-                                        var dbValue = value / 10.0
-                                        changesModel.setProperty(rowIndex, "volumeDb", dbValue)
-                                        changeVolumeDbSet(pckKey, replacementKey, dbValue.toFixed(1))
-                                    }
-
-                                    background: Rectangle {
-                                        color: Theme.inset
-                                        border.color: Theme.card
-                                        border.width: 1
-                                        radius: Theme.radiusSmall
-                                    }
-                                    contentItem: TextInput {
-                                        selectByMouse: true
-                                        text: parent.textFromValue(parent.value, parent.locale)
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSizeSmall
-                                        color: Theme.text
-                                        horizontalAlignment: Qt.AlignHCenter
-                                        verticalAlignment: Qt.AlignVCenter
-                                        readOnly: !parent.editable
-                                        validator: DoubleValidator { bottom: -96; top: 24; decimals: 1; notation: DoubleValidator.StandardNotation; locale: "C" }
-                                    }
-                                    up.indicator: Item { width: 0 }
-                                    down.indicator: Item { width: 0 }
-                                }
-                            }
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                visible: !volumeEditable
-                                text: "-"
-                                color: Theme.textSecondary
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSizeSmall
-                            }
-                        }
-
-                        Text {
-                            text: {
-                                var date = new Date(model.dateModified)
-                                if (isNaN(date.getTime())) return qsTranslate("Application", "Unknown")
-                                var now = new Date()
-                                var diffMs = now - date
-                                var diffMins = Math.floor(diffMs / 60000)
-                                var diffHours = Math.floor(diffMins / 60)
-                                var diffDays = Math.floor(diffHours / 24)
-                                if (diffMins < 1) return qsTranslate("Application", "Just now")
-                                if (diffMins < 60) return qsTranslate("Application", "%1m ago").arg(diffMins)
-                                if (diffHours < 24) return qsTranslate("Application", "%1h ago").arg(diffHours)
-                                if (diffDays < 7) return qsTranslate("Application", "%1d ago").arg(diffDays)
-                                return date.toLocaleDateString(Qt.locale(), Locale.ShortFormat)
-                            }
-                            color: Theme.textSecondary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            width: changesColumns.modifiedColumnWidth
-                            height: parent.height
-                            verticalAlignment: Text.AlignVCenter
-                            elide: Text.ElideRight
-                        }
-
-                        Item {
-                            width: changesColumns.actionsColumnWidth
-                            height: 36
-
-                            Row {
-                                anchors.centerIn: parent
-                                spacing: 10
-
-                                UiButton {
-                                    allowDuringWrite: true
-                                    text: qsTranslate("Application", "Play")
-                                    width: Math.max(52, contentItem.implicitWidth + 12)
-                                    height: 28
-                                    buttonColor: Theme.accent
-                                    fontSize: 12
-                                    visible: model.wemPath !== ""
-                                    onClicked: {
-                                        playReplacementRequested(model.wemPath)
-                                    }
-                                }
-
-                                UiButton {
-                                    text: qsTranslate("Application", "Orig")
-                                    width: Math.max(60, contentItem.implicitWidth + 12)
-                                    height: 28
-                                    buttonColor: Theme.button
-                                    hoverColor: Theme.buttonHover
-                                    pressedColor: Theme.buttonPressed
-                                    fontSize: 11
-                                    visible: model.pckPath !== ""
-                                    onClicked: {
-                                        playOriginalRequested(model.fileId, model.itemType, model.pckPath, model.bnkId)
-                                    }
-                                }
-
-                                UiButton {
-                                    text: qsTranslate("Application", "Remove")
-                                    width: Math.max(72, contentItem.implicitWidth + 12)
-                                    height: 28
-                                    buttonColor: Theme.accentDisabled
-                                    hoverColor: Theme.accentDisabledHover
-                                    pressedColor: Theme.accentDisabledPressed
-                                    fontSize: 11
-                                    onClicked: {
-                                        removeChangeRequested(model.pckKey, model.replacementKey)
+                                    UiIconButton {
+                                        compact: true
+                                        icon: "remove"
+                                        tip: qsTranslate("Application", "Remove from the stage")
+                                        onClicked: removeChangeRequested(model.pckKey, model.replacementKey)
                                     }
                                 }
                             }
-                        }
-                    }
-
-                    UiMouseArea {
-                        dimParentWhileLocked: false
-                        id: changeMouse
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        anchors.right: parent.right
-                        anchors.rightMargin: changesColumns.loopColumnWidth + changesColumns.volumeColumnWidth + changesColumns.modifiedColumnWidth + changesColumns.actionsColumnWidth + 60
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            navigateToChangeRequested(model.pckKey, model.fileId, model.itemType, model.bnkId)
-
-                            closeChangesDialog()
                         }
                     }
                 }
 
                 Text {
                     anchors.centerIn: parent
-                    text: qsTranslate("Application", "No changes yet.\nReplace some audio files to see them here.")
+                    text: changesModel.count === 0 ? qsTranslate("Application", "No changes yet.\nReplace some audio files to see them here.") : qsTranslate("Application", "No replacement matches.")
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
                     horizontalAlignment: Text.AlignHCenter
-                    visible: changesModel.count === 0
+                    visible: changesOverlay.shownCount === 0
                 }
             }
 
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.spacingSmall
+
+                Text {
+                    text: {
+                        var inGame = changesOverlay.inGameCount
+                        var staged = changesModel.count - inGame
+                        var inGameText = inGame === 1 ? qsTranslate("Application", "1 in game") : qsTranslate("Application", "%1 in game").arg(inGame)
+                        var stagedText = staged === 1 ? qsTranslate("Application", "1 staged") : qsTranslate("Application", "%1 staged").arg(staged)
+                        return inGameText + " · " + stagedText
+                    }
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
+                }
 
                 Item { Layout.fillWidth: true }
 

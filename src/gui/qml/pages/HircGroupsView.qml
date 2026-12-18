@@ -213,6 +213,7 @@ RowLayout {
 
             UiPillTabs {
                 id: paneTabs
+                allowDuringWrite: true
                 current: view.pane
                 items: [
                     { key: "trans", text: qsTranslate("Application", "Transitions"), count: (view.playlist.rules || []).length },

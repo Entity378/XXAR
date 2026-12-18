@@ -35,6 +35,7 @@ Item {
         UiPillTabs {
             Layout.alignment: Qt.AlignLeft
             visible: view.hasObject && view.properties.chips.length > 1
+            allowDuringWrite: true
             current: view.hasObject ? view.properties.selected : ""
             items: view.hasObject ? view.properties.chips.map(function(chip) { return { key: chip.key, text: chip.label } }) : []
             onPicked: function(key) { hircEditorBackend.setPropertiesTarget(key) }

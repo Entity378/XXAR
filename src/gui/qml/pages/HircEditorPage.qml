@@ -138,6 +138,7 @@ Item {
                         fontSize: 13
                         tabPadding: 16
                         tabHeight: 26
+                        allowDuringWrite: true
                         current: page.view
                         items: (page.tabsByKind[page.pageKind] || []).map(function(key) {
                             var text = qsTranslate("Application", "Properties")

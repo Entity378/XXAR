@@ -39,6 +39,7 @@ Rectangle {
         anchors.rightMargin: 12
         y: box.contentTop + Math.max(0, box.sectionHeaderHeight - height) / 2
         tabHeight: 20
+        allowDuringWrite: true
         current: box.tab
         items: [
             { key: "seg", text: qsTranslate("Application", "Segment") },

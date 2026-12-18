@@ -1,5 +1,6 @@
 import copy
 import hashlib
+import io
 import json
 import os
 import shutil
@@ -70,12 +71,16 @@ from src.system.logger import get_logger
 from src.system.network import open_url
 from src.wwise.bnk_indexer import BNKIndexer, count_didx_wems
 from src.wwise.pck_indexer import PCKIndexer
+from src.wwise.wem_format import riff_format
 from src.wwise.wem_ptadpcm import PTADPCM_FORMAT_TAG
+from src.wwise.wem_vorbis import WWISE_VORBIS_FORMAT_TAG
 
 logger = get_logger(__name__)
 
 
 _DATA_DIR_NAMES = tuple(game.data_dir_name for game in get_supported_games())
+IN_GAME_FIELDS = ("wem_path", "file_type", "bnk_id", "lang_id", "date_modified", "loop_point_mode", "loop_point_manual_ms", "volume_enabled", "volume_db")
+CODEC_NAMES = {WWISE_VORBIS_FORMAT_TAG: "Vorbis", PTADPCM_FORMAT_TAG: "PTADPCM", 0x0001: "PCM"}
 
 
 def _get_tag_database_url():
@@ -260,6 +265,7 @@ class AudioBrowserBridge(QObject):
     searchResultsReady = pyqtSignal(str, list, arguments=["query", "results"])
     navigateToItem = pyqtSignal(str, str, str, arguments=["fileId", "pckPath", "bnkId"])
     changesReady = pyqtSignal(list, arguments=["changes"])
+    changeInfoReady = pyqtSignal(str, float, float, str, arguments=["rowKey", "originalMs", "replacementMs", "replacementFormat"])
     closeChangesDialog = pyqtSignal()
     tagDialogReady = pyqtSignal(object, arguments=["soundInfo"])
     tagUpdated = pyqtSignal(str, str, str, str, arguments=["itemId", "itemType", "pckPath", "tagText"])
@@ -340,6 +346,7 @@ class AudioBrowserBridge(QObject):
 
         self._workers = WorkerRegistry("audio_browser")
         self._index_cancel = threading.Event()
+        self._pending_change_info = None
         self._playback_duration = 0
 
         self._imported_mod_metadata = None
@@ -1792,6 +1799,8 @@ class AudioBrowserBridge(QObject):
             return
 
         changes = []
+        info_rows = []
+        applied_replacements = load_applied_changes(self._active_database_game_id)[BROWSER]["replacements"]
         for pck_key, files in replacements.items():
             for replacement_key, replacement in files.items():
                 display_file_id = str(replacement_wem_id(replacement_key, replacement))
@@ -1804,6 +1813,7 @@ class AudioBrowserBridge(QObject):
                     display_type = "WEM"
                     item_type = "wem"
                     bnk_id = ""
+                lang_id = str(replacement.get("lang_id", 0))
 
                 tagged_name = ""
                 try:
@@ -1816,7 +1826,16 @@ class AudioBrowserBridge(QObject):
 
                 wem_path = replacement.get("wem_path", "")
                 source_file = Path(wem_path).name if wem_path else ""
+                pck_label = Path(pck_key).as_posix().replace("/", " › ")
+                if bnk_id:
+                    location = localized("WEM %1 · %2 › bnk %3", display_file_id, pck_label, bnk_id)
+                else:
+                    location = localized("WEM %1 · %2", display_file_id, pck_label)
+                applied_entry = applied_replacements.get(pck_key, {}).get(replacement_key)
+                in_game = applied_entry is not None and all(applied_entry.get(field) == replacement.get(field) for field in IN_GAME_FIELDS)
+                row_key = f"{pck_key}|{replacement_key}"
                 change_entry = {
+                    "rowKey": row_key,
                     "fileId": display_file_id,
                     "replacementKey": replacement_key,
                     "pckKey": pck_key,
@@ -1824,6 +1843,9 @@ class AudioBrowserBridge(QObject):
                     "fileType": display_type,
                     "itemType": item_type,
                     "bnkId": bnk_id,
+                    "langId": lang_id,
+                    "location": location,
+                    "inGame": in_game,
                     "dateModified": replacement.get("date_modified", "Unknown"),
                     "taggedName": tagged_name,
                     "sourceFile": source_file,
@@ -1835,6 +1857,8 @@ class AudioBrowserBridge(QObject):
                 }
 
                 self._active_browser_handler.enrich_change_entry(replacement_key, replacement, change_entry)
+                metadata = self._original_metadata(display_file_id, item_type, change_entry["pckPath"], bnk_id, lang_id)
+                info_rows.append({"row_key": row_key, "wem_path": wem_path, "metadata": metadata})
 
                 changes.append(change_entry)
 
@@ -1843,11 +1867,59 @@ class AudioBrowserBridge(QObject):
             return
 
         self.changesReady.emit(changes)
+        self._start_change_info(info_rows)
         replacement_count = len(changes)
         if replacement_count == 1:
             self.statusUpdate.emit(localized("Showing 1 replacement"))
         else:
             self.statusUpdate.emit(localized("Showing %1 replacements", replacement_count))
+
+    def _start_change_info(self, rows):
+        if self._workers.is_running("change_info"):
+            self._pending_change_info = rows
+            return
+        self._pending_change_info = None
+        cancel_event = threading.Event()
+
+        def work():
+            for row in rows:
+                if cancel_event.is_set():
+                    return
+                original_ms = -1.0
+                if row["metadata"]:
+                    try:
+                        original_bytes = self._original_wem_bytes(row["metadata"])
+                        original_ms = AudioBrowserHandler.wem_duration_ms(original_bytes) or -1.0
+                    except Exception as e:
+                        logger.warning(f"The length of the original of {row['row_key']} could not be read: {e}")
+                try:
+                    wem_bytes = Path(row["wem_path"]).read_bytes()
+                except OSError:
+                    self.changeInfoReady.emit(row["row_key"], original_ms, -1.0, "")
+                    continue
+                replacement_ms = AudioBrowserHandler.wem_duration_ms(wem_bytes) or -1.0
+                wem_format = riff_format(io.BytesIO(wem_bytes))
+                if wem_format is None:
+                    self.changeInfoReady.emit(row["row_key"], original_ms, replacement_ms, "")
+                    continue
+                format_tag, channels, sample_rate = wem_format
+                if channels == 1:
+                    layout = localized("mono")
+                elif channels == 2:
+                    layout = localized("stereo")
+                else:
+                    layout = localized("%1 channels", channels)
+                codec = CODEC_NAMES.get(format_tag, f"0x{format_tag:04X}")
+                kilohertz = f"{sample_rate / 1000:g}"
+                replacement_format = localized("%1 kHz · %2 · %3", kilohertz, layout, codec)
+                self.changeInfoReady.emit(row["row_key"], original_ms, replacement_ms, replacement_format)
+
+        self._workers.start("change_info", FunctionWorker(work, cancel_event=cancel_event), on_done=self._after_change_info)
+
+    def _after_change_info(self):
+        rows = self._pending_change_info
+        if rows is not None:
+            self._start_change_info(rows)
 
     def _audio_roots(self):
         game = self._active_game()
@@ -2086,18 +2158,9 @@ class AudioBrowserBridge(QObject):
         except Exception as e:
             self.errorOccurred.emit(localized("Playback Error"), str(e))
 
-    @pyqtSlot(str, str, str, str)
-    def playOriginalAudio(self, file_id, item_type, pck_path, bnk_id):
-        if not pck_path:
-            pck_path = ""
-
-        metadata = self._find_item_meta(file_id, item_type, pck_path, bnk_id)
-        if not metadata:
-            meta_key = f"{file_id}:{pck_path}"
-            metadata = self._match_metadata.get(meta_key)
-
-        if not metadata:
-            metadata = self._meta_from_search_index(file_id, pck_path, bnk_id)
+    @pyqtSlot(str, str, str, str, str)
+    def playOriginalAudio(self, file_id, item_type, pck_path, bnk_id, lang_id):
+        metadata = self._original_metadata(file_id, item_type, pck_path, bnk_id, lang_id)
         if not metadata:
             return
 
@@ -2105,6 +2168,26 @@ class AudioBrowserBridge(QObject):
             self._play_wem_from_pck(metadata)
         elif metadata["type"] == "wem_embedded":
             self._play_wem_from_bnk(metadata)
+
+    def _original_metadata(self, file_id, item_type, pck_path, bnk_id, lang_id):
+        metadata = self._find_item_meta(file_id, item_type, pck_path, bnk_id)
+        if not metadata:
+            metadata = self._match_metadata.get(f"{file_id}:{pck_path}")
+        if not metadata:
+            metadata = self._meta_from_search_index(file_id, pck_path, bnk_id)
+        if not metadata and pck_path and file_id.isdecimal():
+            # The tree and the search index know only the open tab, and the index only once it is built, so any other change is read from its own pck.
+            metadata = {"type": item_type, "pck_path": pck_path, "file_id": int(file_id), "wem_id": int(file_id), "lang_id": int(lang_id or 0)}
+            if bnk_id:
+                metadata["bnk_id"] = int(bnk_id)
+        if not metadata or metadata["type"] != "wem_embedded" or not self.merge_wem_enabled:
+            return metadata
+        # A bank may hold only the start of a WEM a streamed pck holds whole, so with merge on the whole copy plays, as in the tree.
+        streaming = self._get_streaming_streamed_wem_index().get(int(file_id))
+        if not streaming:
+            return metadata
+        streamed_wem, streamed_pck_path = streaming
+        return dict(metadata, streaming_wem=streamed_wem, streaming_pck_path=streamed_pck_path)
 
     @pyqtSlot(str, str, str, str)
     def navigateToChange(self, pck_key, file_id: str, item_type, bnk_id: str):
