@@ -47,6 +47,7 @@ Popup {
         spacing: 12
         Text {
             Layout.fillWidth: true
+            visible: dialog.title !== ""
             text: dialog.title
             color: Theme.accent
             font.family: Theme.fontFamily

@@ -8,10 +8,31 @@ UiDialogFrame {
     id: overlay
 
     property var rows: []
+    property string searchText: ""
+    readonly property int rowPadding: 14
+    readonly property int columnGap: 10
+    readonly property int typeColumnWidth: {
+        var widest = 0
+        for (var i = 0; i < rows.length; i++)
+            widest = Math.max(widest, kindMetrics.advanceWidth(rows[i].kind))
+        return Math.max(96, Math.ceil(widest) + 20)
+    }
+    readonly property int targetColumnWidth: 220
+    readonly property int actionsColumnWidth: 62
+    readonly property int changeColumnWidth: availableWidth - rowPadding * 2 - typeColumnWidth - targetColumnWidth - actionsColumnWidth - columnGap * 3
+    readonly property var shownRows: rows.filter(matches)
     signal showRequested(string tab)
 
     function refresh() {
         rows = hircEditorBackend.changeRows()
+    }
+
+    function matches(row) {
+        var query = searchText.trim().toLowerCase()
+        if (query === "")
+            return true
+        var haystack = (row.kind + " " + row.target + " " + row.sub + " " + row.lines.join(" ")).toLowerCase()
+        return haystack.indexOf(query) !== -1
     }
 
     function showChange(rev) {
@@ -22,28 +43,88 @@ UiDialogFrame {
         showRequested(tab)
     }
 
-    title: qsTranslate("Application", "Current Changes (%1)").arg(rows.length)
-    onAboutToShow: refresh()
+    onAboutToShow: {
+        searchText = ""
+        refresh()
+    }
 
     Connections {
         target: hircEditorBackend
         function onDraftChanged() { if (overlay.visible) overlay.refresh() }
     }
 
-    Rectangle {
+    FontMetrics {
+        id: kindMetrics
+        font.family: Theme.fontFamily
+        font.pixelSize: 12
+    }
+
+    RowLayout {
         Layout.fillWidth: true
         Layout.preferredHeight: 30
-        radius: 8
+        spacing: 8
+
+        Text {
+            text: qsTranslate("Application", "Current Changes")
+            color: Theme.accent
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeNormal
+            font.bold: true
+        }
+        Text {
+            text: overlay.rows.length === 1 ? qsTranslate("Application", "1 change") : qsTranslate("Application", "%1 changes").arg(overlay.rows.length)
+            color: Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeNormal
+        }
+        Item { Layout.fillWidth: true }
+        UiTextBox {
+            id: changesSearch
+            visible: overlay.rows.length > 6
+            Layout.preferredWidth: 280
+            boxHeight: 30
+            allowDuringWrite: true
+            placeholder: qsTranslate("Application", "Search by target, ID or change")
+            value: overlay.searchText
+            onCommitted: function(text) { overlay.searchText = text }
+            Connections {
+                target: changesSearch.input
+                function onTextEdited() { overlay.searchText = changesSearch.text }
+            }
+        }
+    }
+
+    Rectangle {
+        Layout.fillWidth: true
+        Layout.preferredHeight: 32
         color: Theme.window
-        RowLayout {
-            anchors.fill: parent
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
-            spacing: 10
-            Text { Layout.preferredWidth: 84; text: qsTranslate("Application", "Type"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-            Text { Layout.preferredWidth: 200; text: qsTranslate("Application", "Target"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-            Text { Layout.fillWidth: true; text: qsTranslate("Application", "Change"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
-            Text { Layout.preferredWidth: 112; horizontalAlignment: Text.AlignHCenter; text: qsTranslate("Application", "Actions"); color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 12 }
+        radius: 6
+
+        Row {
+            x: overlay.rowPadding
+            height: parent.height
+            spacing: overlay.columnGap
+
+            Repeater {
+                model: [
+                    { label: qsTranslate("Application", "Type"), columnWidth: overlay.typeColumnWidth, centered: true },
+                    { label: qsTranslate("Application", "Target"), columnWidth: overlay.targetColumnWidth, centered: false },
+                    { label: qsTranslate("Application", "Change"), columnWidth: overlay.changeColumnWidth, centered: false },
+                    { label: qsTranslate("Application", "Actions"), columnWidth: overlay.actionsColumnWidth, centered: true }
+                ]
+                Text {
+                    width: modelData.columnWidth
+                    height: parent.height
+                    text: modelData.label
+                    color: Theme.textSecondary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
+                    font.bold: true
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: modelData.centered ? Text.AlignHCenter : Text.AlignLeft
+                    elide: Text.ElideRight
+                }
+            }
         }
     }
 
@@ -52,96 +133,122 @@ UiDialogFrame {
         Layout.fillHeight: true
         Layout.preferredHeight: Math.min(contentHeight, 420)
         clip: true
-        spacing: 6
-        model: overlay.rows
+        spacing: 2
+        model: overlay.shownRows
         boundsBehavior: Flickable.StopAtBounds
         ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
 
         delegate: Rectangle {
             width: ListView.view.width
-            height: changeRow.implicitHeight + 18
-            radius: 8
-            color: Theme.window
+            height: Math.max(46, changeLines.implicitHeight + 14)
+            radius: 6
+            color: rowHover.hovered ? Theme.windowHover : Theme.window
+            HoverHandler { id: rowHover }
+            Behavior on color { ColorAnimation { duration: 80 } }
 
-            RowLayout {
-                id: changeRow
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.leftMargin: 12
-                anchors.rightMargin: 12
-                spacing: 10
+            Row {
+                x: overlay.rowPadding
+                height: parent.height
+                spacing: overlay.columnGap
 
-                Rectangle {
-                    Layout.preferredWidth: 84
-                    Layout.preferredHeight: 22
-                    radius: 4
-                    color: modelData.cls === "add" ? Theme.accent : Theme.card
-                    Text {
+                Item {
+                    width: overlay.typeColumnWidth
+                    height: parent.height
+                    Rectangle {
                         anchors.centerIn: parent
-                        text: modelData.kind
-                        color: modelData.cls === "add" ? Theme.textOnAccent : Theme.text
-                        font.family: Theme.fontFamily
-                        font.pixelSize: 11
-                    }
-                }
-                Column {
-                    Layout.preferredWidth: 200
-                    Text { width: parent.width; text: modelData.target; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12; elide: Text.ElideRight }
-                    Text { width: parent.width; text: modelData.sub; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 11; elide: Text.ElideRight }
-                }
-                Column {
-                    Layout.fillWidth: true
-                    spacing: 2
-                    Repeater {
-                        model: modelData.lines
-                        Row {
-                            width: parent.width
-                            Text { id: lineBullet; text: "• "; color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 12 }
-                            Text {
-                                width: parent.width - lineBullet.width
-                                text: modelData
-                                color: Theme.text
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 12
-                                wrapMode: Text.WordWrap
-                            }
+                        width: overlay.typeColumnWidth
+                        height: 28
+                        radius: height / 2
+                        color: modelData.cls === "add" ? Theme.accentWash : Theme.inset
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.kind
+                            color: modelData.cls === "add" ? Theme.textAccent : Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
                         }
                     }
                 }
-                // A change with no page of its own keeps the arrow's room, so the Revert buttons stay in a column.
-                UiGlyphButton {
-                    Layout.preferredWidth: 26
-                    Layout.preferredHeight: 26
-                    opacity: modelData.can_show === true ? 1 : 0
-                    enabled: modelData.can_show === true
-                    text: "↗"
-                    fontFamily: Theme.fontFamilySymbols
-                    fontSize: 13
-                    buttonRadius: 13
-                    allowDuringWrite: true
-                    onClicked: overlay.showChange(modelData.rev)
 
-                    UiTipArea { text: qsTranslate("Application", "Show it in the editor"); hoverSource: parent }
+                Column {
+                    width: overlay.targetColumnWidth
+                    anchors.verticalCenter: parent.verticalCenter
+                    Text {
+                        width: parent.width
+                        text: modelData.target
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeSmall
+                        elide: Text.ElideRight
+                    }
+                    Text {
+                        width: parent.width
+                        text: modelData.sub
+                        color: Theme.textMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 12
+                        elide: Text.ElideRight
+                    }
                 }
-                UiSmallButton {
-                    Layout.preferredWidth: 76
-                    text: qsTranslate("Application", "Revert")
-                    onClicked: hircEditorBackend.revertChange(modelData.rev)
+
+                Column {
+                    id: changeLines
+                    width: overlay.changeColumnWidth
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+                    Repeater {
+                        model: modelData.lines
+                        Text {
+                            width: parent.width
+                            text: modelData
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSizeSmall
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                }
+
+                Item {
+                    width: overlay.actionsColumnWidth
+                    height: parent.height
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 6
+                        // A change with no page of its own keeps the button's room, so the Revert buttons stay in a column.
+                        Item {
+                            width: 28
+                            height: 28
+                            UiIconButton {
+                                visible: modelData.can_show === true
+                                compact: true
+                                allowDuringWrite: true
+                                icon: "reveal"
+                                tip: qsTranslate("Application", "Show it in the editor")
+                                onClicked: overlay.showChange(modelData.rev)
+                            }
+                        }
+                        UiIconButton {
+                            compact: true
+                            icon: "remove"
+                            tip: qsTranslate("Application", "Revert")
+                            onClicked: hircEditorBackend.revertChange(modelData.rev)
+                        }
+                    }
                 }
             }
         }
     }
 
     Text {
-        visible: overlay.rows.length === 0
+        visible: overlay.shownRows.length === 0
         Layout.fillWidth: true
         Layout.margins: 18
         horizontalAlignment: Text.AlignHCenter
-        text: qsTranslate("Application", "No staged changes yet. Edit a group, a cue or a track and it shows up here.")
-        color: Theme.textMuted
+        text: overlay.rows.length === 0 ? qsTranslate("Application", "No staged changes yet. Edit a group, a cue or a track and it shows up here.") : qsTranslate("Application", "No change matches.")
+        color: Theme.textSecondary
         font.family: Theme.fontFamily
-        font.pixelSize: 13
+        font.pixelSize: Theme.fontSizeNormal
         wrapMode: Text.WordWrap
     }
 
@@ -150,20 +257,11 @@ UiDialogFrame {
         spacing: 8
         Item { Layout.fillWidth: true }
         UiButton {
-            allowDuringWrite: true
-            text: qsTranslate("Application", "Close")
-            buttonColor: Theme.card
-            hoverColor: Theme.cardHover
-            pressedColor: Theme.cardPressed
-            textColor: Theme.text
-            onClicked: overlay.close()
-        }
-        UiButton {
             text: qsTranslate("Application", "Remove from Game")
             visible: hircEditorBackend.changesInGame
-            buttonColor: Theme.card
-            hoverColor: Theme.cardHover
-            pressedColor: Theme.cardPressed
+            buttonColor: Theme.accentDisabled
+            hoverColor: Theme.accentDisabledHover
+            pressedColor: Theme.accentDisabledPressed
             textColor: Theme.text
             onClicked: {
                 overlay.close()
@@ -177,6 +275,11 @@ UiDialogFrame {
                 overlay.close()
                 hircEditorBackend.applyChanges()
             }
+        }
+        UiButton {
+            allowDuringWrite: true
+            text: qsTranslate("Application", "Close")
+            onClicked: overlay.close()
         }
     }
 }
