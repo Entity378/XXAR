@@ -1,3 +1,4 @@
+import math
 import re
 import struct
 from io import BytesIO
@@ -275,10 +276,12 @@ class AudioBrowserHandler:
     @staticmethod
     def normalize_loop_manual_ms(duration_ms):
         try:
-            value = int(duration_ms)
+            value = float(duration_ms)
         except Exception:
-            value = 0
-        return max(0, value)
+            value = 0.0
+        if not math.isfinite(value):
+            value = 0.0
+        return max(0.0, round(value * 1000) / 1000)
 
     @staticmethod
     def normalize_volume_db(volume_db):
@@ -295,7 +298,7 @@ class AudioBrowserHandler:
         duration_ms = self._get_wem_duration_ms(wem_path)
         if duration_ms is None:
             return 0
-        return self.normalize_loop_manual_ms(round(duration_ms))
+        return self.normalize_loop_manual_ms(duration_ms)
 
     @staticmethod
     def _get_wem_duration_ms(wem_path: Path):

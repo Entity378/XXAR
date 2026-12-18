@@ -1382,24 +1382,24 @@ class AudioBrowserBridge(QObject):
 
     @staticmethod
     def _parse_duration_to_ms(duration_text: str):
-        # Accept "mm:ss.SSS", "mm:ss", or plain milliseconds; return int ms or None.
+        # Accept "mm:ss.SSSSSS", "mm:ss", or plain milliseconds; return ms to the microsecond or None.
         text = (duration_text or "").strip()
         if not text:
             return None
         if ":" not in text:
             try:
-                return round(float(text))
-            except ValueError:
+                return round(float(text) * 1000) / 1000
+            except (ValueError, OverflowError):
                 return None
         minutes_part, _, seconds_part = text.partition(":")
-        seconds_str, _, millis_str = seconds_part.partition(".")
+        seconds_str, _, fraction_str = seconds_part.partition(".")
         try:
             minutes = int(minutes_part)
             seconds = int(seconds_str)
-            millis = int((millis_str + "000")[:3]) if millis_str else 0
+            micros = int((fraction_str + "000000")[:6]) if fraction_str else 0
         except ValueError:
             return None
-        return (minutes * 60 + seconds) * 1000 + millis
+        return (minutes * 60 + seconds) * 1000 + micros / 1000
 
     @pyqtSlot(str, str, str)
     def setChangeLoopPointManualMs(self, pck_key: str, replacement_key: str, duration_text):

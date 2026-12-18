@@ -108,7 +108,8 @@ def _extract_audio_settings(replacement):
     if loop_point_mode != "disabled":
         result["loop_point_mode"] = loop_point_mode
 
-    manual_ms = int(replacement.get("loop_point_manual_ms", 0))
+    # The loop point keeps its microseconds; an older XXAR reads it with int() and drops them.
+    manual_ms = float(replacement.get("loop_point_manual_ms", 0))
     if manual_ms > 0 and loop_point_mode == "manual":
         result["loop_point_manual_ms"] = manual_ms
 
