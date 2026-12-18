@@ -22,7 +22,7 @@ Rectangle {
             width: 22
             height: parent.height
             opacity: stepper.loop <= 1 ? 0.3 : 1
-            Text { anchors.centerIn: parent; text: "−"; color: minusMouse.containsMouse ? Theme.accentLight : Theme.text; font.family: Theme.fontFamilySymbols; font.pixelSize: 13 }
+            UiSvgIcon { anchors.centerIn: parent; width: 14; height: 14; name: "minus"; color: minusMouse.containsMouse ? Theme.accentLight : Theme.text }
             UiMouseArea {
                 id: minusMouse
                 anchors.fill: parent
@@ -33,21 +33,37 @@ Rectangle {
                 onClicked: stepper.stepped(-1)
             }
         }
-        Text {
+        // The count is centered with anchors, which snap it to a whole pixel: a full-height box drew it a pixel under the signs.
+        // Infinity is drawn, since the symbol font puts it a pixel or more under the middle.
+        Item {
             width: 34
             height: parent.height
-            text: stepper.loop === 0 ? "×∞" : "×" + stepper.loop
-            color: Theme.text
-            font.family: stepper.loop === 0 ? Theme.fontFamilySymbols : Theme.fontFamily
-            font.pixelSize: 12
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                height: parent.height
+                spacing: 1
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: stepper.loop === 0 ? "×" : "×" + stepper.loop
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 12
+                }
+                UiSvgIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: stepper.loop === 0
+                    width: 12
+                    height: 12
+                    name: "infinity"
+                    color: Theme.text
+                }
+            }
         }
         Item {
             width: 22
             height: parent.height
             opacity: stepper.loop === 0 ? 0.3 : 1
-            Text { anchors.centerIn: parent; text: "+"; color: plusMouse.containsMouse ? Theme.accentLight : Theme.text; font.family: Theme.fontFamilySymbols; font.pixelSize: 13 }
+            UiSvgIcon { anchors.centerIn: parent; width: 14; height: 14; name: "plus"; color: plusMouse.containsMouse ? Theme.accentLight : Theme.text }
             UiMouseArea {
                 id: plusMouse
                 anchors.fill: parent
@@ -65,12 +81,12 @@ Rectangle {
             topRightRadius: 13
             bottomRightRadius: 13
             Rectangle { width: 1; height: parent.height; color: Theme.withAlpha(Theme.shadow, 0.25) }
-            Text {
+            UiSvgIcon {
                 anchors.centerIn: parent
-                text: "∞"
+                width: 14
+                height: 14
+                name: "infinity"
                 color: stepper.loop === 0 ? Theme.textOnAccent : infMouse.containsMouse ? Theme.accentLight : Theme.text
-                font.family: Theme.fontFamilySymbols
-                font.pixelSize: 14
             }
             UiMouseArea {
                 id: infMouse

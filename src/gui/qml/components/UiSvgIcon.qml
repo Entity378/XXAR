@@ -32,7 +32,8 @@ Item {
         "remove": { box: 16, paths: [{ d: "M4 4l8 8M12 4l-8 8", stroke: 1.6 }] },
         "plus": { box: 16, paths: [{ d: "M8 4v8M4 8h8", stroke: 1.5 }] },
         "minus": { box: 16, paths: [{ d: "M4 8h8", stroke: 1.5 }] },
-        "arrow": { box: 16, paths: [{ d: "M2.5 8h11M10 4.5L13.5 8L10 11.5", stroke: 1.5 }] }
+        "arrow": { box: 16, paths: [{ d: "M2.5 8h11M10 4.5L13.5 8L10 11.5", stroke: 1.5 }] },
+        "infinity": { box: 16, paths: [{ d: "M8 8C6.9 6.5 5.8 5 4.5 5a3 3 0 0 0 0 6c1.3 0 2.4-1.5 3.5-3s2.2-3 3.5-3a3 3 0 0 1 0 6c-1.3 0-2.4-1.5-3.5-3z", stroke: 1.5 }] }
     })
 
     implicitWidth: 16
