@@ -50,6 +50,23 @@
   </requires>
 
   <releases>
+    <release version="1.2.0" date="2026-12-20">
+      <description>
+        <p>A new HIRC editor, audio conversion without Wwise and a simpler Mod Manager.</p>
+        <ul>
+          <li>The HIRC editor is new: a timeline with playback, playlists, switches, states and triggers, and new music made from an audio file</li>
+          <li>XXAR writes the game's audio files itself, so Wwise is no longer needed</li>
+          <li>The Mod Manager, the browser and the HIRC editor each apply only their own changes, and can take them out of the game again</li>
+          <li>The Mod Manager has fewer buttons and shows which mods are in the game and what is left to apply</li>
+          <li>The browser's list of changes shows lengths and loop and volume controls in one table, and plays both the original and its replacement</li>
+          <li>Genshin Impact and Honkai Star Rail: a replacement takes the audio format of the sound it replaces, ADPCM included</li>
+          <li>Zenless Zone Zero: the game is found when it is installed through Steam</li>
+          <li>Zenless Zone Zero: applying now moves the languages downloaded in game to StreamingAssets by itself</li>
+          <li>Closing XXAR by force or losing power during an apply no longer leaves a half-written game file</li>
+          <li>The whole interface is available in Spanish and Japanese</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.1.6" date="2026-10-01">
       <description>
         <p>Fixes for the problems reported after 1.1.5.</p>

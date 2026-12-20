@@ -1,7 +1,7 @@
 from src.games.game_registry import DEFAULT_GAME_ID, get_game
 
 APP_NAME = "XXAR"
-APP_VERSION = "1.1.6"
+APP_VERSION = "1.2.0"
 CONFIG_DIR_NAME = "XXAR"
 
 FLATPAK_ENV_VAR = "XXAR_FLATPAK"
