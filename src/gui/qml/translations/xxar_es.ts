@@ -2774,8 +2774,8 @@ propios paquetes de mod %1</translation>
         </message>
         <message>
             <location filename="../pages/HircSwitchView.qml" line="159" />
-            <source>Groups the game doesn't have. Add one to the switch's groups in Paths, set it with a trigger, and Apply adds it to every Init bank. A renamed group keeps its id, and a renamed state takes the one of its new name, with the paths and triggers that use it.</source>
-            <translation>Grupos que el juego no tiene. Agrega uno a los grupos del switch en 'Rutas', cambia su estado con un disparador, y 'Aplicar' lo agrega a todos los bancos Init. Un grupo renombrado conserva su ID, y un estado renombrado toma el ID de su nuevo nombre, junto con las rutas y los disparadores que lo usan.</translation>
+            <source>Groups the game doesn't have. Add one to the switch's groups in Paths, set it with a trigger, and Apply adds it to every Init bank. A renamed group or state takes the id of its new name, with the paths and triggers that use it.</source>
+            <translation>Grupos que el juego no tiene. Agrega uno a los grupos del switch en 'Rutas', cambia su estado con un disparador, y 'Aplicar' lo agrega a todos los bancos Init. Un grupo o estado renombrado toma el ID de su nuevo nombre, junto con las rutas y los disparadores que lo usan.</translation>
         </message>
         <message>
             <location filename="../pages/HircSwitchView.qml" line="164" />
@@ -5182,12 +5182,12 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>Escaneando los bancos de música del juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1068" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1072" />
             <source>%1 could not be converted to WEM: %2</source>
             <translation>No se pudo convertir %1 a WEM: %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1153" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1157" />
             <source>Change reverted.</source>
             <translation>Cambio revertido.</translation>
         </message>
@@ -5202,72 +5202,72 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>Error al escanear la música: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="859" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="863" />
             <source>Reverted to the game's values.</source>
             <translation>Se revirtió a los valores del juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="957" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="961" />
             <source>Replace audio</source>
             <translation>Reemplazar audio</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1259" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1263" />
             <source>Removing the changes from the game…</source>
             <translation>Quitando los cambios del juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1260" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1264" />
             <source>Reset failed; nothing in the draft was lost. See the log for details.</source>
             <translation>Error al restablecer; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1450" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1454" />
             <source>Applying the draft to the game…</source>
             <translation>Aplicando el borrador al juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1451" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1455" />
             <source>Apply failed; nothing in the draft was lost. See the log for details.</source>
             <translation>Error al aplicar; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1456" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1460" />
             <source>Remove from Game failed; nothing in the draft was lost. See the log for details.</source>
             <translation>Error al quitar los cambios del juego; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1513" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1517" />
             <source>Import Mod for Editing</source>
             <translation>Importar mod para editar</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1631" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1635" />
             <source>&lt;b&gt;Paused.&lt;/b&gt; Press Play to go on.</source>
             <translation>&lt;b&gt;En pausa.&lt;/b&gt; Pulsa 'Reproducir' para continuar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1633" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1637" />
             <source>&lt;b&gt;Stopped.&lt;/b&gt;</source>
             <translation>&lt;b&gt;Detenido.&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1636" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1640" />
             <source> · pre-entry</source>
             <translation> · pre-entrada</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1653" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1657" />
             <source> · next pass already sounding (pre-entry)</source>
             <translation> · la siguiente pasada ya suena (pre-entrada)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1655" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1659" />
             <source> · previous pass still sounding (post-exit)</source>
             <translation> · la pasada anterior aún suena (post-salida)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1657" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1661" />
             <source> · loading audio…</source>
             <translation> · cargando audio…</translation>
         </message>
@@ -5282,62 +5282,62 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>No se pudo decodificar el WEM %1, así que suena como silencio; el motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="684" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="688" />
             <source>States and triggers changed.</source>
             <translation>Se cambiaron los estados y los disparadores.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="957" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="961" />
             <source>Audio files (%1);;All files (*)</source>
             <translation>Archivos de audio (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1065" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1069" />
             <source>Converting %1 to WEM…</source>
             <translation>Convirtiendo %1 a WEM…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1376" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1380" />
             <source>The game's audio folders are not set. Set the game folder in Settings.</source>
             <translation>Las carpetas de audio del juego no están configuradas. Elige la carpeta del juego en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1475" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1479" />
             <source>A staged WEM is missing on disk: %1</source>
             <translation>Falta en el disco un WEM preparado: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1527" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1531" />
             <source>This is an audio-replacement mod, not a HIRC edit: import it from the Browser.</source>
             <translation>Este es un mod de reemplazo de audio, no una edición HIRC: impórtalo desde el Navegador.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1638" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1642" />
             <source> · post-exit</source>
             <translation> · post-salida</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1642" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1646" />
             <source>&lt;b&gt;Playing the loop seam&lt;/b&gt;</source>
             <translation>&lt;b&gt;Reproduciendo la unión del bucle&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1644" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1648" />
             <source>&lt;b&gt;Playing&lt;/b&gt;</source>
             <translation>&lt;b&gt;Reproduciendo&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1646" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1650" />
             <source>transition segment %1</source>
             <translation>segmento de transición %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1648" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1652" />
             <source>segment %1</source>
             <translation>segmento %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1650" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1654" />
             <source>pass %1</source>
             <translation>pasada %1</translation>
         </message>
@@ -5357,67 +5357,67 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>Se cargaron %1 listas de reproducción en %2 bancos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="687" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="691" />
             <source>%1 changed.</source>
             <translation>Se modificó %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="968" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="972" />
             <source>Replaced with %1</source>
             <translation>Reemplazado por %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1038" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1042" />
             <source>Added %1 as WEM %2</source>
             <translation>%1 agregado como WEM %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1054" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1058" />
             <source>Added %1 as new music of switch %2</source>
             <translation>%1 agregado como música nueva del switch %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1409" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1413" />
             <source>Nothing staged to apply.</source>
             <translation>No hay nada preparado para aplicar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1429" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1433" />
             <source>1 bank rewritten.</source>
             <translation>1 banco reescrito.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1433" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1437" />
             <source>1 WEM added.</source>
             <translation>1 WEM agregado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1437" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1441" />
             <source>1 pck could not be written: %1. The log has the reason.</source>
             <translation>No se pudo escribir 1 pck: %1. El motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1441" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1445" />
             <source>1 bank of the draft is not in the game right now.</source>
             <translation>1 banco del borrador ahora no está en el juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1445" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1449" />
             <source>1 trigger was left out, since no bank has its event.</source>
             <translation>Se omitió 1 disparador, porque ningún banco tiene su evento.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1504" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1508" />
             <source>Export failed. See the log for details.</source>
             <translation>Error al exportar. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1524" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1528" />
             <source>Not a valid mod package: %1</source>
             <translation>No es un paquete de mod válido: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1732" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1736" />
             <source>This playlist has nothing to play.</source>
             <translation>Esta lista de reproducción no tiene nada que reproducir.</translation>
         </message>
@@ -5427,72 +5427,72 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>El objeto %1 no está en este banco.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="675" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="679" />
             <source>That value can't be set here.</source>
             <translation>Ese valor no se puede poner aquí.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1421" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1425" />
             <source>Applied in part.</source>
             <translation>Aplicado en parte.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1421" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1425" />
             <source>Apply failed.</source>
             <translation>Error al aplicar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1423" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1427" />
             <source>Applied to the game.</source>
             <translation>Aplicado al juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1431" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1435" />
             <source>%1 banks rewritten.</source>
             <translation>%1 bancos reescritos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1435" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1439" />
             <source>%1 WEMs added.</source>
             <translation>%1 WEM agregados.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1439" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1443" />
             <source>%1 pcks could not be written: %2. The log has the reason.</source>
             <translation>No se pudieron escribir %1 pcks: %2. El motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1443" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1447" />
             <source>%1 banks of the draft are not in the game right now.</source>
             <translation>%1 bancos del borrador ahora no están en el juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1447" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1451" />
             <source>%1 triggers were left out, since no bank has their events.</source>
             <translation>Se omitieron %1 disparadores, porque ningún banco tiene sus eventos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1566" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1570" />
             <source>Import failed. See the log for details.</source>
             <translation>Error al importar. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1580" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1584" />
             <source>Imported '%1' for editing, with 1 change.</source>
             <translation>Se importó '%1' para editar, con 1 cambio.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1582" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1586" />
             <source>Imported '%1' for editing, with %2 changes.</source>
             <translation>Se importó '%1' para editar, con %2 cambios.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1425" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1429" />
             <source>Nothing was applied.</source>
             <translation>No se aplicó nada.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1427" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1431" />
             <source>The game already had every change of the draft.</source>
             <translation>El juego ya tenía todos los cambios del borrador.</translation>
         </message>
@@ -7987,187 +7987,197 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>Cambio en %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="31" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="32" />
             <source>%1 · bnk %2</source>
             <translation>%1 · bnk %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="151" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="154" />
             <source>Made in %1</source>
             <translation>Se crea en %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="31" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="32" />
             <source> and %1 more</source>
             <translation> y %1 más</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="40" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="41" />
             <source> +%1</source>
             <translation> +%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="138" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="141" />
             <source>New in %1</source>
             <translation>Nuevo en %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="138" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="141" />
             <source>Not in the game</source>
             <translation>No está en el juego</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="142" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="145" />
             <source>Write the event the game posts</source>
             <translation>Escribe el evento que el juego lanza</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="147" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="150" />
             <source>No bank has it: pick an event to make it next to</source>
             <translation>Ningún banco lo tiene: elige junto a qué evento crearlo</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="150" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="153" />
             <source>No bank has it, nor %1</source>
             <translation>Ningún banco lo tiene, ni tiene %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="24" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="25" />
             <source>An id is a whole number from 0 to 4294967295.</source>
             <translation>Un ID es un número entero de 0 a 4294967295.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="206" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="212" />
             <source>A trigger sets %1: remove the trigger first.</source>
             <translation>Un disparador usa %1: quita primero el disparador.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="208" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="214" />
             <source>A switch reads %1: take it off the switch's groups first.</source>
             <translation>Un switch lee %1: quítalo primero de los grupos del switch.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="215" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="221" />
             <source>A group needs at least one state.</source>
             <translation>Un grupo necesita al menos un estado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="217" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="223" />
             <source>Two states have the same name.</source>
             <translation>Dos estados tienen el mismo nombre.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="224" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="230" />
             <source>Two states have the same id.</source>
             <translation>Dos estados tienen el mismo ID.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="234" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="240" />
             <source>A switch path plays on %1: change the path first.</source>
             <translation>Una ruta de un switch se elige con %1: cambia primero la ruta.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="316" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="332" />
             <source>Another trigger of this event already sets this group.</source>
             <translation>Otro disparador de este evento ya cambia este grupo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="184" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="187" />
             <source>Add a trigger</source>
             <translation>Agregar un disparador</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="231" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="237" />
             <source>A trigger sets %1: change the trigger first.</source>
             <translation>Un disparador usa %1: cambia primero el disparador.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="252" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="258" />
             <source>A group needs a name; the game's own groups are picked by id in the switch's groups.</source>
             <translation>Un grupo necesita un nombre; los grupos propios del juego se eligen por ID en los grupos del switch.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="255" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="261" />
             <source>Another group has this name.</source>
             <translation>Otro grupo tiene este nombre.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="325" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="266" />
+            <source>The game already has a group with this name.</source>
+            <translation>El juego ya tiene un grupo con este nombre.</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/hirc_state_triggers.py" line="268" />
+            <source>This name gives the id of another group.</source>
+            <translation>Este nombre genera el mismo ID que otro grupo.</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/hirc_state_triggers.py" line="341" />
             <source>STATE GROUP</source>
             <translation>GRUPO DE ESTADOS</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="325" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="341" />
             <source>id %1 · added to the Init bank</source>
             <translation>ID %1 · se agrega al banco Init</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="328" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="344" />
             <source>TRIGGER</source>
             <translation>DISPARADOR</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="155" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="158" />
             <source>reads it</source>
             <translation>lo lee</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="155" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="158" />
             <source>doesn't read it</source>
             <translation>no lo lee</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="178" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="181" />
             <source>States, by commas</source>
             <translation>Estados, separados por comas</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="179" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="182" />
             <source>Id</source>
             <translation>ID</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="179" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="182" />
             <source>This switch</source>
             <translation>Este switch</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="181" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="184" />
             <source>When the game posts</source>
             <translation>Cuando el juego lanza</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="181" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="184" />
             <source>In</source>
             <translation>En</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="182" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="185" />
             <source>Next to</source>
             <translation>Junto a</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="182" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="185" />
             <source>Set</source>
             <translation>Cambiar</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="183" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="186" />
             <source>To</source>
             <translation>Al estado</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="326" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="342" />
             <source>States: %1</source>
             <translation>Estados: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="328" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="344" />
             <source>(no event yet)</source>
             <translation>(aún sin evento)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_state_triggers.py" line="329" />
+            <location filename="../../bridges/hirc_state_triggers.py" line="345" />
             <source>Sets %1 to %2</source>
             <translation>Pone %1 en %2</translation>
         </message>
@@ -9075,62 +9085,62 @@ Tu versión actual no puede instalarla automáticamente. Descarga el nuevo insta
             <translation>%1 parcheado (%2 conflictos de BNK)</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="211" />
+            <location filename="../../../mods/package_manager.py" line="212" />
             <source>File not found: %1</source>
             <translation>Archivo no encontrado: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="214" />
+            <location filename="../../../mods/package_manager.py" line="215" />
             <source>Not a valid ZIP file: %1</source>
             <translation>No es un archivo ZIP válido: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="646" />
+            <location filename="../../../mods/package_manager.py" line="676" />
             <source>Resolving mod conflicts...</source>
             <translation>Resolviendo conflictos entre mods...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="654" />
+            <location filename="../../../mods/package_manager.py" line="681" />
             <source>No mods enabled - cleaning up...</source>
             <translation>No hay mods activados - limpiando...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="270" />
+            <location filename="../../../mods/package_manager.py" line="271" />
             <source>Corrupted ZIP file</source>
             <translation>Archivo ZIP dañado</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="272" />
+            <location filename="../../../mods/package_manager.py" line="273" />
             <source>Invalid JSON in metadata.json: %1</source>
             <translation>JSON no válido en metadata.json: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="336" />
+            <location filename="../../../mods/package_manager.py" line="337" />
             <source>Failed to extract mod package: %1</source>
             <translation>Error al extraer el paquete de mod: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="219" />
+            <location filename="../../../mods/package_manager.py" line="220" />
             <source>Missing metadata.json at root of archive</source>
             <translation>Falta metadata.json en la raíz del archivo comprimido</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="231" />
+            <location filename="../../../mods/package_manager.py" line="232" />
             <source>Mod has neither 'replacements' nor 'hirc_patches'</source>
             <translation>El mod no tiene ni 'replacements' ni 'hirc_patches'</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="227" />
+            <location filename="../../../mods/package_manager.py" line="228" />
             <source>Missing required field in metadata: %1</source>
             <translation>Falta un campo obligatorio en los metadatos: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="260" />
+            <location filename="../../../mods/package_manager.py" line="261" />
             <source>Referenced WEM file points outside the mod: %1</source>
             <translation>El archivo WEM referenciado apunta fuera del mod: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="264" />
+            <location filename="../../../mods/package_manager.py" line="265" />
             <source>Referenced WEM file not found in archive: %1</source>
             <translation>No se encontró en el paquete el archivo WEM referenciado: %1</translation>
         </message>
