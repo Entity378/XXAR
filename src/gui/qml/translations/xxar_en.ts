@@ -4,84 +4,84 @@
     <context>
         <name>Application</name>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="57" />
+            <location filename="../pages/AudioBrowserPage.qml" line="56" />
             <source>Select a game audio directory to start</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="58" />
+            <location filename="../pages/AudioBrowserPage.qml" line="57" />
             <source>Not playing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="185" />
+            <location filename="../pages/AudioBrowserPage.qml" line="184" />
             <source>Open Game Folder</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="330" />
+            <location filename="../pages/AudioBrowserPage.qml" line="315" />
             <source>Search by ID, name, or tag</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="338" />
+            <location filename="../pages/AudioBrowserPage.qml" line="323" />
             <source>Search</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="343" />
+            <location filename="../pages/AudioBrowserPage.qml" line="328" />
             <source>Clear</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="59" />
-            <location filename="../pages/AudioBrowserPage.qml" line="352" />
+            <location filename="../pages/AudioBrowserPage.qml" line="337" />
             <source>Find Matching Sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="364" />
+            <location filename="../pages/AudioBrowserPage.qml" line="349" />
             <source>Options</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="410" />
+            <location filename="../pages/AudioBrowserPage.qml" line="395" />
             <source>Merge Streaming PCK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="419" />
+            <location filename="../pages/AudioBrowserPage.qml" line="404" />
             <source>Hide all non soundbank language PCK's</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="428" />
+            <location filename="../pages/AudioBrowserPage.qml" line="413" />
             <source>Hide BNK files with no audio</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="437" />
+            <location filename="../pages/AudioBrowserPage.qml" line="422" />
             <source>Normalize Audio on Replace</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="452" />
+            <location filename="../pages/AudioBrowserPage.qml" line="437" />
             <location filename="../pages/AudioConversionPage.qml" line="90" />
             <source>Target:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="498" />
+            <location filename="../pages/AudioBrowserPage.qml" line="483" />
             <source>Downloading...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="499" />
+            <location filename="../pages/AudioBrowserPage.qml" line="484" />
             <source>Download Official Tags</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="590" />
+            <location filename="../pages/AudioBrowserPage.qml" line="575" />
             <source>Tags help you identify and search
 for audio files. The official tag
 database provides community names
@@ -89,202 +89,202 @@ and labels for game audio.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="601" />
+            <location filename="../pages/AudioBrowserPage.qml" line="586" />
             <source>Want to contribute?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="630" />
+            <location filename="../pages/AudioBrowserPage.qml" line="615" />
             <source>Open Tag Database Folder</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="674" />
+            <location filename="../pages/AudioBrowserPage.qml" line="659" />
             <source>File</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="683" />
+            <location filename="../pages/AudioBrowserPage.qml" line="668" />
             <source>ID</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="697" />
+            <location filename="../pages/AudioBrowserPage.qml" line="682" />
             <source>Size </source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="723" />
+            <location filename="../pages/AudioBrowserPage.qml" line="708" />
             <source>Duration </source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="744" />
+            <location filename="../pages/AudioBrowserPage.qml" line="729" />
             <location filename="../pages/HircChangesOverlay.qml" line="110" />
             <source>Type</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="786" />
+            <location filename="../pages/AudioBrowserPage.qml" line="771" />
             <source>No audio files loaded.
 Select a game directory to browse.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="995" />
+            <location filename="../pages/AudioBrowserPage.qml" line="980" />
             <location filename="../pages/HircEditorPage.qml" line="212" />
             <source>Import %1 for Editing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1002" />
+            <location filename="../pages/AudioBrowserPage.qml" line="987" />
             <location filename="../pages/HircEditorPage.qml" line="217" />
             <source>Show Changes (%1)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1002" />
+            <location filename="../pages/AudioBrowserPage.qml" line="987" />
             <location filename="../pages/HircEditorPage.qml" line="217" />
             <source>Show Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1007" />
+            <location filename="../pages/AudioBrowserPage.qml" line="992" />
             <location filename="../pages/HircEditorPage.qml" line="221" />
             <location filename="../pages/HircExportOverlay.qml" line="12" />
             <source>Export as Mod Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1012" />
+            <location filename="../pages/AudioBrowserPage.qml" line="997" />
             <location filename="../pages/HircEditorPage.qml" line="231" />
             <source>Reset All Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1090" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1075" />
             <source>Pause</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1120" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1105" />
             <location filename="../pages/HircTimelineView.qml" line="356" />
             <source>Stop</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1179" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1164" />
             <source>Volume:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1364" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1349" />
             <source>Hash: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1465" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1450" />
             <source>%1 s</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1812" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1784" />
             <source>BNK: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2154" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2126" />
             <source>1 replacement</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2166" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2138" />
             <source>Search by name, ID or file</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2194" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2166" />
             <source>Status</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2259" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2231" />
             <source>Play the original</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2269" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2241" />
             <source>Untagged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2300" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2272" />
             <source>Play the replacement</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2410" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2382" />
             <source>game timing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2464" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2533" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2436" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2505" />
             <source>Only for sounds a music track plays</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2541" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2513" />
             <source>In game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2541" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2513" />
             <source>Staged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2559" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2531" />
             <source>Modified %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2591" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2563" />
             <source>Show it in the Browser</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2600" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2572" />
             <source>Remove from the stage</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2611" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2583" />
             <source>No replacement matches.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2628" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2600" />
             <source>1 in game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2628" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2600" />
             <source>%1 in game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2629" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2601" />
             <source>1 staged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2629" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2601" />
             <source>%1 staged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2808" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2780" />
             <source>Hash: </source>
             <translation type="unfinished"></translation>
         </message>
@@ -293,208 +293,209 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ModInfoDialog.qml" line="208" />
             <location filename="../dialogs/ModInfoDialog.qml" line="365" />
             <location filename="../dialogs/ModInfoDialog.qml" line="366" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1364" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2545" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1349" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2517" />
             <location filename="../pages/GameBananaPage.qml" line="533" />
-            <location filename="../pages/ModManagerPage.qml" line="536" />
-            <location filename="../pages/ModManagerPage.qml" line="538" />
+            <location filename="../pages/ModManagerPage.qml" line="571" />
+            <location filename="../pages/ModManagerPage.qml" line="573" />
             <source>Unknown</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2147" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2119" />
             <location filename="../pages/HircChangesOverlay.qml" line="68" />
             <source>Current Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1486" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1471" />
             <source>Search Results for '%1' (%2 found)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1675" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1647" />
             <source>Replace with Custom Audio...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1684" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1656" />
             <source>Tag This Sound...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1694" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1666" />
             <source>Mute Audio</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1050" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1708" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1035" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1680" />
             <source>Play</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1718" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1690" />
             <source>Export as WAV...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1732" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1704" />
             <source>Copy ID</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1761" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1733" />
             <source>Search Results</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1844" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1816" />
             <source>No results found.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/DiscordDialog.qml" line="61" />
             <location filename="../dialogs/ModInfoDialog.qml" line="305" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1857" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2053" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2664" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1829" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2025" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2636" />
             <location filename="../pages/HircChangesOverlay.qml" line="281" />
             <source>Close</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1884" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1856" />
             <source>Match Results (%1 found)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1898" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1870" />
             <source>Score</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1906" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2189" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1878" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2161" />
             <source>Sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1914" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1886" />
             <source>File ID</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1922" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1894" />
             <source>PCK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2040" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2012" />
             <source>No matches found.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2190" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2162" />
             <source>Replaced By</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2192" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2164" />
             <source>Loop</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2193" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2165" />
             <source>Vol (dB)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2195" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2167" />
             <location filename="../pages/HircChangesOverlay.qml" line="113" />
             <source>Actions</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2072" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2044" />
             <source>Automatic</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2073" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2045" />
             <source>Manual</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2550" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2522" />
             <source>Just now</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2552" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2524" />
             <source>%1m ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2554" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2526" />
             <source>%1h ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2556" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2528" />
             <source>%1d ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2611" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2583" />
             <source>No changes yet.
 Replace some audio files to see them here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2640" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2612" />
             <location filename="../pages/HircChangesOverlay.qml" line="260" />
+            <location filename="../pages/ModManagerPage.qml" line="532" />
             <source>Remove from Game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2653" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2625" />
             <location filename="../pages/HircChangesOverlay.qml" line="272" />
             <source>Apply Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2692" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2664" />
             <source>Tag Sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2701" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2673" />
             <source>Name:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2730" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2702" />
             <source>e.g., Astra Ultimate Voice</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2737" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2709" />
             <source>Tags (comma-separated):</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2766" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2738" />
             <source>e.g., astra, ultimate, voice</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2773" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2745" />
             <source>Notes:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2800" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2772" />
             <source>Additional notes...</source>
             <translation type="unfinished"></translation>
         </message>
@@ -507,9 +508,9 @@ Replace some audio files to see them here.</source>
             <location filename="../dialogs/MessageDialog.qml" line="13" />
             <location filename="../dialogs/ModConflictDialog.qml" line="289" />
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="221" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2825" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3086" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3184" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2797" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3058" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3156" />
             <location filename="../pages/HircAddWemOverlay.qml" line="163" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/SettingsPage.qml" line="68" />
@@ -517,64 +518,64 @@ Replace some audio files to see them here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2836" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2808" />
             <location filename="../pages/SettingsPage.qml" line="1345" />
             <source>Save</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2887" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2859" />
             <source>Mod Package Metadata</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2896" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2868" />
             <source>Name*:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="410" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2925" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2897" />
             <source>My Awesome Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2932" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2904" />
             <source>Author*:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="453" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2961" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2933" />
             <source>Your Name</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="468" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2968" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2940" />
             <location filename="../pages/SettingsPage.qml" line="1400" />
             <source>Version:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="503" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2995" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2967" />
             <source>Description:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3022" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2994" />
             <source>Describe what your mod does...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="545" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3029" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3001" />
             <source>Thumbnail:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3063" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3035" />
             <source>Optional: Select thumbnail image</source>
             <translation type="unfinished"></translation>
         </message>
@@ -582,7 +583,7 @@ Replace some audio files to see them here.</source>
             <location filename="../dialogs/ImportWizard.qml" line="239" />
             <location filename="../dialogs/ImportWizard.qml" line="575" />
             <location filename="../dialogs/WelcomeDialog.qml" line="392" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3071" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3043" />
             <location filename="../pages/AudioConversionPage.qml" line="243" />
             <location filename="../pages/SettingsPage.qml" line="567" />
             <location filename="../pages/SettingsPage.qml" line="798" />
@@ -590,79 +591,79 @@ Replace some audio files to see them here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3096" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3068" />
             <location filename="../pages/HircExportOverlay.qml" line="78" />
             <source>Create Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3144" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3116" />
             <source>Official Tag Database</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3154" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3126" />
             <source>Downloaded %1 tag entries.
 
 How would you like to apply them?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3154" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3126" />
             <source>Downloaded %1 tag entry.
 
 How would you like to apply it?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3165" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3137" />
             <source>Merge adds new entries and updates existing ones.
 Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3200" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3172" />
             <source>Replace</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3216" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3188" />
             <source>Merge</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3275" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3247" />
             <source>New Official Tags Available!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3285" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3257" />
             <source>%1 tag entries are available for download.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3285" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3257" />
             <source>%1 tag entry is available for download.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3296" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3268" />
             <source>You can always download them later from the Options menu on this page.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3309" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3281" />
             <location filename="../pages/SettingsPage.qml" line="71" />
             <source>Don't show this again</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3329" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3301" />
             <source>Dismiss</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3348" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3320" />
             <source>Download Now</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1320,7 +1321,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/ModInfoDialog.qml" line="225" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2154" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2126" />
             <source>%1 replacements</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1360,16 +1361,16 @@ Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="478" />
+            <location filename="../pages/AudioBrowserPage.qml" line="463" />
             <location filename="../pages/AudioConversionPage.qml" line="122" />
             <location filename="../pages/GameBananaPage.qml" line="234" />
-            <location filename="../pages/ModManagerPage.qml" line="28" />
+            <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Default</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../pages/GameBananaPage.qml" line="230" />
-            <location filename="../pages/ModManagerPage.qml" line="172" />
+            <location filename="../pages/ModManagerPage.qml" line="104" />
             <source>Sort: %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1419,125 +1420,151 @@ Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="28" />
+            <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Name (A-Z)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="28" />
+            <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Name (Z-A)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="28" />
+            <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Author (A-Z)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="28" />
+            <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Author (Z-A)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="28" />
+            <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Newest First</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="28" />
+            <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Oldest First</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="28" />
+            <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Enabled First</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="80" />
+            <location filename="../pages/ModManagerPage.qml" line="62" />
             <source>Install %1 Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="91" />
+            <location filename="../pages/ModManagerPage.qml" line="68" />
             <source>Import Non-%1 Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="102" />
+            <location filename="../pages/ModManagerPage.qml" line="78" />
             <source>Remove Mods (%1)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="123" />
+            <location filename="../pages/ModManagerPage.qml" line="154" />
             <source>Enable All Mods</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="133" />
+            <location filename="../pages/ModManagerPage.qml" line="159" />
             <source>Disable All Mods</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="143" />
-            <source>Clear Mods</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../pages/ModManagerPage.qml" line="209" />
-            <location filename="../pages/ModManagerPage.qml" line="395" />
+            <location filename="../pages/ModManagerPage.qml" line="195" />
+            <location filename="../pages/ModManagerPage.qml" line="371" />
             <source>No mods installed.
 Click 'Install %1 Mod' to get started.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="306" />
-            <location filename="../pages/ModManagerPage.qml" line="482" />
+            <location filename="../pages/ModManagerPage.qml" line="282" />
+            <location filename="../pages/ModManagerPage.qml" line="451" />
             <source>By: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="525" />
+            <location filename="../pages/ModManagerPage.qml" line="506" />
+            <source>All changes applied</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../pages/ModManagerPage.qml" line="507" />
+            <source>1 change to apply</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../pages/ModManagerPage.qml" line="508" />
+            <source>%1 changes to apply</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../pages/ModManagerPage.qml" line="516" />
+            <source>No mods in game</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../pages/ModManagerPage.qml" line="517" />
+            <source>1 of 1 mod in game</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../pages/ModManagerPage.qml" line="518" />
+            <source>%1 of %2 mods in game</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../pages/ModManagerPage.qml" line="547" />
             <source>Working...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="102" />
+            <location filename="../pages/ModManagerPage.qml" line="78" />
             <source>Remove Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../pages/GameBananaPage.qml" line="248" />
             <location filename="../pages/HircMusicList.qml" line="68" />
+            <location filename="../pages/ModManagerPage.qml" line="169" />
             <source>Refresh</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="112" />
+            <location filename="../pages/ModManagerPage.qml" line="165" />
             <source>Open Mod Folder</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="339" />
-            <location filename="../pages/ModManagerPage.qml" line="489" />
+            <location filename="../pages/ModManagerPage.qml" line="315" />
+            <location filename="../pages/ModManagerPage.qml" line="458" />
             <source>Enabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2074" />
-            <location filename="../pages/ModManagerPage.qml" line="339" />
-            <location filename="../pages/ModManagerPage.qml" line="489" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2046" />
+            <location filename="../pages/ModManagerPage.qml" line="315" />
+            <location filename="../pages/ModManagerPage.qml" line="458" />
             <source>Disabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="357" />
-            <location filename="../pages/ModManagerPage.qml" line="506" />
+            <location filename="../pages/ModManagerPage.qml" line="333" />
+            <location filename="../pages/ModManagerPage.qml" line="475" />
             <source>More info</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="525" />
+            <location filename="../pages/ModManagerPage.qml" line="547" />
             <source>Apply Mods</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1994,11 +2021,6 @@ I only speak English and Italian.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="29" />
-            <source>Remove button. select a mod first, then press it.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../dialogs/TutorialOverlay.qml" line="30" />
             <source>When you're done picking mods, apply. nothing happens until you do.</source>
             <translation type="unfinished"></translation>
@@ -2101,6 +2123,11 @@ I only speak English and Italian.</source>
         <message>
             <location filename="../dialogs/TutorialOverlay.qml" line="28" />
             <source>This one imports non-%1 mods and converts them.</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../dialogs/TutorialOverlay.qml" line="29" />
+            <source>Want a mod gone? select it, and a Remove button shows up here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -2834,7 +2861,7 @@ own %1 mod packages</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2191" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2163" />
             <location filename="../pages/HircTimelineFields.qml" line="85" />
             <source>Duration</source>
             <translation type="unfinished"></translation>
@@ -8258,17 +8285,17 @@ UUID: %3</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="251" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="253" />
             <source>Starting Windows audio tools setup...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="239" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="241" />
             <source>Platform Not Supported</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="240" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="242" />
             <source>Automated audio tools installation is for Windows only.
 
 On Linux, install via package manager:
@@ -8276,126 +8303,131 @@ On Linux, install via package manager:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="262" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="264" />
             <source>Audio tools setup complete</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="264" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="266" />
             <source>Audio Tools Setup Complete</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="265" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="267" />
             <source>FFmpeg and vgmstream have been successfully downloaded and installed.
 
 You can now convert audio files for modding.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="322" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="325" />
             <source>All mods enabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="335" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="338" />
             <source>All mods disabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="350" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="353" />
             <source>Missing Directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="351" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="354" />
             <source>Game audio directory not set. Please configure it in settings first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="357" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="360" />
             <source>Persistent audio directory not set. Please configure it in settings first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="463" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="468" />
             <source>Mod removed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="494" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="499" />
             <source>Failed to remove some mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="778" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="796" />
             <source>Export Mod as %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="95" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="96" />
             <source>Audio tools setup failed (see the log for details):
 
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="310" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="312" />
             <source>Mod enabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="310" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="312" />
             <source>Mod disabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="313" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="316" />
             <source>Failed to toggle mod: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="326" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="329" />
             <source>Failed to enable all mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="339" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="342" />
             <source>Failed to disable all mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="367" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="370" />
             <source>Clearing mods from game...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="371" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="375" />
             <source>Mods cleared (still enabled in the manager)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="417" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="376" />
+            <source>Mods removed from the game</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../../bridges/mod_manager_bridge.py" line="422" />
             <source>Installation Skipped</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="418" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="423" />
             <source>A newer version of '%1' is already installed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="429" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="434" />
             <source>Updated: %1 to v%2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="432" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="437" />
             <source>Mod Updated Successfully</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="433" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="438" />
             <source>Updated to latest version:
 
 Name: %1
@@ -8405,12 +8437,12 @@ Enable the mod and click 'Apply Mods' to use it.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="441" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="446" />
             <source>Mod Installed Successfully</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="442" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="447" />
             <source>Successfully installed:
 
 Name: %1
@@ -8420,97 +8452,97 @@ Enable the mod and click 'Apply Mods' to use it.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="450" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="455" />
             <source>Invalid Mod Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="453" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="458" />
             <source>Failed to install mod: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="468" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="473" />
             <source>Failed to remove mod: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="488" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="493" />
             <source>1 mod removed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="490" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="495" />
             <source>%1 mods removed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="615" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="633" />
             <source>Applying mods...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="621" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="639" />
             <source>Failed to apply mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="657" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="675" />
             <source>Mods applied successfully!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="769" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="787" />
             <source>Mod not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="793" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="811" />
             <source>Mod files not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="798" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="816" />
             <source>Mod metadata not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="813" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="831" />
             <source>Mod audio files not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="894" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="912" />
             <source>Failed to export mod: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="60" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="61" />
             <source>Audio tools setup failed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="374" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="379" />
             <source>Failed to clear mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="649" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="667" />
             <source>Applied with warnings: 1 PCK skipped</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="651" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="669" />
             <source>Applied with warnings: %1 PCKs skipped</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="869" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="887" />
             <source>Exporting %1...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="883" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="901" />
             <source>Mod exported to %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8620,52 +8652,47 @@ Open containing folder?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="60" />
+            <location filename="../../connectors/mod_manager_connector.py" line="66" />
             <source>Select %1 Mod Packages</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="97" />
+            <location filename="../../connectors/mod_manager_connector.py" line="96" />
             <source>Remove Mod?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="98" />
+            <location filename="../../connectors/mod_manager_connector.py" line="97" />
             <source>Are you sure you want to remove this mod? This cannot be undone.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="100" />
+            <location filename="../../connectors/mod_manager_connector.py" line="99" />
             <source>Remove %1 Mods?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="101" />
+            <location filename="../../connectors/mod_manager_connector.py" line="100" />
             <source>Are you sure you want to remove %1 mods? This cannot be undone.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="61" />
+            <location filename="../../connectors/mod_manager_connector.py" line="67" />
             <source>%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="78" />
+            <location filename="../../connectors/mod_manager_connector.py" line="84" />
             <source>Import wizard component not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="88" />
-            <source>Select one or more mods from the list first</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="160" />
+            <location filename="../../connectors/mod_manager_connector.py" line="159" />
             <source>Opened: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="164" />
+            <location filename="../../connectors/mod_manager_connector.py" line="163" />
             <source>Could not open folder: %1</source>
             <translation type="unfinished"></translation>
         </message>
