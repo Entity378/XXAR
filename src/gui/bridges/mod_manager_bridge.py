@@ -21,7 +21,7 @@ from src.games.game_registry import (
 from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_lock_holder, game_write_state, refuse_if_writing
 from src.gui.file_dialogs import FileDialogs
-from src.mods.applied_changes import MOD_MANAGER, page_changes
+from src.mods.applied_changes import MOD_MANAGER, load_applied_mod_uuids, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.package_manager import (
     _AUDIO_SETTING_KEYS,
@@ -29,6 +29,7 @@ from src.mods.package_manager import (
     ModPackageManager,
     count_replacements,
 )
+from src.mods.persistent_originals import overlays_in_place
 from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import (
     get_settings_file,
@@ -97,6 +98,7 @@ class SetupAudioToolsWorker(BaseWorker):
 
 class ModManagerBridge(QObject):
     modsLoaded = pyqtSignal(list, arguments=["modList"])
+    gameStateUpdated = pyqtSignal(int, int, int, arguments=["inGameCount", "modCount", "changesToApplyCount"])
     modInstalled = pyqtSignal(str, arguments=["modUuid"])
     modRemoved = pyqtSignal(str, arguments=["modUuid"])
     progressUpdate = pyqtSignal(str, arguments=["message"])
@@ -308,6 +310,7 @@ class ModManagerBridge(QObject):
             state = "enabled" if enabled else "disabled"
             logger.info(f"Mod {state}: {mod_uuid}")
             self.progressUpdate.emit(localized("Mod enabled") if enabled else localized("Mod disabled"))
+            self._refresh_game_state()
         except Exception as e:
             logger.error(f"Failed to toggle mod: {str(e)}")
             self.errorOccurred.emit("", localized("Failed to toggle mod: %1", e))
@@ -367,8 +370,10 @@ class ModManagerBridge(QObject):
                 self.progressUpdate.emit(localized("Clearing mods from game..."))
                 apply_page_changes(game_id, MOD_MANAGER, page_changes(), game_audio_dir, persistent_path,
                                    lambda message, current, total: self.progressUpdate.emit(message))
+                save_applied_mod_uuids(game_id, [])
                 logger.info("Mods cleared from game; manager enabled-states untouched")
                 self.progressUpdate.emit(localized("Mods cleared (still enabled in the manager)"))
+                self.applySucceeded.emit(localized("Mods removed from the game"))
             except Exception as e:
                 logger.error(f"Failed to clear mods: {str(e)}")
                 self._report_write_failure(e, localized("Failed to clear mods: %1", e))
@@ -505,7 +510,20 @@ class ModManagerBridge(QObject):
         self.mod_package_manager.load_config()
         mods = self.getInstalledMods()
         self.modsLoaded.emit(mods)
+        self._refresh_game_state()
         logger.info(f"Loaded {len(mods)} mod(s)")
+
+    def _refresh_game_state(self):
+        mods = self.mod_package_manager.get_installed_mods()
+        installed_uuids = {mod["uuid"] for mod in mods}
+        enabled_uuids = {mod["uuid"] for mod in mods if mod["enabled"]}
+        applied_uuids = load_applied_mod_uuids(self.active_game_id)
+        if not overlays_in_place(self.active_game_id, Path(self.persistent_dir)):
+            applied_uuids = set()
+        # A mod removed after the Apply still counts, since the game plays it until the next one.
+        mod_count = len(installed_uuids.union(applied_uuids))
+        changes_to_apply_count = len(applied_uuids.symmetric_difference(enabled_uuids))
+        self.gameStateUpdated.emit(len(applied_uuids), mod_count, changes_to_apply_count)
 
     def _on_game_write_busy_changed(self):
         if self._refresh_pending and not game_write_state().busy:
@@ -670,7 +688,7 @@ class ModManagerBridge(QObject):
     def _start_write(self, name, work, refresh=False):
         # Every game-file write runs off the GUI thread and holds the game lock.
         # work() must only touch what it captured on the GUI thread and report through signals.
-        self._workers.start_write(name, FunctionWorker(work), self.alertDialogRequested.emit, on_done=self.refreshMods if refresh else None)
+        self._workers.start_write(name, FunctionWorker(work), self.alertDialogRequested.emit, on_done=self.refreshMods if refresh else self._refresh_game_state)
 
     def _report_write_failure(self, error, fallback_message):
         dialog = alert_dialogs.write_failure(error)

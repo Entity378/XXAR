@@ -9,6 +9,10 @@ Item {
     property string text: ""
     property string glyph: ""
     property bool allowDuringWrite: false
+    property color buttonColor: Theme.accent
+    property color hoverColor: Theme.accentLight
+    property color pressedColor: Theme.accentDark
+    property color textColor: Theme.textOnAccent
     signal clicked()
 
     height: 60
@@ -25,7 +29,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 30
-        color: mouse.pressed ? Theme.accentDark : mouse.containsMouse ? Theme.accentLight : Theme.accent
+        color: mouse.pressed ? button.pressedColor : mouse.containsMouse ? button.hoverColor : button.buttonColor
         scale: mouse.pressed ? 0.97 : 1.0
         Behavior on color { ColorAnimation { duration: 100 } }
         Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
@@ -51,13 +55,13 @@ Item {
             visible: button.glyph !== ""
             anchors.verticalCenter: parent.verticalCenter
             text: button.glyph
-            color: Theme.textOnAccent
+            color: button.textColor
             font.pixelSize: 18
         }
 
         Text {
             text: button.text
-            color: Theme.textOnAccent
+            color: button.textColor
             font.family: Theme.fontFamily
             font.pixelSize: 22
             horizontalAlignment: Text.AlignHCenter

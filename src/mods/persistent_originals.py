@@ -312,6 +312,11 @@ def _save_written_overlays(game_id, overlay_rels):
         logger.error(f"Failed to save the written overlays list: {e}")
 
 
+def overlays_in_place(game_id, persistent_root: Path) -> bool:
+    # False once an update or a repair of the game deleted a pck XXAR wrote.
+    return all((persistent_root / relative_path).is_file() for relative_path in load_written_overlays(game_id))
+
+
 def record_written_overlays(game_id, persistent_root: Path, written_paths):
     # Pcks XXAR rewrote outside the replacements (loop/volume and HIRC bank patches), so cleanup wipes them even without ground truth.
     game = get_game(game_id)

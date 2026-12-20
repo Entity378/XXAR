@@ -65,6 +65,22 @@ def save_applied_changes(game_id, applied: dict):
         partial_file.write_text(json.dumps(applied, indent=1), encoding="utf-8")
 
 
+def applied_mods_file(game_id) -> Path:
+    return get_game_state_dir(game_id) / "applied_mods.json"
+
+
+def load_applied_mod_uuids(game_id) -> set:
+    try:
+        return set(json.loads(applied_mods_file(game_id).read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return set()
+
+
+def save_applied_mod_uuids(game_id, mod_uuids):
+    with replaced_when_written(applied_mods_file(game_id)) as partial_file:
+        partial_file.write_text(json.dumps(sorted(mod_uuids), indent=1), encoding="utf-8")
+
+
 def store_hirc_editor_wems(game_id, wem_paths_by_id: dict) -> dict:
     # The applied draft keeps copies of its added WEMs, since the draft drops a WEM file it no longer lists.
     wem_dir = applied_hirc_editor_wem_dir(game_id)

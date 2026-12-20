@@ -12,7 +12,7 @@ from PIL import Image
 
 from src.games.app_config import APP_VERSION as app_version
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
-from src.mods.applied_changes import MOD_MANAGER, has_changes, hirc_patch_groups, page_changes
+from src.mods.applied_changes import MOD_MANAGER, has_changes, hirc_patch_groups, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.legacy_mods import convert_first_editor_mod
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_metadata
@@ -652,7 +652,11 @@ class ModPackageManager:
         )
         if not has_changes(mod_changes) and progress_callback:
             progress_callback(localized("No mods enabled - cleaning up..."), 0, 1)
-        return apply_page_changes(game.id, MOD_MANAGER, mod_changes, game_audio_dir, persistent_audio_dir, progress_callback)
+        summary = apply_page_changes(game.id, MOD_MANAGER, mod_changes, game_audio_dir, persistent_audio_dir, progress_callback)
+        enabled_uuids = [mod["uuid"] for mod in self.get_installed_mods() if mod["enabled"]]
+        # Saved only once the rebuild is done, so after a failed Apply the page still asks for one.
+        save_applied_mod_uuids(game.id, enabled_uuids)
+        return summary
 
     def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None, hirc_playlist_patches=None,
                            hirc_object_patches=None, hirc_node_prop_patches=None, hirc_bnk_edits=None, hirc_editor_draft=None):

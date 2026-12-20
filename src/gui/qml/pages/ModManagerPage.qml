@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
+import QtQuick.Layouts 1.15
 import QtQuick.Shapes 1.15
 import "../app"
 import "../components"
@@ -25,7 +26,12 @@ Item {
     property var selectedModUuids: []
     property int currentSortMode: 0
     property bool gridViewMode: false
+    property int inGameCount: 0
+    property int modCount: 0
+    property int changesToApplyCount: 0
     property var sortOptions: [qsTranslate("Application", "Default"), qsTranslate("Application", "Name (A-Z)"), qsTranslate("Application", "Name (Z-A)"), qsTranslate("Application", "Author (A-Z)"), qsTranslate("Application", "Author (Z-A)"), qsTranslate("Application", "Newest First"), qsTranslate("Application", "Oldest First"), qsTranslate("Application", "Enabled First")]
+
+    Keys.onEscapePressed: selectedModUuids = []
 
     ListModel {
         id: modsModel
@@ -34,146 +40,69 @@ Item {
     UiPageFrame {
         radius: 36.44
 
-        Row {
-            id: viewToggleRow
+        TapHandler { onTapped: selectedModUuids = [] }
+
+        RowLayout {
+            id: toolbar
+            anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.rightMargin: 16
-            anchors.topMargin: 16
-            spacing: 4
-            height: 31
-
-            UiGlyphButton {
-                implicitWidth: 31
-                implicitHeight: 31
-                text: "\u2630"
-                checked: !gridViewMode
-                allowDuringWrite: true
-                onClicked: gridViewMode = false
-            }
-
-            UiGlyphButton {
-                implicitWidth: 31
-                implicitHeight: 31
-                text: "\u229E"
-                checked: gridViewMode
-                allowDuringWrite: true
-                onClicked: gridViewMode = true
-            }
-        }
-
-        Flow {
-            id: buttons
-            objectName: "tutorialButtonRow"
-            anchors.left: parent.left
-            anchors.right: viewToggleRow.left
-            anchors.top: parent.top
             anchors.margins: 16
-            anchors.rightMargin: 8
             spacing: 10
 
-            UiButton {
-                id: installButton
-                objectName: "tutorialInstallButton"
-                implicitHeight: 31
-                implicitWidth: contentItem.implicitWidth + 32
-                text: qsTranslate("Application", "Install %1 Mod").arg(modFileExt)
-                buttonRadius: 36
-                fontSize: 20
-                pressedScale: 0.95
-                onClicked: installModRequested()
-            }
-            UiButton {
-                id: importButton
-                objectName: "tutorialImportButton"
-                implicitHeight: 31
-                implicitWidth: contentItem.implicitWidth + 32
-                text: qsTranslate("Application", "Import Non-%1 Mod").arg(appName)
-                buttonRadius: 20
-                fontSize: 20
-                pressedScale: 0.95
-                onClicked: importModRequested()
-            }
-            UiButton {
-                id: removeButton
-                objectName: "tutorialRemoveButton"
-                implicitHeight: 31
-                implicitWidth: contentItem.implicitWidth + 32
-                text: selectedModUuids.length > 1 ? qsTranslate("Application", "Remove Mods (%1)").arg(selectedModUuids.length) : qsTranslate("Application", "Remove Mod")
-                buttonRadius: 20
-                fontSize: 20
-                pressedScale: 0.95
-                onClicked: removeModsRequested(selectedModUuids)
-            }
-            UiButton {
-                id: openFolderButton
-                implicitHeight: 31
-                implicitWidth: contentItem.implicitWidth + 32
-                text: qsTranslate("Application", "Open Mod Folder")
-                buttonRadius: 20
-                fontSize: 20
-                pressedScale: 0.95
-                allowDuringWrite: true
-                onClicked: openFolderRequested()
-            }
-            UiButton {
-                id: enableAllButton
-                implicitHeight: 31
-                implicitWidth: contentItem.implicitWidth + 32
-                text: qsTranslate("Application", "Enable All Mods")
-                buttonRadius: 20
-                fontSize: 20
-                pressedScale: 0.95
-                onClicked: enableAllRequested()
-            }
-            UiButton {
-                id: disableAllButton
-                implicitHeight: 31
-                implicitWidth: contentItem.implicitWidth + 32
-                text: qsTranslate("Application", "Disable All Mods")
-                buttonRadius: 20
-                fontSize: 20
-                pressedScale: 0.95
-                onClicked: disableAllRequested()
-            }
-            UiButton {
-                id: clearModsButton
-                implicitHeight: 31
-                implicitWidth: contentItem.implicitWidth + 32
-                text: qsTranslate("Application", "Clear Mods")
-                buttonRadius: 20
-                fontSize: 20
-                pressedScale: 0.95
-                onClicked: clearModsRequested()
-            }
-            UiButton {
-                id: refreshButton
-                implicitHeight: 31
-                implicitWidth: 40
-                text: "↻"
-                buttonRadius: 20
-                fontSize: 18
-                pressedScale: 0.95
-                onClicked: refreshRequested()
-            }
-        }
+            Row {
+                objectName: "tutorialButtonRow"
+                Layout.fillWidth: true
+                Layout.minimumWidth: implicitWidth
+                spacing: 10
 
-        Item {
-            id: sortRow
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: buttons.bottom
-            anchors.margins: 16
-            anchors.topMargin: 10
-            height: Theme.buttonHeight
+                UiButton {
+                    id: installButton
+                    objectName: "tutorialInstallButton"
+                    text: qsTranslate("Application", "Install %1 Mod").arg(modFileExt)
+                    pressedScale: 0.95
+                    onClicked: installModRequested()
+                }
+                UiButton {
+                    objectName: "tutorialImportButton"
+                    text: qsTranslate("Application", "Import Non-%1 Mod").arg(appName)
+                    buttonColor: Theme.card
+                    hoverColor: Theme.cardHover
+                    pressedColor: Theme.cardPressed
+                    textColor: Theme.text
+                    pressedScale: 0.95
+                    onClicked: importModRequested()
+                }
+                UiButton {
+                    visible: selectedModUuids.length > 0
+                    text: selectedModUuids.length > 1 ? qsTranslate("Application", "Remove Mods (%1)").arg(selectedModUuids.length) : qsTranslate("Application", "Remove Mod")
+                    buttonColor: Theme.card
+                    hoverColor: Theme.cardHover
+                    pressedColor: Theme.cardPressed
+                    textColor: Theme.text
+                    borderColor: Theme.accent
+                    borderWidth: 2
+                    pressedScale: 0.95
+                    onClicked: removeModsRequested(selectedModUuids)
+                }
+            }
+
+            UiGlyphButton {
+                id: moreButton
+                implicitWidth: 31
+                implicitHeight: 31
+                iconName: "more"
+                allowDuringWrite: true
+                onClicked: moreMenu.popup(moreButton, 0, moreButton.height + 4)
+            }
 
             UiComboBox {
-                id: sortCombo
+                Layout.fillWidth: true
+                Layout.preferredWidth: Math.max(installButton.width, implicitWidth)
+                Layout.maximumWidth: Layout.preferredWidth
+                Layout.preferredHeight: Theme.buttonHeight
                 displayText: qsTranslate("Application", "Sort: %1").arg(currentText)
                 allowDuringWrite: true
-                anchors.left: parent.left
-                width: Math.max(installButton.width, implicitWidth)
-                height: Theme.buttonHeight
                 model: sortOptions
                 currentIndex: currentSortMode
 
@@ -184,16 +113,72 @@ Item {
                     }
                 }
             }
+
+            Row {
+                spacing: 4
+
+                UiGlyphButton {
+                    implicitWidth: 31
+                    implicitHeight: 31
+                    iconName: "list"
+                    checked: !gridViewMode
+                    allowDuringWrite: true
+                    onClicked: gridViewMode = false
+                }
+
+                UiGlyphButton {
+                    implicitWidth: 31
+                    implicitHeight: 31
+                    iconName: "cards"
+                    checked: gridViewMode
+                    allowDuringWrite: true
+                    onClicked: gridViewMode = true
+                }
+            }
+        }
+
+        UiMenu {
+            id: moreMenu
+            background: UiMenuPanel { implicitWidth: 220 }
+
+            property int enabledCount: 0
+            onAboutToShow: {
+                enabledCount = 0
+                for (var i = 0; i < modsModel.count; i++) {
+                    if (modsModel.get(i).enabled)
+                        enabledCount++
+                }
+            }
+
+            UiMenuItem {
+                text: qsTranslate("Application", "Enable All Mods")
+                enabled: !gameWriteState.busy && moreMenu.enabledCount < modsModel.count
+                onTriggered: enableAllRequested()
+            }
+            UiMenuItem {
+                text: qsTranslate("Application", "Disable All Mods")
+                enabled: !gameWriteState.busy && moreMenu.enabledCount > 0
+                onTriggered: disableAllRequested()
+            }
+            MenuSeparator {}
+            UiMenuItem {
+                text: qsTranslate("Application", "Open Mod Folder")
+                onTriggered: openFolderRequested()
+            }
+            UiMenuItem {
+                text: qsTranslate("Application", "Refresh")
+                enabled: !gameWriteState.busy
+                onTriggered: refreshRequested()
+            }
         }
 
         ListView {
             id: modsList
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: sortRow.bottom
+            anchors.top: toolbar.bottom
             anchors.bottom: applyModsButton.top
             anchors.margins: 16
-            anchors.topMargin: 8
             spacing: 16
             clip: true
             boundsBehavior: Flickable.DragOverBounds
@@ -201,6 +186,7 @@ Item {
             maximumFlickVelocity: 2500
             visible: !gridViewMode
             ScrollBar.vertical: UiScrollBar {}
+            TapHandler { onTapped: selectedModUuids = [] }
 
             model: modsModel
 
@@ -231,17 +217,7 @@ Item {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        var position = selectedModUuids.indexOf(model.uuid)
-                        var newList = selectedModUuids.slice()
-                        if (position !== -1) {
-                            newList.splice(position, 1)
-                        } else {
-                            newList.push(model.uuid)
-                        }
-                        selectedModUuids = newList
-                        modSelected(model.uuid)
-                    }
+                    onClicked: toggleSelection(model.uuid)
                 }
 
                 Row {
@@ -372,16 +348,16 @@ Item {
             id: modsGrid
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: sortRow.bottom
+            anchors.top: toolbar.bottom
             anchors.bottom: applyModsButton.top
             anchors.margins: 16
-            anchors.topMargin: 8
             clip: true
             boundsBehavior: Flickable.DragOverBounds
             flickDeceleration: 5000
             maximumFlickVelocity: 2500
             visible: gridViewMode
             ScrollBar.vertical: UiScrollBar {}
+            TapHandler { onTapped: selectedModUuids = [] }
 
             property int gridWidth: width - 16
             property int cols: Math.max(2, Math.floor(gridWidth / 210))
@@ -420,14 +396,7 @@ Item {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: {
-                            var position = selectedModUuids.indexOf(model.uuid)
-                            var newList = selectedModUuids.slice()
-                            if (position !== -1) newList.splice(position, 1)
-                            else newList.push(model.uuid)
-                            selectedModUuids = newList
-                            modSelected(model.uuid)
-                        }
+                        onClicked: toggleSelection(model.uuid)
                     }
 
                     Column {
@@ -515,6 +484,59 @@ Item {
             }
         }
 
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            anchors.verticalCenter: applyModsButton.verticalCenter
+            visible: modCount > 0
+            spacing: 12
+
+            Rectangle {
+                y: (stateHeadline.height - height) / 2
+                width: 10
+                height: 10
+                radius: 5
+                color: changesToApplyCount > 0 ? Theme.warning : Theme.modEnabled
+            }
+
+            Column {
+                Text {
+                    id: stateHeadline
+                    text: {
+                        if (changesToApplyCount === 0) return qsTranslate("Application", "All changes applied")
+                        if (changesToApplyCount === 1) return qsTranslate("Application", "1 change to apply")
+                        return qsTranslate("Application", "%1 changes to apply").arg(changesToApplyCount)
+                    }
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeNormal
+                }
+                Text {
+                    text: {
+                        if (inGameCount === 0) return qsTranslate("Application", "No mods in game")
+                        if (modCount === 1) return qsTranslate("Application", "1 of 1 mod in game")
+                        return qsTranslate("Application", "%1 of %2 mods in game").arg(inGameCount).arg(modCount)
+                    }
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+            }
+        }
+
+        UiFloatingButton {
+            anchors.right: applyModsButton.left
+            anchors.rightMargin: 10
+            anchors.verticalCenter: applyModsButton.verticalCenter
+            visible: inGameCount > 0
+            text: qsTranslate("Application", "Remove from Game")
+            buttonColor: Theme.card
+            hoverColor: Theme.cardHover
+            pressedColor: Theme.cardPressed
+            textColor: Theme.text
+            onClicked: clearModsRequested()
+        }
+
         UiFloatingButton {
             id: applyModsButton
             objectName: "tutorialApplyButton"
@@ -525,6 +547,19 @@ Item {
             text: gameWriteState.busy ? qsTranslate("Application", "Working...") : qsTranslate("Application", "Apply Mods")
             onClicked: applyModsRequested()
         }
+    }
+
+    function toggleSelection(modUuid) {
+        var position = selectedModUuids.indexOf(modUuid)
+        var newList = selectedModUuids.slice()
+        if (position !== -1)
+            newList.splice(position, 1)
+        else
+            newList.push(modUuid)
+        selectedModUuids = newList
+        // Esc reaches the page only while it has the focus, so a dialog opened over it still closes with Esc.
+        modManagerPage.forceActiveFocus()
+        modSelected(modUuid)
     }
 
     function loadMods(modList) {

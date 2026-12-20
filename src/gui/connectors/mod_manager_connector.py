@@ -32,6 +32,7 @@ class ModManagerConnector:
                 Q_ARG("QVariant", mods)
             )
         )
+        self.mod_manager_bridge.gameStateUpdated.connect(self.on_game_state_updated)
         self.mod_manager_bridge.refreshMods()
 
         mod_page.installModRequested.connect(self.on_install_mod_clicked)
@@ -52,6 +53,11 @@ class ModManagerConnector:
         root.conflictsResolved.connect(self.on_conflicts_resolved)
 
         logger.info("Mod manager page connected")
+
+    def on_game_state_updated(self, in_game_count, mod_count, changes_to_apply_count):
+        self.mod_page.setProperty("inGameCount", in_game_count)
+        self.mod_page.setProperty("modCount", mod_count)
+        self.mod_page.setProperty("changesToApplyCount", changes_to_apply_count)
 
     def on_install_mod_clicked(self):
         logger.info("Opening file dialog for mod installation...")
@@ -82,13 +88,6 @@ class ModManagerConnector:
         uuids = mod_uuids
         if hasattr(uuids, "toVariant"):
             uuids = uuids.toVariant()
-        if not uuids:
-            logger.info("No mods selected for removal")
-            self.mod_manager_bridge.progressUpdate.emit(
-                localized("Select one or more mods from the list first")
-            )
-            return
-
         self.pending_remove_uuids = uuids
         count = len(uuids)
         logger.info(f"Requesting removal of {count} mod(s)")

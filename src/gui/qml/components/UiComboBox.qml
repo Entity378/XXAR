@@ -39,6 +39,7 @@ ComboBox {
         verticalAlignment: Text.AlignVCenter
         leftPadding: 14
         rightPadding: 40
+        elide: Text.ElideRight
     }
 
     indicator: Rectangle {

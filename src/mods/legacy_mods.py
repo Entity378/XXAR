@@ -7,7 +7,7 @@ from pathlib import Path
 
 from src.games.game_registry import get_audio_settings_keys, get_game, get_supported_games
 from src.mods import patch_backup
-from src.mods.applied_changes import BROWSER, MOD_MANAGER, PAGES, load_applied_changes, save_applied_changes
+from src.mods.applied_changes import BROWSER, MOD_MANAGER, PAGES, applied_mods_file, load_applied_changes, save_applied_changes, save_applied_mod_uuids
 from src.mods.game_audio_lists import xxh64_tag
 from src.mods.hirc_mod_apply import bnk_pcks
 from src.mods.original_id_index import get_original_id_index
@@ -34,6 +34,7 @@ def upgrade_legacy_state_of_every_game():
     for game in get_supported_games():
         _, persistent_key = get_audio_settings_keys(game.id)
         migrate_legacy_mod_tracker(game.id)
+        record_mods_already_applied(game.id)
         if settings.get(persistent_key):
             move_legacy_patch_backups(Path(settings[persistent_key]), game)
 
@@ -177,6 +178,21 @@ def migrate_legacy_mod_tracker(game_id):
     for tracker_file in {mod_manager_tracker, browser_tracker}:
         tracker_file.unlink(missing_ok=True)
     logger.info(f"Split mod_tracker.json of {game_id} into the Mod Manager's and the Browser's applied changes")
+
+
+def record_mods_already_applied(game_id):
+    # Older builds applied mods without noting which, but each WEM they put in the game sits in the folder of its mod.
+    if applied_mods_file(game_id).exists():
+        return
+    mods_dir = resolve_mod_library_dir(game_id) / "mods"
+    mod_uuids = set()
+    for replacements in load_applied_changes(game_id)[MOD_MANAGER]["replacements"].values():
+        for replacement in replacements.values():
+            wem_path = Path(replacement.get("wem_path") or "")
+            if wem_path.is_relative_to(mods_dir):
+                mod_uuids.add(wem_path.relative_to(mods_dir).parts[0])
+    if mod_uuids:
+        save_applied_mod_uuids(game_id, mod_uuids)
 
 
 def move_legacy_patch_backups(persistent_root: Path, game) -> int:

@@ -8,6 +8,7 @@ MenuItem {
 
     implicitWidth: Math.max(200, contentItem.implicitWidth + leftPadding + rightPadding)
     implicitHeight: 36
+    opacity: enabled ? 1 : 0.4
 
     leftPadding: Theme.spacingMedium
     rightPadding: Theme.spacingMedium

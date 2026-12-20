@@ -33,6 +33,9 @@ Item {
         "plus": { box: 16, paths: [{ d: "M8 4v8M4 8h8", stroke: 1.5 }] },
         "minus": { box: 16, paths: [{ d: "M4 8h8", stroke: 1.5 }] },
         "arrow": { box: 16, paths: [{ d: "M2.5 8h11M10 4.5L13.5 8L10 11.5", stroke: 1.5 }] },
+        "list": { box: 15, paths: [{ d: "M1 2h13v2.5H1zM1 6.25h13v2.5H1zM1 10.5h13v2.5H1z", fill: true }] },
+        "cards": { box: 15, paths: [{ d: "M1 1h5v5H1zM9 1h5v5H9zM1 9h5v5H1zM9 9h5v5H9z", fill: true }] },
+        "more": { box: 17, paths: [{ d: "M0 8.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M6.5 8.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M13 8.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", fill: true }] },
         "infinity": { box: 16, paths: [{ d: "M8 8C6.9 6.5 5.8 5 4.5 5a3 3 0 0 0 0 6c1.3 0 2.4-1.5 3.5-3s2.2-3 3.5-3a3 3 0 0 1 0 6c-1.3 0-2.4-1.5-3.5-3z", stroke: 1.5 }] }
     })
 

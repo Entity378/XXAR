@@ -26,7 +26,7 @@ Item {
             { text: qsTranslate("Application", "These buttons. use them."), highlight: "tutorialButtonRow" },
             { text: qsTranslate("Application", "This installs %1 mod packages. self explanatory.").arg(modFileExt), highlight: "tutorialInstallButton" },
             { text: qsTranslate("Application", "This one imports non-%1 mods and converts them.").arg(appName), highlight: "tutorialImportButton" },
-            { text: qsTranslate("Application", "Remove button. select a mod first, then press it."), highlight: "tutorialRemoveButton" },
+            { text: qsTranslate("Application", "Want a mod gone? select it, and a Remove button shows up here."), highlight: "tutorialButtonRow" },
             { text: qsTranslate("Application", "When you're done picking mods, apply. nothing happens until you do."), highlight: "tutorialApplyButton" },
             { text: "", highlight: "tutorialApplyButton", sticker: "MiyabiMelon.png" },
             { text: qsTranslate("Application", "Oh and if you ever wanted to ask me something, im all ears (DM Entity378 on Discord or make an issue on the github)."), highlight: "tutorialApplyButton" },
