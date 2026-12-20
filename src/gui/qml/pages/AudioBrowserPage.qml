@@ -2,7 +2,6 @@ import QtQuick 2.15
 import QtQuick.Controls 2.15
 import QtQuick.Layouts 1.15
 import QtQuick.Window 2.15
-import QtQuick.Effects
 import "../app"
 import "../components"
 import "../dialogs"
@@ -265,21 +264,7 @@ Item {
                         padding: 4
                         z: 200
 
-                        background: Rectangle {
-                            color: Theme.window
-                            radius: Theme.radiusMedium
-                            border.color: Theme.withAlpha(Theme.text, 0.1)
-                            border.width: 1
-
-                            layer.enabled: true
-                            layer.effect: MultiEffect {
-                                shadowEnabled: true
-                                shadowHorizontalOffset: 0
-                                shadowVerticalOffset: 4
-                                shadowBlur: 0.50
-                                shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
-                            }
-                        }
+                        background: UiMenuPanel {}
 
                         contentItem: ListView {
                             clip: true
@@ -1640,25 +1625,12 @@ Item {
             onClicked: contextMenu.close()
         }
 
-        Rectangle {
+        UiMenuPanel {
             id: menuPanel
             x: contextMenuX
             y: contextMenuY
             width: 260
             implicitHeight: menuColumn.implicitHeight + 8
-            color: Theme.window
-            border.color: Theme.withAlpha(Theme.text, 0.1)
-            border.width: 1
-            radius: Theme.radiusMedium
-
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                shadowEnabled: true
-                shadowHorizontalOffset: 0
-                shadowVerticalOffset: 4
-                shadowBlur: 0.50
-                shadowColor: Theme.withAlpha(Theme.shadow, 0.5)
-            }
 
             MouseArea { anchors.fill: parent }
 
