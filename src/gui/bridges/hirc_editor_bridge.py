@@ -631,14 +631,17 @@ class HircEditorBridge(QObject):
                     states_by_group[argument["group_id"]].update(path["keys"][position] for path in switch.get("paths", []) if path["keys"][position] != ANY_KEY)
         return dict(states_by_group)
 
-    def follow_renamed_states(self, renamed_by_group: dict) -> list:
+    def follow_renamed(self, renamed_group_ids: dict, renamed_states_by_group: dict) -> list:
         snapshots = []
         for bnk in self._session.bnks.values():
             before = bnk.snapshot()
             changed = False
             for switch in bnk.cur["switches"].values():
                 for position, argument in enumerate(switch.get("arguments", [])):
-                    renamed = renamed_by_group.get(argument["group_id"]) or {}
+                    if argument["group_id"] in renamed_group_ids:
+                        argument["group_id"] = renamed_group_ids[argument["group_id"]]
+                        changed = True
+                    renamed = renamed_states_by_group.get(argument["group_id"]) or {}
                     for path in switch.get("paths", []):
                         if path["keys"][position] in renamed:
                             path["keys"][position] = renamed[path["keys"][position]]
@@ -662,7 +665,8 @@ class HircEditorBridge(QObject):
                 changed = self._session.edit_draft_target(target, value, row, column, action)
             elif kind in STATE_TARGETS:
                 changed = self._states.edit_target(target, value, row, column, action, self.switch_state_groups(), self.draft_switch_group_states())
-                bnk_snapshots = self.follow_renamed_states(self._states.take_renamed_states())
+                renamed_group_ids, renamed_states_by_group = self._states.take_renamed()
+                bnk_snapshots = self.follow_renamed(renamed_group_ids, renamed_states_by_group)
             else:
                 changed = self._objects.edit_target(self._session.bnk(), target, value, row, column, action)
         except Exception as e:

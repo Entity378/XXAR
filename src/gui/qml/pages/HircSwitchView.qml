@@ -156,7 +156,7 @@ Item {
         HircFieldCard {
             Layout.fillWidth: true
             card: ({ title: qsTranslate("Application", "State groups of your own"),
-                     note: qsTranslate("Application", "Groups the game doesn't have. Add one to the switch's groups in Paths, set it with a trigger, and Apply adds it to every Init bank. A renamed group keeps its id, and a renamed state takes the one of its new name, with the paths and triggers that use it."),
+                     note: qsTranslate("Application", "Groups the game doesn't have. Add one to the switch's groups in Paths, set it with a trigger, and Apply adds it to every Init bank. A renamed group or state takes the id of its new name, with the paths and triggers that use it."),
                      fields: [], tables: view.statesView.groups ? [view.statesView.groups] : [], charts: [] })
         }
         HircFieldCard {

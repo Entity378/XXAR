@@ -1,4 +1,5 @@
 import copy
+import random
 from collections import defaultdict
 
 from src.gui.bridges.hirc_editor_model import change_rev, split_bnk_key, split_change_rev
@@ -10,7 +11,7 @@ STATE_EDITS_KEY = "states"
 GROUP_TARGET = "stgroups"
 TRIGGER_TARGET = "sttriggers"
 STATE_TARGETS = {GROUP_TARGET, TRIGGER_TARGET}
-NEW_GROUP_NAME = "StateGroup_XXAR_{}"
+NEW_GROUP_NAME = "StateGroup_XXAR_{:08X}"
 MAX_ID = 0xFFFFFFFF
 
 
@@ -41,13 +42,13 @@ def pcks_text(keys: list) -> str:
 
 
 class StateTriggers:
-    # Groups keep the ids they got when they were made, so renaming one leaves every path and trigger that uses it as it was.
     # The names typed anywhere on the switch page stay with the draft, so an id the game has shows by its name from then on.
 
     def __init__(self):
         self.groups = []
         self.triggers = []
-        # The states the last edit renamed in place, by group, for the page to carry the switches' paths along.
+        # What the last edit renamed, group ids and states by group, for the page to carry the switches' groups and paths along.
+        self.renamed_group_ids = {}
         self.renamed_states = {}
         self.names = {}
         self.event_bnks = {}
@@ -189,17 +190,15 @@ class StateTriggers:
             return self.edit_group(value, row, column_key, action, path_states_by_group)
         return self.edit_trigger(value, row, column_key, action, read_group_ids)
 
-    def take_renamed_states(self) -> dict:
-        renamed, self.renamed_states = self.renamed_states, {}
+    def take_renamed(self) -> tuple:
+        renamed = self.renamed_group_ids, self.renamed_states
+        self.renamed_group_ids, self.renamed_states = {}, {}
         return renamed
 
     def new_group_name(self) -> str:
-        # A renamed group keeps the id of its first name, so the ids are checked as well as the names.
-        taken_ids = {group["id"] for group in self.groups} | self.game_group_ids
-        number = 1
-        while self.group_by_name(NEW_GROUP_NAME.format(number)) or fnv1_hash(NEW_GROUP_NAME.format(number)) in taken_ids:
-            number += 1
-        return NEW_GROUP_NAME.format(number)
+        # A random name, so two mods made apart seldom share a group, whose triggers would then move each other's music.
+        suffix = random.randrange(2 ** 32)
+        return NEW_GROUP_NAME.format(suffix)
 
     def check_group_free(self, group: dict, path_states_by_group: dict):
         if any(trigger["group_id"] == group["id"] for trigger in self.triggers):
@@ -255,7 +254,16 @@ class StateTriggers:
                 raise ValueError(localized("Another group has this name."))
             if name == group["name"]:
                 return False
-            group["name"] = name
+            group_id = fnv1_hash(name)
+            if group_id in self.game_group_ids:
+                raise ValueError(localized("The game already has a group with this name."))
+            if any(draft_group["id"] == group_id for draft_group in self.groups if draft_group is not group):
+                raise ValueError(localized("This name gives the id of another group."))
+            for trigger in self.triggers:
+                if trigger["group_id"] == group["id"]:
+                    trigger.update(group_id=group_id, group_name=name)
+            self.renamed_group_ids[group["id"]] = group_id
+            group.update(id=group_id, name=name)
             return True
         if column_key == "states":
             states, renamed = self.parse_states(group, value, path_states_by_group.get(group["id"], set()))
