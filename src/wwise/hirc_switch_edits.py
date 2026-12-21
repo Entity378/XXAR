@@ -109,9 +109,11 @@ def _reordered(items: list, keys: list, order: list) -> list:
     return reordered
 
 
-def _with_added_groups(arguments: list, added_groups: list) -> list:
+def _with_added_groups(arguments: list, added_groups: list, game_group_ids: list) -> list:
     arguments = list(arguments)
+    placed_group_ids = list(game_group_ids)
     for added in added_groups:
+        placed_group_ids.append(added["group_id"])
         group_ids = group_ids_of(arguments)
         # A group the switch already has, as one a game update added since, keeps its place.
         if added["group_id"] in group_ids:
@@ -119,6 +121,9 @@ def _with_added_groups(arguments: list, added_groups: list) -> list:
         position = len(arguments)
         if added["before"] in group_ids:
             position = group_ids.index(added["before"])
+        # A group an earlier edit added at the same place goes after this one, so with best match the later edit decides first.
+        while position > 0 and group_ids[position - 1] not in placed_group_ids:
+            position -= 1
         arguments.insert(position, {"group_id": added["group_id"], "group_type": added["group_type"]})
     return arguments
 
@@ -139,13 +144,14 @@ def _path_by_keys(paths: list, group_ids: list) -> dict:
     return path_by_keys
 
 
-def with_switch_edit(table: dict, edit: dict) -> dict:
+def with_switch_edit(table: dict, edit: dict, game_group_ids: list) -> dict:
+    # game_group_ids tell the groups of the game from those an earlier edit added.
     if not has_path_edits(edit):
         return table
     removed_group_ids = edit.get("remove_groups", [])
     arguments = [argument for argument in table["arguments"] if argument["group_id"] not in removed_group_ids]
     arguments = _reordered(arguments, group_ids_of(arguments), edit.get("group_order", []))
-    arguments = _with_added_groups(arguments, edit.get("add_groups", []))
+    arguments = _with_added_groups(arguments, edit.get("add_groups", []), game_group_ids)
 
     old_group_ids, group_ids = group_ids_of(table["arguments"]), group_ids_of(arguments)
     paths = []
@@ -195,7 +201,7 @@ def switch_edits(original: dict, edited: dict) -> dict:
         edit["group_order"] = group_ids_of(ordered_groups)
 
     # With the edited groups on it, the game's switch differs from the edited one only in its paths.
-    game_table = with_switch_edit(original, edit)
+    game_table = with_switch_edit(original, edit, group_ids_of(game_groups))
     group_ids = group_ids_of(edited_groups)
     game_path_by_keys = _path_by_keys(game_table["paths"], group_ids)
     edited_path_by_keys = _path_by_keys(edited["paths"], group_ids)
@@ -301,8 +307,9 @@ def _settled_rules(game_rules: list, edits: list) -> list:
 
 
 def _settled_table(table: dict, path_edits: list) -> dict:
+    game_group_ids = group_ids_of(table["arguments"])
     for edit in path_edits:
-        table = with_switch_edit(table, edit)
+        table = with_switch_edit(table, edit, game_group_ids)
     return table
 
 

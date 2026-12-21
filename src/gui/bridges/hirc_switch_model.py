@@ -1,5 +1,5 @@
 from src.wwise.hirc_music_bnk import CURVE_LINEAR
-from src.wwise.hirc_switch_edits import rule_edits, rule_entries, rule_keys, switch_edits, switch_table, with_rule_edit, with_switch_edit
+from src.wwise.hirc_switch_edits import group_ids_of, rule_edits, rule_entries, rule_keys, switch_edits, switch_table, with_rule_edit, with_switch_edit
 
 SWITCH_FIELDS = ("rules", "paths", "arguments", "mode", "continue_playback")
 GROUP_TYPE_SWITCH = 0
@@ -115,5 +115,5 @@ def switch_with_page_edit(switch: dict, edit: dict, bnk_true_flag: int) -> dict:
         rules.append(editor_rule(rule_id, entry["rule"]))
     mode = edit.get("mode", switch["mode"])
     continue_playback = edit.get("continue_playback", switch["continue_playback"])
-    new_switch = with_switch_edit(switch, edit)
+    new_switch = with_switch_edit(switch, edit, group_ids_of(switch["arguments"]))
     return dict(new_switch, rules=rules, mode=mode, continue_playback=continue_playback)
