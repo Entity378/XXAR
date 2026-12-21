@@ -219,6 +219,17 @@ def switch_edits(original: dict, edited: dict) -> dict:
     return edit
 
 
+def used_group_ids(edit: dict) -> set:
+    # The groups an edit has paths on or puts a group of its own before.
+    group_ids = set()
+    for path in edit.get("set_paths", []):
+        for group_id, _ in path["keys"]:
+            group_ids.add(group_id)
+    for added in edit.get("add_groups", []):
+        group_ids.add(added["before"])
+    return group_ids
+
+
 def rule_keys(rules: list) -> list:
     # What names a rule: its from and to ids, each side as a set, and its place among the rules of that pair, since a few switches repeat a pair.
     count_by_pair = {}
@@ -308,7 +319,13 @@ def _settled_rules(game_rules: list, edits: list) -> list:
 
 def _settled_table(table: dict, path_edits: list) -> dict:
     game_group_ids = group_ids_of(table["arguments"])
-    for edit in path_edits:
+    for edit_index, edit in enumerate(path_edits):
+        # A game group an edit takes out stays when a later edit has paths on it or puts a group before it.
+        used_later = set()
+        for later in path_edits[edit_index + 1:]:
+            used_later |= used_group_ids(later)
+        removed_group_ids = [group_id for group_id in edit.get("remove_groups", []) if group_id not in used_later]
+        edit = dict(edit, remove_groups=removed_group_ids)
         table = with_switch_edit(table, edit, game_group_ids)
     return table
 
