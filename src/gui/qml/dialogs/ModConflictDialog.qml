@@ -18,31 +18,53 @@ UiOverlayDialog {
     z: 2500
 
     property var modConflicts: []
+    property var rankings: []
     property var fileConflicts: []
 
     signal resolved()
     signal cancelled()
 
-    function updateModWinner(conflictIndex, newWinner) {
-        var conflict = modConflicts[conflictIndex]
-        conflict.winner_mod = newWinner
+    function moveMod(conflictIndex, from, to) {
+        var ranking = rankings[conflictIndex].slice()
+        var mod = ranking.splice(from, 1)[0]
+        ranking.splice(to, 0, mod)
+        var newRankings = rankings.slice()
+        newRankings[conflictIndex] = ranking
+        rankings = newRankings
+    }
 
-        var temp = modConflicts
-        modConflicts = []
-        modConflicts = temp
+    function countsText(counts) {
+        var parts = []
+        if (counts.file > 0)
+            parts.push((counts.file !== 1 ? qsTranslate("Application", "%1 conflicting files") : qsTranslate("Application", "%1 conflicting file")).arg(counts.file))
+        if (counts["switch"] > 0)
+            parts.push((counts["switch"] !== 1 ? qsTranslate("Application", "%1 music switches") : qsTranslate("Application", "%1 music switch")).arg(counts["switch"]))
+        if (counts.playlist > 0)
+            parts.push((counts.playlist !== 1 ? qsTranslate("Application", "%1 playlists") : qsTranslate("Application", "%1 playlist")).arg(counts.playlist))
+        if (counts.segment > 0)
+            parts.push((counts.segment !== 1 ? qsTranslate("Application", "%1 segments") : qsTranslate("Application", "%1 segment")).arg(counts.segment))
+        if (counts.track > 0)
+            parts.push((counts.track !== 1 ? qsTranslate("Application", "%1 tracks") : qsTranslate("Application", "%1 track")).arg(counts.track))
+        if (counts.effect > 0)
+            parts.push((counts.effect !== 1 ? qsTranslate("Application", "%1 effects") : qsTranslate("Application", "%1 effect")).arg(counts.effect))
+        if (counts.trigger > 0)
+            parts.push((counts.trigger !== 1 ? qsTranslate("Application", "%1 triggers") : qsTranslate("Application", "%1 trigger")).arg(counts.trigger))
+        return parts.join("  ·  ")
+    }
+
+    function hasMusic(counts) {
+        for (var kind in counts) {
+            if (kind !== "file")
+                return true
+        }
+        return false
     }
 
     function randomizeWinners() {
-        for (var i = 0; i < modConflicts.length; i++) {
-            var conflict = modConflicts[i]
-            var mods = conflict.mods
-            if (mods && mods.length > 0) {
-                conflict.winner_mod = mods[Math.floor(Math.random() * mods.length)]
-            }
+        for (var i = 0; i < rankings.length; i++) {
+            var from = Math.floor(Math.random() * rankings[i].length)
+            moveMod(i, from, 0)
         }
-        var temp = modConflicts
-        modConflicts = []
-        modConflicts = temp
     }
 
     Column {
@@ -114,6 +136,7 @@ UiOverlayDialog {
                     border.width: 1
 
                     property int conflictIndex: index
+                    property var ranking: root.rankings[index] || []
 
                     Column {
                         id: cardColumn
@@ -129,18 +152,18 @@ UiOverlayDialog {
 
                             Rectangle {
                                 width: 3
-                                height: 32
+                                height: cardHeader.height
                                 color: Theme.accent
                                 radius: 2
-                                anchors.verticalCenter: parent.verticalCenter
                             }
 
                             Column {
+                                id: cardHeader
                                 spacing: 2
                                 width: parent.width - 20
 
                                 Text {
-                                    text: modelData.mods[0] + "  vs  " + modelData.mods[1]
+                                    text: modelData.mods.join("  vs  ")
                                     color: Theme.text
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 15
@@ -150,23 +173,57 @@ UiOverlayDialog {
                                 }
 
                                 Text {
-                                    text: (modelData.conflict_count !== 1 ? qsTranslate("Application", "%1 conflicting files") : qsTranslate("Application", "%1 conflicting file")).arg(modelData.conflict_count)
+                                    text: root.countsText(modelData.counts)
                                     color: Theme.textSecondary
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 11
+                                    width: parent.width
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                Text {
+                                    visible: conflictCard.ranking.length === 2 && root.hasMusic(modelData.counts)
+                                    text: qsTranslate("Application", "Where both change the same music, the chosen mod has priority")
+                                    color: Theme.textSecondary
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                    width: parent.width
+                                    wrapMode: Text.WordWrap
+                                }
+
+                                Text {
+                                    visible: conflictCard.ranking.length > 2
+                                    text: qsTranslate("Application", "Mods higher in the list have priority")
+                                    color: Theme.textSecondary
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 11
+                                    width: parent.width
+                                    wrapMode: Text.WordWrap
                                 }
                             }
                         }
 
                         Repeater {
-                            model: modelData.mods
+                            model: conflictCard.ranking.length > 2 ? conflictCard.ranking : []
+
+                            UiPriorityRow {
+                                width: cardColumn.width
+                                place: index
+                                count: conflictCard.ranking.length
+                                name: modelData
+                                onMoved: function(to) { root.moveMod(conflictCard.conflictIndex, index, to) }
+                            }
+                        }
+
+                        Repeater {
+                            model: conflictCard.ranking.length === 2 ? modelData.mods : []
 
                             Rectangle {
                                 width: cardColumn.width
                                 height: 40
                                 radius: 8
 
-                                property bool isWinner: modelData === root.modConflicts[conflictCard.conflictIndex].winner_mod
+                                property bool isWinner: modelData === conflictCard.ranking[0]
 
                                 color: isWinner
                                     ? Theme.withAlpha(Theme.accentDark, 0.1)
@@ -210,7 +267,7 @@ UiOverlayDialog {
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
                                     onClicked: {
-                                        root.updateModWinner(conflictCard.conflictIndex, modelData)
+                                        root.moveMod(conflictCard.conflictIndex, conflictCard.ranking.indexOf(modelData), 0)
                                     }
                                 }
                             }
@@ -264,14 +321,8 @@ UiOverlayDialog {
                         var prefs = []
                         for (var i = 0; i < root.modConflicts.length; i++) {
                             var modConflict = root.modConflicts[i]
-                            for (var j = 0; j < modConflict.files.length; j++) {
-                                var file = modConflict.files[j]
-                                prefs.push({
-                                    pck: file.pck,
-                                    file_id: String(file.file_id),
-                                    winner_mod: modConflict.winner_mod
-                                })
-                            }
+                            for (var j = 0; j < modConflict.preference_keys.length; j++)
+                                prefs.push({ key: modConflict.preference_keys[j], ranking: root.rankings[i] })
                         }
 
                         if (modManager) {
@@ -301,6 +352,7 @@ UiOverlayDialog {
     }
 
     function show(modConflictList, fileConflictList) {
+        rankings = modConflictList.map(function(conflict) { return conflict.ranking })
         modConflicts = modConflictList
         fileConflicts = fileConflictList
         visible = true

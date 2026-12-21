@@ -14,6 +14,7 @@ from src.games.app_config import APP_VERSION as app_version
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
 from src.mods.applied_changes import HIRC_PATCH_KEYS, MOD_MANAGER, has_changes, hirc_patch_groups, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
+from src.mods.hirc_conflicts import hirc_conflicts, preference_ranking, settled_patches
 from src.mods.legacy_mods import convert_first_editor_mod
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_metadata
 from src.mods.persistent_originals import canonical_pck_key
@@ -575,16 +576,16 @@ class ModPackageManager:
 
                     resolved[pck_name][conflict_key] = entry
 
-        for pref_key, preferred_mod in preferences.items():
-            try:
-                pck_name, file_id = pref_key.split(":", 1)
-                pck_name = bucket_by_canonical_key.get(canonical_key(pck_name), pck_name)
-                if pck_name in all_replacements and file_id in all_replacements[pck_name]:
-                    if preferred_mod in all_replacements[pck_name][file_id]:
-                        resolved[pck_name][file_id] = all_replacements[pck_name][file_id][preferred_mod]
-                        logger.info(f"Applied preference: {pref_key} -> {preferred_mod}")
-            except ValueError:
-                logger.info(f"Invalid preference key: {pref_key}")
+        for pref_key, preference in preferences.items():
+            pck_name, _, file_id = pref_key.partition(":")
+            pck_name = bucket_by_canonical_key.get(canonical_key(pck_name), pck_name)
+            replacement_by_mod = all_replacements.get(pck_name, {}).get(file_id, {})
+            for mod_name in preference_ranking(preference):
+                # The first mod of the saved order that still replaces the file wins it.
+                if mod_name in replacement_by_mod:
+                    resolved[pck_name][file_id] = replacement_by_mod[mod_name]
+                    logger.info(f"Applied preference: {pref_key} -> {mod_name}")
+                    break
 
         for pck_name, files in conflicts_tracker.items():
             for file_id, conflicting_uuids in files.items():
@@ -593,7 +594,7 @@ class ModPackageManager:
 
         return resolved
 
-    def get_conflicts_summary(self, game_audio_dir):
+    def get_conflicts_summary(self, game_audio_dir, persistent_audio_dir):
         resolved = self.resolve_conflicts(game_audio_dir)
 
         total_replacements = sum(len(files) for files in resolved.values())
@@ -609,13 +610,19 @@ class ModPackageManager:
                             loser_name = self.mod_config["installed_mods"][loser_uuid]["metadata"].get("name", "Unknown")
                             loser_names.append(loser_name)
 
+                    # The last loaded comes first, as the Apply picks without a saved choice.
                     conflicts.append({
-                        "pck": pck_name,
+                        "kind": "file",
+                        "pcks": [pck_name],
                         "file_id": file_id,
                         "sound_name": replacement.get("sound_name", f"File {file_id}"),
-                        "winner_mod": replacement["mod_name"],
-                        "loser_mods": loser_names
+                        "reasons": [],
+                        "ranking": [replacement["mod_name"], *reversed(loser_names)],
+                        "preference_key": f"{pck_name}:{file_id}",
                     })
+
+        mods_patches = self._mods_hirc_patches()
+        conflicts += hirc_conflicts(mods_patches, game_audio_dir, persistent_audio_dir)
 
         return {
             "total_replacements": total_replacements,
@@ -623,41 +630,27 @@ class ModPackageManager:
             "conflicts": conflicts
         }
 
-    def get_mod_conflicts_summary(self, game_audio_dir):
-        summary = self.get_conflicts_summary(game_audio_dir)
+    def get_mod_conflicts_summary(self, game_audio_dir, persistent_audio_dir):
+        # A card per set of mods in conflict, so three mods that change one file, switch, playlist or trigger are put in order together.
+        summary = self.get_conflicts_summary(game_audio_dir, persistent_audio_dir)
         if not summary["conflicts"]:
             return summary
 
-        mod_pairs = {}
+        card_by_mods = {}
         for conflict in summary["conflicts"]:
-            winner = conflict["winner_mod"]
-            for loser in conflict["loser_mods"]:
-                pair_key = tuple(sorted([winner, loser]))
-                if pair_key not in mod_pairs:
-                    mod_pairs[pair_key] = {
-                        "mods": list(pair_key),
-                        "winner_mod": winner,
-                        "conflict_count": 0,
-                        "files": []
-                    }
-                mod_pairs[pair_key]["conflict_count"] += 1
-                mod_pairs[pair_key]["files"].append({
-                    "pck": conflict["pck"],
-                    "file_id": conflict["file_id"],
-                })
+            mod_names = sorted(conflict["ranking"])
+            card_key = tuple(mod_names)
+            if card_key not in card_by_mods:
+                card_by_mods[card_key] = {"mods": mod_names, "ranking": conflict["ranking"], "counts": {}, "preference_keys": []}
+            card = card_by_mods[card_key]
+            kind = conflict["kind"]
+            card["counts"][kind] = card["counts"].get(kind, 0) + 1
+            card["preference_keys"].append(conflict["preference_key"])
+        return dict(summary, mod_conflicts=list(card_by_mods.values()))
 
-        mod_conflicts = list(mod_pairs.values())
-
-        return {
-            "total_replacements": summary["total_replacements"],
-            "affected_pcks": summary["affected_pcks"],
-            "conflicts": summary["conflicts"],
-            "mod_conflicts": mod_conflicts,
-        }
-
-    def _collect_hirc_patches_in_load_order(self) -> dict:
-        # The apply runs them in that order, so a later mod wins an object's field, and a bank edit two mods make is added once.
-        hirc_patches = {key: [] for key in HIRC_PATCH_KEYS}
+    def _mods_hirc_patches(self) -> list:
+        # The name and the HIRC patches of each enabled mod, in load order.
+        mods_patches = []
         registered_group_ids = set()
         for mod_uuid in self.mod_config.get("load_order", []):
             mod_info = self.mod_config.get("installed_mods", {}).get(mod_uuid)
@@ -678,9 +671,8 @@ class ModPackageManager:
                 logger.info(f"'{mod_name}' registers state groups an earlier mod has, moved to ids of its own: {new_id_by_group_id}")
                 _move_state_groups(mod_patches, new_id_by_group_id)
             registered_group_ids |= own_group_ids
-            for key in HIRC_PATCH_KEYS:
-                hirc_patches[key].extend(mod_patches[key])
-        return hirc_patches
+            mods_patches.append((mod_name, mod_patches))
+        return mods_patches
 
     def apply_mods(self, game_audio_dir, persistent_audio_dir, progress_callback=None, conflict_preferences=None):
         game_audio_dir = Path(game_audio_dir)
@@ -690,7 +682,8 @@ class ModPackageManager:
         if progress_callback:
             progress_callback(localized("Resolving mod conflicts..."), 0, 1)
         replacements = self.resolve_conflicts(game_audio_dir, preferences=conflict_preferences)
-        hirc_patches = self._collect_hirc_patches_in_load_order()
+        mods_patches = self._mods_hirc_patches()
+        hirc_patches = settled_patches(mods_patches, game_audio_dir, persistent_audio_dir, conflict_preferences or {})
         mod_changes = page_changes(replacements=replacements, **hirc_patches)
         if not has_changes(mod_changes) and progress_callback:
             progress_callback(localized("No mods enabled - cleaning up..."), 0, 1)

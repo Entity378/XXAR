@@ -23,6 +23,7 @@ from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegist
 from src.gui.file_dialogs import FileDialogs
 from src.mods.applied_changes import MOD_MANAGER, load_applied_mod_uuids, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
+from src.mods.hirc_conflicts import ranked_by_preference
 from src.mods.package_manager import (
     _AUDIO_SETTING_KEYS,
     InvalidModPackageError,
@@ -539,10 +540,9 @@ class ModManagerBridge(QObject):
 
         logger.info(f"Saving {len(preferences)} conflict preferences")
 
-        for pref in preferences:
-            key = f"{pref['pck']}:{pref['file_id']}"
-            self.conflict_preferences[key] = pref["winner_mod"]
-            logger.info(f"{key} -> {pref['winner_mod']}")
+        for preference in preferences:
+            self.conflict_preferences[preference["key"]] = preference["ranking"]
+            logger.info(f"{preference['key']} -> {preference['ranking']}")
 
         try:
             save_setting("conflict_preferences", self.conflict_preferences)
@@ -585,47 +585,26 @@ class ModManagerBridge(QObject):
             if not enabled_mods:
                 logger.info("No mods enabled, will clean up modded PCK files...")
 
-            conflicts = self.mod_package_manager.get_mod_conflicts_summary(self.game_audio_dir)
+            conflicts = self.mod_package_manager.get_mod_conflicts_summary(self.game_audio_dir, self.persistent_dir)
             if conflicts["conflicts"]:
                 conflict_count = len(conflicts["conflicts"])
                 logger.warning(f"{conflict_count} conflict(s) detected")
                 for conflict in conflicts["conflicts"][:5]:
                     logger.info(f"- {conflict}")
 
-                conflicts_with_prefs = []
-                for conflict in conflicts["conflicts"]:
-                    conflict_key = f"{conflict['pck']}:{conflict['file_id']}"
-                    saved_winner = self.conflict_preferences.get(conflict_key)
-
-                    if saved_winner and saved_winner != conflict["winner_mod"]:
-                        if saved_winner in conflict["loser_mods"]:
-                            logger.info(f"Restoring saved preference for {conflict_key}: {saved_winner}")
-                            old_winner = conflict["winner_mod"]
-                            conflict["loser_mods"].remove(saved_winner)
-                            conflict["loser_mods"].append(old_winner)
-                            conflict["winner_mod"] = saved_winner
-                            conflict["saved_preference"] = saved_winner
-                        else:
-                            logger.info(f"Saved preference '{saved_winner}' no longer available for {conflict_key}, ignoring")
-                            conflict["saved_preference"] = None
-                    elif saved_winner:
-                        conflict["saved_preference"] = saved_winner
-                    else:
-                        conflict["saved_preference"] = None
-
-                    conflicts_with_prefs.append(conflict)
-
                 if self.mod_creation_mode:
-                    self.conflictsDetected.emit(conflicts_with_prefs)
+                    for conflict in conflicts["conflicts"]:
+                        saved = self.conflict_preferences.get(conflict["preference_key"])
+                        conflict["ranking"] = ranked_by_preference(conflict["ranking"], saved)
+                    self.conflictsDetected.emit(conflicts["conflicts"])
                 else:
-                    mod_conflicts = conflicts.get("mod_conflicts", [])
+                    mod_conflicts = conflicts["mod_conflicts"]
                     for mod_conflict in mod_conflicts:
-                        first_file = mod_conflict["files"][0] if mod_conflict["files"] else {}
-                        first_key = f"{first_file.get('pck', '')}:{first_file.get('file_id', '')}"
-                        saved = self.conflict_preferences.get(first_key)
-                        if saved and saved in mod_conflict["mods"]:
-                            mod_conflict["winner_mod"] = saved
-                    self.modConflictsDetected.emit(mod_conflicts, conflicts_with_prefs)
+                        saved_keys = [key for key in mod_conflict["preference_keys"] if key in self.conflict_preferences]
+                        if saved_keys:
+                            saved = self.conflict_preferences[saved_keys[0]]
+                            mod_conflict["ranking"] = ranked_by_preference(mod_conflict["ranking"], saved)
+                    self.modConflictsDetected.emit(mod_conflicts, conflicts["conflicts"])
 
                 return
             else:

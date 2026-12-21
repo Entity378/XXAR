@@ -105,7 +105,7 @@ def switch_with_page_edit(switch: dict, edit: dict, bnk_true_flag: int) -> dict:
     id_by_key = {key: rule["id"] for key, rule in zip(game_keys, switch["rules"])}
     next_id = len(game_rules) + 1
     rules = []
-    for entry in with_rule_edit(rule_entries(game_rules), edit, game_keys):
+    for entry in with_rule_edit(rule_entries(game_rules), edit, game_keys, edit_index=0):
         rule_id = id_by_key.get(entry["key"])
         if rule_id is None:
             rule_id = next_id

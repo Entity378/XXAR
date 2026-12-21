@@ -1,6 +1,8 @@
 # Wwise stores a decision tree flat, each node's children as one block sorted by key, and every block before the blocks of its children.
 # A switch edit names what an edit changes in a switch's groups and paths by group id and in its transitions by rule key, so it goes onto whatever version of the switch the game ships.
 
+from itertools import combinations
+
 from src.system.logger import get_logger
 from src.wwise.hirc_music_bnk import iter_hirc_objects, rebuild_hirc
 from src.wwise.hirc_objects import HIRC_TYPE_MUSIC_SWITCH, bnk_version, read_hirc_object, write_hirc_object
@@ -11,6 +13,7 @@ ANY_KEY = 0
 INNER_NODE_WEIGHT = 50
 INNER_NODE_PROBABILITY = 100
 PATH_EDIT_NAMES = ("add_groups", "remove_groups", "group_order", "set_paths", "remove_paths")
+ANY_ID = -1
 MODE_BEST_MATCH = 0
 MODE_WEIGHTED = 1
 
@@ -272,9 +275,9 @@ def rule_edits(original: list, edited: list, origins: list) -> dict:
 
 
 def rule_entries(game_rules: list) -> list:
-    # While edits go on a list of rules, each game rule keeps the key that names it.
+    # While edits go on a list of rules, each rule keeps the key that names it in the game, or the place of the edit that added it.
     keys = rule_keys(game_rules)
-    return [{"key": key, "rule": rule} for key, rule in zip(keys, game_rules)]
+    return [{"key": key, "rule": rule, "edit_index": None} for key, rule in zip(keys, game_rules)]
 
 
 def _game_place(key: tuple, entries: list, game_keys: list) -> int:
@@ -289,7 +292,7 @@ def _game_place(key: tuple, entries: list, game_keys: list) -> int:
     return len(entries)
 
 
-def with_rule_edit(entries: list, edit: dict, game_keys: list) -> list:
+def with_rule_edit(entries: list, edit: dict, game_keys: list, edit_index: int) -> list:
     removed_keys = [read_rule_key(key) for key in edit.get("remove_rules", [])]
     ordered_keys = [read_rule_key(key) for key in edit.get("rule_order", [])]
     entries = [entry for entry in entries if entry["key"] not in removed_keys]
@@ -300,14 +303,58 @@ def with_rule_edit(entries: list, edit: dict, game_keys: list) -> list:
         key = read_rule_key(change["key"])
         place = _game_place(key, entries, game_keys)
         entries = [entry for entry in entries if entry["key"] != key]
-        entries.insert(place, {"key": key, "rule": change["rule"]})
+        entries.insert(place, {"key": key, "rule": change["rule"], "edit_index": None})
     for added in edit.get("add_rules", []):
         # It goes below a rule an earlier edit added there, so it plays where both match.
         place = len(entries)
         if added["before"]:
             before_key = read_rule_key(added["before"])
             place = _game_place(before_key, entries, game_keys)
-        entries.insert(place, {"key": None, "rule": added["rule"]})
+        entries.insert(place, {"key": None, "rule": added["rule"], "edit_index": edit_index})
+    return entries
+
+
+def _ids_meet(ids: list, other_ids: list) -> bool:
+    if ANY_ID in ids or ANY_ID in other_ids:
+        return True
+    return any(object_id in other_ids for object_id in ids)
+
+
+def rules_share_a_change(rule: dict, other: dict) -> bool:
+    return _ids_meet(rule["source_ids"], other["source_ids"]) and _ids_meet(rule["destination_ids"], other["destination_ids"])
+
+
+def _hides(lower: dict, upper: dict) -> bool:
+    # Of the rules that match a change the lowest plays, so a rule an earlier edit added must not stand below a later edit's for the same change.
+    if lower["edit_index"] is None or upper["edit_index"] is None:
+        return False
+    if lower["edit_index"] >= upper["edit_index"] or lower["rule"] == upper["rule"]:
+        return False
+    return rules_share_a_change(lower["rule"], upper["rule"])
+
+
+def _first_hidden_rule(entries: list):
+    # The place of the first rule that is hidden and the place of the one that hides it.
+    for upper, lower in combinations(range(len(entries)), 2):
+        if _hides(entries[lower], entries[upper]):
+            return upper, lower
+    return None
+
+
+def with_added_rules_by_priority(entries: list) -> list:
+    # A hidden rule moves down below the one that hides it.
+    # Where a rule between them shares a change with it, that would change its own edit, so the other moves up instead.
+    entries = list(entries)
+    hidden = _first_hidden_rule(entries)
+    while hidden:
+        upper, lower = hidden
+        hidden_rule = entries[upper]["rule"]
+        between = entries[upper + 1:lower]
+        if any(rules_share_a_change(hidden_rule, entry["rule"]) for entry in between):
+            entries.insert(upper, entries.pop(lower))
+        else:
+            entries.insert(lower, entries.pop(upper))
+        hidden = _first_hidden_rule(entries)
     return entries
 
 
@@ -332,8 +379,9 @@ def _settle_modes(fields: dict, edits: list, path_edits: list):
 def _settled_rules(game_rules: list, edits: list) -> list:
     game_keys = rule_keys(game_rules)
     entries = rule_entries(game_rules)
-    for edit in edits:
-        entries = with_rule_edit(entries, edit, game_keys)
+    for edit_index, edit in enumerate(edits):
+        entries = with_rule_edit(entries, edit, game_keys, edit_index)
+    entries = with_added_rules_by_priority(entries)
     return [entry["rule"] for entry in entries]
 
 
