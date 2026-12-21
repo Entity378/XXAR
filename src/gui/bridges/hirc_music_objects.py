@@ -12,11 +12,11 @@ from src.gui.bridges.hirc_editor_model import (
     parse_number,
     same_as_game,
     bnk_label,
+    patch_groups,
     split_bnk_key,
 )
 from src.gui.bridges.hirc_music_cards import NODE_PATHS, parameter_name, path_label, prop_label, prop_typed
 from src.gui.bridges.hirc_music_library import read_bnk_bytes
-from src.gui.bridges.hirc_switch_model import switch_patch
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
 from src.wwise.hirc_codec import HircLayoutError
@@ -32,6 +32,7 @@ from src.wwise.hirc_objects import (
 )
 from src.wwise.hirc_music_bnk import iter_hirc_objects, write_music_object
 from src.wwise.hirc_music_pieces import PIECE_KIND, with_music_pieces
+from src.wwise.hirc_switch_edits import apply_switch_edits_to_fields
 
 logger = get_logger(__name__)
 
@@ -134,11 +135,9 @@ class MusicObjects:
                 fields = read_hirc_object(object_type, object_bnk.version, body)
             else:
                 fields = copy.deepcopy(game_fields)
-                if object_type == HIRC_TYPE_MUSIC_SWITCH and "rules" in (bnk.cur["switches"].get(object_id) or {}):
-                    bnk_true_flag = next((switch["true_flag"] for switch in bnk.orig["switches"].values() if switch.get("true_flag")), 1)
-                    patch = switch_patch(object_id, bnk.orig["switches"][object_id], bnk.cur["switches"][object_id], bnk_true_flag)
-                    if patch:
-                        apply_edit_to_fields(fields, patch)
+                page_edit = bnk.switch_page_edits().get(object_id)
+                if page_edit:
+                    apply_switch_edits_to_fields(fields, [page_edit])
         except (HircLayoutError, ValueError, KeyError) as e:
             logger.warning(f"Object {object_id} of {bnk.key} shown as the game has it: {e}")
             fields = copy.deepcopy(game_fields)
@@ -273,11 +272,7 @@ class MusicObjects:
                     objects_by_key.setdefault(key, []).append(patch)
                 else:
                     logger.warning(f"The copy of {object_id} in {key} differs where the edit writes, so it keeps the game's values")
-        patch_groups = []
-        for key, objects in objects_by_key.items():
-            pck_name, bnk_id = split_bnk_key(key)
-            patch_groups.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": objects})
-        return patch_groups
+        return patch_groups(objects_by_key)
 
     def copies_view(self, object_id: int, key: str) -> dict:
         keys = self.bnks_of(object_id, key)

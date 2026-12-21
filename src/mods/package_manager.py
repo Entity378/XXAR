@@ -47,6 +47,7 @@ _HIRC_PATCH_METADATA_KEYS = (
     "hirc_playlist_patches",
     "hirc_object_patches",
     "hirc_node_prop_patches",
+    "hirc_switch_edits",
     "hirc_bnk_edits",
 )
 
@@ -65,10 +66,20 @@ def _move_state_groups(mod_patches: dict, new_id_by_group_id: dict):
         edit["register_state_groups"] = [new_id(group_id) for group_id in edit.get("register_state_groups", [])]
         for action in edit.get("event_actions", []):
             action["group_id"] = new_id(action["group_id"])
+    # A mod of the 1.2.0 pre-release carries its switch pages whole, with their groups in the arguments.
     for group in mod_patches["hirc_node_prop_patches"]:
         for patch in group["objects"]:
             for argument in patch.get("fields", {}).get("arguments", []):
                 argument["group_id"] = new_id(argument["group_id"])
+    for group in mod_patches["hirc_switch_edits"]:
+        for edit in group["objects"]:
+            for added in edit.get("add_groups", []):
+                added["group_id"] = new_id(added["group_id"])
+            for path in edit.get("set_paths", []):
+                path["keys"] = [[new_id(group_id), key] for group_id, key in path["keys"]]
+            for keys in edit.get("remove_paths", []):
+                for pair in keys:
+                    pair[0] = new_id(pair[0])
 
 
 def count_replacements(metadata):
@@ -88,6 +99,7 @@ def count_replacements(metadata):
         total += len(metadata.get("hirc_playlist_patches", []) or [])
         total += sum(len(group.get("objects") or []) for group in metadata.get("hirc_object_patches", []) or [])
         total += sum(len(group.get("objects") or []) for group in metadata.get("hirc_node_prop_patches", []) or [])
+        total += sum(len(group.get("objects") or []) for group in metadata.get("hirc_switch_edits", []) or [])
         total += sum(len(edit.get("register_state_groups") or []) + len(edit.get("event_actions") or [])
                      for edit in metadata.get("hirc_bnk_edits", []) or [])
     return total
@@ -689,7 +701,7 @@ class ModPackageManager:
         return summary
 
     def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None, hirc_playlist_patches=None,
-                           hirc_object_patches=None, hirc_node_prop_patches=None, hirc_bnk_edits=None, hirc_editor_draft=None):
+                           hirc_object_patches=None, hirc_node_prop_patches=None, hirc_switch_edits=None, hirc_bnk_edits=None, hirc_editor_draft=None):
         output_path = Path(output_path)
 
         temp_dir = Path(tempfile.mkdtemp(prefix="mod_export_", dir=str(get_temp_dir())))
@@ -769,6 +781,8 @@ class ModPackageManager:
                 metadata_content["hirc_object_patches"] = hirc_object_patches
             if hirc_node_prop_patches:
                 metadata_content["hirc_node_prop_patches"] = hirc_node_prop_patches
+            if hirc_switch_edits:
+                metadata_content["hirc_switch_edits"] = hirc_switch_edits
             if hirc_bnk_edits:
                 metadata_content["hirc_bnk_edits"] = hirc_bnk_edits
             # The music editor's own draft, which its Import for Editing reads back as it was; the apply never uses it.

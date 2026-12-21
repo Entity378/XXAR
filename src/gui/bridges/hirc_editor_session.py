@@ -51,16 +51,7 @@ from src.gui.bridges.hirc_editor_model import (
 from src.gui.bridges.hirc_music_cards import column, field, table
 from src.gui.bridges.hirc_music_library import load_bnk_draft, read_bnk_bytes
 from src.gui.bridges.hirc_state_triggers import STATE_EDITS_KEY, parse_name_or_id
-from src.gui.bridges.hirc_switch_model import (
-    ANY_KEY,
-    GROUP_TYPE_STATE,
-    GROUP_TYPE_SWITCH,
-    INNER_NODE_PROBABILITY,
-    INNER_NODE_WEIGHT,
-    MODE_BEST_MATCH,
-    MODE_WEIGHTED,
-    move_argument,
-)
+from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE, GROUP_TYPE_SWITCH, MODE_BEST_MATCH, MODE_WEIGHTED, move_argument
 from src.settings.config_manager import get_game_hirc_draft_wem_dir
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -78,6 +69,7 @@ from src.wwise.hirc_music_bnk import (
     tree_leaves,
 )
 from src.wwise.hirc_music_pieces import PIECE_KIND
+from src.wwise.hirc_switch_edits import ANY_KEY, INNER_NODE_PROBABILITY, INNER_NODE_WEIGHT
 
 logger = get_logger(__name__)
 

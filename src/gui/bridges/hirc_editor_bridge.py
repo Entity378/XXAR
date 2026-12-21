@@ -26,7 +26,7 @@ from src.gui.bridges.hirc_editor_model import (
     parse_number,
     parse_time,
     parse_wem_id,
-    split_bnk_key,
+    patch_groups,
     split_change_rev,
     typed_time,
 )
@@ -37,9 +37,17 @@ from src.gui.bridges.hirc_music_library import scan_music_library
 from src.gui.bridges.hirc_music_objects import MusicObjects
 from src.gui.bridges.hirc_playback import AudioOutputWorker, PlaybackEngine
 from src.gui.bridges.hirc_state_triggers import STATE_EDITS_KEY, STATE_TARGETS, StateTriggers
-from src.gui.bridges.hirc_switch_model import ANY_KEY, GROUP_TYPE_STATE, SWITCH_PATH_FIELDS
+from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.gui.file_dialogs import FileDialogs
-from src.mods.applied_changes import HIRC_EDITOR, has_changes, load_applied_changes, page_changes, prune_hirc_editor_wems, store_hirc_editor_wems
+from src.mods.applied_changes import (
+    HIRC_EDITOR,
+    has_changes,
+    hirc_patch_groups,
+    load_applied_changes,
+    page_changes,
+    prune_hirc_editor_wems,
+    store_hirc_editor_wems,
+)
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.legacy_mods import mark_first_editor_adds
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
@@ -56,6 +64,7 @@ from src.wwise.hirc_objects import (
     VOLUME_PROP_ID,
 )
 from src.wwise.hirc_music_bnk import default_switch_subtrack, tree_leaves
+from src.wwise.hirc_switch_edits import ANY_KEY
 
 logger = get_logger(__name__)
 
@@ -1260,7 +1269,7 @@ class HircEditorBridge(QObject):
         if not self._changes_in_game:
             self.after_edit(self._session.reset_all())
             return
-        self._put_changes_in_game([], [], [], [], localized("Removing the changes from the game…"), lambda summary: localized("All changes reset"),
+        self._put_changes_in_game([], {}, localized("Removing the changes from the game…"), lambda summary: localized("All changes reset"),
                                   localized("Reset failed; nothing in the draft was lost. See the log for details."),
                                   on_success=lambda: self.after_edit(self._session.reset_all()))
 
@@ -1302,12 +1311,9 @@ class HircEditorBridge(QObject):
                 if patch.get("kind") != "switch":
                     for key in piece_keys_by_object_id.get(patch["id"]) or self.copy_keys(bnk, patch["id"]):
                         patches_by_key[key].append(patch)
-        object_patches = []
-        for key, patches in patches_by_key.items():
-            if patches:
-                pck_name, bnk_id = split_bnk_key(key)
-                object_patches.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": patches})
-        return media_adds, object_patches
+        hirc_patches = {"hirc_object_patches": patch_groups(patches_by_key), "hirc_node_prop_patches": self.field_patches(),
+                        "hirc_switch_edits": self.switch_edit_groups(), "hirc_bnk_edits": self._states.bnk_edits()}
+        return media_adds, hirc_patches
 
     def draft_pieces(self, key: str) -> dict:
         bnk = self._session.bnks.get(key)
@@ -1318,7 +1324,7 @@ class HircEditorBridge(QObject):
         keys_by_object_id = {}
         for bnk in self._session.bnks.values():
             for playlist_id, piece in bnk.pieces().items():
-                keys = self.switch_keys(bnk, piece["switch"], SWITCH_PATH_FIELDS)
+                keys = self._objects.bnks_of(piece["switch"], bnk.key)
                 for object_id in (playlist_id, piece["segment"], piece["track"]):
                     keys_by_object_id[object_id] = keys
         return keys_by_object_id
@@ -1328,33 +1334,23 @@ class HircEditorBridge(QObject):
         keys += [key for key in self._objects.bnks_of(object_id, bnk.key) if key not in keys and self._objects.same_object(bnk.key, key, object_id)]
         return keys
 
-    def switch_keys(self, bnk, switch_id: int, field_paths) -> list:
-        keys = [bnk.key] + list(bnk.copies)
-        keys += [key for key in self._objects.bnks_of(switch_id, bnk.key)
-                 if key not in keys and self._objects.same_fields(bnk.key, key, switch_id, field_paths)]
-        return keys
-
     def field_patches(self) -> list:
         patches_by_key = defaultdict(list)
-        for bnk in self._session.bnks.values():
-            for patch in bnk.switch_write_patches():
-                keys = self.switch_keys(bnk, patch["id"], patch["fields"])
-                for key in self._objects.bnks_of(patch["id"], bnk.key):
-                    if key not in keys:
-                        logger.warning(f"The copy of switch {patch['id']} in {key} differs where the edit writes, so it keeps the game's values")
-                for key in keys:
-                    patches_by_key[key].append(patch)
         piece_keys_by_object_id = self.piece_keys_by_object_id()
         for group in self._objects.write_patches():
             group_key = join_bnk_key(group["pck_name"], group["bnk_id"])
             for patch in group["objects"]:
                 for key in piece_keys_by_object_id.get(patch["id"], [group_key]):
                     patches_by_key[key].append(patch)
-        field_patch_groups = []
-        for key, patches in patches_by_key.items():
-            pck_name, bnk_id = split_bnk_key(key)
-            field_patch_groups.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": patches})
-        return field_patch_groups
+        return patch_groups(patches_by_key)
+
+    def switch_edit_groups(self) -> list:
+        edits_by_key = defaultdict(list)
+        for bnk in self._session.bnks.values():
+            for switch_id, edit in bnk.switch_page_edits().items():
+                for key in self._objects.bnks_of(switch_id, bnk.key):
+                    edits_by_key[key].append(dict(edit, id=switch_id))
+        return patch_groups(edits_by_key)
 
     @staticmethod
     def added_wem_replacements(media_adds: list) -> dict:
@@ -1370,8 +1366,7 @@ class HircEditorBridge(QObject):
         self._changes_in_game = has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR])
         self.changesInGameChanged.emit()
 
-    def _put_changes_in_game(self, media_adds: list, object_patches: list, node_prop_patches: list, bnk_edits: list, start_text: str, result_text,
-                            failure_text: str, on_success=None):
+    def _put_changes_in_game(self, media_adds: list, hirc_patches: dict, start_text: str, result_text, failure_text: str, on_success=None):
         if self._refuse_if_writing():
             return
         game_id = self._session.game_id
@@ -1385,8 +1380,7 @@ class HircEditorBridge(QObject):
         def work():
             stored_paths_by_id = store_hirc_editor_wems(game_id, {media_add["id"]: media_add["path"] for media_add in media_adds})
             stored_adds = [dict(media_add, path=stored_paths_by_id[media_add["id"]]) for media_add in media_adds]
-            changes = page_changes(replacements=self.added_wem_replacements(stored_adds), hirc_object_patches=object_patches,
-                                   hirc_node_prop_patches=node_prop_patches, hirc_bnk_edits=bnk_edits)
+            changes = page_changes(replacements=self.added_wem_replacements(stored_adds), **hirc_patches)
             result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root)
             prune_hirc_editor_wems(game_id, stored_paths_by_id)
 
@@ -1403,17 +1397,15 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot()
     def applyChanges(self):
-        media_adds, object_patches = self.draft_payload()
-        node_prop_patches = self.field_patches()
-        bnk_edits = self._states.bnk_edits()
-        if not media_adds and not object_patches and not node_prop_patches and not bnk_edits:
+        media_adds, hirc_patches = self.draft_payload()
+        if not media_adds and not any(hirc_patches.values()):
             if self._changes_in_game:
                 self.removeChangesFromGame()
             else:
                 self.toastRequested.emit(localized("Nothing staged to apply."))
             return
         skipped_triggers = self._states.skipped_triggers()
-        draft_bnks = {(group["pck_name"], int(group["bnk_id"])) for group in [*object_patches, *node_prop_patches, *bnk_edits]}
+        draft_bnks = {(group["pck_name"], int(group["bnk_id"])) for group in hirc_patch_groups(hirc_patches)}
 
         def result_text(summary):
             # The toast counts the draft's banks and WEMs only, as the rebuild also rewrites what the other pages put in the game.
@@ -1451,13 +1443,13 @@ class HircEditorBridge(QObject):
                 sentences.append(localized("%1 triggers were left out, since no bank has their events.", skipped_triggers))
             return " ".join(sentences)
 
-        self._put_changes_in_game(media_adds, object_patches, node_prop_patches, bnk_edits, localized("Applying the draft to the game…"), result_text,
-                                 localized("Apply failed; nothing in the draft was lost. See the log for details."))
+        self._put_changes_in_game(media_adds, hirc_patches, localized("Applying the draft to the game…"), result_text,
+                                  localized("Apply failed; nothing in the draft was lost. See the log for details."))
 
     @pyqtSlot()
     def removeChangesFromGame(self):
-        self._put_changes_in_game([], [], [], [], localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
-                                 localized("Remove from Game failed; nothing in the draft was lost. See the log for details."))
+        self._put_changes_in_game([], {}, localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
+                                  localized("Remove from Game failed; nothing in the draft was lost. See the log for details."))
 
     @pyqtSlot(result=str)
     def browseThumbnail(self):
@@ -1466,10 +1458,8 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot(str, str, str, str, str)
     def exportMod(self, name, author, version, description, thumbnail_path):
-        media_adds, object_patches = self.draft_payload()
-        node_prop_patches = self.field_patches()
-        bnk_edits = self._states.bnk_edits()
-        if not media_adds and not object_patches and not node_prop_patches and not bnk_edits:
+        media_adds, hirc_patches = self.draft_payload()
+        if not media_adds and not any(hirc_patches.values()):
             self.toastRequested.emit(localized("Nothing staged to export."))
             return
         if self._refuse_if_writing():
@@ -1497,8 +1487,7 @@ class HircEditorBridge(QObject):
 
         def work():
             ModPackageManager(game_id=game_id).create_mod_package(file_name, metadata, replacements, thumbnail_path.strip() or None,
-                                                                  hirc_object_patches=object_patches, hirc_node_prop_patches=node_prop_patches,
-                                                                  hirc_bnk_edits=bnk_edits, hirc_editor_draft=editor_draft)
+                                                                  hirc_editor_draft=editor_draft, **hirc_patches)
             result["name"] = Path(file_name).name
 
         def on_done():

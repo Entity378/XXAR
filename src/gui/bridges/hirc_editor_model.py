@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.gui.bridges.hirc_switch_model import SWITCH_FIELDS, switch_draft_patch, switch_patch
+from src.gui.bridges.hirc_switch_model import SWITCH_FIELDS, switch_page_edit, switch_with_page_edit
 from src.system.localization import localized
 from src.wwise.hirc_codec import HircCodec
 from src.wwise.hirc_objects import HIRC_OBJECT_LAYOUTS, TRACK_TYPE_SWITCH
@@ -435,6 +435,15 @@ def split_bnk_key(key: str) -> tuple:
     return pck_name, int(bnk_id)
 
 
+def patch_groups(patches_by_key: dict) -> list:
+    groups = []
+    for key, patches in patches_by_key.items():
+        if patches:
+            pck_name, bnk_id = split_bnk_key(key)
+            groups.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": patches})
+    return groups
+
+
 def bnk_label(key: str) -> str:
     pck_name, bnk_id = split_bnk_key(key)
     return f"{pck_name} › bnk {bnk_id}"
@@ -458,6 +467,8 @@ class BNKDraft:
         model["sources"] = music_sources(model)
         self.orig = model
         self.cur = copy_model(model)
+        # GI writes a true flag as 255 and the other games as 1, so a switch without true flags takes the bank's.
+        self.true_flag = next((switch["true_flag"] for switch in model["switches"].values() if switch.get("true_flag")), 1)
         self.segment_color_index = {segment_id: index for index, segment_id in enumerate(model["segments"])}
 
     def playlist(self, playlist_id: int) -> dict:
@@ -484,10 +495,9 @@ class BNKDraft:
                 music_object = model_object(self.cur, kind, object_id)
                 if music_object is not None:
                     piece_patches.append({"kind": kind, "id": object_id, "fields": {field: copy.deepcopy(music_object[field]) for field in PATCH_FIELDS[kind]}})
-        switch_patches = [switch_draft_patch(switch_id, self.orig["switches"][switch_id], switch)
-                          for switch_id, switch in self.cur["switches"].items() if "rules" in switch]
-        return (object_patches(self.orig, self.cur) + piece_patches + [patch for patch in switch_patches if patch]
-                + list(self.cur.get("waiting_patches", [])))
+        # The draft keeps a switch page as a switch edit, which a scan puts on the switch the game ships then.
+        switch_patches = [{"kind": "switch", "id": switch_id, "edits": edit} for switch_id, edit in self.switch_page_edits().items()]
+        return object_patches(self.orig, self.cur) + piece_patches + switch_patches + list(self.cur.get("waiting_patches", []))
 
     def pieces(self) -> dict:
         return self.cur.get("pieces", {})
@@ -503,11 +513,13 @@ class BNKDraft:
         if switch is not None and "children" in switch:
             switch["children"] = sorted(set(switch["children"]) | {playlist_id})
 
-    def switch_write_patches(self) -> list:
-        bnk_true_flag = next((switch["true_flag"] for switch in self.orig["switches"].values() if switch.get("true_flag")), 1)
-        patches = [switch_patch(switch_id, self.orig["switches"][switch_id], switch, bnk_true_flag)
-                   for switch_id, switch in self.cur["switches"].items() if "rules" in switch]
-        return [patch for patch in patches if patch]
+    def switch_page_edits(self) -> dict:
+        edit_by_switch_id = {}
+        for switch_id, switch in self.cur["switches"].items():
+            if self.switch_edited(switch_id):
+                original = self.orig["switches"][switch_id]
+                edit_by_switch_id[switch_id] = switch_page_edit(original, switch, self.true_flag)
+        return edit_by_switch_id
 
     def added_sources(self) -> dict:
         return {source_id: source for source_id, source in self.cur["sources"].items() if source.get("added")}
@@ -518,6 +530,8 @@ class BNKDraft:
             switch = self.cur["switches"].get(patch.get("id")) if patch.get("kind") == "switch" else None
             if switch is not None and "rules" in switch:
                 switch.update(copy.deepcopy(patch.get("fields") or {}))
+                edit = patch.get("edits") or {}
+                switch.update(switch_with_page_edit(switch, edit, self.true_flag))
             elif patch.get("kind") == "switch":
                 waiting.append(copy.deepcopy(patch))
         # A patch whose object a game update took out of the bank waits in the model, so the draft keeps it and it comes back with the object.

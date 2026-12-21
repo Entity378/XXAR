@@ -879,6 +879,7 @@ class ModManagerBridge(QObject):
             hirc_playlist_patches = full_metadata.get("hirc_playlist_patches")
             hirc_object_patches = full_metadata.get("hirc_object_patches")
             hirc_node_prop_patches = full_metadata.get("hirc_node_prop_patches")
+            hirc_switch_edits = full_metadata.get("hirc_switch_edits")
             hirc_bnk_edits = full_metadata.get("hirc_bnk_edits")
             hirc_editor_draft = full_metadata.get("hirc_editor_draft")
 
@@ -894,6 +895,7 @@ class ModManagerBridge(QObject):
                         hirc_playlist_patches=hirc_playlist_patches,
                         hirc_object_patches=hirc_object_patches,
                         hirc_node_prop_patches=hirc_node_prop_patches,
+                        hirc_switch_edits=hirc_switch_edits,
                         hirc_bnk_edits=hirc_bnk_edits,
                         hirc_editor_draft=hirc_editor_draft,
                     )

@@ -313,8 +313,8 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
                     if wem_id is not None and replacement.get("wem_path"):
                         replaced_wem_paths.setdefault(wem_id, replacement["wem_path"])
             hirc_summary = apply_hirc_patches(streaming_root, persistent_root, status_callback=report_step, object_patches=object_patches,
-                                              node_prop_patches=hirc_patches["hirc_node_prop_patches"], bnk_edits=hirc_patches["hirc_bnk_edits"],
-                                              replaced_wem_paths=replaced_wem_paths)
+                                              node_prop_patches=hirc_patches["hirc_node_prop_patches"], switch_edits=hirc_patches["hirc_switch_edits"],
+                                              bnk_edits=hirc_patches["hirc_bnk_edits"], replaced_wem_paths=replaced_wem_paths)
             written_paths += hirc_summary["written_paths"]
         except Exception as e:
             raise ModApplicationError(localized("Failed to apply HIRC track patches: %1", e)) from e

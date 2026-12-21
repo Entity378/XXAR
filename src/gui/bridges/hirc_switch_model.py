@@ -1,28 +1,19 @@
-# Wwise stores a decision tree flat, each node's children as one block sorted by key, and every block before the blocks of its children.
-
-import copy
-
-from src.wwise.hirc_objects import HIRC_TYPE_MUSIC_SWITCH
 from src.wwise.hirc_music_bnk import CURVE_LINEAR
+from src.wwise.hirc_switch_edits import rule_edits, rule_entries, rule_keys, switch_edits, switch_table, with_rule_edit, with_switch_edit
 
 SWITCH_FIELDS = ("rules", "paths", "arguments", "mode", "continue_playback")
-# An edit of the paths writes these two fields, so a bank takes it where its copy of the switch has the same two.
-SWITCH_PATH_FIELDS = ("arguments", "decision_tree")
-ANY_KEY = 0
-INNER_NODE_WEIGHT = 50
-INNER_NODE_PROBABILITY = 100
 GROUP_TYPE_SWITCH = 0
 GROUP_TYPE_STATE = 1
 MODE_BEST_MATCH = 0
 MODE_WEIGHTED = 1
 
 
-def editor_rule(index: int, rule: dict) -> dict:
+def editor_rule(rule_id: int, rule: dict) -> dict:
     source, destination = rule["source"], rule["destination"]
     transition = rule.get("transition_object") or {}
     fade_in, fade_out = transition.get("fade_in") or {}, transition.get("fade_out") or {}
     return {
-        "id": index + 1, "from_ids": list(rule["source_ids"]), "to_ids": list(rule["destination_ids"]),
+        "id": rule_id, "from_ids": list(rule["source_ids"]), "to_ids": list(rule["destination_ids"]),
         "exit_at": source["sync_type"], "cue_filter": source["cue_filter_hash"], "fade_out": source["transition_time"],
         "curve_out": source["fade_curve"], "fade_out_offset": source["fade_offset"], "post_exit": bool(source["play_post_exit"]),
         "sync_to": destination["entry_type"], "fade_in": destination["transition_time"], "curve_in": destination["fade_curve"],
@@ -71,29 +62,6 @@ def rules_true_flag(rules: list) -> int:
     return 0
 
 
-def tree_paths(nodes: list, depth: int):
-    if not nodes:
-        return [], depth == 0
-    paths = []
-
-    def walk(index: int, level: int, keys: list) -> bool:
-        node = nodes[index]
-        if level == depth:
-            if "audio_node_id" not in node:
-                return False
-            paths.append({"keys": keys, "target": node["audio_node_id"], "weight": node["weight"], "probability": node["probability"]})
-            return True
-        first, count = node.get("children_index", -1), node.get("children_count", 0)
-        if first <= index or first + count > len(nodes):
-            return False
-        return all(walk(child, level + 1, keys + [nodes[child]["key"]]) for child in range(first, first + count))
-
-    regular = walk(0, 0, [])
-    if regular and tree_nodes(paths, depth, nodes[0]) != nodes:
-        regular = False
-    return paths, regular
-
-
 def move_argument(arguments: list, paths: list, row: int, position: int) -> bool:
     # A group that changes place takes its value along in every path, since with best match the first group decides first.
     # The paths keep their order: the tree sorts each block by key anyway.
@@ -105,76 +73,47 @@ def move_argument(arguments: list, paths: list, row: int, position: int) -> bool
     return True
 
 
-def tree_nodes(paths: list, depth: int, root: dict) -> list:
-    root = {"key": root.get("key", ANY_KEY), "weight": root.get("weight", INNER_NODE_WEIGHT), "probability": root.get("probability", INNER_NODE_PROBABILITY)}
-    if depth == 0:
-        if paths:
-            leaf = paths[0]
-        else:
-            leaf = {"target": 0, "weight": INNER_NODE_WEIGHT, "probability": INNER_NODE_PROBABILITY}
-        return [dict(root, audio_node_id=leaf["target"], weight=leaf["weight"], probability=leaf["probability"])]
-    tree = {}
-    for path in paths:
-        level = tree
-        for key in path["keys"][:-1]:
-            level = level.setdefault(key, {})
-        level[path["keys"][-1]] = path
-    nodes = [root]
-
-    def emit_block(parent_index: int, children: dict, level: int):
-        keys = sorted(children)
-        first = len(nodes)
-        nodes[parent_index]["children_index"] = first
-        nodes[parent_index]["children_count"] = len(keys)
-        for key in keys:
-            if level + 1 == depth:
-                leaf = children[key]
-                nodes.append({"key": key, "audio_node_id": leaf["target"], "weight": leaf["weight"], "probability": leaf["probability"]})
-            else:
-                nodes.append({"key": key, "weight": INNER_NODE_WEIGHT, "probability": INNER_NODE_PROBABILITY})
-        if level + 1 < depth:
-            for offset, key in enumerate(keys):
-                emit_block(first + offset, children[key], level + 1)
-
-    emit_block(0, tree, 0)
-    return nodes
-
-
 def switch_extras(fields: dict) -> dict:
     transition_node = fields["transition_node"]
-    depth = len(fields["arguments"])
-    paths, regular = tree_paths(fields["decision_tree"], depth)
     rules = transition_node["rules"]
     tree_root = {}
     if fields["decision_tree"]:
         tree_root = {key: value for key, value in fields["decision_tree"][0].items() if key in ("key", "weight", "probability")}
-    return {
-        "children": list(transition_node["music_node"]["children"]),
-        "rules": [editor_rule(index, rule) for index, rule in enumerate(rules)],
-        "true_flag": rules_true_flag(rules),
-        "arguments": [{"group_id": argument["group_id"], "group_type": argument["group_type"]} for argument in fields["arguments"]],
-        "mode": fields["mode"], "continue_playback": fields["is_continue_playback"],
-        "paths": paths, "regular": regular, "tree_root": tree_root,
-    }
+    extras = switch_table(fields)
+    extras["children"] = list(transition_node["music_node"]["children"])
+    extras["rules"] = [editor_rule(rule_id, rule) for rule_id, rule in enumerate(rules, start=1)]
+    extras["true_flag"] = rules_true_flag(rules)
+    extras["tree_root"] = tree_root
+    return extras
 
 
-def switch_patch(switch_id: int, original: dict, edited: dict, bnk_true_flag: int):
-    fields = {}
-    if edited["rules"] != original["rules"]:
-        true_flag = edited.get("true_flag") or bnk_true_flag or 1
-        fields["transition_node.rules"] = [hirc_rule(rule, true_flag) for rule in edited["rules"]]
-    if edited["continue_playback"] != original["continue_playback"]:
-        fields["is_continue_playback"] = edited["continue_playback"]
-    if edited["mode"] != original["mode"]:
-        fields["mode"] = edited["mode"]
-    if edited["arguments"] != original["arguments"] or edited["paths"] != original["paths"]:
-        fields["arguments"] = copy.deepcopy(edited["arguments"])
-        fields["decision_tree"] = tree_nodes(edited["paths"], len(edited["arguments"]), edited.get("tree_root") or {})
-    if not fields:
-        return None
-    return {"type": HIRC_TYPE_MUSIC_SWITCH, "id": switch_id, "set": [], "remove": [], "fields": fields}
+def switch_page_edit(original: dict, edited: dict, bnk_true_flag: int) -> dict:
+    # A rule keeps the id it had when the page was read, so the edit tells the game's rules, by their place then, from the ones the page added.
+    true_flag = edited.get("true_flag") or bnk_true_flag
+    place_by_id = {rule["id"]: place for place, rule in enumerate(original["rules"])}
+    origins = [place_by_id.get(rule["id"]) for rule in edited["rules"]]
+    game_rules = [hirc_rule(rule, true_flag) for rule in original["rules"]]
+    edited_rules = [hirc_rule(rule, true_flag) for rule in edited["rules"]]
+    edit = switch_edits(original, edited)
+    edit.update(rule_edits(game_rules, edited_rules, origins))
+    return edit
 
 
-def switch_draft_patch(switch_id: int, original: dict, edited: dict):
-    changed = {name: copy.deepcopy(edited[name]) for name in SWITCH_FIELDS if edited[name] != original[name]}
-    return {"kind": "switch", "id": switch_id, "fields": changed} if changed else None
+def switch_with_page_edit(switch: dict, edit: dict, bnk_true_flag: int) -> dict:
+    # The inverse of switch_page_edit: the game's rules keep their ids and the added ones take new ones after them.
+    true_flag = switch.get("true_flag") or bnk_true_flag
+    game_rules = [hirc_rule(rule, true_flag) for rule in switch["rules"]]
+    game_keys = rule_keys(game_rules)
+    id_by_key = {key: rule["id"] for key, rule in zip(game_keys, switch["rules"])}
+    next_id = len(game_rules) + 1
+    rules = []
+    for entry in with_rule_edit(rule_entries(game_rules), edit, game_keys):
+        rule_id = id_by_key.get(entry["key"])
+        if rule_id is None:
+            rule_id = next_id
+            next_id += 1
+        rules.append(editor_rule(rule_id, entry["rule"]))
+    mode = edit.get("mode", switch["mode"])
+    continue_playback = edit.get("continue_playback", switch["continue_playback"])
+    new_switch = with_switch_edit(switch, edit)
+    return dict(new_switch, rules=rules, mode=mode, continue_playback=continue_playback)
