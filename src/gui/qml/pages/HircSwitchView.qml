@@ -44,7 +44,9 @@ Item {
         }
         HircFieldCard {
             Layout.fillWidth: true
-            card: ({ title: qsTranslate("Application", "How it picks"), note: qsTranslate("Application", "The game sets the value of each group; the switch plays what the path of those values leads to, and the best match when no path has them all. With best match the group higher in the list decides first."),
+            card: ({ title: qsTranslate("Application", "How it picks"),
+                     note: qsTranslate("Application", "The game sets the value of each group; the switch plays what the path of those values leads to, and the best match when no path has them all. With best match the group higher in the list decides first.") + "\n"
+                           + qsTranslate("Application", "If a mod in the game needs Best match or Keep playing on a change, the game uses them, whatever is set here."),
                      fields: view.switchView.settings || [], tables: view.switchView.arguments ? [view.switchView.arguments] : [], charts: [] })
         }
         HircFieldCard {
