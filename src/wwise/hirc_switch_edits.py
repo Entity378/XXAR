@@ -11,6 +11,8 @@ ANY_KEY = 0
 INNER_NODE_WEIGHT = 50
 INNER_NODE_PROBABILITY = 100
 PATH_EDIT_NAMES = ("add_groups", "remove_groups", "group_order", "set_paths", "remove_paths")
+MODE_BEST_MATCH = 0
+MODE_WEIGHTED = 1
 
 
 def tree_paths(nodes: list, depth: int):
@@ -309,6 +311,21 @@ def with_rule_edit(entries: list, edit: dict, game_keys: list) -> list:
     return entries
 
 
+def _settle_modes(fields: dict, edits: list, path_edits: list):
+    # An edit with paths was made with the mode it leaves as it is, so it asks for the game's.
+    modes = []
+    for edit in edits:
+        if "mode" in edit or edit in path_edits:
+            modes.append(edit.get("mode", fields["mode"]))
+        if "continue_playback" in edit:
+            fields["is_continue_playback"] = edit["continue_playback"]
+    # Under Weighted a path with any value plays at random where a more precise one should, so Best match wins.
+    if MODE_BEST_MATCH in modes:
+        fields["mode"] = MODE_BEST_MATCH
+    elif modes:
+        fields["mode"] = MODE_WEIGHTED
+
+
 def _settled_rules(game_rules: list, edits: list) -> list:
     game_keys = rule_keys(game_rules)
     entries = rule_entries(game_rules)
@@ -337,9 +354,7 @@ def apply_switch_edits_to_fields(fields: dict, edits: list):
     if not table["regular"]:
         # Rebuilt from its paths, a tree of another shape would change, so such a switch takes only its edits' modes and transitions.
         path_edits = []
-    for edit in edits:
-        fields["mode"] = edit.get("mode", fields["mode"])
-        fields["is_continue_playback"] = edit.get("continue_playback", fields["is_continue_playback"])
+    _settle_modes(fields, edits, path_edits)
     fields["transition_node"]["rules"] = _settled_rules(fields["transition_node"]["rules"], edits)
     if path_edits:
         table = _settled_table(table, path_edits)

@@ -4,8 +4,6 @@ from src.wwise.hirc_switch_edits import group_ids_of, rule_edits, rule_entries, 
 SWITCH_FIELDS = ("rules", "paths", "arguments", "mode", "continue_playback")
 GROUP_TYPE_SWITCH = 0
 GROUP_TYPE_STATE = 1
-MODE_BEST_MATCH = 0
-MODE_WEIGHTED = 1
 
 
 def editor_rule(rule_id: int, rule: dict) -> dict:
