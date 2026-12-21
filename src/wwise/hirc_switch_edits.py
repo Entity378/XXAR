@@ -312,18 +312,21 @@ def with_rule_edit(entries: list, edit: dict, game_keys: list) -> list:
 
 
 def _settle_modes(fields: dict, edits: list, path_edits: list):
-    # An edit with paths was made with the mode it leaves as it is, so it asks for the game's.
-    modes = []
+    # An edit with paths was made with the values it leaves as they are, so it asks for the game's.
+    modes, keeps = [], []
     for edit in edits:
         if "mode" in edit or edit in path_edits:
             modes.append(edit.get("mode", fields["mode"]))
-        if "continue_playback" in edit:
-            fields["is_continue_playback"] = edit["continue_playback"]
+        if "continue_playback" in edit or edit in path_edits:
+            keeps.append(edit.get("continue_playback", fields["is_continue_playback"]))
     # Under Weighted a path with any value plays at random where a more precise one should, so Best match wins.
     if MODE_BEST_MATCH in modes:
         fields["mode"] = MODE_BEST_MATCH
     elif modes:
         fields["mode"] = MODE_WEIGHTED
+    # Off, a change of the game's states that leads to the same music starts it again, so keeping on wins.
+    if keeps:
+        fields["is_continue_playback"] = max(keeps)
 
 
 def _settled_rules(game_rules: list, edits: list) -> list:
