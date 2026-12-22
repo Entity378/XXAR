@@ -3,7 +3,6 @@
 import os
 import sys
 import zipfile
-import shutil
 import subprocess
 from pathlib import Path
 import platform
@@ -33,7 +32,9 @@ VGMSTREAM_DIR = TOOLS_DIR / "vgmstream"
 
 
 class WindowsAudioToolsSetup:
-    def __init__(self):
+    def __init__(self, progress_callback=None, is_cancelled=None):
+        self.progress_callback = progress_callback
+        self.is_cancelled = is_cancelled
         self.tools_dir = TOOLS_DIR
         self.ffmpeg_dir = FFMPEG_DIR
         self.vgmstream_dir = VGMSTREAM_DIR
@@ -100,7 +101,7 @@ class WindowsAudioToolsSetup:
             logger.error(f"vgmstream test failed: {e}")
         return False
 
-    def download_file(self, url, destination, tool_name):
+    def download_file(self, url, destination, tool_name, progress_callback=None):
         logger.info(f"\nDownloading {tool_name}...")
         logger.info(f"  Source: {url}")
         logger.info("  Please wait, this may take a few minutes...")
@@ -109,7 +110,18 @@ class WindowsAudioToolsSetup:
 
         try:
             with open_url(url, DOWNLOAD_TIMEOUT_SECONDS) as response, open(destination, "wb") as file:
-                shutil.copyfileobj(response, file)
+                total_size = int(response.headers.get("Content-Length", 0))
+                downloaded = 0
+                while True:
+                    if self.is_cancelled and self.is_cancelled():
+                        return False
+                    chunk = response.read(65536)
+                    if not chunk:
+                        break
+                    if progress_callback and total_size > 0:
+                        progress_callback(downloaded * 100 // total_size)
+                    file.write(chunk)
+                    downloaded += len(chunk)
             logger.info("Download complete!")
             return True
 
@@ -145,7 +157,7 @@ class WindowsAudioToolsSetup:
             logger.error("ffmpeg exists but test failed. Re-installing...")
 
         zip_path = self.tools_dir / "ffmpeg_temp.zip"
-        if not self.download_file(FFMPEG_URL, zip_path, "ffmpeg"):
+        if not self.download_file(FFMPEG_URL, zip_path, "ffmpeg", self.progress_callback):
             return False
 
         if not self.extract_zip(zip_path, self.ffmpeg_dir, "ffmpeg"):
@@ -299,8 +311,8 @@ def main():
     sys.exit(0 if success else 1)
 
 
-def run_setup_from_gui():
-    setup = WindowsAudioToolsSetup()
+def run_setup_from_gui(progress_callback, is_cancelled):
+    setup = WindowsAudioToolsSetup(progress_callback, is_cancelled)
     return setup.setup_all()
 
 

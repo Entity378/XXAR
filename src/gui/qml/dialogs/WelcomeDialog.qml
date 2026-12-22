@@ -18,6 +18,7 @@ UiOverlayDialog {
     property string gameDataFolderName: gameDataFolder
     property bool audioToolsInstalled: false
     property bool isInstallingAudioTools: false
+    property int audioToolsPercent: 0
     property bool isAutoDetecting: false
     property string selectedGame: ""
     property var selectedGames: []
@@ -520,21 +521,23 @@ UiOverlayDialog {
                                 implicitWidth: parent.width
                                 implicitHeight: 50
                                 visible: !audioToolsInstalled || isInstallingAudioTools
-                                text: isInstallingAudioTools ? qsTranslate("Application", "Installing...") : qsTranslate("Application", "Install Audio Tools")
-                                buttonColor: audioToolsInstalled ? Theme.buttonDisabled : Theme.accent
+                                text: isInstallingAudioTools ? qsTranslate("Application", "Installing... %1%").arg(audioToolsPercent) : qsTranslate("Application", "Install Audio Tools")
+                                buttonColor: isInstallingAudioTools ? Theme.withAlpha(Theme.accent, 0.45) : Theme.accent
+                                textColor: isInstallingAudioTools ? Theme.text : Theme.textOnAccent
                                 buttonRadius: 10
                                 fontSize: 16
                                 pressedScale: 1.0
                                 busy: isInstallingAudioTools
+                                spinner.color: Theme.text
                                 spinner.size: 20
                                 spinner.lineWidth: 2.5
                                 spinnerSpacing: 10
                                 enabled: !audioToolsInstalled && !isInstallingAudioTools
-                                opacity: (audioToolsInstalled || isInstallingAudioTools) ? 0.5 : 1.0
-                                Behavior on opacity { NumberAnimation { duration: 150 } }
+                                opacity: 1.0
                                 allowDuringWrite: true
                                 onClicked: {
                                     isInstallingAudioTools = true
+                                    audioToolsPercent = 0
                                     runAudioToolsSetupRequested()
                                 }
                             }

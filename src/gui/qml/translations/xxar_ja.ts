@@ -518,13 +518,13 @@ Replace some audio files to see them here.</source>
             <location filename="../pages/AudioBrowserPage.qml" line="3156" />
             <location filename="../pages/HircAddWemOverlay.qml" line="163" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
-            <location filename="../pages/SettingsPage.qml" line="68" />
+            <location filename="../pages/SettingsPage.qml" line="69" />
             <source>Cancel</source>
             <translation>キャンセル</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="2808" />
-            <location filename="../pages/SettingsPage.qml" line="1346" />
+            <location filename="../pages/SettingsPage.qml" line="1350" />
             <source>Save</source>
             <translation>保存</translation>
         </message>
@@ -558,7 +558,7 @@ Replace some audio files to see them here.</source>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="468" />
             <location filename="../pages/AudioBrowserPage.qml" line="2940" />
-            <location filename="../pages/SettingsPage.qml" line="1401" />
+            <location filename="../pages/SettingsPage.qml" line="1405" />
             <source>Version:</source>
             <translation>バージョン：</translation>
         </message>
@@ -587,11 +587,11 @@ Replace some audio files to see them here.</source>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="239" />
             <location filename="../dialogs/ImportWizard.qml" line="575" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="391" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="392" />
             <location filename="../pages/AudioBrowserPage.qml" line="3043" />
             <location filename="../pages/AudioConversionPage.qml" line="243" />
-            <location filename="../pages/SettingsPage.qml" line="568" />
-            <location filename="../pages/SettingsPage.qml" line="799" />
+            <location filename="../pages/SettingsPage.qml" line="569" />
+            <location filename="../pages/SettingsPage.qml" line="800" />
             <source>Browse</source>
             <translation>参照</translation>
         </message>
@@ -663,7 +663,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="3281" />
-            <location filename="../pages/SettingsPage.qml" line="71" />
+            <location filename="../pages/SettingsPage.qml" line="72" />
             <source>Don't show this again</source>
             <translation>今後表示しない</translation>
         </message>
@@ -1025,8 +1025,8 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="161" />
-            <location filename="../pages/SettingsPage.qml" line="276" />
-            <location filename="../pages/SettingsPage.qml" line="419" />
+            <location filename="../pages/SettingsPage.qml" line="277" />
+            <location filename="../pages/SettingsPage.qml" line="420" />
             <source>Warning</source>
             <translation>警告</translation>
         </message>
@@ -1128,7 +1128,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="667" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="606" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="609" />
             <source>&lt; Back</source>
             <translation>&lt; 戻る</translation>
         </message>
@@ -1187,7 +1187,7 @@ Replace completely replaces your local database.</source>
         <message>
             <location filename="../app/MainWindow.qml" line="258" />
             <location filename="../dialogs/TutorialOverlay.qml" line="44" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="210" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="211" />
             <source>Mod Manager</source>
             <translation>MODマネージャー</translation>
         </message>
@@ -1233,7 +1233,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="261" />
-            <location filename="../pages/SettingsPage.qml" line="892" />
+            <location filename="../pages/SettingsPage.qml" line="893" />
             <source>HIRC Editor</source>
             <translation>HIRCエディター</translation>
         </message>
@@ -1741,76 +1741,76 @@ Click 'Install %1 Mod' to get started.</source>
             <translation>MODを適用</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="122" />
+            <location filename="../pages/SettingsPage.qml" line="123" />
             <source>General</source>
             <translation>一般</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="122" />
+            <location filename="../pages/SettingsPage.qml" line="123" />
             <source>Mod Creation</source>
             <translation>MOD作成</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="122" />
+            <location filename="../pages/SettingsPage.qml" line="123" />
             <source>App</source>
             <translation>アプリ</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="217" />
+            <location filename="../pages/SettingsPage.qml" line="218" />
             <source>Language</source>
             <translation>言語</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="284" />
+            <location filename="../pages/SettingsPage.qml" line="285" />
             <source>This translation is incomplete. Some text may appear in English.</source>
             <translation>この翻訳は未完成です。一部のテキストが英語で表示される場合があります。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="299" />
+            <location filename="../pages/SettingsPage.qml" line="300" />
             <source>Want to help?</source>
             <translation>翻訳を手伝いませんか？</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="331" />
             <location filename="../dialogs/WelcomeDialog.qml" line="332" />
-            <location filename="../pages/SettingsPage.qml" line="457" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="333" />
+            <location filename="../pages/SettingsPage.qml" line="458" />
             <source>Game Directory</source>
             <translation>ゲームフォルダー</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="403" />
-            <location filename="../pages/SettingsPage.qml" line="580" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="404" />
+            <location filename="../pages/SettingsPage.qml" line="581" />
             <source>Searching...</source>
             <translation>検索中...</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="403" />
-            <location filename="../pages/SettingsPage.qml" line="580" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="404" />
+            <location filename="../pages/SettingsPage.qml" line="581" />
             <source>Auto-Detect</source>
             <translation>自動検出</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="598" />
+            <location filename="../pages/SettingsPage.qml" line="599" />
             <source>Game directory set</source>
             <translation>ゲームフォルダーを設定済み</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="598" />
+            <location filename="../pages/SettingsPage.qml" line="599" />
             <source>No game directory configured</source>
             <translation>ゲームフォルダーが設定されていません</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="739" />
+            <location filename="../pages/SettingsPage.qml" line="740" />
             <source>Mods Directory</source>
             <translation>MODフォルダー</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="747" />
+            <location filename="../pages/SettingsPage.qml" line="748" />
             <source>Choose where mod files are stored. Leave empty to use the default location.</source>
             <translation>MODファイルの保存場所を選択します。空欄にするとデフォルトの場所を使用します。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="786" />
+            <location filename="../pages/SettingsPage.qml" line="787" />
             <source>Default mods directory...</source>
             <translation>デフォルトのMODフォルダー...</translation>
         </message>
@@ -1821,108 +1821,106 @@ Click 'Install %1 Mod' to get started.</source>
         </message>
         <message>
             <location filename="../pages/HircEditorPage.qml" line="275" />
-            <location filename="../pages/SettingsPage.qml" line="811" />
+            <location filename="../pages/SettingsPage.qml" line="812" />
             <source>Reset</source>
             <translation>リセット</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="823" />
+            <location filename="../pages/SettingsPage.qml" line="824" />
             <source>Custom mods directory set</source>
             <translation>カスタムのMODフォルダーを設定済み</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="855" />
+            <location filename="../pages/SettingsPage.qml" line="856" />
             <source>Mod Creation Mode</source>
             <translation>MOD作成モード</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="863" />
+            <location filename="../pages/SettingsPage.qml" line="864" />
             <source>Enable tools for creating new mods.</source>
             <translation>新しいMODを作成するためのツールを有効にします。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="936" />
+            <location filename="../pages/SettingsPage.qml" line="937" />
             <source>Tutorial</source>
             <translation>チュートリアル</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="955" />
+            <location filename="../pages/SettingsPage.qml" line="956" />
             <source>Redo Tutorial</source>
             <translation>チュートリアルをもう一度見る</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="486" />
-            <location filename="../pages/SettingsPage.qml" line="1001" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="487" />
+            <location filename="../pages/SettingsPage.qml" line="1002" />
             <source>Status:</source>
             <translation>状態：</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1008" />
+            <location filename="../pages/SettingsPage.qml" line="1009" />
             <source>INSTALLED</source>
             <translation>インストール済み</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="493" />
-            <location filename="../pages/SettingsPage.qml" line="1008" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="494" />
+            <location filename="../pages/SettingsPage.qml" line="1009" />
             <source>NOT INSTALLED</source>
             <translation>未インストール</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="506" />
-            <location filename="../pages/SettingsPage.qml" line="1021" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="507" />
+            <location filename="../pages/SettingsPage.qml" line="1022" />
             <source>Check</source>
             <translation>確認</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1085" />
+            <location filename="../pages/SettingsPage.qml" line="1089" />
             <source>Check for new versions of %1.</source>
             <translation>%1 の新しいバージョンを確認します。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1374" />
+            <location filename="../pages/SettingsPage.qml" line="1378" />
             <source>About %1</source>
             <translation>%1 について</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1389" />
+            <location filename="../pages/SettingsPage.qml" line="1393" />
             <source>A tool for managing, making and applying audio mods to %1.</source>
             <translation>%1 のオーディオMODを管理・作成・適用するためのツールです。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1419" />
+            <location filename="../pages/SettingsPage.qml" line="1423" />
             <source>Authors:</source>
             <translation>作者：</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1459" />
+            <location filename="../pages/SettingsPage.qml" line="1463" />
             <source>Some of the awesome people who made this possible</source>
             <translation>このアプリを支えてくれた素晴らしい人たち</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1498" />
+            <location filename="../pages/SettingsPage.qml" line="1502" />
             <source>For making PCK extraction and packing scripts which have been used as reference.</source>
             <translation>参考にさせてもらったPCKの展開・パッキング用スクリプトを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1519" />
+            <location filename="../pages/SettingsPage.qml" line="1523" />
             <source>For making HAMM and for making the Wwise project file.</source>
             <translation>HAMMとWwiseプロジェクトファイルを作成してくれました。</translation>
         </message>
         <message>
             <location filename="../dialogs/GameBananaModDialog.qml" line="591" />
             <location filename="../dialogs/GameBananaModDialog.qml" line="614" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="523" />
-            <location filename="../pages/SettingsPage.qml" line="1040" />
             <source>Installing...</source>
             <translation>インストール中...</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="65" />
+            <location filename="../pages/SettingsPage.qml" line="66" />
             <source>Enable Thumbnails?</source>
             <translation>サムネイルを有効にしますか？</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="66" />
+            <location filename="../pages/SettingsPage.qml" line="67" />
             <source>Enabling thumbnails will make API calls to GameBanana per thumbnail. GameBanana limits you to 250 requests every hour.
 
 Exceeding this rate limit will temporarily block you from viewing mods for 1 hour. Are you sure you want to enable this feature?</source>
@@ -1931,22 +1929,22 @@ Exceeding this rate limit will temporarily block you from viewing mods for 1 hou
 この上限を超えると、1時間のあいだMODを閲覧できなくなります。この機能を有効にしますか？</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="67" />
+            <location filename="../pages/SettingsPage.qml" line="68" />
             <source>Enable</source>
             <translation>有効にする</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="225" />
+            <location filename="../pages/SettingsPage.qml" line="226" />
             <source>Select the display language for %1.</source>
             <translation>%1 の表示言語を選択します。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="312" />
+            <location filename="../pages/SettingsPage.qml" line="313" />
             <source>Help Translate %1!</source>
             <translation>%1 の翻訳にご協力ください</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="313" />
+            <location filename="../pages/SettingsPage.qml" line="314" />
             <source>I need your help to translate %1 to more languages!
 
 If you're interested in translating, reach out to:
@@ -1967,218 +1965,218 @@ Discord: Entity378
 私は英語とイタリア語しか話せません。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="340" />
+            <location filename="../pages/SettingsPage.qml" line="341" />
             <source>UI Scale</source>
             <translation>UIスケール</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="387" />
+            <location filename="../pages/SettingsPage.qml" line="388" />
             <source>Requires restart to apply.</source>
             <translation>適用するには再起動が必要です。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="427" />
+            <location filename="../pages/SettingsPage.qml" line="428" />
             <source>Extreme scale values may cause UI elements to overlap or get cut off.</source>
             <translation>極端な倍率にすると、UI要素が重なったり見切れたりする場合があります。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="339" />
-            <location filename="../pages/SettingsPage.qml" line="516" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="340" />
+            <location filename="../pages/SettingsPage.qml" line="517" />
             <source>Select the %1 folder from your game installation.</source>
             <translation>ゲームのインストール先から %1 フォルダーを選択してください。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="378" />
-            <location filename="../pages/SettingsPage.qml" line="555" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="379" />
+            <location filename="../pages/SettingsPage.qml" line="556" />
             <source>Path to %1 folder...</source>
             <translation>%1 フォルダーのパス...</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="630" />
+            <location filename="../pages/SettingsPage.qml" line="631" />
             <source>GameBanana Thumbnails</source>
             <translation>GameBananaのサムネイル</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="638" />
+            <location filename="../pages/SettingsPage.qml" line="639" />
             <source>Load mod thumbnails from GameBanana. Enabling this uses API calls and may lead to temporary rate limits if overused.</source>
             <translation>GameBananaからMODのサムネイルを読み込みます。有効にするとAPI呼び出しが発生し、使いすぎると一時的にレート制限がかかる場合があります。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="944" />
+            <location filename="../pages/SettingsPage.qml" line="945" />
             <source>Walk through the main features of %1 with a guided tutorial.</source>
             <translation>ガイド付きチュートリアルで %1 の主な機能を確認できます。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="467" />
-            <location filename="../pages/SettingsPage.qml" line="981" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="468" />
+            <location filename="../pages/SettingsPage.qml" line="982" />
             <source>Windows Audio Tools</source>
             <translation>Windowsオーディオツール</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="474" />
-            <location filename="../pages/SettingsPage.qml" line="989" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="475" />
+            <location filename="../pages/SettingsPage.qml" line="990" />
             <source>FFmpeg and vgmstream are required to convert audio files.</source>
             <translation>オーディオファイルの変換にはFFmpegとvgmstreamが必要です。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="523" />
-            <location filename="../pages/SettingsPage.qml" line="1040" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="524" />
+            <location filename="../pages/SettingsPage.qml" line="1041" />
             <source>Install Audio Tools</source>
             <translation>オーディオツールをインストール</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1077" />
+            <location filename="../pages/SettingsPage.qml" line="1081" />
             <source>Updates</source>
             <translation>アップデート</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1560" />
+            <location filename="../pages/SettingsPage.qml" line="1564" />
             <source>For making the first %1 logo design.</source>
             <translation>最初の %1 ロゴをデザインしてくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1097" />
+            <location filename="../pages/SettingsPage.qml" line="1101" />
             <source>Current Version:</source>
             <translation>現在のバージョン：</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="691" />
+            <location filename="../pages/SettingsPage.qml" line="692" />
             <source>Horizontal Game Swap</source>
             <translation>横並びのゲーム切り替え</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="699" />
+            <location filename="../pages/SettingsPage.qml" line="700" />
             <source>Switch games using a horizontal list at the top of %1, similar to XXMI Launcher.</source>
             <translation>XXMI Launcherのように、%1 の上部の横並びリストでゲームを切り替えます。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="823" />
+            <location filename="../pages/SettingsPage.qml" line="824" />
             <source>Using default: %1</source>
             <translation>デフォルトを使用中：%1</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="899" />
+            <location filename="../pages/SettingsPage.qml" line="900" />
             <source>Show the HIRC Editor tab in the navigation bar. Lets you inspect and edit Wwise music HIRC sections directly.</source>
             <translation>ナビゲーションバーに「HIRCエディター」タブを表示します。WwiseミュージックのHIRCセクションを直接確認・編集できます。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1116" />
+            <location filename="../pages/SettingsPage.qml" line="1120" />
             <source>Check for Updates</source>
             <translation>アップデートを確認</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1153" />
+            <location filename="../pages/SettingsPage.qml" line="1157" />
             <source>Checking...</source>
             <translation>確認中...</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1165" />
+            <location filename="../pages/SettingsPage.qml" line="1169" />
             <source>Test Dialog</source>
             <translation>テストダイアログ</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1183" />
+            <location filename="../pages/SettingsPage.qml" line="1187" />
             <source>Check Automatically at Startup</source>
             <translation>起動時に自動で確認</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1190" />
+            <location filename="../pages/SettingsPage.qml" line="1194" />
             <source>Contact GitHub on launch to look for a new version. Turn this off to keep %1 fully offline.</source>
             <translation>起動時にGitHubに接続して新しいバージョンを確認します。オフにすると、%1 は完全にオフラインで動作します。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1221" />
+            <location filename="../pages/SettingsPage.qml" line="1225" />
             <source>Version %1 is available!</source>
             <translation>バージョン %1 が利用可能です。</translation>
         </message>
         <message>
             <location filename="../dialogs/UpdateDialog.qml" line="145" />
-            <location filename="../pages/SettingsPage.qml" line="1230" />
+            <location filename="../pages/SettingsPage.qml" line="1234" />
             <source>Downloading... %1%</source>
             <translation>ダウンロード中... %1%</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1230" />
+            <location filename="../pages/SettingsPage.qml" line="1234" />
             <source>Download &amp; Install</source>
             <translation>ダウンロードしてインストール</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1230" />
+            <location filename="../pages/SettingsPage.qml" line="1234" />
             <source>Open Download Page</source>
             <translation>ダウンロードページを開く</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1266" />
+            <location filename="../pages/SettingsPage.qml" line="1270" />
             <source>Update downloaded! Restart to apply.</source>
             <translation>アップデートをダウンロードしました！再起動すると適用されます。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1275" />
+            <location filename="../pages/SettingsPage.qml" line="1279" />
             <source>Restart Now</source>
             <translation>今すぐ再起動</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1290" />
+            <location filename="../pages/SettingsPage.qml" line="1294" />
             <source>GitHub Token (Dev Mode)</source>
             <translation>GitHubトークン（開発者モード）</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1297" />
+            <location filename="../pages/SettingsPage.qml" line="1301" />
             <source>Required for private repos. Leave empty for public repos.</source>
             <translation>プライベートリポジトリの場合は必須です。公開リポジトリの場合は空欄のままにしてください。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1451" />
+            <location filename="../pages/SettingsPage.qml" line="1455" />
             <source>Credits</source>
             <translation>クレジット</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1477" />
+            <location filename="../pages/SettingsPage.qml" line="1481" />
             <source>For making the original audio modding scripts</source>
             <translation>元となったオーディオMOD用スクリプトを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1540" />
+            <location filename="../pages/SettingsPage.qml" line="1544" />
             <source>For making a free concept ZZZ design which this programs design is based on.</source>
             <translation>このプログラムのデザインの元になった、ZZZのフリーコンセプトデザインを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1581" />
+            <location filename="../pages/SettingsPage.qml" line="1585" />
             <source>Maker of Zenless Tools, for making the Chat generator which assets of it where used.</source>
             <translation>Zenless Toolsの作者で、本アプリで素材を使用しているチャットジェネレーターを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1591" />
+            <location filename="../pages/SettingsPage.qml" line="1595" />
             <source>Testers</source>
             <translation>テスター</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1610" />
+            <location filename="../pages/SettingsPage.qml" line="1614" />
             <source>For helping me out the most during development.</source>
             <translation>開発中に一番力になってくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1631" />
+            <location filename="../pages/SettingsPage.qml" line="1635" />
             <source>For helping me to do some testing and providing feedback.</source>
             <translation>テストとフィードバックで協力してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1652" />
+            <location filename="../pages/SettingsPage.qml" line="1656" />
             <source>For helping me test the linux build.</source>
             <translation>Linux版のテストに協力してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1662" />
+            <location filename="../pages/SettingsPage.qml" line="1666" />
             <source>Translators</source>
             <translation>翻訳者</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1681" />
+            <location filename="../pages/SettingsPage.qml" line="1685" />
             <source>Spanish translation.</source>
             <translation>スペイン語に翻訳してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1900" />
+            <location filename="../pages/SettingsPage.qml" line="1904" />
             <source>Save Settings</source>
             <translation>設定を保存</translation>
         </message>
@@ -2454,116 +2452,122 @@ Discord: Entity378
             <translation>今すぐアップデート</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="57" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="58" />
             <source>Let's set up your game directory</source>
             <translation>ゲームフォルダーを設定しましょう</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="58" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="59" />
             <source>Install audio conversion tools</source>
             <translation>オーディオ変換ツールをインストール</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="59" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="60" />
             <source>Everything looks good!</source>
             <translation>すべて順調です！</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="271" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="272" />
             <source>Mod Creator</source>
             <translation>MODクリエイター</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="44" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="45" />
             <source>Welcome to %1!</source>
             <translation>%1 へようこそ！</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="55" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="56" />
             <source>Which game do you want to mod?</source>
             <translation>どのゲームでMODを使いますか？</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="56" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="57" />
             <source>Choose how you want to use %1</source>
             <translation>%1 の使い方を選んでください</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="221" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="222" />
             <source>Download and install
 %1 mod packages</source>
             <translation>%1 MODパッケージを
 ダウンロード・インストール</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="282" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="283" />
             <source>Create and export your
 own %1 mod packages</source>
             <translation>%1 MODパッケージを
 自分で作成・エクスポート</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="423" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="424" />
             <source>✓ Game directory set</source>
             <translation>✓ ゲームフォルダー設定済み</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="420" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="421" />
             <source>⚠ No game directory configured</source>
             <translation>⚠ ゲームフォルダー未設定</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="422" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="423" />
             <source>⚠ This is not the %1 folder</source>
             <translation>⚠ これは %1 フォルダーではありません</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="433" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="434" />
             <source>You can configure this later from the Settings page</source>
             <translation>これは後から「設定」ページで指定できます。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="493" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="494" />
             <source>INSTALLED ✓</source>
             <translation>インストール済み ✓</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="546" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="524" />
+            <location filename="../pages/SettingsPage.qml" line="1041" />
+            <source>Installing... %1%</source>
+            <translation>インストール中... %1%</translation>
+        </message>
+        <message>
+            <location filename="../dialogs/WelcomeDialog.qml" line="549" />
             <source>Audio tools are installed! You can now convert audio files.</source>
             <translation>オーディオツールはインストール済みです！オーディオファイルを変換できます。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="547" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="550" />
             <source>You can install these tools later from the Settings page</source>
             <translation>これらのツールは後から「設定」ページでインストールできます。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="574" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="577" />
             <source>You're all set!</source>
             <translation>準備完了です！</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="583" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="586" />
             <source>%1 is configured for mod creation. Go make something!!</source>
             <translation>%1 でMODを制作する準備が整いました。さあ、何か作ってみましょう！！</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="584" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="587" />
             <source>%1 is ready to manage some mods. Install something!</source>
             <translation>%1 でMODを管理する準備ができました。何かインストールしてみましょう！</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="654" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="657" />
             <source>Start Tutorial</source>
             <translation>チュートリアルを開始</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="654" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="657" />
             <source>Continue &gt;</source>
             <translation>続行 &gt;</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="715" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="718" />
             <source>You can always change this later in settings</source>
             <translation>これは後からいつでも「設定」で変更できます。</translation>
         </message>
@@ -8569,17 +8573,17 @@ UUID: %3</translation>
             <translation>%1 個のWEMファイルを %2 個のPCKにまとめました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="259" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="227" />
             <source>Starting Windows audio tools setup...</source>
             <translation>Windowsオーディオツールのセットアップを開始中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="247" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="214" />
             <source>Platform Not Supported</source>
             <translation>サポートされていないプラットフォーム</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="248" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="215" />
             <source>Automated audio tools installation is for Windows only.
 
 On Linux, install via package manager:
@@ -8590,17 +8594,17 @@ Linuxでは、パッケージマネージャーからインストールしてく
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="270" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="238" />
             <source>Audio tools setup complete</source>
             <translation>オーディオツールのセットアップが完了しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="272" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="240" />
             <source>Audio Tools Setup Complete</source>
             <translation>オーディオツールのセットアップ完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="273" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="241" />
             <source>FFmpeg and vgmstream have been successfully downloaded and installed.
 
 You can now convert audio files for modding.</source>
@@ -8609,47 +8613,52 @@ You can now convert audio files for modding.</source>
 MOD制作用にオーディオファイルを変換できるようになりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="331" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="299" />
             <source>All mods enabled</source>
             <translation>すべてのMODを有効にしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="344" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="312" />
             <source>All mods disabled</source>
             <translation>すべてのMODを無効にしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="359" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="327" />
             <source>Missing Directory</source>
             <translation>フォルダー未設定</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="360" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="328" />
             <source>Game audio directory not set. Please configure it in settings first.</source>
             <translation>ゲームのオーディオフォルダーが設定されていません。先に「設定」で指定してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="366" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="334" />
             <source>Persistent audio directory not set. Please configure it in settings first.</source>
             <translation>Persistentのオーディオフォルダーが設定されていません。先に「設定」で指定してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="474" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="442" />
             <source>Mod removed</source>
             <translation>MODを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="505" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="473" />
             <source>Failed to remove some mods: %1</source>
             <translation>一部のMODの削除に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="782" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="750" />
             <source>Export Mod as %1</source>
             <translation>MODを %1 形式でエクスポート</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="98" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="60" />
+            <source>Audio tools setup failed.</source>
+            <translation>オーディオツールのセットアップに失敗しました。</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/mod_manager_bridge.py" line="64" />
             <source>Audio tools setup failed (see the log for details):
 
 %1</source>
@@ -8658,67 +8667,67 @@ MOD制作用にオーディオファイルを変換できるようになりま�
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="318" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="286" />
             <source>Mod enabled</source>
             <translation>MODを有効にしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="318" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="286" />
             <source>Mod disabled</source>
             <translation>MODを無効にしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="322" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="290" />
             <source>Failed to toggle mod: %1</source>
             <translation>MODの有効・無効の切り替えに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="335" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="303" />
             <source>Failed to enable all mods: %1</source>
             <translation>すべてのMODの有効化に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="348" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="316" />
             <source>Failed to disable all mods: %1</source>
             <translation>すべてのMODの無効化に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="376" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="344" />
             <source>Clearing mods from game...</source>
             <translation>ゲームからMODを除去中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="381" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="349" />
             <source>Mods cleared (still enabled in the manager)</source>
             <translation>ゲームからMODを除去しました（MODマネージャーでは有効のままです）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="382" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="350" />
             <source>Mods removed from the game</source>
             <translation>ゲームからMODを除去しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="428" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="396" />
             <source>Installation Skipped</source>
             <translation>インストールをスキップしました</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="429" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="397" />
             <source>A newer version of '%1' is already installed.</source>
             <translation>「%1」の新しいバージョンがすでにインストールされています。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="440" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="408" />
             <source>Updated: %1 to v%2</source>
             <translation>%1 を v%2 にアップデートしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="443" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="411" />
             <source>Mod Updated Successfully</source>
             <translation>MODのアップデート完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="444" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="412" />
             <source>Updated to latest version:
 
 Name: %1
@@ -8733,12 +8742,12 @@ Enable the mod and click 'Apply Mods' to use it.</source>
 MODを有効にして「MODを適用」をクリックすると使用できます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="452" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="420" />
             <source>Mod Installed Successfully</source>
             <translation>MODのインストール完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="453" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="421" />
             <source>Successfully installed:
 
 Name: %1
@@ -8753,97 +8762,92 @@ Enable the mod and click 'Apply Mods' to use it.</source>
 MODを有効にして「MODを適用」をクリックすると使用できます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="461" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="429" />
             <source>Invalid Mod Package</source>
             <translation>無効なMODパッケージ</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="464" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="432" />
             <source>Failed to install mod: %1</source>
             <translation>MODのインストールに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="479" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="447" />
             <source>Failed to remove mod: %1</source>
             <translation>MODの削除に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="499" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="467" />
             <source>1 mod removed</source>
             <translation>1 個のMODを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="501" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="469" />
             <source>%1 mods removed</source>
             <translation>%1 個のMODを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="617" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="585" />
             <source>Applying mods...</source>
             <translation>MODを適用中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="623" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="591" />
             <source>Failed to apply mods: %1</source>
             <translation>MODの適用に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="656" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="624" />
             <source>Mods applied successfully!</source>
             <translation>MODを適用しました！</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="773" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="741" />
             <source>Mod not found</source>
             <translation>MODが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="797" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="765" />
             <source>Mod files not found</source>
             <translation>MODファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="802" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="770" />
             <source>Mod metadata not found</source>
             <translation>MODのメタデータが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="817" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="785" />
             <source>Mod audio files not found</source>
             <translation>MODのオーディオファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="900" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="868" />
             <source>Failed to export mod: %1</source>
             <translation>MODのエクスポートに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="63" />
-            <source>Audio tools setup failed.</source>
-            <translation>オーディオツールのセットアップに失敗しました。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="385" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="353" />
             <source>Failed to clear mods: %1</source>
             <translation>MODの除去に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="651" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="619" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation>適用しました（警告あり）：1 個のPCKをスキップしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="653" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="621" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation>適用しました（警告あり）：%1 個のPCKをスキップしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="874" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="842" />
             <source>Exporting %1...</source>
             <translation>%1 をエクスポート中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="889" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="857" />
             <source>Mod exported to %1</source>
             <translation>MODを %1 にエクスポートしました。</translation>
         </message>
@@ -9008,29 +9012,29 @@ Open containing folder?</source>
             <translation>現在のゲーム：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="460" />
+            <location filename="../../connectors/settings_connector.py" line="467" />
             <source>Select %1 Folder</source>
             <translation>%1 フォルダーを選択</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="475" />
+            <location filename="../../connectors/settings_connector.py" line="482" />
             <source>Select Mods Directory</source>
             <translation>MODフォルダーを選択</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="511" />
+            <location filename="../../connectors/settings_connector.py" line="518" />
             <source>Found game directory:
 %1</source>
             <translation>ゲームフォルダーが見つかりました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="521" />
+            <location filename="../../connectors/settings_connector.py" line="528" />
             <source>Not Found</source>
             <translation>見つかりません</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="521" />
+            <location filename="../../connectors/settings_connector.py" line="528" />
             <source>Could not auto-detect game directory.
 
 Please select the %1 folder manually using the Browse button.</source>
@@ -9039,22 +9043,22 @@ Please select the %1 folder manually using the Browse button.</source>
 「参照」ボタンを使って %1 フォルダーを手動で選択してください。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="778" />
+            <location filename="../../connectors/settings_connector.py" line="785" />
             <source>Found game directory!</source>
             <translation>ゲームフォルダーが見つかりました！</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="424" />
+            <location filename="../../connectors/settings_connector.py" line="425" />
             <source>UI scale saved. Restart to apply.</source>
             <translation>UIスケールを保存しました。再起動すると反映されます。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="570" />
+            <location filename="../../connectors/settings_connector.py" line="577" />
             <source>Settings have been saved successfully!</source>
             <translation>設定を保存しました！</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="691" />
+            <location filename="../../connectors/settings_connector.py" line="698" />
             <source>Welcome setup complete! Settings have been saved.</source>
             <translation>初期設定が完了しました！設定を保存しました。</translation>
         </message>
@@ -9069,7 +9073,7 @@ Please select the %1 folder manually using the Browse button.</source>
             <translation>ゲームの切り替えに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="465" />
+            <location filename="../../connectors/settings_connector.py" line="472" />
             <source>Please select the %1 folder.
 
 This folder should contain 'StreamingAssets' and other game data folders.</source>
@@ -9078,12 +9082,12 @@ This folder should contain 'StreamingAssets' and other game data folders.</sourc
 このフォルダーには「StreamingAssets」などのゲームデータフォルダーが含まれているはずです。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="560" />
+            <location filename="../../connectors/settings_connector.py" line="567" />
             <source>The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.</source>
             <translation>選択したフォルダーは、選択中のゲーム（%1）と一致しません。「%2」フォルダーを選ぶか、別のゲームのタブに切り替えてください。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="594" />
+            <location filename="../../connectors/settings_connector.py" line="601" />
             <source>Failed to save settings:
 
 %1</source>
@@ -9092,7 +9096,7 @@ This folder should contain 'StreamingAssets' and other game data folders.</sourc
 %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="695" />
+            <location filename="../../connectors/settings_connector.py" line="702" />
             <source>Error saving settings: %1</source>
             <translation>設定の保存中にエラーが発生しました：%1</translation>
         </message>

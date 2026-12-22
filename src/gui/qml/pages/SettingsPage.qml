@@ -40,6 +40,7 @@ Item {
     property bool modCreationEnabled: false
     property bool audioToolsInstalled: false
     property bool isInstallingAudioTools: false
+    property int audioToolsPercent: 0
     property bool isAutoDetecting: false
     property bool gameBananaThumbnailsEnabled: false
     property bool horizontalGameSwapEnabled: false
@@ -1037,13 +1038,15 @@ Item {
                             implicitWidth: parent.width
                             implicitHeight: 45
                             visible: !settingsPage.audioToolsInstalled || settingsPage.isInstallingAudioTools
-                            text: settingsPage.isInstallingAudioTools ? qsTranslate("Application", "Installing...") : qsTranslate("Application", "Install Audio Tools")
+                            text: settingsPage.isInstallingAudioTools ? qsTranslate("Application", "Installing... %1%").arg(settingsPage.audioToolsPercent) : qsTranslate("Application", "Install Audio Tools")
+                            textColor: settingsPage.isInstallingAudioTools ? Theme.text : Theme.textOnAccent
                             // Only the pill fades while busy, as before: the spinner and the text stay whole.
                             buttonColor: Theme.withAlpha(settingsPage.audioToolsInstalled ? Theme.buttonDisabled : Theme.accent, fillOpacity)
                             buttonRadius: 10
                             fontSize: 16
                             pressedScale: 1.0
                             busy: settingsPage.isInstallingAudioTools
+                            spinner.color: Theme.text
                             spinner.size: 20
                             spinner.lineWidth: 2.5
                             spinnerSpacing: 10
@@ -1052,6 +1055,7 @@ Item {
                             allowDuringWrite: true
                             onClicked: {
                                 settingsPage.isInstallingAudioTools = true
+                                settingsPage.audioToolsPercent = 0
                                 runAudioToolsSetupRequested()
                             }
                         }

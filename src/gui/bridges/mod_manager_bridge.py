@@ -1,7 +1,5 @@
 import json
 import shutil
-import subprocess
-import sys
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
@@ -40,58 +38,26 @@ from src.settings.config_manager import (
     resolve_mod_library_dir,
     save_setting,
 )
-from src.system.bundle_paths import is_frozen
 from src.system.localization import localized
 from src.system.logger import get_logger
-from src.system.subprocess_utils import IS_WINDOWS, SUBPROCESS_KWARGS
+from src.system.subprocess_utils import IS_WINDOWS
 
 logger = get_logger(__name__)
 
 
 class SetupAudioToolsWorker(BaseWorker):
+    progress = pyqtSignal(int)
     finished = pyqtSignal(bool, str)
 
     def work(self):
         try:
-            if is_frozen():
-                import setup_windows_audio_tools
-                success = setup_windows_audio_tools.run_setup_from_gui()
+            import setup_windows_audio_tools
+            success = setup_windows_audio_tools.run_setup_from_gui(self.progress.emit, self.is_cancelled)
 
-                if success:
-                    self.finished.emit(True, "Windows audio tools setup completed successfully!")
-                else:
-                    self.finished.emit(False, localized("Audio tools setup failed."))
+            if success:
+                self.finished.emit(True, "Windows audio tools setup completed successfully!")
             else:
-                command = [sys.executable, "setup_windows_audio_tools.py"]
-                process = subprocess.Popen(
-                    command,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT,
-                    stdin=subprocess.DEVNULL,
-                    text=True,
-                    bufsize=1,
-                    **SUBPROCESS_KWARGS,
-                )
-                self.set_process(process)
-
-                output_lines = []
-                for line in iter(process.stdout.readline, ""):
-                    if line:
-                        line_stripped = line.rstrip()
-                        output_lines.append(line_stripped)
-                        logger.info(f"Audio tools setup: {line_stripped}")
-
-                process.wait()
-
-                if process.returncode == 0:
-                    self.finished.emit(True, "Windows audio tools setup completed successfully!")
-                else:
-                    error_preview = "\n".join(output_lines[-10:]) if len(output_lines) > 10 else "\n".join(output_lines)
-                    logger.error(f"Audio tools setup failed with code {process.returncode}")
-                    logger.info("Audio tools setup output:")
-                    for line in output_lines:
-                        logger.info(f"  {line}")
-                    self.finished.emit(False, localized("Audio tools setup failed (see the log for details):\n\n%1", error_preview))
+                self.finished.emit(False, localized("Audio tools setup failed."))
 
         except Exception as e:
             logger.exception("Audio tools setup failed")
@@ -114,6 +80,7 @@ class ModManagerBridge(QObject):
     modInstallSuccess = pyqtSignal(str, str, str, arguments=["title", "message", "imagePath"])
 
     audioToolsStatusChanged = pyqtSignal(bool, arguments=["installed"])
+    audioToolsProgress = pyqtSignal(int, arguments=["percent"])
     audioToolsSetupSuccess = pyqtSignal(str, str, arguments=["title", "message"])
 
     def __init__(self, parent=None):
@@ -254,6 +221,7 @@ class ModManagerBridge(QObject):
             return
 
         worker = SetupAudioToolsWorker()
+        worker.progress.connect(self.audioToolsProgress)
         worker.finished.connect(self._on_audio_tools_setup_finished)
         self._workers.start("audio_tools", worker)
         self.progressUpdate.emit(localized("Starting Windows audio tools setup..."))

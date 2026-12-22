@@ -287,6 +287,7 @@ class SettingsConnector:
         self.mod_manager_bridge.audioToolsStatusChanged.connect(
             self.on_audio_tools_status_changed
         )
+        self.mod_manager_bridge.audioToolsProgress.connect(self.on_audio_tools_progress)
         self.mod_manager_bridge.audioToolsSetupSuccess.connect(
             self.on_audio_tools_setup_success
         )
@@ -444,6 +445,12 @@ class SettingsConnector:
             logger.info("Properties set successfully")
         else:
             logger.warning("settings_page is None!")
+
+    def on_audio_tools_progress(self, percent):
+        for page in (self.settings_page, self.welcome_dialog):
+            if page:
+                page.setProperty("isInstallingAudioTools", True)
+                page.setProperty("audioToolsPercent", percent)
 
     def on_audio_tools_setup_success(self, title, message):
         if self.audio_browser_bridge:
