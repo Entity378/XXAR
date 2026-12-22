@@ -31,8 +31,6 @@ CARD_KIND_BY_TYPE = {
     HIRC_TYPE_MUSIC_SWITCH: "switch",
     HIRC_TYPE_FX_SHARE_SET: "effect",
 }
-# The fields a switch page of the 1.2.0 pre-release writes whole, which the Properties tab never writes.
-SWITCH_PAGE_FIELDS = ("arguments", "decision_tree", "transition_node.rules", "mode", "is_continue_playback")
 
 
 def preference_ranking(preference) -> list:
@@ -289,22 +287,7 @@ def _compare_switch_edits(card: _Card):
             card.add_reason("same_change", both)
 
 
-def _mods_with_switch_page(card: _Card) -> list:
-    # A switch page of the 1.2.0 pre-release, stored as Properties, is the whole switch.
-    mod_names = []
-    for mod_name, patches in card.patches_by_mod.items():
-        for patch, _ in patches:
-            fields = patch.get("fields", {})
-            if any(name in fields for name in SWITCH_PAGE_FIELDS):
-                mod_names.append(mod_name)
-    return mod_names
-
-
 def _compare_patches(card: _Card):
-    if _mods_with_switch_page(card):
-        card.mod_names.update(card.patches_by_mod)
-        card.mod_names.update(mod_name for mod_name, _ in card.switch_edit_groups)
-        return
     contents = []
     for patches in card.patches_by_mod.values():
         content = {json.dumps(patch, sort_keys=True) for patch, _ in patches}
@@ -353,13 +336,6 @@ def hirc_conflicts(mods_patches: list, streaming_root, persistent_root) -> list:
 
 def _settle(card: _Card, ranking: list):
     # What goes whole stays with the first mod of the ranking that changes it, and the others lose it.
-    mods_with_page = _mods_with_switch_page(card)
-    if ranking[0] in mods_with_page:
-        # A whole page that comes first takes the edits of the others too.
-        card.switch_edit_groups = []
-    else:
-        for mod_name in mods_with_page:
-            card.drop_patches(mod_name)
     holders = [mod_name for mod_name in ranking if mod_name in card.patches_by_mod]
     for mod_name in holders[1:]:
         card.drop_patches(mod_name)

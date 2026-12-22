@@ -67,11 +67,6 @@ def _move_state_groups(mod_patches: dict, new_id_by_group_id: dict):
         edit["register_state_groups"] = [new_id(group_id) for group_id in edit.get("register_state_groups", [])]
         for action in edit.get("event_actions", []):
             action["group_id"] = new_id(action["group_id"])
-    # A mod of the 1.2.0 pre-release carries its switch pages whole, with their groups in the arguments.
-    for group in mod_patches["hirc_node_prop_patches"]:
-        for patch in group["objects"]:
-            for argument in patch.get("fields", {}).get("arguments", []):
-                argument["group_id"] = new_id(argument["group_id"])
     for group in mod_patches["hirc_switch_edits"]:
         for edit in group["objects"]:
             for added in edit.get("add_groups", []):

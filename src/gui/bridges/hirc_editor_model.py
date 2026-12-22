@@ -530,7 +530,6 @@ class BNKDraft:
         for patch in patches:
             switch = self.cur["switches"].get(patch.get("id")) if patch.get("kind") == "switch" else None
             if switch is not None and "rules" in switch:
-                switch.update(copy.deepcopy(patch.get("fields") or {}))
                 edit = patch.get("edits") or {}
                 switch.update(switch_with_page_edit(switch, edit, self.true_flag))
             elif patch.get("kind") == "switch":
