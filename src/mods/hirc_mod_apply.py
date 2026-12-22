@@ -100,6 +100,26 @@ def _fields_of_replaced_wems(bnk_bytes, patches, replaced_wem_ids) -> dict:
     return fields_by_object_id
 
 
+def _own_time_patches(game_bytes, patched_bytes, replaced_wem_ids) -> list:
+    # A segment that plays a WEM of the patches next to a replaced one keeps the length they give it.
+    # The loop step takes the length of the replaced WEM, so these patches put the times back after it.
+    game_model, _ = parse_music_bnk(game_bytes)
+    model, _ = parse_music_bnk(patched_bytes)
+    time_patches = []
+    for segment_id, segment in model["segments"].items():
+        tracks = [model["tracks"][track_id] for track_id in segment["tracks"] if track_id in model["tracks"]]
+        game_tracks = [game_model["tracks"][track_id] for track_id in segment["tracks"] if track_id in game_model["tracks"]]
+        wem_ids, game_wem_ids = _played_wem_ids(tracks), _played_wem_ids(game_tracks)
+        own_wem_ids = wem_ids - game_wem_ids
+        kept_wem_ids = wem_ids & game_wem_ids
+        kept_replaced_wem_ids = kept_wem_ids & replaced_wem_ids
+        # The loop step moves an intro and its loop as one, whoever brings them.
+        if own_wem_ids and kept_replaced_wem_ids and not chained_clips(tracks):
+            times = {"entry": segment["entry"], "exit": segment["exit"], "dur": segment["dur"]}
+            time_patches.append({"kind": "segment", "id": segment_id, "fields": times})
+    return time_patches
+
+
 def _leave_out_fields(patches, fields_by_object_id):
     # What is left out stays on the patch, so the rebuild can put in what the editor's page sets after the loop step.
     for patch in patches:
@@ -173,7 +193,7 @@ def _objects_by_pck(groups) -> dict:
 def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, object_patches=None, node_prop_patches=None, switch_edits=None,
                        bnk_edits=None, replaced_wem_paths=None):
     # Object patches rewrite whole objects and run first, so switch edits, property patches and bank edits stack on them.
-    apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": []}
+    apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": [], "own_time_patches": []}
     missing_bnk_ids = set()
     if not object_patches and not node_prop_patches and not switch_edits and not bnk_edits:
         return apply_summary
@@ -236,6 +256,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
             bnk_info_by_id = {bnk["id"]: bnk for bnk in source_bnks}
             # Patch each bank in memory, since an object rewrite or an inserted property can change its size.
             modified = {}
+            own_time_patches = []
             resized = False
             with open(source_pck, "rb") as source_file:
                 for bnk_id in matched_bnk_ids | named_bnk_ids:
@@ -265,6 +286,9 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
                     if object_count <= 0 or new_bytes == source_bytes:
                         continue
                     modified[bnk_id] = (bnk_info["lang_id"], bytes(new_bytes))
+                    if replaced_wem_paths and objects:
+                        time_patches = _own_time_patches(source_bytes, new_bytes, set(replaced_wem_paths))
+                        own_time_patches.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": time_patches})
                     if len(new_bytes) != bnk_info["size"]:
                         resized = True
                     logger.info(f"{pck_name}:{bnk_id} -> {object_count} object(s)")
@@ -291,6 +315,7 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
                             overlay_file.seek(bnk_info_by_id[bnk_id]["offset"])
                             overlay_file.write(new_bytes)
             apply_summary["written_paths"].append(overlay_pck)
+            apply_summary["own_time_patches"] += own_time_patches
             apply_summary["patched_bnks"] += len(modified)
             apply_summary["patched_files"] += 1
         except Exception:

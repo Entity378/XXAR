@@ -359,7 +359,8 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             editor_patches = changes_by_page[HIRC_EDITOR]["hirc_object_patches"]
             for group in editor_patches:
                 group["objects"] = [dict(patch, fields=patch["left_out"]) for patch in group["objects"] if patch.get("left_out")]
-            editor_summary = apply_hirc_patches(streaming_root, persistent_root, object_patches=editor_patches)
+            late_patches = hirc_summary["own_time_patches"] + editor_patches
+            editor_summary = apply_hirc_patches(streaming_root, persistent_root, object_patches=late_patches)
             written_paths += editor_summary["written_paths"]
         except Exception as e:
             raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e
