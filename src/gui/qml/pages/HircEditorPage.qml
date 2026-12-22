@@ -108,7 +108,7 @@ Item {
                 spacing: 12
 
                 HircMusicList {
-                    Layout.preferredWidth: Math.max(210, Math.min(300, page.viewportWidth * 0.18))
+                    Layout.preferredWidth: Math.max(210, implicitWidth, Math.min(300, page.viewportWidth * 0.18))
                     Layout.fillHeight: true
                     onRequestSearchReset: searchInput.text = ""
                 }

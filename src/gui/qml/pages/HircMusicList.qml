@@ -10,6 +10,7 @@ Rectangle {
     property string filter: "all"
     signal requestSearchReset()
 
+    implicitWidth: filterRow.implicitWidth + 24
     radius: 20
     color: Theme.window
 
@@ -41,6 +42,7 @@ Rectangle {
         spacing: 10
 
         RowLayout {
+            id: filterRow
             Layout.fillWidth: true
             spacing: 6
 
