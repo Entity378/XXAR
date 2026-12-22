@@ -940,6 +940,11 @@ class EditorSession:
         if segment["dur"] < segment["exit"]:
             segment["dur"] = segment["exit"]
 
+    def set_duration(self, segment: dict, ms: float):
+        segment["dur"] = float(max(round_time(ms), segment["entry"] + 100))
+        if segment["exit"] > segment["dur"]:
+            segment["exit"] = segment["dur"]
+
     def set_segment_field(self, key: str, value) -> bool:
         segment = self.segment()
         if segment is None:
@@ -980,7 +985,7 @@ class EditorSession:
             elif key == "exit":
                 self.set_exit(segment, ms)
             elif key == "dur":
-                segment["dur"] = float(max(1, round_time(ms)))
+                self.set_duration(segment, ms)
 
         return self.edit(localized("%1 set.", segment_key_labels()[key]), change_time)
 

@@ -721,8 +721,9 @@ def apply_patches_to_model(model: dict, patches: list) -> set:
         for field, value in fields.items():
             if field in PATCH_FIELDS[kind]:
                 music_object[field] = copy.deepcopy(value)
-        if "exit" in fields and "dur" not in fields:
-            # The editor makes a segment last at least until its Exit, but the shorter WEM of another mod may have cut it.
+        if "dur" in fields:
+            music_object["exit"] = min(music_object["exit"], music_object["dur"])
+        elif "exit" in fields:
             music_object["dur"] = max(music_object["dur"], music_object["exit"])
         patched_ids.add(object_id)
     return patched_ids

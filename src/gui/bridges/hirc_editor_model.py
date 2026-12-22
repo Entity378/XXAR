@@ -818,9 +818,6 @@ class BNKDraft:
                 else:
                     xxar = localized(" The audio runs past the end of the segment (a loop with a tail), so a replacement keeps the end and the Exit.")
                 add("info", segment_id, segment["exit"], localized("Post-exit of %1 after Exit", fmt_short(tail_end - segment["exit"])), how + xxar)
-            if segment["dur"] < segment["exit"] - 1:
-                add("warn", segment_id, segment["dur"], localized("Duration %1 ends before Exit %2", fmt_time(segment["dur"]), fmt_time(segment["exit"])),
-                    localized("The segment would end before its Exit cue."))
             if chain:
                 add("info", segment_id, chain[1]["a"], localized("Chain of %1 clips", len(chain)), localized("Replacing one moves the clips after it by its change in length, and Exit follows."))
                 for previous, following in zip(chain, chain[1:]):
