@@ -9,6 +9,7 @@ logger = get_logger(__name__)
 
 if IS_WINDOWS:
     os.environ["QT_QPA_PLATFORM"] = "windows:fontengine=freetype"
+from PyQt6 import sip
 from PyQt6.QtCore import (
     Q_ARG,
     QCoreApplication,
@@ -470,7 +471,9 @@ class Application(
             else:
                 logger.info("Automatic update check disabled by the user")
 
-        return self.app.exec()
+        exit_code = self.app.exec()
+        sip.delete(self.engine)
+        return exit_code
 
     def _connect_conversion_page(self):
         self.conversion_page = self.root.findChild(QObject, "audioConversionPage")
