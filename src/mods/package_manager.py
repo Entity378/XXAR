@@ -76,6 +76,12 @@ def _move_state_groups(mod_patches: dict, new_id_by_group_id: dict):
             for keys in edit.get("remove_paths", []):
                 for pair in keys:
                     pair[0] = new_id(pair[0])
+    for group in mod_patches["hirc_node_prop_patches"]:
+        for patch in group["objects"]:
+            fields = patch.get("fields", {})
+            # The group that picks the subtrack of a Switch track.
+            if "switch_params.group_id" in fields:
+                fields["switch_params.group_id"] = new_id(fields["switch_params.group_id"])
 
 
 def count_replacements(metadata):

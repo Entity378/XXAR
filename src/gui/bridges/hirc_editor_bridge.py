@@ -676,6 +676,7 @@ class HircEditorBridge(QObject):
                 changed = self._states.edit_target(target, value, row, column, action, self.switch_state_groups(), self.draft_switch_group_states())
                 renamed_group_ids, renamed_states_by_group = self._states.take_renamed()
                 bnk_snapshots = self.follow_renamed(renamed_group_ids, renamed_states_by_group)
+                self._objects.follow_renamed(renamed_group_ids, renamed_states_by_group)
             else:
                 changed = self._objects.edit_target(self._session.bnk(), target, value, row, column, action)
         except Exception as e:
@@ -693,7 +694,7 @@ class HircEditorBridge(QObject):
             if not changed and self._states.names != known_names:
                 self.save_draft()
         elif changed and kind in STATE_TARGETS:
-            self._session.push_undo([(STATE_EDITS_KEY, before_states)] + bnk_snapshots)
+            self._session.push_undo([(STATE_EDITS_KEY, before_states), (OBJECT_EDITS_KEY, before_objects)] + bnk_snapshots)
             self._session.status = localized("States and triggers changed.")
         elif changed:
             self._session.push_undo([(OBJECT_EDITS_KEY, before_objects)])

@@ -225,6 +225,21 @@ class MusicObjects:
         set_values, removed, field_values = self.edit_parts(object_id)
         return self.store_edit(edit["key"], object_id, set_values, removed, {path: value for path, value in field_values.items() if not path.startswith(prefix)})
 
+    def follow_renamed(self, renamed_group_ids: dict, renamed_states_by_group: dict):
+        # The Properties of a Switch track name by id the group of the draft that picks its subtrack, and its states.
+        for edit in self.edits.values():
+            fields = edit["fields"]
+            group_id = fields.get("switch_params.group_id")
+            if group_id in renamed_group_ids:
+                fields["switch_params.group_id"] = renamed_group_ids[group_id]
+            renamed_states = renamed_states_by_group.get(group_id, {})
+            default_state_id = fields.get("switch_params.default_switch")
+            if default_state_id in renamed_states:
+                fields["switch_params.default_switch"] = renamed_states[default_state_id]
+            if "switch_params.switch_associations" in fields:
+                state_ids = fields["switch_params.switch_associations"]
+                fields["switch_params.switch_associations"] = [renamed_states.get(state_id, state_id) for state_id in state_ids]
+
     def revert(self, object_ids) -> bool:
         reverted = [object_id for object_id in object_ids if object_id in self.edits]
         for object_id in reverted:
