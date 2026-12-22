@@ -6,8 +6,8 @@ from pathlib import Path
 
 from src.games.audio_browser_handler import AudioBrowserHandler
 from src.games.game_registry import get_game
-from src.mods.applied_changes import BROWSER, HIRC_EDITOR, PAGES, hirc_patch_groups, load_applied_changes, save_applied_changes
-from src.mods.hirc_conflicts import hirc_conflicts, settled_patches
+from src.mods.applied_changes import BROWSER, HIRC_EDITOR, MOD_MANAGER, PAGES, hirc_patch_groups, load_applied_changes, save_applied_changes
+from src.mods.hirc_conflicts import hirc_conflicts, separate_state_groups, settled_patches
 from src.mods.hirc_mod_apply import apply_hirc_patches, named_patch_bnks
 from src.mods.legacy_mods import upgrade_legacy_game_state
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_replacements
@@ -230,6 +230,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             pck_entries.update(entries)
     # The pages settle their music as mods do in the conflict dialog, and the last of them, the user's editor, comes first.
     changes_by_page = copy.deepcopy(applied)
+    separate_state_groups(changes_by_page[MOD_MANAGER], changes_by_page[HIRC_EDITOR])
     pages_patches = [(page, changes_by_page[page]) for page in PAGES]
     for conflict in hirc_conflicts(pages_patches, streaming_root, persistent_root):
         contested_counts[conflict["kind"]] += 1

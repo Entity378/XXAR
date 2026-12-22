@@ -10,7 +10,7 @@ from src.mods.applied_changes import HIRC_PATCH_KEYS
 from src.mods.patch_target_resolver import whole_override_bnks
 from src.mods.persistent_originals import locate_source_pck
 from src.wwise.hirc_codec import HircLayoutError
-from src.wwise.hirc_music_bnk import MUSIC_OBJECT_TYPES, iter_hirc_objects, parse_music_bnk
+from src.wwise.hirc_music_bnk import MUSIC_OBJECT_TYPES, fnv1_hash, iter_hirc_objects, parse_music_bnk
 from src.wwise.hirc_node_props import props_holder
 from src.wwise.hirc_objects import (
     HIRC_TYPE_FX_SHARE_SET,
@@ -364,3 +364,56 @@ def settled_patches(mods_patches: list, streaming_root, persistent_root, prefere
         for patch_key in ("hirc_object_patches", "hirc_node_prop_patches", "hirc_bnk_edits"):
             settled[patch_key] += mod_patches[patch_key]
     return settled
+
+
+def own_state_group_ids(mod_patches: dict) -> set:
+    group_ids = set()
+    for edit in mod_patches["hirc_bnk_edits"]:
+        group_ids.update(edit.get("register_state_groups", []))
+    return group_ids
+
+
+def move_state_groups(mod_patches: dict, new_id_by_group_id: dict):
+    def new_id(group_id):
+        return new_id_by_group_id.get(group_id, group_id)
+
+    for edit in mod_patches["hirc_bnk_edits"]:
+        edit["register_state_groups"] = [new_id(group_id) for group_id in edit.get("register_state_groups", [])]
+        for action in edit.get("event_actions", []):
+            action["group_id"] = new_id(action["group_id"])
+    for group in mod_patches["hirc_switch_edits"]:
+        for edit in group["objects"]:
+            for added in edit.get("add_groups", []):
+                added["group_id"] = new_id(added["group_id"])
+            for path in edit.get("set_paths", []):
+                path["keys"] = [[new_id(group_id), key] for group_id, key in path["keys"]]
+            for keys in edit.get("remove_paths", []):
+                for pair in keys:
+                    pair[0] = new_id(pair[0])
+    for group in mod_patches["hirc_node_prop_patches"]:
+        for patch in group["objects"]:
+            fields = patch.get("fields", {})
+            # The group that picks the subtrack of a Switch track.
+            if "switch_params.group_id" in fields:
+                fields["switch_params.group_id"] = new_id(fields["switch_params.group_id"])
+
+
+def _triggers_of_group(mod_patches: dict, group_id: int) -> set:
+    triggers = set()
+    for edit in mod_patches["hirc_bnk_edits"]:
+        for action in edit.get("event_actions", []):
+            if action["group_id"] == group_id:
+                triggers.add((action["event_id"], action["state_id"]))
+    return triggers
+
+
+def separate_state_groups(mod_patches: dict, own_patches: dict):
+    # A group the user's draft and a mod name alike takes an id of its own in the draft's patches, or each would move the other's music.
+    # A mod made from this draft shares its triggers, and there the group stays one, so the draft still wins over its mod.
+    new_id_by_group_id = {}
+    group_ids_of_both = own_state_group_ids(mod_patches) & own_state_group_ids(own_patches)
+    for group_id in group_ids_of_both:
+        triggers_of_both = _triggers_of_group(mod_patches, group_id) & _triggers_of_group(own_patches, group_id)
+        if not triggers_of_both:
+            new_id_by_group_id[group_id] = fnv1_hash(f"XXAR_StateGroup_{group_id}_hirc_editor")
+    move_state_groups(own_patches, new_id_by_group_id)

@@ -14,7 +14,7 @@ from src.games.app_config import APP_VERSION as app_version
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
 from src.mods.applied_changes import HIRC_PATCH_KEYS, MOD_MANAGER, has_changes, hirc_patch_groups, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
-from src.mods.hirc_conflicts import hirc_conflicts, preference_ranking, settled_patches
+from src.mods.hirc_conflicts import hirc_conflicts, move_state_groups, own_state_group_ids, preference_ranking, settled_patches
 from src.mods.legacy_mods import convert_first_editor_mod
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_metadata
 from src.mods.persistent_originals import canonical_pck_key
@@ -57,31 +57,6 @@ def _escapes_mod_dir(wem_file):
     # Zip extraction drops ".." from entry names, but apply joins wem_file to the mod dir as written.
     normalized = str(wem_file).replace("\\", "/")
     return normalized.startswith("/") or ":" in normalized or ".." in normalized.split("/")
-
-
-def _move_state_groups(mod_patches: dict, new_id_by_group_id: dict):
-    def new_id(group_id):
-        return new_id_by_group_id.get(group_id, group_id)
-
-    for edit in mod_patches["hirc_bnk_edits"]:
-        edit["register_state_groups"] = [new_id(group_id) for group_id in edit.get("register_state_groups", [])]
-        for action in edit.get("event_actions", []):
-            action["group_id"] = new_id(action["group_id"])
-    for group in mod_patches["hirc_switch_edits"]:
-        for edit in group["objects"]:
-            for added in edit.get("add_groups", []):
-                added["group_id"] = new_id(added["group_id"])
-            for path in edit.get("set_paths", []):
-                path["keys"] = [[new_id(group_id), key] for group_id, key in path["keys"]]
-            for keys in edit.get("remove_paths", []):
-                for pair in keys:
-                    pair[0] = new_id(pair[0])
-    for group in mod_patches["hirc_node_prop_patches"]:
-        for patch in group["objects"]:
-            fields = patch.get("fields", {})
-            # The group that picks the subtrack of a Switch track.
-            if "switch_params.group_id" in fields:
-                fields["switch_params.group_id"] = new_id(fields["switch_params.group_id"])
 
 
 def count_replacements(metadata):
@@ -660,9 +635,7 @@ class ModPackageManager:
             metadata = mod_info.get("metadata", {})
             mod_name = metadata.get("name", "Unknown")
             mod_patches = {key: copy.deepcopy(metadata.get(key) or []) for key in HIRC_PATCH_KEYS}
-            own_group_ids = set()
-            for edit in mod_patches["hirc_bnk_edits"]:
-                own_group_ids.update(edit.get("register_state_groups", []))
+            own_group_ids = own_state_group_ids(mod_patches)
             # A state group an earlier mod registers too takes an id of its own here, or each of the two would move the other's music.
             # The id comes from the group and the mod, so every Apply gives the same one.
             new_id_by_group_id = {}
@@ -670,7 +643,7 @@ class ModPackageManager:
                 new_id_by_group_id[group_id] = fnv1_hash(f"XXAR_StateGroup_{group_id}_{mod_uuid}")
             if new_id_by_group_id:
                 logger.info(f"'{mod_name}' registers state groups an earlier mod has, moved to ids of its own: {new_id_by_group_id}")
-                _move_state_groups(mod_patches, new_id_by_group_id)
+                move_state_groups(mod_patches, new_id_by_group_id)
             registered_group_ids |= own_group_ids
             mods_patches.append((mod_name, mod_patches))
         return mods_patches
