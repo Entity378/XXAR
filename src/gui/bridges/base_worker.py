@@ -117,9 +117,7 @@ class WorkerRegistry(QObject):
         # Set the worker's parent so it is not destroyed while it is still running.
         worker.setParent(self)
         worker.setObjectName(name)
-        # Let Qt free the C++ object once run() returns, then drop our Python reference.
         # Keyed off workerFinished (not finished) so a subclass that shadows finished still cleans up.
-        worker.workerFinished.connect(worker.deleteLater)
         worker.workerFinished.connect(self._on_finished)
         self._workers[name] = worker
         if holds_game_lock:
@@ -135,6 +133,7 @@ class WorkerRegistry(QObject):
         worker = self.sender()
         if worker is None:
             return
+        worker.deleteLater()
         name = worker.objectName()
         # Only drop the slot if the finished worker is still the one we hold.
         # A stale (superseded) worker must not clear the pointer to the live one.
