@@ -1,6 +1,6 @@
 from collections import OrderedDict
 from io import BytesIO
-from struct import unpack
+from struct import iter_unpack, unpack
 
 
 def count_didx_wems(file_handle, bnk_offset, bnk_size):
@@ -19,6 +19,12 @@ def count_didx_wems(file_handle, bnk_offset, bnk_size):
             return size // 12
         position += 8 + size
     return 0
+
+
+def read_didx_wem_ids(file_handle, bnk_offset, bnk_size):
+    wem_count = count_didx_wems(file_handle, bnk_offset, bnk_size)
+    entries = iter_unpack("<3I", file_handle.read(wem_count * 12))
+    return {wem_id for wem_id, _, _ in entries}
 
 
 class BNKIndexer:

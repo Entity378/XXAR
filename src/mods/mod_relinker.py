@@ -9,7 +9,7 @@ from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
-from src.wwise.bnk_indexer import BNKIndexer
+from src.wwise.bnk_indexer import BNKIndexer, read_didx_wem_ids
 from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
@@ -186,12 +186,12 @@ class GameAudioIndex:
                 status_callback(localized("Scanning %1 for relocated sounds...", pck.name))
             try:
                 indexer = self._indexer(pck)
-                for bnk in indexer.index_data["bnks"]:
-                    bnk_bytes = indexer.extract_single_file(bnk["id"], "bnk", bnk["lang_id"])
-                    wem_ids = set(BNKFile(bnk_bytes=bnk_bytes).list_wems())
-                    self._bnk_wems[(str(pck), bnk["id"], bnk["lang_id"])] = wem_ids
-                    for wem_id in wem_ids:
-                        self._embedded_index.setdefault(wem_id, []).append((pck.relative_to(self.game_audio_dir).as_posix(), bnk["id"]))
+                with open(pck, "rb") as pck_file:
+                    for bnk in indexer.index_data["bnks"]:
+                        wem_ids = read_didx_wem_ids(pck_file, bnk["offset"], bnk["size"])
+                        self._bnk_wems[(str(pck), bnk["id"], bnk["lang_id"])] = wem_ids
+                        for wem_id in wem_ids:
+                            self._embedded_index.setdefault(wem_id, []).append((pck.relative_to(self.game_audio_dir).as_posix(), bnk["id"]))
             except Exception as e:
                 logger.warning(f"Could not scan banks in {pck.name}: {e}")
 
