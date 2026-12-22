@@ -9,6 +9,7 @@ Item {
     property string text: ""
     property string glyph: ""
     property bool allowDuringWrite: false
+    property bool working: false
     property color buttonColor: Theme.accent
     property color hoverColor: Theme.accentLight
     property color pressedColor: Theme.accentDark
@@ -29,7 +30,12 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: 30
-        color: mouse.pressed ? button.pressedColor : mouse.containsMouse ? button.hoverColor : button.buttonColor
+        color: {
+            if (button.working) return Theme.withAlpha(button.buttonColor, 0.45)
+            if (mouse.pressed) return button.pressedColor
+            if (mouse.containsMouse) return button.hoverColor
+            return button.buttonColor
+        }
         scale: mouse.pressed ? 0.97 : 1.0
         Behavior on color { ColorAnimation { duration: 100 } }
         Behavior on scale { NumberAnimation { duration: 100; easing.type: Easing.OutQuad } }
@@ -52,7 +58,7 @@ Item {
         spacing: 10
 
         Text {
-            visible: button.glyph !== ""
+            visible: button.glyph !== "" && !button.working
             anchors.verticalCenter: parent.verticalCenter
             text: button.glyph
             color: button.textColor
@@ -61,7 +67,7 @@ Item {
 
         Text {
             text: button.text
-            color: button.textColor
+            color: button.working ? Theme.text : button.textColor
             font.family: Theme.fontFamily
             font.pixelSize: 22
             horizontalAlignment: Text.AlignHCenter
@@ -74,6 +80,7 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         allowDuringWrite: button.allowDuringWrite
+        dimParentWhileLocked: !button.working
         cursorShape: Qt.PointingHandCursor
         onClicked: button.clicked()
     }

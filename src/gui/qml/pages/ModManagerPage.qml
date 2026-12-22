@@ -544,7 +544,14 @@ Item {
             anchors.bottom: parent.bottom
             anchors.margins: 16
             glyph: "\u25B6"
-            text: gameWriteState.busy ? qsTranslate("Application", "Working...") : qsTranslate("Application", "Apply Mods")
+            working: gameWriteState.busy
+            text: {
+                if (!gameWriteState.busy)
+                    return qsTranslate("Application", "Apply Mods")
+                if (gameWriteState.progress < 0)
+                    return qsTranslate("Application", "Working...")
+                return qsTranslate("Application", "Working... %1%").arg(gameWriteState.progress)
+            }
             onClicked: applyModsRequested()
         }
     }

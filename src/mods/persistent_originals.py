@@ -373,7 +373,7 @@ def _ground_truth(manifest, sidecar_cache, pck, relative_path):
     return (None, -1)
 
 
-def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modded_keys, status_callback=None, manifest=None):
+def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modded_keys, status_callback=None, manifest=None, progress_callback=None):
     # Returns (stats, keep); rels in keep must never be deleted by cleanup.
     stats = {"promoted": 0, "updated": 0, "kept_mod": 0, "orphan": 0, "conflict": 0, "registered": 0}
     keep = set()
@@ -394,7 +394,10 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
     originals = current_originals(persistent_root, game)
     streaming_list = streaming_entries(streaming_root, game)
 
-    for pck in persistent_root.rglob("*.pck"):
+    pcks = list(persistent_root.rglob("*.pck"))
+    for position, pck in enumerate(pcks):
+        if progress_callback:
+            progress_callback(position, len(pcks))
         if game.is_protected_pck(pck.name):
             continue
         try:
@@ -456,7 +459,7 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
     return stats, keep
 
 
-def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, modded_keys, status_callback=None):
+def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, modded_keys, status_callback=None, progress_callback=None):
     # Sweep misplaced copies -> promote -> wipe overlay where the fallback exists -> restore protected backups.
     streaming_root = Path(streaming_root)
     result = {"promoted": 0, "updated": 0, "kept_mod": 0, "orphan": 0, "conflict": 0, "registered": 0,
@@ -467,7 +470,7 @@ def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, m
     manifest = load_manifest_md5s(streaming_root)
     written_overlays = load_written_overlays(game_id)
     stats, keep = promote_originals(
-        game_id, streaming_root, persistent_root, set(modded_keys or ()) | written_overlays, status_callback, manifest
+        game_id, streaming_root, persistent_root, set(modded_keys or ()) | written_overlays, status_callback, manifest, progress_callback
     )
     result.update(stats)
 

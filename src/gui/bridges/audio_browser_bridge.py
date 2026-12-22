@@ -45,7 +45,7 @@ from src.games.game_registry import (
     stored_audio_dirs,
 )
 from src.gui import alert_dialogs, themes
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, refuse_if_writing
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing
 from src.gui.file_dialogs import FileDialogs
 from src.mods import patch_backup
 from src.mods.applied_changes import BROWSER, has_changes, load_applied_changes, page_changes
@@ -1937,10 +1937,14 @@ class AudioBrowserBridge(QObject):
 
     def _put_changes_in_game(self, game_id, replacements, streaming_root, persistent_root):
         summary = apply_page_changes(game_id, BROWSER, page_changes(replacements=replacements), streaming_root, persistent_root,
-                                     lambda message, current, total: self.statusUpdate.emit(message))
+                                     self._show_progress)
         for pck_name in summary["skipped_missing_original"]:
             self.statusUpdate.emit(localized("Warning: %1 not found, skipping", pck_name))
         return summary
+
+    def _show_progress(self, message, percent):
+        self.statusUpdate.emit(localized("%1 %2%", message, percent))
+        game_write_state().progressReported.emit(percent)
 
     def _report_write_failure(self, error, fallback_message):
         dialog = alert_dialogs.write_failure(error)

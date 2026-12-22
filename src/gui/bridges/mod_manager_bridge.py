@@ -342,8 +342,7 @@ class ModManagerBridge(QObject):
         def work():
             try:
                 self.progressUpdate.emit(localized("Clearing mods from game..."))
-                apply_page_changes(game_id, MOD_MANAGER, page_changes(), game_audio_dir, persistent_path,
-                                   lambda message, current, total: self.progressUpdate.emit(message))
+                apply_page_changes(game_id, MOD_MANAGER, page_changes(), game_audio_dir, persistent_path, self._show_progress)
                 save_applied_mod_uuids(game_id, [])
                 logger.info("Mods cleared from game; manager enabled-states untouched")
                 self.progressUpdate.emit(localized("Mods cleared (still enabled in the manager)"))
@@ -600,14 +599,10 @@ class ModManagerBridge(QObject):
             try:
                 self.progressUpdate.emit(localized("Applying mods..."))
 
-                def progress_callback(message, current, total):
-                    logger.info(f"[{current}/{total}] {message}")
-                    self.progressUpdate.emit(f"[{current}/{total}] {message}")
-
                 summary = mod_package_manager.apply_mods(
                     game_audio_dir,
                     persistent_dir,
-                    progress_callback,
+                    self._show_progress,
                     conflict_preferences=conflict_preferences
                 ) or {}
 
@@ -635,6 +630,11 @@ class ModManagerBridge(QObject):
                 self._report_write_failure(e, localized("Failed to apply mods: %1", e))
 
         self._start_write("apply", work)
+
+    def _show_progress(self, message, percent):
+        logger.info(f"[{percent}%] {message}")
+        self.progressUpdate.emit(message)
+        game_write_state().progressReported.emit(percent)
 
     def _refuse_if_writing(self):
         return refuse_if_writing(self.alertDialogRequested.emit)

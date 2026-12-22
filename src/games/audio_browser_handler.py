@@ -401,6 +401,7 @@ class AudioBrowserHandler:
         persistent_root: Path,
         override_bnk_pcks=(),
         written_paths=None,
+        progress_callback=None,
     ):
         # The overrides are never written, since the rebuild already put their banks with these tracks into the pcks override_bnk_pcks names.
         # Each pck written goes into the caller's written_paths at once, so it is recorded even when a later one fails.
@@ -423,7 +424,9 @@ class AudioBrowserHandler:
         track_pck_keys = set(override_bnk_pcks)
         for source_id in source_ids:
             track_pck_keys.update(self.music_track_pcks.get(source_id, []))
-        for pck_key in sorted(track_pck_keys):
+        for position, pck_key in enumerate(sorted(track_pck_keys)):
+            if progress_callback:
+                progress_callback(position, len(track_pck_keys))
             source_pck = streaming_root / pck_key
             target_pck = persistent_root / pck_key
             target_pck.parent.mkdir(parents=True, exist_ok=True)

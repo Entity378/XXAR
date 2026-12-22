@@ -654,13 +654,13 @@ class ModPackageManager:
         # Installed mods move to the current game version first, so an update that moved sounds to other pcks does not break them.
         self.migrate_installed_mods(game_audio_dir, game)
         if progress_callback:
-            progress_callback(localized("Resolving mod conflicts..."), 0, 1)
+            progress_callback(localized("Resolving mod conflicts..."), 0)
         replacements = self.resolve_conflicts(game_audio_dir, preferences=conflict_preferences)
         mods_patches = self._mods_hirc_patches()
         hirc_patches = settled_patches(mods_patches, game_audio_dir, persistent_audio_dir, conflict_preferences or {})
         mod_changes = page_changes(replacements=replacements, **hirc_patches)
         if not has_changes(mod_changes) and progress_callback:
-            progress_callback(localized("No mods enabled - cleaning up..."), 0, 1)
+            progress_callback(localized("No mods enabled - cleaning up..."), 0)
         summary = apply_page_changes(game.id, MOD_MANAGER, mod_changes, game_audio_dir, persistent_audio_dir, progress_callback)
         enabled_uuids = [mod["uuid"] for mod in self.get_installed_mods() if mod["enabled"]]
         # Saved only once the rebuild is done, so after a failed Apply the page still asks for one.

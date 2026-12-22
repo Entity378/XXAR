@@ -53,6 +53,32 @@ class ModApplicationError(Exception):
     pass
 
 
+class RebuildProgress:
+    def __init__(self, callback):
+        self._callback = callback
+        self._message = ""
+        self._percent = 0
+        self._start_percent = 0
+        self._later_count = 0
+
+    def start_step(self, later_count=0):
+        self._start_percent = self._percent
+        self._later_count = later_count
+
+    def show_message(self, message):
+        self._message = message
+        self._report()
+
+    def show_count(self, done, total):
+        left_percent = 100 - self._start_percent
+        self._percent = self._start_percent + left_percent * done // (total + self._later_count)
+        self._report()
+
+    def _report(self):
+        if self._callback:
+            self._callback(self._message, self._percent)
+
+
 def apply_page_changes(game_id, page, changes, streaming_root, persistent_root, progress_callback=None) -> dict:
     # An unset Persistent folder would be Path("."), and the cleanup would then sweep the working directory.
     if not persistent_root or Path(persistent_root) == Path("."):
@@ -183,7 +209,7 @@ def _own_changes_text(contested_counts) -> str:
 def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progress_callback=None) -> dict:
     game = get_game(game_id)
     streaming_root, persistent_root = Path(streaming_root), Path(persistent_root)
-    report = progress_callback or (lambda message, current, total: None)
+    progress = RebuildProgress(progress_callback)
     persistent_root.mkdir(parents=True, exist_ok=True)
 
     for root in (streaming_root, persistent_root, get_game_state_dir(game.id)):
@@ -192,10 +218,11 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             logger.warning(f"Removed {removed} partial file(s) a cut write left under {root}")
 
     try:
-        report(localized("Cleaning up old PCK files..."), 0, 1)
+        progress.show_message(localized("Cleaning up old PCK files..."))
         modded_keys = {pck_name for page in PAGES for pck_name in applied[page]["replacements"]}
+        progress.start_step(later_count=len(modded_keys))
         cleanup_stats = cleanup_persistent_overlay(game.id, streaming_root, persistent_root, modded_keys,
-                                                   status_callback=lambda message: report(message, 0, 1))
+                                                   status_callback=progress.show_message, progress_callback=progress.show_count)
         logger.info(f"Persistent cleanup: {cleanup_stats}")
     except Exception as e:
         logger.warning(f"Failed to clean up Persistent folder: {e}")
@@ -206,7 +233,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     for page in PAGES:
         try:
             relinked += relink_replacements(applied[page]["replacements"], streaming_root, game,
-                                            status_callback=lambda message: report(message, 0, 1), index=audio_index)["relinked"]
+                                            status_callback=progress.show_message, index=audio_index)["relinked"]
             relinked += relink_hirc_patches(hirc_patch_groups(applied[page]), streaming_root, game, index=audio_index)
         except Exception:
             logger.exception(f"Relinking the {page} changes failed")
@@ -249,9 +276,9 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         new_id_by_old_id = _reallocate_add_collisions(replacements, streaming_root, persistent_root, game, object_patches)
         reallocated_count = len(new_id_by_old_id)
         if reallocated_count == 1:
-            report(localized("Reallocated 1 colliding WEM id to a free id"), 0, 1)
+            progress.show_message(localized("Reallocated 1 colliding WEM id to a free id"))
         elif reallocated_count:
-            report(localized("Reallocated %1 colliding WEM ids to free ids", reallocated_count), 0, 1)
+            progress.show_message(localized("Reallocated %1 colliding WEM ids to free ids", reallocated_count))
     except Exception as e:
         logger.error(f"Add-collision reallocation failed: {e}")
 
@@ -278,16 +305,16 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     except Exception as e:
         logger.warning(f"Streamed-duplicate mirroring failed: {e}")
     try:
-        track_handler = AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=lambda message: report(message, 0, 1))
+        track_handler = AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=progress.show_message)
         duration_ms_by_track, volume_db_by_track = track_handler.track_patch_targets(replacements, streaming_root, persistent_root)
     except Exception as e:
         raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e
     # The game plays a bank an override holds from there.
     # So the pck's copy of a bank the HIRC patches or the loop and volume step change takes the override's first.
     bnk_ids_by_override, override_bnk_pcks = {}, set()
+    track_wem_ids = set(duration_ms_by_track) | set(volume_db_by_track)
     try:
         hirc_bnks = named_patch_bnks(patch_groups, streaming_root, game)
-        track_wem_ids = set(duration_ms_by_track) | set(volume_db_by_track)
         track_bnks = override_music_track_bnks(track_wem_ids, persistent_root, game, audio_index)
         override_bnk_keys = hirc_bnks | track_bnks
         whole_bnks, bnk_ids_by_override = whole_override_bnks(override_bnk_keys, persistent_root, game)
@@ -307,9 +334,11 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     applied_pcks = 0
     skipped_missing_original = []
     written_paths = []
+    progress.start_step(later_count=len(track_wem_ids))
     try:
         for position, pck_name in enumerate(pck_names):
-            report(localized("Processing %1...", pck_name), position, total_pcks)
+            progress.show_count(position, total_pcks)
+            progress.show_message(localized("Processing %1...", pck_name))
             # A protected pck that slipped past the remapping is never rebuilt, since that produces a broken stub.
             if game.is_protected_pck(pck_name):
                 logger.info(f"Skipping rebuild of protected PCK {pck_name} (unexpected post-remap)")
@@ -326,11 +355,8 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
                 raise ModApplicationError(localized("Failed to process %1: %2", pck_name, e)) from e
             applied_pcks += 1
 
-        def report_step(message):
-            report(message, total_pcks, max(total_pcks, 1))
-
         try:
-            patch_override_pcks(persistent_root, replacements, game, streaming_root=streaming_root, status_callback=report_step,
+            patch_override_pcks(persistent_root, replacements, game, streaming_root=streaming_root, status_callback=progress.show_message,
                                 bnk_ids_by_override=bnk_ids_by_override)
         except Exception as e:
             logger.warning(f"Override PCK patching failed: {e}")
@@ -343,7 +369,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
                     wem_id = replacement_wem_id(key, replacement)
                     if wem_id is not None and replacement.get("wem_path"):
                         replaced_wem_paths.setdefault(wem_id, replacement["wem_path"])
-            hirc_summary = apply_hirc_patches(streaming_root, persistent_root, status_callback=report_step, object_patches=object_patches,
+            hirc_summary = apply_hirc_patches(streaming_root, persistent_root, status_callback=progress.show_message, object_patches=object_patches,
                                               node_prop_patches=hirc_patches["hirc_node_prop_patches"], switch_edits=hirc_patches["hirc_switch_edits"],
                                               bnk_edits=hirc_patches["hirc_bnk_edits"], replaced_wem_paths=replaced_wem_paths)
             written_paths += hirc_summary["written_paths"]
@@ -352,9 +378,10 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
 
         # The loop points and volume of a replaced WEM go in after the HIRC patches, so only on the tracks that still play it.
         try:
-            AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=report_step).apply_post_mod_manager_steps(
+            progress.start_step()
+            AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=progress.show_message).apply_post_mod_manager_steps(
                 duration_ms_by_track, volume_db_by_track, streaming_root=streaming_root, persistent_root=persistent_root,
-                override_bnk_pcks=override_bnk_pcks, written_paths=written_paths,
+                override_bnk_pcks=override_bnk_pcks, written_paths=written_paths, progress_callback=progress.show_count,
             )
             # What the user sets in the editor's page wins over them too, so what its patches left out goes in now.
             editor_patches = changes_by_page[HIRC_EDITOR]["hirc_object_patches"]
@@ -371,13 +398,13 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
 
     skipped_count = len(skipped_missing_original)
     if skipped_count and total_pcks == 1:
-        report(localized("Applied %1 of 1 PCK; %2 skipped (original audio missing)", applied_pcks, skipped_count), total_pcks, total_pcks)
+        progress.show_message(localized("Applied %1 of 1 PCK; %2 skipped (original audio missing)", applied_pcks, skipped_count))
     elif skipped_count:
-        report(localized("Applied %1 of %2 PCKs; %3 skipped (original audio missing)", applied_pcks, total_pcks, skipped_count), total_pcks, total_pcks)
+        progress.show_message(localized("Applied %1 of %2 PCKs; %3 skipped (original audio missing)", applied_pcks, total_pcks, skipped_count))
     elif total_pcks == 1:
-        report(localized("Applied 1 PCK successfully"), total_pcks, total_pcks)
+        progress.show_message(localized("Applied 1 PCK successfully"))
     elif total_pcks:
-        report(localized("Applied %1 PCKs successfully", total_pcks), total_pcks, total_pcks)
+        progress.show_message(localized("Applied %1 PCKs successfully", total_pcks))
     return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original,
             "failed_pcks": sorted(set(hirc_summary["failed_pcks"] + editor_summary["failed_pcks"])), "missing_bnk_ids": hirc_summary["missing_bnk_ids"],
             "own_changes_text": _own_changes_text(contested_counts)}

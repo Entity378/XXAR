@@ -14,7 +14,7 @@ from PyQt6.QtCore import QAbstractListModel, QModelIndex, QObject, Qt, pyqtPrope
 import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
 from src.games.game_registry import get_game
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, refuse_if_writing
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing
 from src.gui.bridges.hirc_audio_media import MEDIA, wave_needs_samples
 from src.gui.bridges.hirc_editor_model import (
     added_source,
@@ -215,6 +215,7 @@ class HircEditorBridge(QObject):
     pageChanged = pyqtSignal()
     subtracksChanged = pyqtSignal()
     changesInGameChanged = pyqtSignal()
+    writeStatusReported = pyqtSignal(str)
 
     def __init__(self):
         super().__init__()
@@ -244,6 +245,7 @@ class HircEditorBridge(QObject):
         self._decode_wanted = set()
         self._decode_stop = threading.Event()
         self.mediaReady.connect(self._on_media_ready)
+        self.writeStatusReported.connect(self.set_status)
         # The engine asks for audio from the output thread, so the request crosses to this thread through a signal.
         self._engine = PlaybackEngine(MEDIA.get_pcm, self.pcmWanted.emit)
         self.pcmWanted.connect(lambda wem_id: self.request_decode([wem_id], want_pcm=True))
@@ -1378,11 +1380,15 @@ class HircEditorBridge(QObject):
         self.stopPlayback()
         result = {}
 
+        def show_progress(message, percent):
+            self.writeStatusReported.emit(localized("%1 %2%", start_text, percent))
+            game_write_state().progressReported.emit(percent)
+
         def work():
             stored_paths_by_id = store_hirc_editor_wems(game_id, {media_add["id"]: media_add["path"] for media_add in media_adds})
             stored_adds = [dict(media_add, path=stored_paths_by_id[media_add["id"]]) for media_add in media_adds]
             changes = page_changes(replacements=self.added_wem_replacements(stored_adds), **hirc_patches)
-            result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root)
+            result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root, show_progress)
             prune_hirc_editor_wems(game_id, stored_paths_by_id)
 
         def on_done():

@@ -1,7 +1,7 @@
 import weakref
 from collections.abc import Callable
 
-from PyQt6.QtCore import QObject, QThread, pyqtProperty, pyqtSignal
+from PyQt6.QtCore import QObject, QThread, pyqtProperty, pyqtSignal, pyqtSlot
 
 from src.gui import alert_dialogs
 from src.system.logger import get_logger
@@ -243,19 +243,33 @@ def game_lock_holder(skip_current_thread: bool = True) -> str | None:
 class GameWriteState(QObject):
     # The game lock as a QML property: every XXAR input locks itself while busy is true.
     busyChanged = pyqtSignal()
+    progressChanged = pyqtSignal()
+    progressReported = pyqtSignal(int)
 
     def __init__(self):
         super().__init__()
         self._busy = False
+        self._progress = -1
+        self.progressReported.connect(self._set_progress)
 
     @pyqtProperty(bool, notify=busyChanged)
     def busy(self):
         return self._busy
 
+    @pyqtProperty(int, notify=progressChanged)
+    def progress(self):
+        return self._progress
+
+    @pyqtSlot(int)
+    def _set_progress(self, percent):
+        self._progress = percent
+        self.progressChanged.emit()
+
     def refresh(self):
         busy = game_lock_holder(skip_current_thread=False) is not None
         if busy != self._busy:
             self._busy = busy
+            self._set_progress(-1)
             self.busyChanged.emit()
 
 
