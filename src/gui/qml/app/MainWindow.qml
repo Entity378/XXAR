@@ -61,7 +61,7 @@ ApplicationWindow {
         toastBackground.color = isSuccess ? Theme.accent : Theme.danger
         toastText.color = isSuccess ? Theme.textOnAccent : Theme.textOnColor
         toastIcon.color = isSuccess ? Theme.textOnAccent : Theme.textOnColor
-        toastAnimation.start()
+        toastAnimation.restart()
     }
 
     function showSuccessToast(message) {
@@ -1031,7 +1031,7 @@ ApplicationWindow {
             anchors.top: parent.top
             anchors.topMargin: -80
             width: toastContent.width + 50
-            height: 70
+            height: Math.max(70, toastText.height + 24)
             radius: 35
             color: "transparent"
             z: 1000
@@ -1068,6 +1068,9 @@ ApplicationWindow {
                 Text {
                     id: toastText
                     text: ""
+                    width: Math.min(implicitWidth, mainWindow.width - 160)
+                    wrapMode: Text.WordWrap
+                    horizontalAlignment: Text.AlignHCenter
                     color: Theme.textOnAccent
                     font.family: Theme.fontFamily
                     font.pixelSize: 22
@@ -1088,7 +1091,8 @@ ApplicationWindow {
                 }
 
                 PauseAnimation {
-                    duration: 3500
+                    // A long message stays long enough to be read.
+                    duration: Math.max(3500, toastText.text.length * 50)
                 }
 
                 NumberAnimation {

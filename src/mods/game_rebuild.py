@@ -1,12 +1,13 @@
 # Each rebuild starts from StreamingAssets, so whatever a page takes back leaves the game while the other pages' changes stay.
 
 import copy
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from src.games.audio_browser_handler import AudioBrowserHandler
 from src.games.game_registry import get_game
-from src.mods.applied_changes import HIRC_EDITOR, HIRC_PATCH_KEYS, PAGES, hirc_patch_groups, load_applied_changes, save_applied_changes
+from src.mods.applied_changes import BROWSER, HIRC_EDITOR, PAGES, hirc_patch_groups, load_applied_changes, save_applied_changes
+from src.mods.hirc_conflicts import hirc_conflicts, settled_patches
 from src.mods.hirc_mod_apply import apply_hirc_patches, named_patch_bnks
 from src.mods.legacy_mods import upgrade_legacy_game_state
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_replacements
@@ -27,13 +28,25 @@ from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.settings.config_manager import get_game_state_dir
 from src.system.atomic_files import remove_partial_files, replaced_when_written
 from src.system.filesystem_errors import exists_or_raise
-from src.system.localization import localized
+from src.system.localization import localized, translatable
 from src.system.logger import get_logger
 from src.wwise.hirc_bnk_edits import patched_with_override
 from src.wwise.hirc_music_bnk import patch_source_ids, rename_patch_sources
 from src.wwise.pck_packer import PCKPacker
 
 logger = get_logger(__name__)
+
+
+# What the user's changes and the mods' can both change, one and many, as the message after an Apply counts it.
+_COUNT_TEXTS = {
+    "file": (translatable("%1 file"), translatable("%1 files")),
+    "switch": (translatable("%1 music switch"), translatable("%1 music switches")),
+    "playlist": (translatable("%1 playlist"), translatable("%1 playlists")),
+    "segment": (translatable("%1 segment"), translatable("%1 segments")),
+    "track": (translatable("%1 track"), translatable("%1 tracks")),
+    "effect": (translatable("%1 effect"), translatable("%1 effects")),
+    "trigger": (translatable("%1 trigger"), translatable("%1 triggers")),
+}
 
 
 class ModApplicationError(Exception):
@@ -152,6 +165,21 @@ def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_
             packer.close()
 
 
+def _own_changes_text(contested_counts) -> str:
+    # Where the user's own changes are used instead of the mods', empty when nowhere.
+    parts = []
+    for kind, (one, many) in _COUNT_TEXTS.items():
+        count = contested_counts[kind]
+        if count == 1:
+            parts.append(localized(one, count))
+        elif count:
+            parts.append(localized(many, count))
+    if not parts:
+        return ""
+    counts_text = " · ".join(parts)
+    return localized("Your changes are used instead of the mods' on: %1.", counts_text)
+
+
 def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progress_callback=None) -> dict:
     game = get_game(game_id)
     streaming_root, persistent_root = Path(streaming_root), Path(persistent_root)
@@ -187,6 +215,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
 
     # Each page's keys are merged into canonical pck names first, so a later page wins the same sound under any spelling.
     replacements = {}
+    contested_counts = Counter()
     for page in PAGES:
         page_replacements = copy.deepcopy(applied[page]["replacements"])
         try:
@@ -194,12 +223,18 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         except Exception as e:
             logger.warning(f"Canonicalizing the pck keys failed: {e}")
         for pck_name, entries in page_replacements.items():
-            replacements.setdefault(pck_name, {}).update(entries)
+            pck_entries = replacements.setdefault(pck_name, {})
+            if page == BROWSER:
+                contested_keys = entries.keys() & pck_entries.keys()
+                contested_counts["file"] += len(contested_keys)
+            pck_entries.update(entries)
+    # The pages settle their music as mods do in the conflict dialog, and the last of them, the user's editor, comes first.
     changes_by_page = copy.deepcopy(applied)
-    hirc_patches = {key: [] for key in HIRC_PATCH_KEYS}
-    for page in PAGES:
-        for key in HIRC_PATCH_KEYS:
-            hirc_patches[key] += changes_by_page[page][key]
+    pages_patches = [(page, changes_by_page[page]) for page in PAGES]
+    for conflict in hirc_conflicts(pages_patches, streaming_root, persistent_root):
+        contested_counts[conflict["kind"]] += 1
+        logger.info(f"The user's changes are used instead of the mods' on {conflict['preference_key']}")
+    hirc_patches = settled_patches(pages_patches, streaming_root, persistent_root, {})
     object_patches = hirc_patches["hirc_object_patches"]
     patch_groups = hirc_patch_groups(hirc_patches)
     try:
@@ -342,4 +377,5 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     elif total_pcks:
         report(localized("Applied %1 PCKs successfully", total_pcks), total_pcks, total_pcks)
     return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original,
-            "failed_pcks": sorted(set(hirc_summary["failed_pcks"] + editor_summary["failed_pcks"])), "missing_bnk_ids": hirc_summary["missing_bnk_ids"]}
+            "failed_pcks": sorted(set(hirc_summary["failed_pcks"] + editor_summary["failed_pcks"])), "missing_bnk_ids": hirc_summary["missing_bnk_ids"],
+            "own_changes_text": _own_changes_text(contested_counts)}

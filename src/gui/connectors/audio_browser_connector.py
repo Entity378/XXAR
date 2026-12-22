@@ -55,6 +55,7 @@ class AudioBrowserConnector:
         browser_bridge.statusUpdate.connect(
             lambda message: self.audio_page.setProperty("statusText", message)
         )
+        browser_bridge.toastRequested.connect(self.show_success_toast)
         browser_bridge.nowPlayingUpdate.connect(
             lambda text: self.audio_page.setProperty("nowPlayingText", text)
         )

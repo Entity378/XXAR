@@ -643,17 +643,19 @@ class ModManagerBridge(QObject):
                     logger.warning(f"{len(skipped)} PCK(s) skipped, original audio missing: {skipped}")
                     skipped_count = len(skipped)
                     if skipped_count == 1:
-                        message = localized("Applied with warnings: 1 PCK skipped")
+                        message = localized("Applied with warnings: 1 PCK skipped.")
                     else:
-                        message = localized("Applied with warnings: %1 PCKs skipped", skipped_count)
-                    self.progressUpdate.emit(message)
-                    self.applySucceeded.emit(message)
-                    self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
+                        message = localized("Applied with warnings: %1 PCKs skipped.", skipped_count)
                 else:
                     logger.info("Mods applied successfully!")
                     message = localized("Mods applied successfully!")
-                    self.progressUpdate.emit(message)
-                    self.applySucceeded.emit(message)
+                own_changes_text = summary.get("own_changes_text")
+                if own_changes_text:
+                    message += " " + own_changes_text
+                self.progressUpdate.emit(message)
+                self.applySucceeded.emit(message)
+                if skipped:
+                    self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
 
             except Exception as e:
                 logger.error(f"Failed to apply mods: {str(e)}")

@@ -12,7 +12,7 @@ logger = get_logger(__name__)
 MOD_MANAGER = "mod_manager"
 BROWSER = "browser"
 HIRC_EDITOR = "hirc_editor"
-# The rebuild stacks the pages in this order, so on the same sound or object field the later page wins.
+# The rebuild stacks the pages in this order, so what two pages change apart goes to the later one.
 PAGES = (MOD_MANAGER, BROWSER, HIRC_EDITOR)
 HIRC_PATCH_KEYS = ("hirc_object_patches", "hirc_node_prop_patches", "hirc_switch_edits", "hirc_bnk_edits")
 

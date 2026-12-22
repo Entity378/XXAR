@@ -251,6 +251,7 @@ class CheckTagDatabaseWorker(BaseWorker):
 
 class AudioBrowserBridge(QObject):
     statusUpdate = pyqtSignal(str, arguments=["message"])
+    toastRequested = pyqtSignal(str, arguments=["message"])
     nowPlayingUpdate = pyqtSignal(str, arguments=["text"])
     playbackStateUpdate = pyqtSignal(bool, bool, bool, arguments=["playing", "paused", "enabled"])
     progressUpdate = pyqtSignal(float, str, arguments=["position", "timeText"])
@@ -1934,6 +1935,7 @@ class AudioBrowserBridge(QObject):
                                      lambda message, current, total: self.statusUpdate.emit(message))
         for pck_name in summary["skipped_missing_original"]:
             self.statusUpdate.emit(localized("Warning: %1 not found, skipping", pck_name))
+        return summary
 
     def _report_write_failure(self, error, fallback_message):
         dialog = alert_dialogs.write_failure(error)
@@ -1983,11 +1985,15 @@ class AudioBrowserBridge(QObject):
                     self.statusUpdate.emit(localized("Applying 1 change..."))
                 else:
                     self.statusUpdate.emit(localized("Applying %1 changes...", change_count))
-                self._put_changes_in_game(game.id, staged, streaming_root, persistent_root)
+                summary = self._put_changes_in_game(game.id, staged, streaming_root, persistent_root)
                 if change_count == 1:
-                    self.statusUpdate.emit(localized("Successfully applied 1 change!"))
+                    message = localized("Successfully applied 1 change!")
                 else:
-                    self.statusUpdate.emit(localized("Successfully applied %1 changes!", change_count))
+                    message = localized("Successfully applied %1 changes!", change_count)
+                if summary["own_changes_text"]:
+                    message += " " + summary["own_changes_text"]
+                    self.toastRequested.emit(message)
+                self.statusUpdate.emit(message)
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to apply changes"))
                 self._report_write_failure(e, localized("Failed to apply changes:\n%1", e))

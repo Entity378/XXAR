@@ -1441,6 +1441,8 @@ class HircEditorBridge(QObject):
                 sentences.append(localized("1 trigger was left out, since no bank has its event."))
             elif skipped_triggers:
                 sentences.append(localized("%1 triggers were left out, since no bank has their events.", skipped_triggers))
+            if summary["own_changes_text"]:
+                sentences.append(summary["own_changes_text"])
             return " ".join(sentences)
 
         self._put_changes_in_game(media_adds, hirc_patches, localized("Applying the draft to the game…"), result_text,
