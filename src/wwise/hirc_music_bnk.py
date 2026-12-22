@@ -359,6 +359,30 @@ def clip_span(clip: dict):
     return clip["play_at"] + clip["begin_trim"], clip["play_at"] + clip["src_dur"] + clip["end_trim"]
 
 
+def chained_clips(tracks: list) -> list:
+    # The clips of a segment's tracks in order when they play one after another, as an intro and its loop, and none otherwise.
+    # The loop step re-times these as one chain: distinct WEMs, rising starts, overlaps up to half the shorter clip, no subtracks.
+    clips = []
+    for track in tracks:
+        if track["sub_count"] > 1 or any(clip["sub"] for clip in track["clips"]):
+            return []
+        for clip in track["clips"]:
+            start, end = clip_span(clip)
+            if clip["src"] and start < end:
+                clips.append(clip)
+    clips.sort(key=clip_span)
+    wem_ids = {clip["src"] for clip in clips}
+    if len(clips) < 2 or len(wem_ids) < len(clips):
+        return []
+    for previous, following in zip(clips, clips[1:]):
+        previous_start, previous_end = clip_span(previous)
+        start, end = clip_span(following)
+        shorter_ms = min(previous_end - previous_start, end - start)
+        if start <= previous_start or previous_end - start > shorter_ms / 2:
+            return []
+    return clips
+
+
 def _read_track_tail(bnk_bytes: bytes, data_start: int, body_start: int, data_end: int) -> int:
     # The track type byte sits before the 4-byte look-ahead time, unless a Switch track keeps its switch and transition parameters in between.
     # Bytes that fit both are read field by field, since a Switch transition often ends with a 0 that passes for a Normal track's type.
@@ -693,9 +717,13 @@ def apply_patches_to_model(model: dict, patches: list) -> set:
         if music_object is None:
             logger.warning(f"No readable {kind} {object_id} in this bank, its patch is skipped")
             continue
-        for field, value in (patch.get("fields") or {}).items():
+        fields = patch.get("fields") or {}
+        for field, value in fields.items():
             if field in PATCH_FIELDS[kind]:
                 music_object[field] = copy.deepcopy(value)
+        if "exit" in fields and "dur" not in fields:
+            # The editor makes a segment last at least until its Exit, but the shorter WEM of another mod may have cut it.
+            music_object["dur"] = max(music_object["dur"], music_object["exit"])
         patched_ids.add(object_id)
     return patched_ids
 

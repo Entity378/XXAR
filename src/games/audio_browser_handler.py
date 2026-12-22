@@ -399,7 +399,6 @@ class AudioBrowserHandler:
         volume_db_by_track,
         streaming_root: Path,
         persistent_root: Path,
-        resolved_pck_names=None,
         override_bnk_pcks=(),
         written_paths=None,
     ):
@@ -413,12 +412,6 @@ class AudioBrowserHandler:
             raise FileNotFoundError(
                 localized("Could not locate Persistent AudioAssets folder.")
             )
-
-        resolved_names = {
-            Path(name).name.lower()
-            for name in (resolved_pck_names or [])
-            if str(name).strip()
-        }
 
         source_ids = set(duration_ms_by_track.keys()) | set(volume_db_by_track.keys())
         patched_file_count = 0
@@ -435,7 +428,7 @@ class AudioBrowserHandler:
             target_pck = persistent_root / pck_key
             target_pck.parent.mkdir(parents=True, exist_ok=True)
 
-            if target_pck.exists() and source_pck.name.lower() in resolved_names:
+            if target_pck in written_paths:
                 base_file = target_pck
             else:
                 base_file = source_pck

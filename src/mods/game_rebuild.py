@@ -6,7 +6,7 @@ from pathlib import Path
 
 from src.games.audio_browser_handler import AudioBrowserHandler
 from src.games.game_registry import get_game
-from src.mods.applied_changes import HIRC_PATCH_KEYS, PAGES, hirc_patch_groups, load_applied_changes, save_applied_changes
+from src.mods.applied_changes import HIRC_EDITOR, HIRC_PATCH_KEYS, PAGES, hirc_patch_groups, load_applied_changes, save_applied_changes
 from src.mods.hirc_mod_apply import apply_hirc_patches, named_patch_bnks
 from src.mods.legacy_mods import upgrade_legacy_game_state
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_replacements
@@ -195,7 +195,11 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             logger.warning(f"Canonicalizing the pck keys failed: {e}")
         for pck_name, entries in page_replacements.items():
             replacements.setdefault(pck_name, {}).update(entries)
-    hirc_patches = {key: [patch for page in PAGES for patch in copy.deepcopy(applied[page][key])] for key in HIRC_PATCH_KEYS}
+    changes_by_page = copy.deepcopy(applied)
+    hirc_patches = {key: [] for key in HIRC_PATCH_KEYS}
+    for page in PAGES:
+        for key in HIRC_PATCH_KEYS:
+            hirc_patches[key] += changes_by_page[page][key]
     object_patches = hirc_patches["hirc_object_patches"]
     patch_groups = hirc_patch_groups(hirc_patches)
     try:
@@ -296,16 +300,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             logger.warning(f"Override PCK patching failed: {e}")
 
         try:
-            AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=report_step).apply_post_mod_manager_steps(
-                duration_ms_by_track, volume_db_by_track, streaming_root=streaming_root, persistent_root=persistent_root,
-                resolved_pck_names=pck_names, override_bnk_pcks=override_bnk_pcks, written_paths=written_paths,
-            )
-        except Exception as e:
-            raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e
-
-        # The HIRC patches run last, so they stack on the rebuilt overlays and on the loop and volume step.
-        try:
-            # The WEM file the rebuild writes for each id, so a track the HIRC patches point at it names its codec.
+            # The WEM file the rebuild writes for each id, which tells the HIRC patches the codec of a new source and which of the game's WEMs are replaced.
             replaced_wem_paths = {}
             for entries in replacements.values():
                 for key, replacement in entries.items():
@@ -318,6 +313,21 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             written_paths += hirc_summary["written_paths"]
         except Exception as e:
             raise ModApplicationError(localized("Failed to apply HIRC track patches: %1", e)) from e
+
+        # The loop points and volume of a replaced WEM go in after the HIRC patches, so only on the tracks that still play it.
+        try:
+            AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=report_step).apply_post_mod_manager_steps(
+                duration_ms_by_track, volume_db_by_track, streaming_root=streaming_root, persistent_root=persistent_root,
+                override_bnk_pcks=override_bnk_pcks, written_paths=written_paths,
+            )
+            # What the user sets in the editor's page wins over them too, so what its patches left out goes in now.
+            editor_patches = changes_by_page[HIRC_EDITOR]["hirc_object_patches"]
+            for group in editor_patches:
+                group["objects"] = [dict(patch, fields=patch["left_out"]) for patch in group["objects"] if patch.get("left_out")]
+            editor_summary = apply_hirc_patches(streaming_root, persistent_root, object_patches=editor_patches)
+            written_paths += editor_summary["written_paths"]
+        except Exception as e:
+            raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e
     finally:
         # Every pck written is recorded, even when a later step fails, so the next cleanup knows it as XXAR's.
         record_written_overlays(game.id, persistent_root, written_paths)
@@ -332,4 +342,4 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     elif total_pcks:
         report(localized("Applied %1 PCKs successfully", total_pcks), total_pcks, total_pcks)
     return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original,
-            "failed_pcks": hirc_summary["failed_pcks"], "missing_bnk_ids": hirc_summary["missing_bnk_ids"]}
+            "failed_pcks": sorted(set(hirc_summary["failed_pcks"] + editor_summary["failed_pcks"])), "missing_bnk_ids": hirc_summary["missing_bnk_ids"]}

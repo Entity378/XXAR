@@ -23,6 +23,7 @@ from src.wwise.hirc_music_bnk import (
     RS_TYPE_CONTINUOUS_SEQUENCE,
     RS_TYPE_STEP_SEQUENCE,
     apply_patches_to_model,
+    chained_clips,
     clip_span,
     fnv1_hash,
     model_object,
@@ -690,16 +691,11 @@ class BNKDraft:
         return next((s for s in self.cur["segments"].values() if track_id in s["tracks"]), None)
 
     def chain_of(self, segment: dict):
-        # A chain is what the duration patcher re-times: distinct sources, strictly rising starts, overlaps up to half the shorter clip, no subtracks.
-        if any(sub_count(self.cur["tracks"][track_id]) > 1 for track_id in segment["tracks"] if track_id in self.cur["tracks"]):
+        tracks = [self.cur["tracks"][track_id] for track_id in segment["tracks"] if track_id in self.cur["tracks"]]
+        clips = chained_clips(tracks)
+        if not clips:
             return None
-        refs = sorted((ref for ref in self.clip_refs(segment) if ref["clip"]["src"] and ref["b"] > ref["a"]), key=lambda ref: ref["a"])
-        if len(refs) < 2 or len({ref["clip"]["src"] for ref in refs}) != len(refs):
-            return None
-        for previous, following in zip(refs, refs[1:]):
-            if following["a"] <= previous["a"] or previous["b"] - following["a"] > min(previous["b"] - previous["a"], following["b"] - following["a"]) / 2:
-                return None
-        return refs
+        return sorted((ref for ref in self.clip_refs(segment) if ref["clip"] in clips), key=lambda ref: ref["a"])
 
     def retime_after_replace(self, segment: dict, track_id: int, clip_index: int, new_source_id: int, new_length_ms: float) -> dict:
         # Mirrors apply_duration_patches: pass 1 writes fPlayAt at the audible start and clears the trims, then a chain re-times.
@@ -721,7 +717,11 @@ class BNKDraft:
             for ref in chain:
                 if not is_replaced(ref) and ref["a"] > old_start:
                     self.cur["tracks"][ref["tid"]]["clips"][ref["ci"]]["play_at"] += growth
-            if old_duration >= old_end - 2:
+            if not is_replaced(chain[-1]):
+                # A loop that is not replaced keeps its Exit and what follows it.
+                segment["exit"] += growth
+                segment["dur"] += growth
+            elif old_duration >= old_end - 2:
                 new_duration = self.content_end(segment) + max(0.0, old_duration - old_end)
         elif abs(old_duration - old_stop) <= 2:
             new_duration = old_start + new_length_ms
@@ -810,7 +810,10 @@ class BNKDraft:
                     how = localized("Rule %1 has Play post-exit off, so it is cut at Exit.", ", ".join(str(i) for i in sorted({rule["id"] for rule in cut})))
                 else:
                     how = localized("It rings over the next pass while Play post-exit is on.")
-                if segment["dur"] >= end - 2:
+                if chain:
+                    # The note on the chain tells what a replacement does.
+                    xxar = ""
+                elif segment["dur"] >= end - 2:
                     xxar = localized(" The segment ends %1 after the Exit cue. When XXAR re-times this segment after a replacement it moves the Exit to the new end, so this post-exit goes away.",
                                      fmt_short(segment["dur"] - segment["exit"]))
                 else:

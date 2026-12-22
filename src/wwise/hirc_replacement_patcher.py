@@ -306,7 +306,8 @@ def _retime_replaced_clips(content, segment, original_timings, replaced_clip_off
             patched_offsets += 1
         new_clip_ends.append(timing.audible_start + shift + float(duration_ms_by_source[clip.source_id]))
 
-    patched_offsets += _write_segment_duration(content, segment, max(new_clip_ends))
+    new_segment_duration = max(new_clip_ends)
+    patched_offsets += _write_segment_duration(content, segment, new_segment_duration, new_segment_duration)
     if not patched_offsets:
         return 0, set()
     return patched_offsets, {clip.source_id for clip in clips}
@@ -362,13 +363,15 @@ def _sequential_chain(segment, original_timings, replaced_clip_offsets):
 
 def _retime_chain(content, segment, chain, original_timings, replaced_clip_offsets, duration_ms_by_source):
     # Each clip moves by how much the clips before it grew, so an untouched loop starts where a replaced intro now ends.
-    # Silence after the chain keeps its length and a loop-with-tail keeps its musical fDuration; returns (patched offsets, replaced or moved source ids).
+    # Silence after the chain keeps its length and a replaced loop-with-tail its musical fDuration; returns (patched offsets, replaced or moved source ids).
     old_chain_end = max(original_timings[clip.clear_region_offset].audible_end for clip in chain)
     old_segment_duration = struct.unpack_from("<d", content, segment.duration_offset)[0]
+    old_exit = struct.unpack_from("<d", content, segment.exit_marker_position_offset)[0]
+    loop_is_replaced = chain[-1].clear_region_offset in replaced_clip_offsets
     trailing_silence_ms = old_segment_duration - old_chain_end
-    if trailing_silence_ms < -_CONCAT_TOLERANCE_MS:
+    if trailing_silence_ms < -_CONCAT_TOLERANCE_MS and loop_is_replaced:
         return 0, set()
-    if trailing_silence_ms <= _CONCAT_TOLERANCE_MS:
+    if abs(trailing_silence_ms) <= _CONCAT_TOLERANCE_MS:
         trailing_silence_ms = 0.0
 
     patched_offsets = 0
@@ -392,19 +395,24 @@ def _retime_chain(content, segment, chain, original_timings, replaced_clip_offse
         new_clip_ends.append(new_end + shift)
         shift = new_end + shift - timing.audible_end
 
-    patched_offsets += _write_segment_duration(content, segment, max(new_clip_ends) + trailing_silence_ms)
+    new_segment_duration = max(new_clip_ends) + trailing_silence_ms
+    new_exit = new_segment_duration
+    if not loop_is_replaced:
+        # A loop that is not replaced keeps its exit cue, as far from the end as it was.
+        new_exit -= old_segment_duration - old_exit
+    patched_offsets += _write_segment_duration(content, segment, new_segment_duration, new_exit)
     if not patched_offsets:
         return 0, set()
     return patched_offsets, changed_source_ids
 
 
-def _write_segment_duration(content, segment, new_segment_duration):
+def _write_segment_duration(content, segment, new_segment_duration, new_exit):
     # fDuration and the exit marker always move together; returns 1 when they were rewritten.
     old_segment_duration = struct.unpack_from("<d", content, segment.duration_offset)[0]
     old_marker_position = struct.unpack_from("<d", content, segment.exit_marker_position_offset)[0]
-    if abs(new_segment_duration - old_segment_duration) > 1e-6 or abs(new_segment_duration - old_marker_position) > 1e-6:
+    if abs(new_segment_duration - old_segment_duration) > 1e-6 or abs(new_exit - old_marker_position) > 1e-6:
         struct.pack_into("<d", content, segment.duration_offset, new_segment_duration)
-        struct.pack_into("<d", content, segment.exit_marker_position_offset, new_segment_duration)
+        struct.pack_into("<d", content, segment.exit_marker_position_offset, new_exit)
         return 1
     return 0
 
