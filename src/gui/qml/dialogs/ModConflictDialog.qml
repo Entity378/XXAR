@@ -19,7 +19,6 @@ UiOverlayDialog {
 
     property var modConflicts: []
     property var rankings: []
-    property var fileConflicts: []
 
     signal resolved()
     signal cancelled()
@@ -351,10 +350,9 @@ UiOverlayDialog {
         }
     }
 
-    function show(modConflictList, fileConflictList) {
+    function show(modConflictList) {
         rankings = modConflictList.map(function(conflict) { return conflict.ranking })
         modConflicts = modConflictList
-        fileConflicts = fileConflictList
         visible = true
     }
 }

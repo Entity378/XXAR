@@ -133,14 +133,13 @@ class ModManagerConnector:
             Q_ARG("QVariant", conflicts),
         )
 
-    def on_mod_conflicts_detected(self, mod_conflicts, file_conflicts):
+    def on_mod_conflicts_detected(self, mod_conflicts):
         logger.info(f"Showing per-mod conflict dialog with {len(mod_conflicts)} mod conflict(s)")
         QMetaObject.invokeMethod(
             self.root,
             "showModConflictDialog",
             Qt.ConnectionType.QueuedConnection,
             Q_ARG("QVariant", mod_conflicts),
-            Q_ARG("QVariant", file_conflicts),
         )
 
     def on_conflicts_resolved(self):

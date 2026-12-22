@@ -109,7 +109,7 @@ class ModManagerBridge(QObject):
 
     modCreationModeChanged = pyqtSignal(bool, arguments=["enabled"])
     conflictsDetected = pyqtSignal(list, arguments=["conflicts"])
-    modConflictsDetected = pyqtSignal(list, list, arguments=["modConflicts", "fileConflicts"])
+    modConflictsDetected = pyqtSignal(list, arguments=["modConflicts"])
     modInstallSuccess = pyqtSignal(str, str, str, arguments=["title", "message", "imagePath"])
 
     audioToolsStatusChanged = pyqtSignal(bool, arguments=["installed"])
@@ -604,7 +604,7 @@ class ModManagerBridge(QObject):
                         if saved_keys:
                             saved = self.conflict_preferences[saved_keys[0]]
                             mod_conflict["ranking"] = ranked_by_preference(mod_conflict["ranking"], saved)
-                    self.modConflictsDetected.emit(mod_conflicts, conflicts["conflicts"])
+                    self.modConflictsDetected.emit(mod_conflicts)
 
                 return
             else:

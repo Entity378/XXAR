@@ -115,8 +115,8 @@ ApplicationWindow {
         conflictDialog.show(conflicts)
     }
 
-    function showModConflictDialog(modConflicts, fileConflicts) {
-        modConflictDialog.show(modConflicts, fileConflicts)
+    function showModConflictDialog(modConflicts) {
+        modConflictDialog.show(modConflicts)
     }
 
     property bool tutorialActive: false
