@@ -501,6 +501,7 @@ Item {
                                         anchors.fill: parent
                                         hoverEnabled: true
                                         cursorShape: Qt.PointingHandCursor
+                                        enabled: !settingsPage.isAutoDetecting
                                         onClicked: {
                                             if (settingsPage.targetGameId !== modelData.id) {
                                                 settingsPage.targetGameChangeRequested(modelData.id)

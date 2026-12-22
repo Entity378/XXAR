@@ -7,10 +7,8 @@ import "../components"
 UiOverlayDialog {
     id: root
     cardWidth: 700
-    cardHeight: 600
+    cardHeight: 660
     // No answer to Esc or a click outside: leaving the welcome halfway would skip the setup.
-    // Once hidden it goes back to its first page, as its own hide timer did.
-    onVisibleChanged: if (!visible) currentPage = 1
     objectName: "welcomeDialog"
     z: 1500
 
@@ -26,6 +24,7 @@ UiOverlayDialog {
     property int gameSetupIndex: 0
     property var gameDirectories: ({})
     property string currentGameDisplayName: ""
+    readonly property bool gameDirectoryValid: gameDirectory !== "" && modManagerBackend.isDataDirOfGame(selectedGame, gameDirectory)
 
     signal modeSelected(string mode)
     signal gameSelected(string gameId)
@@ -90,7 +89,7 @@ UiOverlayDialog {
 
         StackLayout {
             width: parent.width
-            height: parent.height - 220
+            height: parent.height - 280
             currentIndex: currentPage - 1
 
             // Page 1: Game selection (multi-select)
@@ -416,8 +415,14 @@ UiOverlayDialog {
                             }
 
                             Text {
-                                text: gameDirectory.length > 0 ? qsTranslate("Application", "✓ Game directory set") : qsTranslate("Application", "⚠ No game directory configured")
-                                color: gameDirectory.length > 0 ? Theme.accentDark : Theme.danger
+                                text: {
+                                    if (gameDirectory === "")
+                                        return qsTranslate("Application", "⚠ No game directory configured")
+                                    if (!gameDirectoryValid)
+                                        return qsTranslate("Application", "⚠ This is not the %1 folder").arg(gameDataFolderName)
+                                    return qsTranslate("Application", "✓ Game directory set")
+                                }
+                                color: gameDirectoryValid ? Theme.accentDark : Theme.danger
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 13
                             }
@@ -474,9 +479,8 @@ UiOverlayDialog {
                                 width: parent.width
                             }
 
-                            Row {
+                            RowLayout {
                                 spacing: 10
-                                width: parent.width
 
                                 Text {
                                     text: qsTranslate("Application", "Status:")
@@ -605,6 +609,7 @@ UiOverlayDialog {
                 pressedColor: Theme.panel
                 textColor: Theme.text
                 hoverScale: 1.03
+                enabled: !isAutoDetecting
                 allowDuringWrite: true
                 onClicked: {
                     if (currentPage === 3) {
@@ -638,9 +643,10 @@ UiOverlayDialog {
                 property bool canContinue: {
                     if (currentPage === 1) return selectedGames.length > 0
                     if (currentPage === 2) return selectedMode !== ""
+                    if (currentPage === 3) return !isAutoDetecting && (gameDirectory === "" || gameDirectoryValid)
                     return true
                 }
-                implicitWidth: 150
+                implicitWidth: Math.max(150, contentItem.implicitWidth + 32)
                 implicitHeight: 50
                 enabled: canContinue
                 opacity: canContinue ? 1.0 : 0.4
@@ -654,8 +660,14 @@ UiOverlayDialog {
                     if (currentPage === 1) {
                         selectedGame = selectedGames[0]
                         gameSelected(selectedGames[0])
+                        setGameDirectory(gameDirectories[selectedGames[0]] || "")
                         gameSetupIndex = 0
                         currentPage = 2
+                        return
+                    }
+
+                    if (currentPage === 2) {
+                        currentPage = 3
                         return
                     }
 

@@ -39,9 +39,10 @@ from src.games.game_registry import (
     DEFAULT_GAME_ID,
     detect_game_id_from_path,
     find_game_data_dir,
-    get_audio_settings_keys,
     get_game,
     get_supported_games,
+    is_valid_game_data_dir,
+    stored_audio_dirs,
 )
 from src.gui import alert_dialogs, themes
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, refuse_if_writing
@@ -439,6 +440,15 @@ class AudioBrowserBridge(QObject):
         self.mergeWemChanged.emit(self.merge_wem_enabled)
         self.hideUselessPckChanged.emit(self.hide_useless_pck_enabled)
 
+    def _show_game_without_folder(self, game_id):
+        self.cancel_indexing()
+        self.game_data_dir = None
+        self.language_folders = {}
+        self._set_active_browser_handler(game_id)
+        self.treeCleared.emit()
+        self.languageTabsReady.emit([])
+        self.statusUpdate.emit(localized("No game directory configured. Set it in Settings."))
+
     def retranslate(self):
         # A language change relabels the tabs in place, so the open tab and its tree stay as they are.
         if self.language_folders:
@@ -488,18 +498,13 @@ class AudioBrowserBridge(QObject):
             self._tag_database_last_seen_hash = settings.get("tag_db_last_seen_hash", "")
 
             selected_game = settings.get("selected_game", DEFAULT_GAME_ID)
-            game_audio_key, _ = get_audio_settings_keys(selected_game)
-            game_audio_dir = settings.get(game_audio_key, "")
-            if not game_audio_dir:
-                game_audio_dir = settings.get("game_audio_dir", "")
-            if not game_audio_dir:
-                return
-
+            game_audio_dir, _ = stored_audio_dirs(settings, selected_game)
             game_data_dir = find_game_data_dir(game_audio_dir)
-
-            if Path(game_data_dir).exists():
+            if is_valid_game_data_dir(game_data_dir):
                 self.gameDirectoryReady.emit(game_data_dir)
                 self.scanLanguageFolders(game_data_dir)
+            else:
+                self._show_game_without_folder(selected_game)
 
             self._emit_changes_count()
 

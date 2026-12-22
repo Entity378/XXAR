@@ -1034,7 +1034,7 @@ ApplicationWindow {
             height: Math.max(70, toastText.height + 24)
             radius: 35
             color: "transparent"
-            z: 1000
+            z: 1600
 
             Rectangle {
                 id: toastBackground

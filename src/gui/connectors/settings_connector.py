@@ -12,8 +12,10 @@ from src.games.game_registry import (
     find_game_data_dir,
     get_audio_settings_keys,
     get_game,
+    is_data_dir_of_game,
     is_valid_game_data_dir,
     normalize_game_data_dir,
+    stored_audio_dirs,
 )
 from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import game_lock_holder
@@ -90,19 +92,10 @@ class SettingsConnector:
             settings["persistent_audio_dir"] = str(persistent_dir)
         else:
             game_data_dir = ""
-            settings["game_audio_dir"] = ""
-            settings["persistent_audio_dir"] = ""
-
-        custom_mods_dir = self._get_custom_mods_dir_for_game(settings, target_game_id)
+            settings["game_audio_dir"] = settings.get(game_audio_key, "")
+            settings["persistent_audio_dir"] = settings.get(persistent_audio_key, "")
 
         save_settings(settings)
-
-        if self.settings_page:
-            self.settings_page.setProperty(
-                "defaultModsDirectory", str(get_game_mod_library_dir(target_game_id))
-            )
-            self.settings_page.setModsDirectory(custom_mods_dir or "")
-            self.settings_page.setGameDirectory(game_data_dir)
 
         if self.audio_page:
             QMetaObject.invokeMethod(
@@ -114,12 +107,6 @@ class SettingsConnector:
 
         self._set_root_active_game_props(target_game_id)
 
-        if getattr(self, "hirc_editor_bridge", None) is not None:
-            try:
-                self.hirc_editor_bridge.unloadAll()
-            except Exception as e:
-                logger.warning(f"HIRC Editor unload failed: {e}")
-
         self._request_bridge_reload(target_game_id, game_data_dir)
 
         return target_game_id, game_data_dir
@@ -127,15 +114,7 @@ class SettingsConnector:
     def _reload_bridges_for_game(self, target_game_id, game_data_dir):
         try:
             if self.audio_browser_bridge:
-                if game_data_dir:
-                    self.audio_browser_bridge.loadFromSettings()
-                else:
-                    self.audio_browser_bridge.cancel_indexing()
-                    self.audio_browser_bridge.treeCleared.emit()
-                    self.audio_browser_bridge.languageTabsReady.emit([])
-                    self.audio_browser_bridge.statusUpdate.emit(
-                        localized("No game directory configured. Set it in Settings.")
-                    )
+                self.audio_browser_bridge.loadFromSettings()
             if self.mod_manager_bridge:
                 self.mod_manager_bridge.reload_settings()
                 self.mod_manager_bridge.refreshMods()
@@ -187,6 +166,12 @@ class SettingsConnector:
             self.show_error_toast("", localized("Failed to swap game: %1", e))
 
     def _request_bridge_reload(self, target_game_id, game_data_dir):
+        if getattr(self, "hirc_editor_bridge", None) is not None:
+            try:
+                self.hirc_editor_bridge.unloadAll()
+            except Exception as e:
+                logger.warning(f"HIRC Editor unload failed: {e}")
+
         # Single-flight: never run two bridge reloads at once.
         # Deferred one turn so the synchronous half of the switch repaints first.
         self._pending_bridge_reload = (target_game_id, game_data_dir)
@@ -223,13 +208,9 @@ class SettingsConnector:
         if not game_data_dir or not game_id:
             return None
 
+        if not is_data_dir_of_game(game_id, game_data_dir):
+            return None
         normalized = normalize_game_data_dir(game_data_dir)
-        if not is_valid_game_data_dir(normalized):
-            return None
-
-        expected_data_dir_name = get_game(game_id).data_dir_name
-        if normalized.name != expected_data_dir_name:
-            return None
 
         game_audio_key, persistent_audio_key = get_audio_settings_keys(game_id)
         audio_dir, persistent_dir = build_audio_paths(game_id, normalized)
@@ -245,10 +226,7 @@ class SettingsConnector:
         return game_id
 
     def _get_saved_game_data_dir(self, settings, game_id):
-        game_audio_key, _ = get_audio_settings_keys(game_id)
-        audio_dir = settings.get(game_audio_key, "")
-        if not audio_dir and game_id == DEFAULT_GAME_ID:
-            audio_dir = settings.get("game_audio_dir", "")
+        audio_dir, _ = stored_audio_dirs(settings, game_id)
         return find_game_data_dir(audio_dir)
 
     def _set_settings_target_game(self, game_id, settings=None):
@@ -261,6 +239,8 @@ class SettingsConnector:
         game = get_game(game_id)
         self.settings_page.setProperty("gameDataFolderName", game.data_dir_name)
         self.settings_page.setProperty("targetGameId", game_id)
+        self.settings_page.setProperty("defaultModsDirectory", str(get_game_mod_library_dir(game_id)))
+        self.settings_page.setModsDirectory(self._get_custom_mods_dir_for_game(settings, game_id))
         self.settings_page.setGameDirectory(saved_dir)
         return game_id
 
@@ -356,13 +336,6 @@ class SettingsConnector:
     def load_settings_to_ui(self):
         settings = load_settings()
         selected_game = settings.get("selected_game", DEFAULT_GAME_ID)
-        game_audio_key, _ = get_audio_settings_keys(selected_game)
-        existing_audio_dir = settings.get(game_audio_key, "") or settings.get(
-            "game_audio_dir", ""
-        )
-        selected_data_dir = find_game_data_dir(
-            existing_audio_dir
-        )
 
         mod_creation_mode = settings.get("mod_creation_mode", False)
         self.root.setProperty("modCreationEnabled", mod_creation_mode)
@@ -393,17 +366,8 @@ class SettingsConnector:
         # The bridge probes Linux PATH internally; safe to call unconditionally.
         self.mod_manager_bridge.checkAudioToolsInstalled()
 
-        if selected_data_dir:
-            self.settings_page.setGameDirectory(selected_data_dir)
         self._set_root_active_game_props(selected_game)
         self._set_settings_target_game(selected_game, settings=settings)
-
-        self.settings_page.setProperty(
-            "defaultModsDirectory", str(get_game_mod_library_dir(selected_game))
-        )
-        custom_mods_dir = self._get_custom_mods_dir_for_game(settings, selected_game)
-        if custom_mods_dir:
-            self.settings_page.setModsDirectory(custom_mods_dir)
 
         saved_lang = settings.get("language", "en")
         self.settings_page.setProperty("currentLanguage", saved_lang)
@@ -497,12 +461,11 @@ class SettingsConnector:
         )
 
         if dirname:
-            selected_path = normalize_game_data_dir(dirname)
-            if not is_valid_game_data_dir(selected_path) or selected_path.name != game_data_folder:
+            if not is_data_dir_of_game(game_id, dirname):
                 self.show_alert_dialog(localized("Invalid Directory"), localized("Please select the %1 folder.\n\nThis folder should contain 'StreamingAssets' and other game data folders.", game_data_folder))
                 return
 
-            self.settings_page.setGameDirectory(str(selected_path))
+            self.settings_page.setGameDirectory(str(normalize_game_data_dir(dirname)))
 
     def on_browse_mods_dir(self):
         current = self.settings_page.property("modsDirectory")
@@ -542,7 +505,8 @@ class SettingsConnector:
     def on_game_found(self, game_data_dir):
         if self.settings_page:
             self.settings_page.setProperty("isAutoDetecting", False)
-            self.settings_page.setGameDirectory(game_data_dir)
+            if is_data_dir_of_game(self._settings_target_game_id, game_data_dir):
+                self.settings_page.setGameDirectory(game_data_dir)
 
         self.show_success_toast(localized("Found game directory:\n%1", game_data_dir))
 
@@ -576,24 +540,20 @@ class SettingsConnector:
         settings["hide_gb_thumbnail_warning"] = hide_gb_thumbnail_warning
         self.root.setProperty("horizontalGameSwapEnabled", horizontal_game_swap)
         current_game = settings.get("selected_game", DEFAULT_GAME_ID)
-        custom_mods_key = get_custom_mod_library_settings_key(current_game)
+        current_data_dir = self._get_saved_game_data_dir(settings, current_game)
+        target_game_id = self._settings_target_game_id or current_game
+        custom_mods_key = get_custom_mod_library_settings_key(target_game_id)
         settings[custom_mods_key] = custom_mods_dir
-        if current_game == DEFAULT_GAME_ID:
+        if target_game_id == DEFAULT_GAME_ID:
             settings["custom_mod_library_dir"] = custom_mods_dir
 
         gb_page = self.root.findChild(QObject, "gameBananaPage")
         if gb_page:
             gb_page.setProperty("gameBananaThumbnailsEnabled", bool(enable_gb_thumbnails))
-        target_game_id = self._settings_target_game_id or current_game
         saved_game = self._store_game_data_dir_settings(
             settings, game_path, target_game_id, set_active=True
         )
         if saved_game:
-            current_game = saved_game
-            custom_mods_key = get_custom_mod_library_settings_key(current_game)
-            settings[custom_mods_key] = custom_mods_dir
-            if current_game == DEFAULT_GAME_ID:
-                settings["custom_mod_library_dir"] = custom_mods_dir
             logger.info(f"Active game saved: {saved_game}")
         elif game_path:
             expected_folder = get_game(target_game_id).data_dir_name
@@ -609,11 +569,6 @@ class SettingsConnector:
 
             self.show_success_toast(localized("Settings have been saved successfully!"))
 
-            if self.mod_manager_bridge:
-                logger.info("Reloading mod manager with new paths...")
-                self.mod_manager_bridge.reload_settings()
-                self.mod_manager_bridge.refreshMods()
-
             active_game = settings.get("selected_game", DEFAULT_GAME_ID)
             self._set_root_active_game_props(active_game)
             self._set_settings_target_game(active_game, settings=settings)
@@ -625,8 +580,14 @@ class SettingsConnector:
                     Qt.ConnectionType.QueuedConnection,
                     Q_ARG("QVariant", active_data_dir),
                 )
-            if active_data_dir and self.audio_browser_bridge:
-                self.audio_browser_bridge.scanLanguageFolders(active_data_dir)
+            if active_game != current_game or active_data_dir != current_data_dir:
+                self._request_bridge_reload(active_game, active_data_dir)
+            else:
+                logger.info("Reloading mod manager with new paths...")
+                self.mod_manager_bridge.reload_settings()
+                self.mod_manager_bridge.refreshMods()
+                if active_data_dir:
+                    self.audio_browser_bridge.scanLanguageFolders(active_data_dir)
 
         except Exception as e:
             logger.error(f"Failed to save settings: {e}")
@@ -634,7 +595,9 @@ class SettingsConnector:
 
     def check_first_launch(self):
         try:
-            if not get_settings_file().exists():
+            settings = load_settings()
+            setup_done = settings.get("first_launch_complete") or settings.get("selected_game") or settings.get("game_audio_dir")
+            if not setup_done:
                 logger.info("First launch detected - showing welcome dialog")
                 QMetaObject.invokeMethod(
                     self.root,
@@ -643,7 +606,7 @@ class SettingsConnector:
                 )
                 return True
             else:
-                logger.info("Settings file exists, skipping welcome dialog")
+                logger.info("Setup already done, skipping welcome dialog")
                 return False
         except Exception as e:
             logger.error(f"Error checking first launch: {e}")
@@ -713,8 +676,7 @@ class SettingsConnector:
             self.root.setProperty("modCreationEnabled", mod_creation)
             if self.settings_page:
                 self.settings_page.setProperty("modCreationEnabled", mod_creation)
-                if game_dir:
-                    self.settings_page.setGameDirectory(game_dir)
+            self._set_settings_target_game(active_game_id, settings=settings)
 
             if game_dir and self.audio_page:
                 QMetaObject.invokeMethod(
@@ -765,8 +727,7 @@ class SettingsConnector:
             self.welcome_dialog.setProperty("visible", True)
 
         if dirname:
-            selected_path = normalize_game_data_dir(dirname)
-            if not is_valid_game_data_dir(selected_path) or selected_path.name != game_data_folder:
+            if not is_data_dir_of_game(game_id, dirname):
                 self.show_alert_dialog(localized("Invalid Directory"), localized("Please select the %1 folder.\n\nThis folder should contain 'StreamingAssets' and other game data folders.", game_data_folder))
                 return
 
@@ -774,7 +735,7 @@ class SettingsConnector:
                 self.welcome_dialog,
                 "setGameDirectory",
                 Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", str(selected_path)),
+                Q_ARG("QVariant", str(normalize_game_data_dir(dirname))),
             )
 
     def on_welcome_auto_detect(self):

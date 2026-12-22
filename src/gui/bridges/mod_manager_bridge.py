@@ -17,6 +17,7 @@ import src.games.app_config as app_config
 from src.games.game_registry import (
     DEFAULT_GAME_ID,
     detect_game_id_from_path,
+    is_data_dir_of_game,
 )
 from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_lock_holder, game_write_state, refuse_if_writing
@@ -184,6 +185,10 @@ class ModManagerBridge(QObject):
             self.game_audio_dir = ""
             self.persistent_dir = ""
             self.active_game_id = DEFAULT_GAME_ID
+
+    @pyqtSlot(str, str, result=bool)
+    def isDataDirOfGame(self, game_id, path):
+        return is_data_dir_of_game(game_id, path)
 
     @pyqtSlot(result=bool)
     def getModCreationMode(self):

@@ -5,7 +5,7 @@ from pathlib import Path
 from src.games.app_config import CONFIG_DIR_NAME
 from src.games.game_registry import (
     DEFAULT_GAME_ID,
-    get_audio_settings_keys,
+    stored_audio_dirs,
 )
 from src.system.bundle_paths import get_base_path, is_frozen
 from src.system.subprocess_utils import IS_FLATPAK, IS_WINDOWS
@@ -246,10 +246,7 @@ def save_setting(key, value):
 
 def get_game_audio_dirs(game_id):
     # Installs from before the multi-game layout keep the selected game's folders under the single-game keys.
-    settings = load_settings()
-    streaming_key, persistent_key = get_audio_settings_keys(game_id)
-    streaming_dir = settings.get(streaming_key) or settings.get("game_audio_dir")
-    persistent_dir = settings.get(persistent_key) or settings.get("persistent_audio_dir")
+    streaming_dir, persistent_dir = stored_audio_dirs(load_settings(), game_id)
     return (Path(streaming_dir) if streaming_dir else None), (Path(persistent_dir) if persistent_dir else None)
 
 

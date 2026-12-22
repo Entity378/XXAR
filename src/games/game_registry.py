@@ -213,13 +213,28 @@ def find_game_data_dir(audio_dir) -> str:
     return str(audio_path)
 
 
+def stored_audio_dirs(settings, game_id) -> tuple[str, str]:
+    audio_key, persistent_key = get_audio_settings_keys(game_id)
+    if settings.get(audio_key):
+        return settings[audio_key], settings.get(persistent_key, "")
+    single_game_audio_dir = settings.get("game_audio_dir", "")
+    if detect_game_id_from_path(single_game_audio_dir, default=None) == game_id:
+        return single_game_audio_dir, settings.get("persistent_audio_dir", "")
+    return "", ""
+
+
+def is_data_dir_of_game(game_id, path) -> bool:
+    data_dir = normalize_game_data_dir(path)
+    return is_valid_game_data_dir(data_dir) and data_dir.name == get_game(game_id).data_dir_name
+
+
 def refresh_stored_audio_dirs(settings) -> bool:
     # Re-derives every stored audio folder pair from its game data folder, so a release that moves an audio root re-points them.
     # Returns whether settings changed.
-    key_pairs = [get_audio_settings_keys(game.id) for game in _ALL_GAMES]
-    key_pairs.append(("game_audio_dir", "persistent_audio_dir"))
+    key_pairs = [(*get_audio_settings_keys(game.id), game.id) for game in _ALL_GAMES]
+    key_pairs.append(("game_audio_dir", "persistent_audio_dir", settings.get("selected_game")))
     changed = False
-    for audio_key, persistent_key in key_pairs:
+    for audio_key, persistent_key, owner_id in key_pairs:
         stored_audio_dir = settings.get(audio_key)
         if not stored_audio_dir:
             continue
@@ -228,6 +243,8 @@ def refresh_stored_audio_dirs(settings) -> bool:
         if game is None:
             continue
         audio_dir, persistent_dir = (str(path) for path in build_audio_paths(game.id, data_dir))
+        if owner_id and game.id != owner_id:
+            audio_dir, persistent_dir = "", ""
         if stored_audio_dir == audio_dir and settings.get(persistent_key) == persistent_dir:
             continue
         settings[audio_key] = audio_dir
