@@ -30,6 +30,8 @@ Item {
         "search": { box: 16, paths: [{ d: "M2.5 7a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0 -9 0", stroke: 1.5 }, { d: "M10.5 10.5L14 14", stroke: 1.5 }] },
         "reveal": { box: 16, paths: [{ d: "M12.5 9.5v4h-10v-10h4", stroke: 1.5 }, { d: "M9 2.5h4.5V7M13.5 2.5L7.5 8.5", stroke: 1.5 }] },
         "remove": { box: 16, paths: [{ d: "M4 4l8 8M12 4l-8 8", stroke: 1.6 }] },
+        "lock": { box: 16, paths: [{ d: "M4.5 7h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1 -1 1h-7a1 1 0 0 1 -1 -1v-4.5a1 1 0 0 1 1 -1z", fill: true }, { d: "M5.5 7V5a2.5 2.5 0 0 1 5 0v2", stroke: 1.5 }] },
+        "unlock": { box: 16, paths: [{ d: "M4.5 7h7a1 1 0 0 1 1 1v4.5a1 1 0 0 1 -1 1h-7a1 1 0 0 1 -1 -1v-4.5a1 1 0 0 1 1 -1z", fill: true }, { d: "M5.5 7V5a2.5 2.5 0 0 1 4.8 -1", stroke: 1.5 }] },
         "plus": { box: 16, paths: [{ d: "M8 4v8M4 8h8", stroke: 1.5 }] },
         "minus": { box: 16, paths: [{ d: "M4 8h8", stroke: 1.5 }] },
         "arrow": { box: 16, paths: [{ d: "M2.5 8h11M10 4.5L13.5 8L10 11.5", stroke: 1.5 }] },

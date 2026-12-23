@@ -507,11 +507,11 @@ Reemplaza algunos archivos de audio para verlos aquí.</translation>
         <message>
             <location filename="../app/MainWindow.qml" line="86" />
             <location filename="../components/UiConfirmDialog.qml" line="30" />
-            <location filename="../dialogs/ConflictDialog.qml" line="391" />
+            <location filename="../dialogs/ConflictDialog.qml" line="411" />
             <location filename="../dialogs/GameBananaModDialog.qml" line="931" />
             <location filename="../dialogs/ImportWizard.qml" line="706" />
             <location filename="../dialogs/MessageDialog.qml" line="13" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="339" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="359" />
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="221" />
             <location filename="../pages/AudioBrowserPage.qml" line="2797" />
             <location filename="../pages/AudioBrowserPage.qml" line="3058" />
@@ -823,146 +823,152 @@ Replace completely replaces your local database.</source>
             <translation>El registro de conversión aparecerá aquí...</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="45" />
+            <location filename="../dialogs/ConflictDialog.qml" line="54" />
             <source>%1 paths play different music in each mod</source>
             <translation>%1 rutas reproducen música distinta según el mod</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="45" />
+            <location filename="../dialogs/ConflictDialog.qml" line="54" />
             <source>%1 path plays different music in each mod</source>
             <translation>%1 ruta reproduce música distinta según el mod</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="47" />
+            <location filename="../dialogs/ConflictDialog.qml" line="56" />
             <source>They add groups at the same place: when two or more of those groups are on together, only one mod's music plays</source>
             <translation>Los mods agregan grupos en la misma posición: si dos o más de esos grupos se activan a la vez, solo suena la música de uno</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="48" />
+            <location filename="../dialogs/ConflictDialog.qml" line="57" />
             <source>Both add groups at the same place: when their groups are on together, only one mod's music plays</source>
             <translation>Ambos mods agregan grupos en la misma posición: si los grupos de los dos se activan a la vez, solo suena la música de uno</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="50" />
+            <location filename="../dialogs/ConflictDialog.qml" line="59" />
             <source>They disagree on the order of the game's groups</source>
             <translation>Los mods no coinciden en el orden de los grupos del juego</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="55" />
+            <location filename="../dialogs/ConflictDialog.qml" line="64" />
             <source>%1 transition rules differ in each mod</source>
             <translation>%1 reglas de transición son distintas según el mod</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="55" />
+            <location filename="../dialogs/ConflictDialog.qml" line="64" />
             <source>%1 transition rule differs in each mod</source>
             <translation>%1 regla de transición es distinta según el mod</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="57" />
+            <location filename="../dialogs/ConflictDialog.qml" line="66" />
             <source>They disagree on the order of the game's transition rules</source>
             <translation>Los mods no coinciden en el orden de las reglas de transición del juego</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="59" />
+            <location filename="../dialogs/ConflictDialog.qml" line="68" />
             <source>They add transition rules for the same change: there only one mod's rule plays</source>
             <translation>Los mods agregan reglas de transición para el mismo paso de una música a otra: ahí solo se usa la regla de uno de ellos</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="60" />
+            <location filename="../dialogs/ConflictDialog.qml" line="69" />
             <source>Both add transition rules for the same change: there only one mod's rule plays</source>
             <translation>Ambos mods agregan reglas de transición para el mismo paso de una música a otra: ahí solo se usa la regla de uno de ellos</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="52" />
+            <location filename="../dialogs/ConflictDialog.qml" line="61" />
             <source>One takes out a group another uses</source>
             <translation>Un mod quita un grupo que otro mod usa</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="53" />
+            <location filename="../dialogs/ConflictDialog.qml" line="62" />
             <source>One takes out a group the other uses</source>
             <translation>Un mod quita un grupo que el otro usa</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="66" />
+            <location filename="../dialogs/ConflictDialog.qml" line="75" />
             <source>They set the group to other states: only one mod's state is set</source>
             <translation>Los mods ponen el grupo en estados distintos: solo se aplica el estado de uno de ellos</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="67" />
+            <location filename="../dialogs/ConflictDialog.qml" line="76" />
             <source>Both set the group to other states: only the chosen mod's state is set</source>
             <translation>Ambos mods ponen el grupo en estados distintos: solo se aplica el estado del mod elegido</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="68" />
+            <location filename="../dialogs/ConflictDialog.qml" line="77" />
             <source>They all change it: one mod takes it whole, with everything under it</source>
             <translation>Los mods cambian esta música: solo se usan los cambios de uno de ellos, también en todo lo que hay dentro de ella</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="69" />
+            <location filename="../dialogs/ConflictDialog.qml" line="78" />
             <source>Both change it: the chosen mod takes it whole, with everything under it</source>
             <translation>Ambos mods cambian esta música: solo se usan los cambios del mod elegido, también en todo lo que hay dentro de ella</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="83" />
+            <location filename="../dialogs/ConflictDialog.qml" line="92" />
             <source>Effect %1</source>
             <translation>Efecto %1</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="121" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="80" />
+            <location filename="../dialogs/ConflictDialog.qml" line="130" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="89" />
             <source>Mod Conflicts Detected</source>
             <translation>Conflictos de mods detectados</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="128" />
+            <location filename="../dialogs/ConflictDialog.qml" line="137" />
             <source>%1 conflicts found</source>
             <translation>Se encontraron %1 conflictos</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="128" />
+            <location filename="../dialogs/ConflictDialog.qml" line="137" />
             <source>%1 conflict found</source>
             <translation>Se encontró %1 conflicto</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="75" />
+            <location filename="../dialogs/ConflictDialog.qml" line="84" />
             <source>Music switch %1</source>
             <translation>Switch de música %1</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="63" />
+            <location filename="../dialogs/ConflictDialog.qml" line="72" />
             <source>They change its Properties: one mod's are used</source>
             <translation>Los mods cambian las Propiedades: solo se usan las de uno de ellos</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="64" />
+            <location filename="../dialogs/ConflictDialog.qml" line="73" />
             <source>Both change its Properties: the chosen mod's are used</source>
             <translation>Ambos mods cambian las Propiedades: solo se usan las del mod elegido</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="86" />
+            <location filename="../dialogs/ConflictDialog.qml" line="95" />
             <source>File ID: %1</source>
             <translation>ID de archivo: %1</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="135" />
+            <location filename="../dialogs/ConflictDialog.qml" line="144" />
             <source>Select which mod should be used for each sound and each piece of music</source>
             <translation>Selecciona qué mod debe usarse para cada sonido y cada pieza musical</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="227" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="195" />
+            <location filename="../dialogs/ConflictDialog.qml" line="236" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="204" />
             <source>Mods higher in the list have priority</source>
             <translation>Los mods más arriba en la lista tienen prioridad</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="343" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="288" />
+            <location filename="../dialogs/ConflictDialog.qml" line="253" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="221" />
+            <source>Keep this choice when you press Randomize</source>
+            <translation>Conservar esta elección al pulsar 'Elegir al azar'</translation>
+        </message>
+        <message>
+            <location filename="../dialogs/ConflictDialog.qml" line="363" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="308" />
             <source>Randomize</source>
             <translation>Elegir al azar</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="368" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="313" />
+            <location filename="../dialogs/ConflictDialog.qml" line="388" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="333" />
             <source>Apply &amp; Save</source>
             <translation>Aplicar y guardar</translation>
         </message>
@@ -1258,82 +1264,82 @@ Replace completely replaces your local database.</source>
             <translation>Seleccionar el juego activo</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="87" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="96" />
             <source>%1 conflicts between mods</source>
             <translation>%1 conflictos entre mods</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="87" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="96" />
             <source>%1 conflict between mods</source>
             <translation>%1 conflicto entre mods</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="94" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="103" />
             <source>Select which mod should take priority for each conflict</source>
             <translation>Selecciona qué mod debería tener prioridad en cada conflicto</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="38" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="39" />
             <source>%1 conflicting files</source>
             <translation>%1 archivos en conflicto</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="38" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="39" />
             <source>%1 conflicting file</source>
             <translation>%1 archivo en conflicto</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="40" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="41" />
             <source>%1 music switches</source>
             <translation>%1 switches de música</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="40" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="41" />
             <source>%1 music switch</source>
             <translation>%1 switch de música</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="44" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="45" />
             <source>%1 segments</source>
             <translation>%1 segmentos</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="44" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="45" />
             <source>%1 segment</source>
             <translation>%1 segmento</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="46" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="47" />
             <source>%1 tracks</source>
             <translation>%1 pistas</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="46" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="47" />
             <source>%1 track</source>
             <translation>%1 pista</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="48" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="49" />
             <source>%1 effects</source>
             <translation>%1 efectos</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="48" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="49" />
             <source>%1 effect</source>
             <translation>%1 efecto</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="50" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="51" />
             <source>%1 triggers</source>
             <translation>%1 disparadores</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="50" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="51" />
             <source>%1 trigger</source>
             <translation>%1 disparador</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="185" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="194" />
             <source>Where both change the same music, the chosen mod has priority</source>
             <translation>Donde ambos cambian la misma música, tiene prioridad el mod elegido</translation>
         </message>
@@ -2712,7 +2718,7 @@ propios paquetes de mod %1</translation>
             <translation>Ningún cambio coincide.</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="77" />
+            <location filename="../dialogs/ConflictDialog.qml" line="86" />
             <location filename="../pages/HircEditorHeader.qml" line="20" />
             <source>Playlist %1</source>
             <translation>Lista %1</translation>
@@ -3149,7 +3155,7 @@ propios paquetes de mod %1</translation>
             <translation>SIN PISTA</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="81" />
+            <location filename="../dialogs/ConflictDialog.qml" line="90" />
             <location filename="../pages/HircTimelineFields.qml" line="215" />
             <location filename="../pages/HircTrackHead.qml" line="45" />
             <source>Track %1</source>
@@ -3864,7 +3870,7 @@ Mantén Alt para no ajustar.</translation>
             <translation>Orden aleatorio</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="79" />
+            <location filename="../dialogs/ConflictDialog.qml" line="88" />
             <location filename="../pages/HircEditorHeader.qml" line="19" />
             <source>Segment %1</source>
             <translation>Segmento %1</translation>
@@ -3935,22 +3941,22 @@ Mantén Alt para no ajustar.</translation>
             <translation>No hay nada que mostrar aquí.</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="42" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="43" />
             <source>%1 playlist</source>
             <translation>%1 lista</translation>
         </message>
         <message>
-            <location filename="../dialogs/ModConflictDialog.qml" line="42" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="43" />
             <source>%1 playlists</source>
             <translation>%1 listas</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="97" />
+            <location filename="../dialogs/ConflictDialog.qml" line="106" />
             <source>State group %1</source>
             <translation>Grupo de estados %1</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="85" />
+            <location filename="../dialogs/ConflictDialog.qml" line="94" />
             <source>Event %1</source>
             <translation>Evento %1</translation>
         </message>
@@ -8583,17 +8589,17 @@ UUID: %3</translation>
             <translation>Se procesaron %1 archivos WEM en %2 PCK</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="227" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="229" />
             <source>Starting Windows audio tools setup...</source>
             <translation>Iniciando la instalación de las herramientas de audio de Windows...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="214" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="216" />
             <source>Platform Not Supported</source>
             <translation>Plataforma no compatible</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="215" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="217" />
             <source>Automated audio tools installation is for Windows only.
 
 On Linux, install via package manager:
@@ -8604,17 +8610,17 @@ En Linux, instálalas con el gestor de paquetes:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="238" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="240" />
             <source>Audio tools setup complete</source>
             <translation>Instalación de herramientas de audio completada</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="240" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="242" />
             <source>Audio Tools Setup Complete</source>
             <translation>Instalación de herramientas de audio completada</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="241" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="243" />
             <source>FFmpeg and vgmstream have been successfully downloaded and installed.
 
 You can now convert audio files for modding.</source>
@@ -8623,42 +8629,42 @@ You can now convert audio files for modding.</source>
 Ya puedes convertir archivos de audio para crear mods.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="299" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="301" />
             <source>All mods enabled</source>
             <translation>Todos los mods activados</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="312" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="314" />
             <source>All mods disabled</source>
             <translation>Todos los mods desactivados</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="327" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="329" />
             <source>Missing Directory</source>
             <translation>Falta el directorio</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="328" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="330" />
             <source>Game audio directory not set. Please configure it in settings first.</source>
             <translation>No se ha definido el directorio de audio del juego. Defínelo primero en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="334" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="336" />
             <source>Persistent audio directory not set. Please configure it in settings first.</source>
             <translation>No se ha definido el directorio de audio Persistent. Defínelo primero en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="441" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="443" />
             <source>Mod removed</source>
             <translation>Mod borrado</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="472" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="474" />
             <source>Failed to remove some mods: %1</source>
             <translation>Error al borrar algunos mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="750" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="757" />
             <source>Export Mod as %1</source>
             <translation>Exportar mod como %1</translation>
         </message>
@@ -8677,67 +8683,67 @@ Ya puedes convertir archivos de audio para crear mods.</translation>
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="286" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="288" />
             <source>Mod enabled</source>
             <translation>Mod activado</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="286" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="288" />
             <source>Mod disabled</source>
             <translation>Mod desactivado</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="290" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="292" />
             <source>Failed to toggle mod: %1</source>
             <translation>Error al cambiar el estado del mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="303" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="305" />
             <source>Failed to enable all mods: %1</source>
             <translation>Error al activar todos los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="316" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="318" />
             <source>Failed to disable all mods: %1</source>
             <translation>Error al desactivar todos los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="344" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="346" />
             <source>Clearing mods from game...</source>
             <translation>Limpiando los mods del juego...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="348" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="350" />
             <source>Mods cleared (still enabled in the manager)</source>
             <translation>Mods quitados del juego (siguen activados en el gestor)</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="349" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="351" />
             <source>Mods removed from the game</source>
             <translation>Mods quitados del juego</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="395" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="397" />
             <source>Installation Skipped</source>
             <translation>Instalación omitida</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="396" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="398" />
             <source>A newer version of '%1' is already installed.</source>
             <translation>Ya hay instalada una versión más reciente de '%1'.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="407" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="409" />
             <source>Updated: %1 to v%2</source>
             <translation>Actualizado: %1 a v%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="410" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="412" />
             <source>Mod Updated Successfully</source>
             <translation>Mod actualizado correctamente</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="411" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="413" />
             <source>Updated to latest version:
 
 Name: %1
@@ -8752,12 +8758,12 @@ Versión: %2
 Activa el mod y haz clic en 'Aplicar mods' para usarlo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="419" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="421" />
             <source>Mod Installed Successfully</source>
             <translation>Mod instalado correctamente</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="420" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="422" />
             <source>Successfully installed:
 
 Name: %1
@@ -8772,92 +8778,92 @@ Versión: %2
 Activa el mod y haz clic en 'Aplicar mods' para usarlo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="428" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="430" />
             <source>Invalid Mod Package</source>
             <translation>Paquete de mod no válido</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="431" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="433" />
             <source>Failed to install mod: %1</source>
             <translation>Error al instalar el mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="446" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="448" />
             <source>Failed to remove mod: %1</source>
             <translation>Error al borrar el mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="466" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="468" />
             <source>1 mod removed</source>
             <translation>1 mod borrado</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="468" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="470" />
             <source>%1 mods removed</source>
             <translation>%1 mods borrados</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="584" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="591" />
             <source>Applying mods...</source>
             <translation>Aplicando mods...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="590" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="597" />
             <source>Failed to apply mods: %1</source>
             <translation>Error al aplicar los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="619" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="626" />
             <source>Mods applied successfully!</source>
             <translation>¡Mods aplicados correctamente!</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="741" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="748" />
             <source>Mod not found</source>
             <translation>No se encontró el mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="765" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="772" />
             <source>Mod files not found</source>
             <translation>No se encontraron los archivos del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="770" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="777" />
             <source>Mod metadata not found</source>
             <translation>No se encontraron los metadatos del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="785" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="792" />
             <source>Mod audio files not found</source>
             <translation>No se encontraron los archivos de audio del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="868" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="875" />
             <source>Failed to export mod: %1</source>
             <translation>Error al exportar el mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="352" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="354" />
             <source>Failed to clear mods: %1</source>
             <translation>Error al limpiar los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="614" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="621" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation>Aplicado con advertencias: 1 PCK omitido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="616" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="623" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation>Aplicado con advertencias: %1 PCK omitidos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="842" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="849" />
             <source>Exporting %1...</source>
             <translation>Exportando %1...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="857" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="864" />
             <source>Mod exported to %1</source>
             <translation>Mod exportado a %1</translation>
         </message>

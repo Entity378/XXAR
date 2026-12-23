@@ -19,6 +19,7 @@ UiOverlayDialog {
 
     property var conflicts: []
     property var rankings: []
+    property var locks: []
 
     signal resolved()
     signal cancelled()
@@ -32,8 +33,16 @@ UiOverlayDialog {
         rankings = newRankings
     }
 
+    function toggleLock(conflictIndex) {
+        var newLocks = locks.slice()
+        newLocks[conflictIndex] = !newLocks[conflictIndex]
+        locks = newLocks
+    }
+
     function randomizeWinners() {
         for (var i = 0; i < rankings.length; i++) {
+            if (locks[i])
+                continue
             var from = Math.floor(Math.random() * rankings[i].length)
             moveMod(i, from, 0)
         }
@@ -201,7 +210,7 @@ UiOverlayDialog {
                             Column {
                                 id: cardHeader
                                 spacing: 2
-                                width: parent.width - 20
+                                width: parent.width - 56
 
                                 Text {
                                     text: root.titleText(modelData)
@@ -231,6 +240,17 @@ UiOverlayDialog {
                                     width: parent.width
                                     wrapMode: Text.WordWrap
                                 }
+                            }
+
+                            UiGlyphButton {
+                                anchors.verticalCenter: parent.verticalCenter
+                                implicitWidth: 26
+                                implicitHeight: 26
+                                iconName: checked ? "lock" : "unlock"
+                                checked: root.locks[conflictCard.conflictIndex] === true
+                                allowDuringWrite: true
+                                onClicked: root.toggleLock(conflictCard.conflictIndex)
+                                UiTipArea { text: qsTranslate("Application", "Keep this choice when you press Randomize"); hoverSource: parent }
                             }
                         }
 
@@ -374,7 +394,7 @@ UiOverlayDialog {
                     onClicked: {
                         var prefs = []
                         for (var i = 0; i < root.conflicts.length; i++)
-                            prefs.push({ key: root.conflicts[i].preference_key, ranking: root.rankings[i] })
+                            prefs.push({ key: root.conflicts[i].preference_key, ranking: root.rankings[i], locked: root.locks[i] })
 
                         if (modManager) {
                             modManager.saveConflictPreferences(JSON.stringify(prefs))
@@ -404,6 +424,7 @@ UiOverlayDialog {
 
     function show(conflictList) {
         rankings = conflictList.map(function(conflict) { return conflict.ranking })
+        locks = conflictList.map(function(conflict) { return conflict.locked })
         conflicts = conflictList
         visible = true
     }

@@ -92,6 +92,7 @@ class ModManagerBridge(QObject):
         self.persistent_dir = ""
         self.active_game_id = DEFAULT_GAME_ID
         self.conflict_preferences = {}
+        self.conflict_locks = {}
         self._refresh_pending = False
         game_write_state().busyChanged.connect(self._on_game_write_busy_changed)
 
@@ -124,6 +125,7 @@ class ModManagerBridge(QObject):
                 )
                 self.mod_creation_mode = settings.get("mod_creation_mode", False)
                 self.conflict_preferences = settings.get("conflict_preferences", {})
+                self.conflict_locks = settings.get("conflict_locks", {})
 
                 new_library = resolve_mod_library_dir(
                     self.active_game_id, settings=settings
@@ -514,10 +516,12 @@ class ModManagerBridge(QObject):
 
         for preference in preferences:
             self.conflict_preferences[preference["key"]] = preference["ranking"]
+            self.conflict_locks[preference["key"]] = preference["locked"]
             logger.info(f"{preference['key']} -> {preference['ranking']}")
 
         try:
             save_setting("conflict_preferences", self.conflict_preferences)
+            save_setting("conflict_locks", self.conflict_locks)
             logger.info("Conflict preferences saved to settings")
         except OSError as e:
             logger.error(f"Failed to save conflict preferences: {e}")
@@ -568,14 +572,17 @@ class ModManagerBridge(QObject):
                     for conflict in conflicts["conflicts"]:
                         saved = self.conflict_preferences.get(conflict["preference_key"])
                         conflict["ranking"] = ranked_by_preference(conflict["ranking"], saved)
+                        conflict["locked"] = self.conflict_locks.get(conflict["preference_key"], False)
                     self.conflictsDetected.emit(conflicts["conflicts"])
                 else:
                     mod_conflicts = conflicts["mod_conflicts"]
                     for mod_conflict in mod_conflicts:
+                        mod_conflict["locked"] = False
                         saved_keys = [key for key in mod_conflict["preference_keys"] if key in self.conflict_preferences]
                         if saved_keys:
                             saved = self.conflict_preferences[saved_keys[0]]
                             mod_conflict["ranking"] = ranked_by_preference(mod_conflict["ranking"], saved)
+                            mod_conflict["locked"] = self.conflict_locks.get(saved_keys[0], False)
                     self.modConflictsDetected.emit(mod_conflicts)
 
                 return
