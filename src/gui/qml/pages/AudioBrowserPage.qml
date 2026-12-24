@@ -213,19 +213,13 @@ Item {
                         rightPadding: 20
                     }
 
-                    indicator: Rectangle {
+                    indicator: UiSvgIcon {
                         x: openFolderCombo.width - width - 10
-                        y: (openFolderCombo.height - height) / 2
+                        y: Math.round((openFolderCombo.height - height) / 2)
                         width: 20
                         height: 20
-                        color: "transparent"
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "\u25BC"
-                            color: Theme.textOnAccent
-                            font.pixelSize: 10
-                        }
+                        name: "drop-down"
+                        color: Theme.textOnAccent
                     }
 
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
@@ -655,7 +649,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                     }
                     Text {
-                        width: treeHeader.availableWidth * 0.42
+                        width: Math.round(treeHeader.availableWidth * 0.42)
                         text: qsTranslate("Application", "File")
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
@@ -664,7 +658,7 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                     }
                     Text {
-                        width: treeHeader.availableWidth * 0.13
+                        width: Math.round(treeHeader.availableWidth * 0.13)
                         text: qsTranslate("Application", "ID")
                         color: Theme.textSecondary
                         font.family: Theme.fontFamily
@@ -673,18 +667,29 @@ Item {
                         verticalAlignment: Text.AlignVCenter
                     }
                     Rectangle {
-                        width: treeHeader.availableWidth * 0.15
+                        width: Math.round(treeHeader.availableWidth * 0.15)
                         height: parent.height
                         color: sizeHeaderMouse.containsMouse ? Theme.withAlpha(Theme.text, 0.05) : "transparent"
 
-                        Text {
-                            anchors.fill: parent
-                            text: qsTranslate("Application", "Size ") + (sortBySizeAsc ? "\u25B2" : "\u25BC")
-                            color: Theme.textSecondary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.bold: true
-                            verticalAlignment: Text.AlignVCenter
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Text {
+                                width: Math.ceil(implicitWidth)
+                                text: qsTranslate("Application", "Size")
+                                color: Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.bold: true
+                            }
+
+                            UiSvgIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                name: sortBySizeAsc ? "drop-up" : "drop-down"
+                                color: Theme.textSecondary
+                            }
                         }
 
                         MouseArea {
@@ -703,14 +708,25 @@ Item {
                         height: parent.height
                         color: durationHeaderMouse.containsMouse ? Theme.withAlpha(Theme.text, 0.05) : "transparent"
 
-                        Text {
-                            anchors.fill: parent
-                            text: qsTranslate("Application", "Duration ") + (sortByDurationAsc ? "\u25B2" : "\u25BC")
-                            color: Theme.textSecondary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.bold: true
-                            verticalAlignment: Text.AlignVCenter
+                        Row {
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Text {
+                                width: Math.ceil(implicitWidth)
+                                text: qsTranslate("Application", "Duration")
+                                color: Theme.textSecondary
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                                font.bold: true
+                            }
+
+                            UiSvgIcon {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 20
+                                height: 20
+                                name: sortByDurationAsc ? "drop-up" : "drop-down"
+                                color: Theme.textSecondary
+                            }
                         }
 
                         MouseArea {
@@ -822,14 +838,12 @@ Item {
                                     anchors.leftMargin: depth * 20
                                     spacing: 0
 
-                                    Text {
+                                    UiSvgIcon {
                                         width: 20
                                         height: parent.height
-                                        text: model.hasChildren ? (treeItem.expanded ? "\u25BC" : "\u25B6") : ""
+                                        opacity: model.hasChildren ? 1 : 0
+                                        name: treeItem.expanded ? "drop-down" : "drop-right"
                                         color: Theme.textSecondary
-                                        font.pixelSize: 10
-                                        verticalAlignment: Text.AlignVCenter
-                                        horizontalAlignment: Text.AlignHCenter
                                     }
 
                                     Text {
@@ -1036,38 +1050,7 @@ Item {
                             enabled: playbackEnabled
                             buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                             onClicked: playRequested()
-                            contentItem: Item {
-                                implicitWidth: playRow.implicitWidth
-                                implicitHeight: playRow.implicitHeight
-                                RowLayout {
-                                    id: playRow
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    Canvas {
-                                        Layout.alignment: Qt.AlignVCenter
-                                        implicitWidth: 11
-                                        implicitHeight: 13
-                                        onPaint: {
-                                            var context = getContext("2d")
-                                            context.reset()
-                                            context.fillStyle = playerPlayButton.textColor
-                                            context.beginPath()
-                                            context.moveTo(0, 0)
-                                            context.lineTo(width, height / 2)
-                                            context.lineTo(0, height)
-                                            context.closePath()
-                                            context.fill()
-                                        }
-                                    }
-                                    Text {
-                                        text: playerPlayButton.text
-                                        color: playerPlayButton.textColor
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: playerPlayButton.fontSize
-                                        Layout.alignment: Qt.AlignVCenter
-                                    }
-                                }
-                            }
+                            leadingIcon: "play"
                         }
                         UiButton {
                             allowDuringWrite: true
@@ -1076,28 +1059,7 @@ Item {
                             enabled: isPlaying
                             buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                             onClicked: pauseRequested()
-                            contentItem: Item {
-                                implicitWidth: pauseRow.implicitWidth
-                                implicitHeight: pauseRow.implicitHeight
-                                RowLayout {
-                                    id: pauseRow
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    Row {
-                                        Layout.alignment: Qt.AlignVCenter
-                                        spacing: 3
-                                        Rectangle { width: 4; height: 13; radius: 1; color: playerPauseButton.textColor }
-                                        Rectangle { width: 4; height: 13; radius: 1; color: playerPauseButton.textColor }
-                                    }
-                                    Text {
-                                        text: playerPauseButton.text
-                                        color: playerPauseButton.textColor
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: playerPauseButton.fontSize
-                                        Layout.alignment: Qt.AlignVCenter
-                                    }
-                                }
-                            }
+                            leadingIcon: "pause"
                         }
                         UiButton {
                             allowDuringWrite: true
@@ -1106,29 +1068,7 @@ Item {
                             enabled: isPlaying || isPaused
                             buttonColor: enabled ? Theme.accent : Theme.accentDisabled
                             onClicked: stopRequested()
-                            contentItem: Item {
-                                implicitWidth: stopRow.implicitWidth
-                                implicitHeight: stopRow.implicitHeight
-                                RowLayout {
-                                    id: stopRow
-                                    anchors.centerIn: parent
-                                    spacing: 6
-                                    Rectangle {
-                                        Layout.alignment: Qt.AlignVCenter
-                                        width: 13
-                                        height: 13
-                                        radius: 1
-                                        color: playerStopButton.textColor
-                                    }
-                                    Text {
-                                        text: playerStopButton.text
-                                        color: playerStopButton.textColor
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: playerStopButton.fontSize
-                                        Layout.alignment: Qt.AlignVCenter
-                                    }
-                                }
-                            }
+                            leadingIcon: "stop"
                         }
                     }
 
@@ -1927,14 +1867,14 @@ Item {
                         spacing: 10
 
                         UiButton {
-                            text: "▶"
                             Layout.preferredWidth: 45
                             Layout.preferredHeight: 28
                             buttonColor: Theme.accent
-                            fontSize: 12
                             onClicked: {
                                 treeItemDoubleClicked(model.fileId, model.itemType, model.pckPath)
                             }
+
+                            UiSvgIcon { anchors.centerIn: parent; width: 20; height: 20; name: "play"; color: Theme.textOnAccent }
                         }
 
                         Rectangle {
@@ -2319,8 +2259,6 @@ Item {
                                         height: parent.height
                                         UiSvgIcon {
                                             anchors.centerIn: parent
-                                            width: 14
-                                            height: 14
                                             name: "arrow"
                                             color: Theme.textMuted
                                         }
@@ -3353,8 +3291,7 @@ Item {
         tick.radius: 4
         tick.fill: Theme.card
         tick.borderColor: Theme.textSecondary
-        tick.tickSize: 14
-        tick.tickFamily: Qt.application.font.family
+        tick.tickSize: 16
         tick.fadeDuration: 100
         tick.checkedBorderWidth: 1
     }

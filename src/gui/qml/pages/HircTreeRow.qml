@@ -50,15 +50,13 @@ Rectangle {
             spacing: 8
 
             Item {
-                Layout.preferredWidth: 14
+                Layout.preferredWidth: 16
                 Layout.preferredHeight: 20
-                Text {
+                UiSvgIcon {
                     anchors.centerIn: parent
                     visible: !row.item.is_root
-                    text: "⠿"
+                    name: "grip"
                     color: gripMouse.containsMouse || gripMouse.pressed ? Theme.text : Theme.textFaint
-                    font.family: Theme.fontFamilySymbols
-                    font.pixelSize: 12
                 }
                 UiMouseArea {
                     id: gripMouse
@@ -247,9 +245,7 @@ Rectangle {
             id: moreButton
             Layout.preferredWidth: 26
             Layout.preferredHeight: 26
-            text: "⋯"
-            fontFamily: Theme.fontFamilySymbols
-            fontSize: 15
+            iconName: "more"
             buttonRadius: 8
             buttonColor: Theme.withAlpha(Theme.editorButton, 0)
             hoverColor: Theme.editorButton

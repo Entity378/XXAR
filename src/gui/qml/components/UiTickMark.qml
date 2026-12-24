@@ -10,8 +10,7 @@ Rectangle {
     property real size: 14
     property color fill: Theme.withAlpha(Theme.accent, 0)
     property color borderColor: Theme.textMuted
-    property int tickSize: 11
-    property string tickFamily: Qt.application.font.family
+    property int tickSize: 12
     property int fadeDuration: 0
     property int checkedBorderWidth: 1
 
@@ -24,13 +23,12 @@ Rectangle {
     Behavior on color { ColorAnimation { duration: mark.fadeDuration } }
     Behavior on border.color { ColorAnimation { duration: mark.fadeDuration } }
 
-    Text {
+    UiSvgIcon {
         anchors.centerIn: parent
-        text: "✓"
         visible: mark.checked
+        width: mark.tickSize
+        height: mark.tickSize
+        name: "check"
         color: Theme.textOnAccent
-        font.family: mark.tickFamily
-        font.pixelSize: mark.tickSize
-        font.bold: true
     }
 }

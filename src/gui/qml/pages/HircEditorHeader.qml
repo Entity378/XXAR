@@ -78,17 +78,26 @@ Item {
                 Rectangle {
                     id: siblingsButton
                     visible: head.kind === "playlist" && !!head.playlist.switch
-                    width: siblingsText.implicitWidth + 14
+                    width: siblingsRow.implicitWidth + 10
                     height: 18
                     radius: 9
                     color: siblingsMouse.containsMouse ? Theme.card : Theme.editorButton
-                    Text {
-                        id: siblingsText
+                    Row {
+                        id: siblingsRow
                         anchors.centerIn: parent
-                        text: head.playlist.switch ? head.playlist.switch.kids + " ▾" : ""
-                        color: siblingsMouse.containsMouse ? Theme.text : Theme.textMuted
-                        font.family: Theme.fontFamilySymbols
-                        font.pixelSize: 11
+                        Text {
+                            id: siblingsText
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: head.playlist.switch ? head.playlist.switch.kids : ""
+                            color: siblingsMouse.containsMouse ? Theme.text : Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 11
+                        }
+                        UiSvgIcon {
+                            anchors.verticalCenter: parent.verticalCenter
+                            name: "drop-down"
+                            color: siblingsText.color
+                        }
                     }
                     UiMouseArea {
                         id: siblingsMouse

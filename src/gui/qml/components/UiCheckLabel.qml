@@ -21,7 +21,6 @@ UiCheckBox {
         x: 0
         y: (check.height - height) / 2
         checked: check.checked
-        tickFamily: Theme.fontFamilySymbols
         checkedBorderWidth: 0
     }
     contentItem: Text {

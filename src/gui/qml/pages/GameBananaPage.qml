@@ -194,10 +194,9 @@ Item {
                             anchors.rightMargin: 10
                             spacing: Theme.spacingSmall
 
-                            Text {
-                                text: "\uf002"
+                            UiSvgIcon {
+                                name: "search"
                                 color: Theme.textOnCardMuted
-                                font.pixelSize: 14
                             }
 
                             TextInput {
@@ -264,8 +263,7 @@ Item {
                     UiGlyphButton {
                         implicitHeight: Theme.buttonHeight
                         visible: currentPage > 1
-                        text: "\u2039"
-                        fontSize: 18
+                        iconName: "previous"
                         allowDuringWrite: true
                         onClicked: {
                             currentPage = currentPage - 1
@@ -308,8 +306,7 @@ Item {
                     UiGlyphButton {
                         implicitHeight: Theme.buttonHeight
                         visible: currentPage < totalPages
-                        text: "\u203a"
-                        fontSize: 18
+                        iconName: "next"
                         allowDuringWrite: true
                         onClicked: {
                             currentPage = currentPage + 1
@@ -543,11 +540,23 @@ Item {
                                                 Layout.fillWidth: true
                                                 spacing: 10
 
-                                                Text {
-                                                    text: "\u2665 " + (modelData.likes || "0")
-                                                    color: Theme.textOnCardMuted
-                                                    font.family: Theme.fontFamily
-                                                    font.pixelSize: 12
+                                                Row {
+                                                    spacing: 4
+
+                                                    UiSvgIcon {
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        width: 14
+                                                        height: 14
+                                                        name: "heart"
+                                                        color: Theme.textOnCardMuted
+                                                    }
+
+                                                    Text {
+                                                        text: modelData.likes || "0"
+                                                        color: Theme.textOnCardMuted
+                                                        font.family: Theme.fontFamily
+                                                        font.pixelSize: 12
+                                                    }
                                                 }
 
                                                 Item { Layout.fillWidth: true }

@@ -14,11 +14,12 @@ Item {
         color: Theme.field
         visible: root.isVideoMedia
 
-        Text {
+        UiSvgIcon {
             anchors.centerIn: parent
-            text: "\u25B6"
+            width: 20
+            height: 20
+            name: "play"
             color: Theme.textSecondary
-            font.pixelSize: 20
         }
     }
 }

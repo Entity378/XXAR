@@ -1,12 +1,12 @@
 import QtQuick 2.15
 import "../app"
 
-// A small button that shows one symbol on a card fill, accent while checked, and does not change while pressed.
-// The symbol is a character of the system font, or an icon of UiSvgIcon drawn at its own size.
+// A small button that shows an icon, or a page number, on a card fill, accent while checked, and does not change while pressed.
 UiButton {
     id: control
 
     property string iconName: ""
+    readonly property int iconSize: height < 28 ? 16 : 20
 
     implicitWidth: 32
     implicitHeight: 32
@@ -20,8 +20,8 @@ UiButton {
 
     UiSvgIcon {
         anchors.centerIn: parent
-        width: spec.box
-        height: spec.box
+        width: control.iconSize + control.height % 2
+        height: width
         name: control.iconName
         color: control.textColor
     }

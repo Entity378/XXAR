@@ -22,7 +22,7 @@ Rectangle {
             width: 22
             height: parent.height
             opacity: stepper.loop <= 1 ? 0.3 : 1
-            UiSvgIcon { anchors.centerIn: parent; width: 14; height: 14; name: "minus"; color: minusMouse.containsMouse ? Theme.accentLight : Theme.text }
+            UiSvgIcon { anchors.centerIn: parent; name: "minus"; color: minusMouse.containsMouse ? Theme.accentLight : Theme.text }
             UiMouseArea {
                 id: minusMouse
                 anchors.fill: parent
@@ -52,8 +52,8 @@ Rectangle {
                 UiSvgIcon {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: stepper.loop === 0
-                    width: 12
-                    height: 12
+                    width: 14
+                    height: 14
                     name: "infinity"
                     color: Theme.text
                 }
@@ -63,7 +63,7 @@ Rectangle {
             width: 22
             height: parent.height
             opacity: stepper.loop === 0 ? 0.3 : 1
-            UiSvgIcon { anchors.centerIn: parent; width: 14; height: 14; name: "plus"; color: plusMouse.containsMouse ? Theme.accentLight : Theme.text }
+            UiSvgIcon { anchors.centerIn: parent; name: "plus"; color: plusMouse.containsMouse ? Theme.accentLight : Theme.text }
             UiMouseArea {
                 id: plusMouse
                 anchors.fill: parent
@@ -83,8 +83,6 @@ Rectangle {
             Rectangle { width: 1; height: parent.height; color: Theme.withAlpha(Theme.shadow, 0.25) }
             UiSvgIcon {
                 anchors.centerIn: parent
-                width: 14
-                height: 14
                 name: "infinity"
                 color: stepper.loop === 0 ? Theme.textOnAccent : infMouse.containsMouse ? Theme.accentLight : Theme.text
             }

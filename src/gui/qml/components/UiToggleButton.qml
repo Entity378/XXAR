@@ -13,7 +13,6 @@ Rectangle {
     property int sidePadding: 10
     property string tip: ""
     property bool allowDuringWrite: false
-    property bool symbol: false
     signal clicked()
 
     implicitWidth: label.implicitWidth + sidePadding * 2
@@ -26,7 +25,7 @@ Rectangle {
         anchors.centerIn: parent
         text: toggle.text
         color: toggle.checked ? toggle.checkedTextColor : Theme.text
-        font.family: toggle.symbol ? Theme.fontFamilySymbols : Theme.fontFamily
+        font.family: Theme.fontFamily
         font.pixelSize: toggle.fontSize
     }
 

@@ -7,7 +7,7 @@ Item {
     id: button
 
     property string text: ""
-    property string glyph: ""
+    property string iconName: ""
     property bool allowDuringWrite: false
     property bool working: false
     property color buttonColor: Theme.accent
@@ -55,14 +55,16 @@ Item {
     Row {
         id: content
         anchors.centerIn: parent
-        spacing: 10
+        anchors.horizontalCenterOffset: button.iconName !== "" && !button.working ? -2 : 0
+        spacing: 6
 
-        Text {
-            visible: button.glyph !== "" && !button.working
+        UiSvgIcon {
+            visible: button.iconName !== "" && !button.working
             anchors.verticalCenter: parent.verticalCenter
-            text: button.glyph
+            width: 20
+            height: 20
+            name: button.iconName
             color: button.textColor
-            font.pixelSize: 18
         }
 
         Text {

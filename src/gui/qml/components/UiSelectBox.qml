@@ -40,15 +40,15 @@ UiComboBox {
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         leftPadding: select.boxHeight > 28 ? 9 : 7
-        rightPadding: 22
+        rightPadding: 31 - select.indicator.width
     }
-    indicator: Text {
-        x: select.width - width - 8
-        y: (select.height - height) / 2
-        text: "▾"
+    indicator: UiSvgIcon {
+        x: select.width - width - 3
+        y: Math.round((select.height - height) / 2)
+        width: select.boxHeight < 28 ? 16 : 20
+        height: width
+        name: "drop-down"
         color: select.arrowColor
-        font.family: Theme.fontFamilySymbols
-        font.pixelSize: 11
     }
     delegate: ItemDelegate {
         id: option

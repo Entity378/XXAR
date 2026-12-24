@@ -69,8 +69,7 @@ Item {
                 tick.radius: 4
                 tick.fill: Theme.card
                 tick.borderColor: Theme.textSecondary
-                tick.tickSize: 14
-                tick.tickFamily: Qt.application.font.family
+                tick.tickSize: 16
                 tick.fadeDuration: 100
                 tick.checkedBorderWidth: 1
                 checked: normalizeChecked

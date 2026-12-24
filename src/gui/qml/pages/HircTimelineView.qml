@@ -859,16 +859,16 @@ ColumnLayout {
         var trackId = track.id
         var entries = hircEditorBackend.trackMenu(trackId)
         if (offerButtons) {
-            entries = entries.concat([{ sep: true }, { label: qsTranslate("Application", "Mute") + (timeline.muted[trackId] === true ? "  ✓" : ""), action: "mute" }])
+            entries = entries.concat([{ sep: true }, { label: qsTranslate("Application", "Mute"), checked: timeline.muted[trackId] === true, action: "mute" }])
             if (timeline.tracks.length > 1)
-                entries.push({ label: qsTranslate("Application", "Solo") + (timeline.soloed[trackId] === true ? "  ✓" : ""), action: "solo" })
+                entries.push({ label: qsTranslate("Application", "Solo"), checked: timeline.soloed[trackId] === true, action: "solo" })
         }
         if (offerSubtracks) {
             var choice = subtrackChoice(track)
             entries = entries.concat([{ sep: true }, { head: qsTranslate("Application", "Subtrack") }])
             for (var sub = 0; sub < track.nsub; sub++)
-                entries.push({ label: String(sub + 1) + (choice === sub ? "  ✓" : ""), action: "sub:" + sub })
-            entries.push({ label: qsTranslate("Application", "Game") + (choice === -1 ? "  ✓" : ""), action: "sub:-1" })
+                entries.push({ label: String(sub + 1), checked: choice === sub, action: "sub:" + sub })
+            entries.push({ label: qsTranslate("Application", "Game"), checked: choice === -1, action: "sub:-1" })
         }
         page.openMenu(anchor, entries, function(action) {
             if (action === "mute")

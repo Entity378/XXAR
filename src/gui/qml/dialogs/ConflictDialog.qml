@@ -282,10 +282,9 @@ UiOverlayDialog {
                                 anchors.rightMargin: 12
                                 spacing: 8
 
-                                Text {
-                                    text: "●"
+                                UiSvgIcon {
+                                    name: "radio-on"
                                     color: Theme.accentDark
-                                    font.pixelSize: 14
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -320,10 +319,9 @@ UiOverlayDialog {
                                 anchors.rightMargin: 12
                                 spacing: 8
 
-                                Text {
-                                    text: "○"
+                                UiSvgIcon {
+                                    name: "radio-off"
                                     color: altMouse.containsMouse ? Theme.accent : Theme.textSecondary
-                                    font.pixelSize: 14
                                     anchors.verticalCenter: parent.verticalCenter
                                     Behavior on color { ColorAnimation { duration: 150 } }
                                 }

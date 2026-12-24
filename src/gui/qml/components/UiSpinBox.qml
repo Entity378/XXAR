@@ -51,8 +51,6 @@ SpinBox {
         opacity: control.value <= control.from ? 0.3 : 1
         UiSvgIcon {
             anchors.centerIn: parent
-            width: 14
-            height: 14
             name: "minus"
             color: control.down.hovered || control.down.pressed ? Theme.accentLight : Theme.text
         }
@@ -65,8 +63,6 @@ SpinBox {
         opacity: control.value >= control.to ? 0.3 : 1
         UiSvgIcon {
             anchors.centerIn: parent
-            width: 14
-            height: 14
             name: "plus"
             color: control.up.hovered || control.up.pressed ? Theme.accentLight : Theme.text
         }

@@ -63,15 +63,13 @@ Item {
 
                     UiSvgIcon {
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 14
-                        height: 14
                         name: "search"
                         color: Theme.text
                     }
                     UiTextInput {
                         id: searchInput
                         objectName: "musicSearch"
-                        width: parent.width - 22
+                        width: parent.width - 24
                         height: parent.height
                         verticalAlignment: TextInput.AlignVCenter
                         color: Theme.text

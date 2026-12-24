@@ -191,8 +191,7 @@ UiOverlayDialog {
                             anchors.leftMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
                             visible: previewContainer.mediaList.length > 1
-                            text: "<"
-                            fontSize: 18
+                            iconName: "previous"
                             buttonRadius: 16
                             buttonColor: Theme.withAlpha(Theme.shadow, 0.6)
                             hoverColor: Theme.withAlpha(Theme.shadow, 0.8)
@@ -208,8 +207,7 @@ UiOverlayDialog {
                             anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
                             visible: previewContainer.mediaList.length > 1
-                            text: ">"
-                            fontSize: 18
+                            iconName: "next"
                             buttonRadius: 16
                             buttonColor: Theme.withAlpha(Theme.shadow, 0.6)
                             hoverColor: Theme.withAlpha(Theme.shadow, 0.8)
@@ -306,8 +304,7 @@ UiOverlayDialog {
 
                         UiGlyphButton {
                             visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
-                            text: modDialog.audioPreviewPlaying ? "\u25A0" : "\u25B6"
-                            fontSize: modDialog.audioPreviewPlaying ? 13 : 11
+                            iconName: modDialog.audioPreviewPlaying ? "stop" : "play"
                             buttonRadius: 16
                             buttonColor: Theme.accent
                             hoverColor: Theme.accentLight
@@ -345,7 +342,8 @@ UiOverlayDialog {
                         Item { Layout.fillWidth: true }
 
                         Text {
-                            text: qsTranslate("Application", "View on GameBanana ↗")
+                            text: qsTranslate("Application", "View on GameBanana")
+                            rightPadding: 18
                             color: gameBananaLinkHover.hovered ? Theme.accent : Theme.textSecondary
                             font.family: Theme.fontFamilyTitle
                             font.pixelSize: 12
@@ -354,6 +352,15 @@ UiOverlayDialog {
                             visible: modData && modData.id > 0
 
                             Behavior on color { ColorAnimation { duration: 120 } }
+
+                            UiSvgIcon {
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 14
+                                height: 14
+                                name: "reveal"
+                                color: parent.color
+                            }
 
                             HoverHandler { id: gameBananaLinkHover }
 
@@ -591,8 +598,9 @@ UiOverlayDialog {
                                             if (row.rowInstalling) return qsTranslate("Application", "Installing...")
                                             if (installed) return qsTranslate("Application", "Installed")
                                             if (partial) return qsTranslate("Application", "%1/%2 installed").arg(row.modInstalledCount).arg(row.modTotal)
-                                            return "\u2193  " + qsTranslate("Application", "Install")
+                                            return qsTranslate("Application", "Install")
                                         }
+                                        leadingIcon: busy || installed || partial ? "" : "download"
                                         buttonColor: installed ? Theme.withAlpha(Theme.button, 0.5) : Theme.accent
                                         fontSize: Theme.fontSizeNormal
                                         pressedScale: 0.95
@@ -704,7 +712,8 @@ UiOverlayDialog {
                                         implicitHeight: Theme.buttonHeightLarge
                                         implicitWidth: contentItem.implicitWidth + 32
                                         text: parent.parent.rowDownloading ? (downloadProgress + "%")
-                                            : "\u2193  " + qsTranslate("Application", "Download")
+                                            : qsTranslate("Application", "Download")
+                                        leadingIcon: parent.parent.rowDownloading ? "" : "download"
                                         buttonColor: Theme.withAlpha(installed ? Theme.button : Theme.accent, fillOpacity)
                                         hoverColor: installed ? buttonColor : Theme.accentLight
                                         pressedColor: installed ? buttonColor : Theme.accentDark

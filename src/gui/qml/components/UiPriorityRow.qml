@@ -78,9 +78,7 @@ Rectangle {
         UiGlyphButton {
             implicitWidth: 26
             implicitHeight: 26
-            text: "▲"
-            fontFamily: Theme.fontFamilySymbols
-            fontSize: 11
+            iconName: "up"
             enabled: !row.first
             opacity: !enabled ? 0.3 : writeLocked ? 0.55 : 1.0
             onClicked: row.moved(row.place - 1)
@@ -89,9 +87,7 @@ Rectangle {
         UiGlyphButton {
             implicitWidth: 26
             implicitHeight: 26
-            text: "▼"
-            fontFamily: Theme.fontFamilySymbols
-            fontSize: 11
+            iconName: "down"
             enabled: row.place < row.count - 1
             opacity: !enabled ? 0.3 : writeLocked ? 0.55 : 1.0
             onClicked: row.moved(row.place + 1)

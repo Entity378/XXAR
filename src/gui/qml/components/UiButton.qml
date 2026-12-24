@@ -25,7 +25,8 @@ Button {
     // The whole button grows a little under the mouse where hoverScale says so, as the dialogs' buttons always did.
     property real hoverScale: 1.0
     property real pressedScale: 0.97
-    // While busy a spinner turns left of the text, the two centered together as one row.
+    // An icon, or a spinner while busy, sits left of the text, the two centered together as one row.
+    property string leadingIcon: ""
     property bool busy: false
     property alias spinner: spinnerItem
     property int spinnerSpacing: 8
@@ -50,7 +51,11 @@ Button {
     }
 
     contentItem: Text {
-        leftPadding: control.busy ? spinnerItem.width + control.spinnerSpacing : 0
+        leftPadding: {
+            if (control.busy)
+                return spinnerItem.width + control.spinnerSpacing
+            return control.leadingIcon !== "" ? leadingIconItem.width : 0
+        }
         text: control.text
         font.family: control.fontFamily
         font.pixelSize: fontSize
@@ -64,6 +69,17 @@ Button {
             visible: control.busy
             x: (parent.width - parent.implicitWidth) / 2
             anchors.verticalCenter: parent.verticalCenter
+        }
+
+        UiSvgIcon {
+            id: leadingIconItem
+            visible: !control.busy
+            x: Math.round((parent.width - parent.implicitWidth) / 2) - 3
+            anchors.verticalCenter: parent.verticalCenter
+            width: control.fontSize
+            height: width
+            name: control.leadingIcon
+            color: control.textColor
         }
     }
 

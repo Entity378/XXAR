@@ -35,7 +35,7 @@ ColumnLayout {
     readonly property int flexibleCount: columns.filter(function(column) { return !(column.width > 0) }).length
     readonly property bool anyLink: rows.some(function(row) { return !!row.link })
     readonly property real actionsWidth: (anyLink ? 24 : 0) + (anyLink && entry.remove === true ? 4 : 0) + (entry.remove === true ? 24 : 0)
-    readonly property real gripWidth: entry.move === true ? 14 : 0
+    readonly property real gripWidth: entry.move === true ? 16 : 0
     readonly property real fixedScale: {
         var items = columns.length + (gripWidth > 0 ? 1 : 0) + (actionsWidth > 0 ? 1 : 0)
         var room = width - 8 - gripWidth - actionsWidth - 8 * (items - 1) - flexibleCount * flexibleMinimum
@@ -200,12 +200,10 @@ ColumnLayout {
                         visible: fieldTable.gripWidth > 0
                         Layout.preferredWidth: fieldTable.gripWidth
                         Layout.preferredHeight: 20
-                        Text {
+                        UiSvgIcon {
                             anchors.centerIn: parent
-                            text: "⠿"
+                            name: "grip"
                             color: gripMouse.containsMouse || gripMouse.pressed ? Theme.text : Theme.textFaint
-                            font.family: Theme.fontFamilySymbols
-                            font.pixelSize: 12
                         }
                         UiMouseArea {
                             id: gripMouse
@@ -306,16 +304,13 @@ ColumnLayout {
                         Layout.preferredWidth: fieldTable.actionsWidth
                         spacing: 4
                         // A row with nothing to open keeps the arrow's place, so the remove button stays in one column.
-                        Text {
+                        UiSvgIcon {
                             visible: fieldTable.anyLink
                             opacity: tableRow.rowData.link ? 1 : 0
                             enabled: !!tableRow.rowData.link
-                            text: "↗"
                             width: 24
-                            horizontalAlignment: Text.AlignHCenter
+                            name: "reveal"
                             color: openMouse.containsMouse ? Theme.accent : Theme.textMuted
-                            font.family: Theme.fontFamilySymbols
-                            font.pixelSize: 13
                             UiMouseArea {
                                 id: openMouse
                                 anchors.fill: parent
@@ -328,14 +323,11 @@ ColumnLayout {
                             }
                             UiTipArea { text: qsTranslate("Application", "Open it"); hoverSource: openMouse }
                         }
-                        Text {
+                        UiSvgIcon {
                             visible: fieldTable.entry.remove === true
-                            text: "✕"
                             width: 24
-                            horizontalAlignment: Text.AlignHCenter
+                            name: "remove"
                             color: removeMouse.containsMouse ? Theme.accent : Theme.textMuted
-                            font.family: Theme.fontFamilySymbols
-                            font.pixelSize: 12
                             UiMouseArea {
                                 id: removeMouse
                                 anchors.fill: parent

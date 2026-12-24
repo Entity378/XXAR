@@ -26,14 +26,12 @@ ColumnLayout {
             font.pixelSize: 11
             elide: Text.ElideRight
         }
-        Text {
+        UiSvgIcon {
             visible: textBox.visible && cell.entry.clear === true
-            Layout.preferredHeight: labelText.implicitHeight
-            verticalAlignment: Text.AlignVCenter
-            text: "✕"
+            Layout.preferredWidth: 14
+            Layout.preferredHeight: 14
+            name: "remove"
             color: clearMouse.containsMouse ? Theme.accent : Theme.textMuted
-            font.family: Theme.fontFamilySymbols
-            font.pixelSize: 11
             UiMouseArea {
                 id: clearMouse
                 anchors.fill: parent
@@ -100,11 +98,11 @@ ColumnLayout {
             font.pixelSize: 11
             elide: Text.ElideRight
         }
-        Text {
-            text: "↺"
+        UiSvgIcon {
+            Layout.preferredWidth: 14
+            Layout.preferredHeight: 14
+            name: "reset"
             color: resetMouse.containsMouse ? Theme.accent : Theme.textMuted
-            font.family: Theme.fontFamilySymbols
-            font.pixelSize: 13
             UiMouseArea {
                 id: resetMouse
                 anchors.fill: parent

@@ -620,13 +620,13 @@ Item {
                         width: maxBubbleWidth
                         height: bubbleRectangle.height
 
-                        Image {
+                        UiSvgIcon {
                             x: -10
                             y: 0
                             width: 14
                             height: 16
-                            source: Theme.asset("chat_message_arrow_left_.png")
-                            fillMode: Image.PreserveAspectFit
+                            name: "chat-message-arrow"
+                            color: Theme.bubble
                         }
 
                         Rectangle {

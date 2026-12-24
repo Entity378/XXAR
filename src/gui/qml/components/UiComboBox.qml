@@ -42,19 +42,13 @@ ComboBox {
         elide: Text.ElideRight
     }
 
-    indicator: Rectangle {
+    indicator: UiSvgIcon {
         x: control.width - width - 10
-        y: (control.height - height) / 2
+        y: Math.round((control.height - height) / 2)
         width: 20
         height: 20
-        color: "transparent"
-
-        Text {
-            anchors.centerIn: parent
-            text: "▼"
-            color: control.indicatorColor
-            font.pixelSize: 10
-        }
+        name: "drop-down"
+        color: control.indicatorColor
     }
 
     delegate: ItemDelegate {

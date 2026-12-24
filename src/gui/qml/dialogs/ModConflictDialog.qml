@@ -261,10 +261,9 @@ UiOverlayDialog {
                                     anchors.rightMargin: 12
                                     spacing: 8
 
-                                    Text {
-                                        text: isWinner ? "●" : "○"
+                                    UiSvgIcon {
+                                        name: isWinner ? "radio-on" : "radio-off"
                                         color: isWinner ? Theme.accentDark : (modMouse.containsMouse ? Theme.accent : Theme.textSecondary)
-                                        font.pixelSize: 14
                                         anchors.verticalCenter: parent.verticalCenter
                                         Behavior on color { ColorAnimation { duration: 150 } }
                                     }

@@ -543,7 +543,7 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 16
-            glyph: "\u25B6"
+            iconName: "play"
             working: gameWriteState.busy
             text: {
                 if (!gameWriteState.busy)

@@ -25,12 +25,11 @@ ColumnLayout {
         implicitHeight: 16
 
         Row {
-            spacing: 6
-            Text {
-                text: disclosure.open ? "▾" : "▸"
+            x: -4
+            spacing: 2
+            UiSvgIcon {
+                name: disclosure.open ? "drop-down" : "drop-right"
                 color: Theme.accent
-                font.family: Theme.fontFamilySymbols
-                font.pixelSize: 11
             }
             Text {
                 text: qsTranslate("Application", "Advanced").toUpperCase()
@@ -41,6 +40,7 @@ ColumnLayout {
             }
             Text {
                 visible: disclosure.note !== ""
+                leftPadding: 4
                 text: disclosure.note
                 color: Theme.textFaint
                 font.family: Theme.fontFamily

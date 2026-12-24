@@ -163,14 +163,15 @@ Rectangle {
                             value: parent.cue ? hircEditorBackend.formatTime(parent.cue.ms) : ""
                             onCommitted: function(text) { hircEditorBackend.setCueTime(text) }
                         }
-                        UiToggleButton {
+                        UiGlyphButton {
                             visible: parent.cue !== null
-                            text: "✕"
-                            symbol: true
-                            boxHeight: 31
-                            fontSize: 13
-                            tip: qsTranslate("Application", "Remove this cue")
+                            implicitWidth: 33
+                            implicitHeight: 31
+                            iconName: "remove"
+                            buttonColor: Theme.editorButton
+                            hoverColor: Theme.editorButtonHover
                             onClicked: hircEditorBackend.removeCue()
+                            UiTipArea { text: qsTranslate("Application", "Remove this cue"); hoverSource: parent }
                         }
                         Text {
                             visible: parent.cue === null
@@ -345,11 +346,11 @@ Rectangle {
                         RowLayout {
                             anchors.fill: parent
                             anchors.leftMargin: 9
-                            anchors.rightMargin: 9
+                            anchors.rightMargin: 2
                             spacing: 6
                             Text { text: String(box.clip.src || ""); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
                             Text { Layout.fillWidth: true; text: box.fields.src_name || ""; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13; elide: Text.ElideRight }
-                            Text { text: "▾"; color: Theme.textFaint; font.family: Theme.fontFamilySymbols; font.pixelSize: 10 }
+                            UiSvgIcon { Layout.preferredWidth: 20; Layout.preferredHeight: 20; name: "drop-down"; color: Theme.textFaint }
                         }
                         UiMouseArea {
                             id: sourceMouse

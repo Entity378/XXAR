@@ -53,9 +53,7 @@ Rectangle {
                 id: moreButton
                 Layout.preferredWidth: 22
                 Layout.preferredHeight: 22
-                text: "⋯"
-                fontFamily: Theme.fontFamilySymbols
-                fontSize: 15
+                iconName: "more"
                 buttonRadius: 8
                 buttonColor: Theme.withAlpha(Theme.editorButton, 0)
                 hoverColor: Theme.editorButton

@@ -68,14 +68,23 @@ UiOverlayDialog {
             width: parent.width
             spacing: 8
 
-            Text {
-                text: qsTranslate("Application", "⚠️ Experimental Beta Feature")
-                color: Theme.accent
-                font.family: Theme.fontFamily
-                font.pixelSize: 14
-                font.bold: true
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 6
+
+                UiSvgIcon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    name: "warning"
+                    color: Theme.accent
+                }
+
+                Text {
+                    text: qsTranslate("Application", "Experimental Beta Feature")
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
+                    font.pixelSize: 14
+                    font.bold: true
+                }
             }
 
             Text {
@@ -161,8 +170,7 @@ UiOverlayDialog {
             tick.radius: 4
             tick.fill: Theme.field
             tick.borderColor: Theme.border
-            tick.tickSize: 14
-            tick.tickFamily: Qt.application.font.family
+            tick.tickSize: 16
             tick.fadeDuration: 100
             tick.checkedBorderWidth: 1
             checked: root.languageOnly

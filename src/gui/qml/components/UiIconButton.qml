@@ -23,7 +23,7 @@ Rectangle {
 
     UiSvgIcon {
         anchors.centerIn: parent
-        width: 18
+        width: 20
         height: width
         name: button.icon
         color: button.primary || button.checked ? Theme.textOnAccent : mouse.containsMouse && button.enabled ? Theme.accentLight : Theme.text

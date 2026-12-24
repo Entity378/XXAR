@@ -169,9 +169,9 @@ Rectangle {
                 Row {
                     id: ruleActions
                     spacing: 0
-                    RuleAction { text: "▲"; enabled: card.rule.can_up === true; tip: qsTranslate("Application", "Move up (lower priority)"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "up") }
-                    RuleAction { text: "▼"; enabled: card.rule.can_down === true; tip: qsTranslate("Application", "Move down (higher priority)"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "down") }
-                    RuleAction { text: "✕"; enabled: card.rule.can_delete === true; tip: qsTranslate("Application", "Remove the rule"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "del") }
+                    RuleAction { icon: "up"; enabled: card.rule.can_up === true; tip: qsTranslate("Application", "Move up (lower priority)"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "up") }
+                    RuleAction { icon: "down"; enabled: card.rule.can_down === true; tip: qsTranslate("Application", "Move down (higher priority)"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "down") }
+                    RuleAction { icon: "remove"; enabled: card.rule.can_delete === true; tip: qsTranslate("Application", "Remove the rule"); onClicked: hircEditorBackend.ruleAction(card.rule.id, "del") }
                 }
             }
         }
@@ -359,7 +359,7 @@ Rectangle {
 
     component RuleAction: Rectangle {
         id: action
-        property string text: ""
+        property string icon: ""
         property string tip: ""
         signal clicked()
         width: 26
@@ -367,12 +367,10 @@ Rectangle {
         radius: 8
         opacity: enabled ? 1 : 0.3
         color: actionMouse.containsMouse && enabled ? Theme.editorButton : "transparent"
-        Text {
+        UiSvgIcon {
             anchors.centerIn: parent
-            text: action.text
+            name: action.icon
             color: actionMouse.containsMouse && action.enabled ? Theme.text : Theme.textMuted
-            font.family: Theme.fontFamilySymbols
-            font.pixelSize: action.text === "✕" ? 13 : 11
         }
         UiMouseArea {
             id: actionMouse

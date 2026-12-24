@@ -143,25 +143,23 @@ Rectangle {
                     anchors.fill: parent
                     anchors.leftMargin: 8 + row.indent
                     anchors.rightMargin: 8
-                    spacing: 6
+                    spacing: 4
 
                     Item {
                         Layout.preferredWidth: 12
                         Layout.preferredHeight: 16
-                        Text {
+                        UiSvgIcon {
                             anchors.centerIn: parent
                             visible: model.expandable === true
-                            text: model.open ? "▼" : "▶"
+                            width: 20
+                            height: 20
+                            name: model.open ? "drop-down" : "drop-right"
                             color: Theme.accent
-                            font.family: Theme.fontFamilySymbols
-                            font.pixelSize: 9
                         }
                     }
 
                     UiSvgIcon {
                         visible: !row.isBnk
-                        Layout.preferredWidth: 13
-                        Layout.preferredHeight: 13
                         name: model.icon ? model.icon : model.kind === "switch" ? "switch" : "note"
                         color: model.on ? Theme.accent : Theme.textMuted
                     }
@@ -204,8 +202,6 @@ Rectangle {
 
                     UiSvgIcon {
                         visible: row.isBnk
-                        Layout.preferredWidth: 13
-                        Layout.preferredHeight: 13
                         name: "bnk"
                         color: Theme.textMuted
                     }

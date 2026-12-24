@@ -13,7 +13,8 @@ Popup {
     parent: Overlay.overlay
     modal: true
     focus: true
-    anchors.centerIn: parent
+    x: parent ? Math.round((parent.width - width) / 2) : 0
+    y: parent ? Math.round((parent.height - height) / 2) : 0
     width: Math.min(cardWidth, (parent ? parent.width : cardWidth) - 32)
     height: Math.min(640, implicitHeight, (parent ? parent.height : 640) * 0.92)
     padding: 20

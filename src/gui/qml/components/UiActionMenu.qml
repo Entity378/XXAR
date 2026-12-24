@@ -34,6 +34,15 @@ UiMenu {
                 font.letterSpacing: entry.head ? 0.8 : 0
                 verticalAlignment: Text.AlignVCenter
                 elide: Text.ElideRight
+
+                UiSvgIcon {
+                    x: Math.round(parent.contentWidth) + 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 14
+                    height: 14
+                    name: entry.checked ? "check" : ""
+                    color: parent.color
+                }
             }
             background: Rectangle {
                 color: entry.sep ? "transparent" : parent.highlighted ? Theme.accent : "transparent"

@@ -124,7 +124,7 @@ UiOverlayDialog {
                                 anchors.right: parent.right
                                 anchors.top: parent.top
                                 anchors.margins: 10
-                                Text { anchors.centerIn: parent; text: "\u2713"; color: Theme.textOnAccent; font.pixelSize: 14; font.bold: true }
+                                UiSvgIcon { anchors.centerIn: parent; name: "check"; color: Theme.textOnAccent }
                             }
 
                             Column {
@@ -415,17 +415,28 @@ UiOverlayDialog {
                                 }
                             }
 
-                            Text {
-                                text: {
-                                    if (gameDirectory === "")
-                                        return qsTranslate("Application", "⚠ No game directory configured")
-                                    if (!gameDirectoryValid)
-                                        return qsTranslate("Application", "⚠ This is not the %1 folder").arg(gameDataFolderName)
-                                    return qsTranslate("Application", "✓ Game directory set")
+                            Row {
+                                spacing: 4
+
+                                UiSvgIcon {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: gameDirectoryValid ? "check" : "warning"
+                                    color: folderStatus.color
                                 }
-                                color: gameDirectoryValid ? Theme.accentDark : Theme.danger
-                                font.family: Theme.fontFamily
-                                font.pixelSize: 13
+
+                                Text {
+                                    id: folderStatus
+                                    text: {
+                                        if (gameDirectory === "")
+                                            return qsTranslate("Application", "No game directory configured")
+                                        if (!gameDirectoryValid)
+                                            return qsTranslate("Application", "This is not the %1 folder").arg(gameDataFolderName)
+                                        return qsTranslate("Application", "Game directory set")
+                                    }
+                                    color: gameDirectoryValid ? Theme.accentDark : Theme.danger
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 13
+                                }
                             }
                         }
                     }
@@ -491,11 +502,19 @@ UiOverlayDialog {
                                 }
 
                                 Text {
-                                    text: audioToolsInstalled ? qsTranslate("Application", "INSTALLED ✓") : qsTranslate("Application", "NOT INSTALLED")
+                                    text: audioToolsInstalled ? qsTranslate("Application", "INSTALLED") : qsTranslate("Application", "NOT INSTALLED")
                                     color: audioToolsInstalled ? Theme.accentDark : Theme.danger
                                     font.family: Theme.fontFamily
                                     font.pixelSize: 16
                                     font.bold: false
+                                    rightPadding: audioToolsInstalled ? 20 : 0
+
+                                    UiSvgIcon {
+                                        anchors.right: parent.right
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        name: audioToolsInstalled ? "check" : ""
+                                        color: parent.color
+                                    }
                                 }
 
                                 Item { width: 1; height: 1; Layout.fillWidth: true }
@@ -770,19 +789,11 @@ UiOverlayDialog {
                         rightPadding: 24
                     }
 
-                    indicator: Rectangle {
+                    indicator: UiSvgIcon {
                         x: welcomeLanguageCombo.width - width - 6
-                        y: (welcomeLanguageCombo.height - height) / 2
-                        width: 16
-                        height: 16
-                        color: "transparent"
-
-                        Text {
-                            anchors.centerIn: parent
-                            text: "\u25BC"
-                            color: Theme.textDescription
-                            font.pixelSize: 8
-                        }
+                        y: Math.round((welcomeLanguageCombo.height - height) / 2)
+                        name: "drop-down"
+                        color: Theme.textDescription
                     }
 
                     delegate: ItemDelegate {
