@@ -261,6 +261,9 @@ class DownloadUpdateWorker(BaseWorker):
                             percent = min(int(downloaded * 100 / total_size), 100)
                             self.downloadProgress.emit(percent)
 
+            if downloaded < total_size:
+                raise ConnectionError(localized("the connection closed before the end of the file"))
+
             lower = self.asset_name.lower()
             if lower.endswith(".exe"):
                 # The installer carries its own payload; nothing to extract here.

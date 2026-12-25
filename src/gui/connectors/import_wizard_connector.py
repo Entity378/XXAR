@@ -3,8 +3,7 @@ from pathlib import Path
 from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
 import src.games.app_config as app_config
-from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import game_lock_holder
+from src.gui.bridges.base_worker import refuse_if_writing
 from src.gui.bridges.import_wizard_worker import ImportWizardWorker
 from src.gui.file_dialogs import FileDialogs
 from src.settings.config_manager import load_settings
@@ -113,8 +112,7 @@ class ImportWizardConnector:
     def on_wizard_create_mod(self, wizard_data_js):
         logger.info("Creating mod...")
         # The import scans the game pcks and installs into the shared mod manager, so it waits out any game write.
-        if game_lock_holder() is not None:
-            self.show_alert_dialog(*alert_dialogs.write_in_progress())
+        if refuse_if_writing(self.show_alert_dialog):
             return
 
         wizard_data = wizard_data_js
@@ -149,8 +147,7 @@ class ImportWizardConnector:
 
         logger.info(f"Saving to: {save_path}")
 
-        if self._app_workers.is_running("import"):
-            self.mod_manager_bridge.errorOccurred.emit(localized("Busy"), localized("An import is already in progress."))
+        if refuse_if_writing(self.show_alert_dialog):
             return
 
         QMetaObject.invokeMethod(self.import_wizard, "startImporting", Qt.ConnectionType.QueuedConnection)

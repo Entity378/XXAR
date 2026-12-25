@@ -3919,7 +3919,7 @@ Hold Alt to skip snapping.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="166" />
+            <location filename="../../../audio/converter.py" line="178" />
             <source>FFmpeg not found.
 
 Please install ffmpeg:
@@ -3928,7 +3928,7 @@ Please install ffmpeg:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="127" />
+            <location filename="../../../audio/converter.py" line="137" />
             <source>
 === Failed to convert %1 ===
 WEM files require vgmstream-cli for conversion.
@@ -3938,7 +3938,7 @@ Please install the audio tools from the Settings page.
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="131" />
+            <location filename="../../../audio/converter.py" line="141" />
             <source>
 === Failed to convert %1 ===
 WEM files use a custom Wwise audio format that requires vgmstream-cli.
@@ -3953,26 +3953,26 @@ FFmpeg cannot decode this WEM file format.
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="163" />
+            <location filename="../../../audio/converter.py" line="175" />
             <source>FFmpeg not found.
 
 Please install the audio tools from the Settings page.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="233" />
+            <location filename="../../../audio/converter.py" line="250" />
             <source>Failed to convert %1 to .wem: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="91" />
+            <location filename="../../../audio/converter.py" line="101" />
             <source>Audio conversion tools not found.
 
 Please install FFmpeg and vgmstream from the Settings page.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="95" />
+            <location filename="../../../audio/converter.py" line="105" />
             <source>Audio conversion tools not found.
 
 Please install vgmstream-cli and ffmpeg:
@@ -3981,7 +3981,7 @@ Please install vgmstream-cli and ffmpeg:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="217" />
+            <location filename="../../../audio/converter.py" line="234" />
             <source>FFmpeg failed to convert %1: %2</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8730,12 +8730,12 @@ Enable the mod and click 'Apply Mods' to use it.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="344" />
+            <location filename="../../bridges/update_manager_bridge.py" line="347" />
             <source>This update cannot be installed automatically. Download the latest release from https://github.com/Entity378/XXAR/releases</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="438" />
+            <location filename="../../bridges/update_manager_bridge.py" line="441" />
             <source>Linux auto-update is only supported inside the Flatpak sandbox. Bundle downloaded to: %1
 Install it manually with:  flatpak install --user %2</source>
             <translation type="unfinished"></translation>
@@ -8751,12 +8751,17 @@ Install it manually with:  flatpak install --user %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="383" />
+            <location filename="../../bridges/update_manager_bridge.py" line="265" />
+            <source>the connection closed before the end of the file</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../../bridges/update_manager_bridge.py" line="386" />
             <source>Downloaded update not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="409" />
+            <location filename="../../bridges/update_manager_bridge.py" line="412" />
             <source>Failed to apply update: %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8776,7 +8781,7 @@ Install it manually with:  flatpak install --user %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="400" />
+            <location filename="../../bridges/update_manager_bridge.py" line="403" />
             <source>Unknown update kind: %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8800,37 +8805,32 @@ Open containing folder?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="64" />
+            <location filename="../../connectors/import_wizard_connector.py" line="63" />
             <source>Select Folder</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="137" />
+            <location filename="../../connectors/import_wizard_connector.py" line="135" />
             <source>Save %1 Mod Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="98" />
+            <location filename="../../connectors/import_wizard_connector.py" line="97" />
             <source>Image Files (%1);;All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="132" />
+            <location filename="../../connectors/import_wizard_connector.py" line="130" />
             <source>Game audio directory not set. Please configure it in Settings first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="138" />
+            <location filename="../../connectors/import_wizard_connector.py" line="136" />
             <source>%1 Mod Packages (*%2)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="153" />
-            <source>An import is already in progress.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="214" />
+            <location filename="../../connectors/import_wizard_connector.py" line="211" />
             <source>Import Error</source>
             <translation type="unfinished"></translation>
         </message>

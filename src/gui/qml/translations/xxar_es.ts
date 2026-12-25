@@ -3945,7 +3945,7 @@ Mantén Alt para no ajustar.</translation>
             <translation>Evento %1</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="166" />
+            <location filename="../../../audio/converter.py" line="178" />
             <source>FFmpeg not found.
 
 Please install ffmpeg:
@@ -3958,7 +3958,7 @@ Instala ffmpeg:
   Ubuntu/Debian: sudo apt install ffmpeg</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="127" />
+            <location filename="../../../audio/converter.py" line="137" />
             <source>
 === Failed to convert %1 ===
 WEM files require vgmstream-cli for conversion.
@@ -3973,7 +3973,7 @@ Instala las herramientas de audio desde la página de Configuración.
 </translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="131" />
+            <location filename="../../../audio/converter.py" line="141" />
             <source>
 === Failed to convert %1 ===
 WEM files use a custom Wwise audio format that requires vgmstream-cli.
@@ -3998,7 +3998,7 @@ FFmpeg no puede decodificar este formato de archivo WEM.
 </translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="163" />
+            <location filename="../../../audio/converter.py" line="175" />
             <source>FFmpeg not found.
 
 Please install the audio tools from the Settings page.</source>
@@ -4007,12 +4007,12 @@ Please install the audio tools from the Settings page.</source>
 Instala las herramientas de audio desde la página de Configuración.</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="233" />
+            <location filename="../../../audio/converter.py" line="250" />
             <source>Failed to convert %1 to .wem: %2</source>
             <translation>No se pudo convertir %1 a .wem: %2</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="91" />
+            <location filename="../../../audio/converter.py" line="101" />
             <source>Audio conversion tools not found.
 
 Please install FFmpeg and vgmstream from the Settings page.</source>
@@ -4021,7 +4021,7 @@ Please install FFmpeg and vgmstream from the Settings page.</source>
 Instala FFmpeg y vgmstream desde la página de Configuración.</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="95" />
+            <location filename="../../../audio/converter.py" line="105" />
             <source>Audio conversion tools not found.
 
 Please install vgmstream-cli and ffmpeg:
@@ -4034,7 +4034,7 @@ Instala vgmstream-cli y ffmpeg:
   Ubuntu/Debian: sudo apt install vgmstream-cli ffmpeg</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="217" />
+            <location filename="../../../audio/converter.py" line="234" />
             <source>FFmpeg failed to convert %1: %2</source>
             <translation>FFmpeg no pudo convertir %1: %2</translation>
         </message>
@@ -8852,12 +8852,12 @@ Activa el mod y haz clic en 'Aplicar mods' para usarlo.</translation>
             <translation>Mod exportado a %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="344" />
+            <location filename="../../bridges/update_manager_bridge.py" line="347" />
             <source>This update cannot be installed automatically. Download the latest release from https://github.com/Entity378/XXAR/releases</source>
             <translation>Esta actualización no se puede instalar automáticamente. Descarga la última versión desde https://github.com/Entity378/XXAR/releases</translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="438" />
+            <location filename="../../bridges/update_manager_bridge.py" line="441" />
             <source>Linux auto-update is only supported inside the Flatpak sandbox. Bundle downloaded to: %1
 Install it manually with:  flatpak install --user %2</source>
             <translation>La actualización automática en Linux solo funciona dentro del sandbox de Flatpak. Paquete descargado en: %1
@@ -8874,12 +8874,17 @@ Instálalo manualmente con:  flatpak install --user %2</translation>
             <translation>Error al buscar actualizaciones: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="383" />
+            <location filename="../../bridges/update_manager_bridge.py" line="265" />
+            <source>the connection closed before the end of the file</source>
+            <translation>la conexión se cerró antes de recibir el archivo completo</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/update_manager_bridge.py" line="386" />
             <source>Downloaded update not found</source>
             <translation>No se encontró la actualización descargada</translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="409" />
+            <location filename="../../bridges/update_manager_bridge.py" line="412" />
             <source>Failed to apply update: %1</source>
             <translation>Error al aplicar la actualización: %1</translation>
         </message>
@@ -8899,7 +8904,7 @@ Instálalo manualmente con:  flatpak install --user %2</translation>
             <translation>Error de la API de GitHub: %1 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/update_manager_bridge.py" line="400" />
+            <location filename="../../bridges/update_manager_bridge.py" line="403" />
             <source>Unknown update kind: %1</source>
             <translation>Tipo de actualización desconocido: %1</translation>
         </message>
@@ -8927,37 +8932,32 @@ Open containing folder?</source>
 ¿Abrir la carpeta que lo contiene?</translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="64" />
+            <location filename="../../connectors/import_wizard_connector.py" line="63" />
             <source>Select Folder</source>
             <translation>Seleccionar carpeta</translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="137" />
+            <location filename="../../connectors/import_wizard_connector.py" line="135" />
             <source>Save %1 Mod Package</source>
             <translation>Guardar paquete de mod %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="98" />
+            <location filename="../../connectors/import_wizard_connector.py" line="97" />
             <source>Image Files (%1);;All Files (*)</source>
             <translation>Archivos de imagen (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="132" />
+            <location filename="../../connectors/import_wizard_connector.py" line="130" />
             <source>Game audio directory not set. Please configure it in Settings first.</source>
             <translation>No se ha definido el directorio de audio del juego. Defínelo primero en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="138" />
+            <location filename="../../connectors/import_wizard_connector.py" line="136" />
             <source>%1 Mod Packages (*%2)</source>
             <translation>Paquetes de mod %1 (*%2)</translation>
         </message>
         <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="153" />
-            <source>An import is already in progress.</source>
-            <translation>Ya hay una importación en curso.</translation>
-        </message>
-        <message>
-            <location filename="../../connectors/import_wizard_connector.py" line="214" />
+            <location filename="../../connectors/import_wizard_connector.py" line="211" />
             <source>Import Error</source>
             <translation>Error de importación</translation>
         </message>
