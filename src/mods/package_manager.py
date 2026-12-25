@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 import shutil
 import tempfile
 import uuid
@@ -141,13 +142,17 @@ class ModPackageManager:
         self.config_path = self.mod_library_path / "mod_config.json"
         self.mod_config = {}
 
-        self.mods_dir.mkdir(parents=True, exist_ok=True)
-
         self.load_config()
 
     def load_config(self):
         try:
-            if self.config_path.exists():
+            self.mods_dir.mkdir(parents=True, exist_ok=True)
+        except OSError as e:
+            logger.error(f"The mods directory cannot be reached: {e}")
+        self.library_found = os.path.isdir(self.mods_dir)
+
+        try:
+            if os.path.isfile(self.config_path):
                 with open(self.config_path, "r", encoding="utf-8") as f:
                     self.mod_config = json.load(f)
             else:

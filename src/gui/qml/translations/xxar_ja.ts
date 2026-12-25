@@ -8578,6 +8578,11 @@ UUID: %3</translation>
             <translation>Windowsオーディオツールのセットアップを開始中...</translation>
         </message>
         <message>
+            <location filename="../../bridges/mod_manager_bridge.py" line="495" />
+            <source>Mods directory not found: %1. Connect its drive or choose another one in Settings.</source>
+            <translation>MODフォルダーが見つかりません：%1。ドライブを接続するか、「設定」で別のフォルダーを選んでください。</translation>
+        </message>
+        <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="216" />
             <source>Platform Not Supported</source>
             <translation>サポートされていないプラットフォーム</translation>
@@ -8648,7 +8653,7 @@ MOD制作用にオーディオファイルを変換できるようになりま�
             <translation>一部のMODの削除に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="757" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="767" />
             <source>Export Mod as %1</source>
             <translation>MODを %1 形式でエクスポート</translation>
         </message>
@@ -8787,42 +8792,42 @@ MODを有効にして「MODを適用」をクリックすると使用できま�
             <translation>%1 個のMODを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="591" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="601" />
             <source>Applying mods...</source>
             <translation>MODを適用中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="597" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="607" />
             <source>Failed to apply mods: %1</source>
             <translation>MODの適用に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="626" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="636" />
             <source>Mods applied successfully!</source>
             <translation>MODを適用しました！</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="748" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="758" />
             <source>Mod not found</source>
             <translation>MODが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="772" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="782" />
             <source>Mod files not found</source>
             <translation>MODファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="777" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="787" />
             <source>Mod metadata not found</source>
             <translation>MODのメタデータが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="792" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="802" />
             <source>Mod audio files not found</source>
             <translation>MODのオーディオファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="875" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="885" />
             <source>Failed to export mod: %1</source>
             <translation>MODのエクスポートに失敗しました：%1</translation>
         </message>
@@ -8832,22 +8837,22 @@ MODを有効にして「MODを適用」をクリックすると使用できま�
             <translation>MODの除去に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="621" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="631" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation>適用しました（警告あり）：1 個のPCKをスキップしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="623" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="633" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation>適用しました（警告あり）：%1 個のPCKをスキップしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="849" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="859" />
             <source>Exporting %1...</source>
             <translation>%1 をエクスポート中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="864" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="874" />
             <source>Mod exported to %1</source>
             <translation>MODを %1 にエクスポートしました。</translation>
         </message>
@@ -9273,62 +9278,62 @@ This version cannot install it automatically. Download the new installer from:</
             <translation>%1 にパッチを適用しました（BNKの競合 %2 件）</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="215" />
+            <location filename="../../../mods/package_manager.py" line="220" />
             <source>File not found: %1</source>
             <translation>ファイルが見つかりません：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="218" />
+            <location filename="../../../mods/package_manager.py" line="223" />
             <source>Not a valid ZIP file: %1</source>
             <translation>有効なZIPファイルではありません：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="657" />
+            <location filename="../../../mods/package_manager.py" line="662" />
             <source>Resolving mod conflicts...</source>
             <translation>MODの競合を解決中...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="663" />
+            <location filename="../../../mods/package_manager.py" line="668" />
             <source>No mods enabled - cleaning up...</source>
             <translation>有効にしたMODがありません。クリーンアップ中...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="274" />
+            <location filename="../../../mods/package_manager.py" line="279" />
             <source>Corrupted ZIP file</source>
             <translation>ZIPファイルが破損しています</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="276" />
+            <location filename="../../../mods/package_manager.py" line="281" />
             <source>Invalid JSON in metadata.json: %1</source>
             <translation>metadata.jsonのJSONが無効です：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="340" />
+            <location filename="../../../mods/package_manager.py" line="345" />
             <source>Failed to extract mod package: %1</source>
             <translation>MODパッケージの展開に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="223" />
+            <location filename="../../../mods/package_manager.py" line="228" />
             <source>Missing metadata.json at root of archive</source>
             <translation>アーカイブのルートにmetadata.jsonがありません</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="235" />
+            <location filename="../../../mods/package_manager.py" line="240" />
             <source>Mod has neither 'replacements' nor 'hirc_patches'</source>
             <translation>MODに'replacements'も'hirc_patches'も含まれていません</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="231" />
+            <location filename="../../../mods/package_manager.py" line="236" />
             <source>Missing required field in metadata: %1</source>
             <translation>メタデータに必須フィールドがありません：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="264" />
+            <location filename="../../../mods/package_manager.py" line="269" />
             <source>Referenced WEM file points outside the mod: %1</source>
             <translation>参照されているWEMファイルがMODの外を指しています：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="268" />
+            <location filename="../../../mods/package_manager.py" line="273" />
             <source>Referenced WEM file not found in archive: %1</source>
             <translation>参照されているWEMファイルがアーカイブ内に見つかりません：%1</translation>
         </message>

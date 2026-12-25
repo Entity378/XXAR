@@ -483,10 +483,16 @@ class ModManagerBridge(QObject):
         self._refresh_pending = False
         logger.info("Refreshing mod list...")
         self.mod_package_manager.load_config()
+        if not self.mod_package_manager.library_found:
+            self._report_missing_library()
         mods = self.getInstalledMods()
         self.modsLoaded.emit(mods)
         self._refresh_game_state()
         logger.info(f"Loaded {len(mods)} mod(s)")
+
+    def _report_missing_library(self):
+        library = self.mod_package_manager.mod_library_path
+        self.errorOccurred.emit("", localized("Mods directory not found: %1. Connect its drive or choose another one in Settings.", library))
 
     def _refresh_game_state(self):
         mods = self.mod_package_manager.get_installed_mods()
@@ -551,6 +557,10 @@ class ModManagerBridge(QObject):
                 localized("Missing Directory"),
                 localized("Persistent audio directory not set. Please configure it in settings first."),
             )
+            return
+
+        if not self.mod_package_manager.library_found:
+            self._report_missing_library()
             return
 
         try:

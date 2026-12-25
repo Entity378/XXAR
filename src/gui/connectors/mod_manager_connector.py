@@ -147,10 +147,10 @@ class ModManagerConnector:
 
     def on_open_folder_clicked(self):
         mod_folder = Path(self.mod_manager_bridge.getModLibraryPath())
-        mod_folder.mkdir(parents=True, exist_ok=True)
         logger.info(f"Opening mod folder: {mod_folder}")
 
         try:
+            mod_folder.mkdir(parents=True, exist_ok=True)
             open_folder(mod_folder)
 
             logger.info(f"Opened: {mod_folder}")

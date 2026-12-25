@@ -8578,6 +8578,11 @@ UUID: %3</translation>
             <translation>Iniciando la instalación de las herramientas de audio de Windows...</translation>
         </message>
         <message>
+            <location filename="../../bridges/mod_manager_bridge.py" line="495" />
+            <source>Mods directory not found: %1. Connect its drive or choose another one in Settings.</source>
+            <translation>No se encontró el directorio de mods: %1. Conecta su unidad o elige otro en Configuración.</translation>
+        </message>
+        <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="216" />
             <source>Platform Not Supported</source>
             <translation>Plataforma no compatible</translation>
@@ -8648,7 +8653,7 @@ Ya puedes convertir archivos de audio para crear mods.</translation>
             <translation>Error al borrar algunos mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="757" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="767" />
             <source>Export Mod as %1</source>
             <translation>Exportar mod como %1</translation>
         </message>
@@ -8787,42 +8792,42 @@ Activa el mod y haz clic en 'Aplicar mods' para usarlo.</translation>
             <translation>%1 mods borrados</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="591" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="601" />
             <source>Applying mods...</source>
             <translation>Aplicando mods...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="597" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="607" />
             <source>Failed to apply mods: %1</source>
             <translation>Error al aplicar los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="626" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="636" />
             <source>Mods applied successfully!</source>
             <translation>¡Mods aplicados correctamente!</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="748" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="758" />
             <source>Mod not found</source>
             <translation>No se encontró el mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="772" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="782" />
             <source>Mod files not found</source>
             <translation>No se encontraron los archivos del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="777" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="787" />
             <source>Mod metadata not found</source>
             <translation>No se encontraron los metadatos del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="792" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="802" />
             <source>Mod audio files not found</source>
             <translation>No se encontraron los archivos de audio del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="875" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="885" />
             <source>Failed to export mod: %1</source>
             <translation>Error al exportar el mod: %1</translation>
         </message>
@@ -8832,22 +8837,22 @@ Activa el mod y haz clic en 'Aplicar mods' para usarlo.</translation>
             <translation>Error al limpiar los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="621" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="631" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation>Aplicado con advertencias: 1 PCK omitido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="623" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="633" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation>Aplicado con advertencias: %1 PCK omitidos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="849" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="859" />
             <source>Exporting %1...</source>
             <translation>Exportando %1...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="864" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="874" />
             <source>Mod exported to %1</source>
             <translation>Mod exportado a %1</translation>
         </message>
@@ -9273,62 +9278,62 @@ Tu versión actual no puede instalarla automáticamente. Descarga el nuevo insta
             <translation>%1 parcheado (%2 conflictos de BNK)</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="215" />
+            <location filename="../../../mods/package_manager.py" line="220" />
             <source>File not found: %1</source>
             <translation>Archivo no encontrado: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="218" />
+            <location filename="../../../mods/package_manager.py" line="223" />
             <source>Not a valid ZIP file: %1</source>
             <translation>No es un archivo ZIP válido: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="657" />
+            <location filename="../../../mods/package_manager.py" line="662" />
             <source>Resolving mod conflicts...</source>
             <translation>Resolviendo conflictos entre mods...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="663" />
+            <location filename="../../../mods/package_manager.py" line="668" />
             <source>No mods enabled - cleaning up...</source>
             <translation>No hay mods activados - limpiando...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="274" />
+            <location filename="../../../mods/package_manager.py" line="279" />
             <source>Corrupted ZIP file</source>
             <translation>Archivo ZIP dañado</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="276" />
+            <location filename="../../../mods/package_manager.py" line="281" />
             <source>Invalid JSON in metadata.json: %1</source>
             <translation>JSON no válido en metadata.json: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="340" />
+            <location filename="../../../mods/package_manager.py" line="345" />
             <source>Failed to extract mod package: %1</source>
             <translation>Error al extraer el paquete de mod: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="223" />
+            <location filename="../../../mods/package_manager.py" line="228" />
             <source>Missing metadata.json at root of archive</source>
             <translation>Falta metadata.json en la raíz del archivo comprimido</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="235" />
+            <location filename="../../../mods/package_manager.py" line="240" />
             <source>Mod has neither 'replacements' nor 'hirc_patches'</source>
             <translation>El mod no tiene ni 'replacements' ni 'hirc_patches'</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="231" />
+            <location filename="../../../mods/package_manager.py" line="236" />
             <source>Missing required field in metadata: %1</source>
             <translation>Falta un campo obligatorio en los metadatos: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="264" />
+            <location filename="../../../mods/package_manager.py" line="269" />
             <source>Referenced WEM file points outside the mod: %1</source>
             <translation>El archivo WEM referenciado apunta fuera del mod: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="268" />
+            <location filename="../../../mods/package_manager.py" line="273" />
             <source>Referenced WEM file not found in archive: %1</source>
             <translation>No se encontró en el paquete el archivo WEM referenciado: %1</translation>
         </message>
