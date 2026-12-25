@@ -5370,322 +5370,327 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
 Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="355" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="356" />
             <source>Scanning the game's music banks…</source>
             <translation>Escaneando los bancos de música del juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1077" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1080" />
             <source>%1 could not be converted to WEM: %2</source>
             <translation>No se pudo convertir %1 a WEM: %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1162" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1165" />
             <source>Change reverted.</source>
             <translation>Cambio revertido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="419" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="420" />
             <source>Loaded 1 playlist in 1 bank.</source>
             <translation>Se cargó 1 lista de reproducción en 1 banco.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="432" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="433" />
             <source>The music scan failed: %1</source>
             <translation>Error al escanear la música: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="868" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="871" />
             <source>Reverted to the game's values.</source>
             <translation>Se revirtió a los valores del juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="966" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="969" />
             <source>Replace audio</source>
             <translation>Reemplazar audio</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1268" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1271" />
             <source>Removing the changes from the game…</source>
             <translation>Quitando los cambios del juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1269" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1272" />
             <source>Reset failed; nothing in the draft was lost. See the log for details.</source>
             <translation>Error al restablecer; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1459" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1462" />
             <source>Applying the draft to the game…</source>
             <translation>Aplicando el borrador al juego…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1460" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1463" />
             <source>Apply failed; nothing in the draft was lost. See the log for details.</source>
             <translation>Error al aplicar; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1465" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1468" />
             <source>Remove from Game failed; nothing in the draft was lost. See the log for details.</source>
             <translation>Error al quitar los cambios del juego; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1517" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1520" />
             <source>Import Mod for Editing</source>
             <translation>Importar mod para editar</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1635" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1638" />
             <source>&lt;b&gt;Paused.&lt;/b&gt; Press Play to go on.</source>
             <translation>&lt;b&gt;En pausa.&lt;/b&gt; Pulsa 'Reproducir' para continuar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1637" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1640" />
             <source>&lt;b&gt;Stopped.&lt;/b&gt;</source>
             <translation>&lt;b&gt;Detenido.&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1640" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1643" />
             <source> · pre-entry</source>
             <translation> · pre-entrada</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1657" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1660" />
             <source> · next pass already sounding (pre-entry)</source>
             <translation> · la siguiente pasada ya suena (pre-entrada)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1659" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1662" />
             <source> · previous pass still sounding (post-exit)</source>
             <translation> · la pasada anterior aún suena (post-salida)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1661" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1664" />
             <source> · loading audio…</source>
             <translation> · cargando audio…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="421" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="422" />
             <source>Loaded 1 playlist in %1 banks.</source>
             <translation>Se cargó 1 lista de reproducción en %1 bancos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="559" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="562" />
             <source>WEM %1 could not be decoded, so it plays as silence; the log has the reason.</source>
             <translation>No se pudo decodificar el WEM %1, así que suena como silencio; el motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="693" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="696" />
             <source>States and triggers changed.</source>
             <translation>Se cambiaron los estados y los disparadores.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="966" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="969" />
             <source>Audio files (%1);;All files (*)</source>
             <translation>Archivos de audio (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1074" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1077" />
             <source>Converting %1 to WEM…</source>
             <translation>Convirtiendo %1 a WEM…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1364" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1367" />
             <source>A staged WEM is missing on disk: %1</source>
             <translation>Falta en el disco un WEM preparado: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1377" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1380" />
             <source>The game's audio folders are not set. Set the game folder in Settings.</source>
             <translation>Las carpetas de audio del juego no están configuradas. Elige la carpeta del juego en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1531" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1534" />
             <source>This is an audio-replacement mod, not a HIRC edit: import it from the Browser.</source>
             <translation>Este es un mod de reemplazo de audio, no una edición HIRC: impórtalo desde el Navegador.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1642" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1645" />
             <source> · post-exit</source>
             <translation> · post-salida</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1646" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1649" />
             <source>&lt;b&gt;Playing the loop seam&lt;/b&gt;</source>
             <translation>&lt;b&gt;Reproduciendo la unión del bucle&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1648" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1651" />
             <source>&lt;b&gt;Playing&lt;/b&gt;</source>
             <translation>&lt;b&gt;Reproduciendo&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1650" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1653" />
             <source>transition segment %1</source>
             <translation>segmento de transición %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1652" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1655" />
             <source>segment %1</source>
             <translation>segmento %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1654" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1657" />
             <source>pass %1</source>
             <translation>pasada %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="132" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="133" />
             <source>The converted WEM couldn't be decoded.</source>
             <translation>No se pudo decodificar el WEM convertido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="423" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="424" />
             <source>Loaded %1 playlists in 1 bank.</source>
             <translation>Se cargaron %1 listas de reproducción en 1 banco.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="425" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="426" />
             <source>Loaded %1 playlists in %2 banks.</source>
             <translation>Se cargaron %1 listas de reproducción en %2 bancos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="696" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="462" />
+            <source>The draft could not be saved: %1</source>
+            <translation>No se pudo guardar el borrador: %1</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/hirc_editor_bridge.py" line="699" />
             <source>%1 changed.</source>
             <translation>Se modificó %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="977" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="980" />
             <source>Replaced with %1</source>
             <translation>Reemplazado por %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1047" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1050" />
             <source>Added %1 as WEM %2</source>
             <translation>%1 agregado como WEM %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1063" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1066" />
             <source>Added %1 as new music of switch %2</source>
             <translation>%1 agregado como música nueva del switch %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1414" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1417" />
             <source>Nothing staged to apply.</source>
             <translation>No hay nada preparado para aplicar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1436" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1439" />
             <source>1 bank rewritten.</source>
             <translation>1 banco reescrito.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1440" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1443" />
             <source>1 WEM added.</source>
             <translation>1 WEM agregado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1444" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1447" />
             <source>1 pck could not be written: %1. The log has the reason.</source>
             <translation>No se pudo escribir 1 pck: %1. El motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1448" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1451" />
             <source>1 bank of the draft is not in the game right now.</source>
             <translation>1 banco del borrador ahora no está en el juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1452" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1455" />
             <source>1 trigger was left out, since no bank has its event.</source>
             <translation>Se omitió 1 disparador, porque ningún banco tiene su evento.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1508" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1511" />
             <source>Export failed. See the log for details.</source>
             <translation>Error al exportar. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1528" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1531" />
             <source>Not a valid mod package: %1</source>
             <translation>No es un paquete de mod válido: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1736" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1739" />
             <source>This playlist has nothing to play.</source>
             <translation>Esta lista de reproducción no tiene nada que reproducir.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="619" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="622" />
             <source>Object %1 is not in this bank.</source>
             <translation>El objeto %1 no está en este banco.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="684" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="687" />
             <source>That value can't be set here.</source>
             <translation>Ese valor no se puede poner aquí.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1428" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1431" />
             <source>Applied in part.</source>
             <translation>Aplicado en parte.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1428" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1431" />
             <source>Apply failed.</source>
             <translation>Error al aplicar.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1430" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1433" />
             <source>Applied to the game.</source>
             <translation>Aplicado al juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1438" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1441" />
             <source>%1 banks rewritten.</source>
             <translation>%1 bancos reescritos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1442" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1445" />
             <source>%1 WEMs added.</source>
             <translation>%1 WEM agregados.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1446" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1449" />
             <source>%1 pcks could not be written: %2. The log has the reason.</source>
             <translation>No se pudieron escribir %1 pcks: %2. El motivo está en el registro.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1450" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1453" />
             <source>%1 banks of the draft are not in the game right now.</source>
             <translation>%1 bancos del borrador ahora no están en el juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1454" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1457" />
             <source>%1 triggers were left out, since no bank has their events.</source>
             <translation>Se omitieron %1 disparadores, porque ningún banco tiene sus eventos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1570" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1573" />
             <source>Import failed. See the log for details.</source>
             <translation>Error al importar. Consulta el registro para más detalles.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1584" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1587" />
             <source>Imported '%1' for editing, with 1 change.</source>
             <translation>Se importó '%1' para editar, con 1 cambio.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1586" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1589" />
             <source>Imported '%1' for editing, with %2 changes.</source>
             <translation>Se importó '%1' para editar, con %2 cambios.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1432" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1435" />
             <source>Nothing was applied.</source>
             <translation>No se aplicó nada.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1434" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1437" />
             <source>The game already had every change of the draft.</source>
             <translation>El juego ya tenía todos los cambios del borrador.</translation>
         </message>

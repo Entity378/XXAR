@@ -4,6 +4,7 @@ from datetime import datetime
 from pathlib import Path
 
 from src.settings.config_manager import get_sound_database_file
+from src.system.atomic_files import replaced_when_written
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
@@ -120,8 +121,8 @@ class SoundTags:
     def save(self):
         self._by_file_id = None
         try:
-            with open(self.path, "w", encoding="utf-8") as f:
-                json.dump(self.database, f, indent=2, ensure_ascii=False)
+            with replaced_when_written(self.path) as partial_database:
+                partial_database.write_text(json.dumps(self.database, indent=2, ensure_ascii=False), encoding="utf-8")
         except Exception as e:
             logger.warning(f"Failed to save sound database: {e}")
 

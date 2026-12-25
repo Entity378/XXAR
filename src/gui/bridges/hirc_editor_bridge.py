@@ -45,6 +45,7 @@ from src.mods.game_rebuild import apply_page_changes
 from src.mods.legacy_mods import mark_first_editor_adds
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
 from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir, get_temp_dir
+from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.hirc_node_props import props_holder
@@ -454,9 +455,11 @@ class HircEditorBridge(QObject):
         draft_file = get_game_hirc_draft_file(self._session.game_id)
         try:
             draft_file.parent.mkdir(parents=True, exist_ok=True)
-            draft_file.write_text(json.dumps(self.editor_draft_state(), indent=1), encoding="utf-8")
+            with replaced_when_written(draft_file) as partial_draft:
+                partial_draft.write_text(json.dumps(self.editor_draft_state(), indent=1), encoding="utf-8")
         except OSError as e:
             logger.warning(f"Draft not saved: {e}")
+            self.toastRequested.emit(localized("The draft could not be saved: %1", e))
 
     @pyqtSlot()
     def retranslate(self):
