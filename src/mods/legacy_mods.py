@@ -17,10 +17,9 @@ from src.mods.persistent_originals import (
     parse_hash_sidecar,
     record_written_overlays,
     reunite_sidecars,
-    written_overlays_path,
 )
 from src.settings.config_manager import get_game_browser_changes_file, get_game_mod_tracker_file, load_settings, resolve_mod_library_dir
-from src.system.atomic_files import copy_file_atomically
+from src.system.atomic_files import copy_file_atomically, replaced_when_written
 from src.system.logger import get_logger
 from src.wwise.hirc_legacy_music_patches import legacy_object_patches
 from src.wwise.pck_indexer import PCKIndexer
@@ -33,10 +32,13 @@ def upgrade_legacy_state_of_every_game():
     settings = load_settings()
     for game in get_supported_games():
         _, persistent_key = get_audio_settings_keys(game.id)
-        migrate_legacy_mod_tracker(game.id)
-        record_mods_already_applied(game.id)
-        if settings.get(persistent_key):
-            move_legacy_patch_backups(Path(settings[persistent_key]), game)
+        try:
+            migrate_legacy_mod_tracker(game.id)
+            record_mods_already_applied(game.id)
+            if settings.get(persistent_key):
+                move_legacy_patch_backups(Path(settings[persistent_key]), game)
+        except Exception as e:
+            logger.error(f"Upgrading the old data of {game.id} failed: {e}")
 
 
 def upgrade_legacy_game_state(game_id, streaming_root, persistent_root):
@@ -121,10 +123,8 @@ def relocate_orphan_sidecars(game, streaming_root, persistent_root):
 
 
 def record_old_overlays(game_id, streaming_root: Path, persistent_root: Path):
-    # Up to 1.1.6 XXAR rebuilt pcks for replacements without recording them, and never made written_overlays.json.
+    # Up to 1.1.6 XXAR recorded only the pcks of its loop and HIRC steps, and none of those it rebuilt for replacements.
     # Recording the ones the pages still have in the game lets the cleanup take them out like any other overlay.
-    if written_overlays_path(game_id).exists():
-        return
     applied = load_applied_changes(game_id)
     overlays = []
     for page in PAGES:
@@ -172,8 +172,9 @@ def migrate_legacy_mod_tracker(game_id):
     if browser_entries is not None:
         applied[BROWSER]["replacements"] = copy.deepcopy(browser_entries)
         draft_file = get_game_browser_changes_file(game_id)
-        draft_file.parent.mkdir(parents=True, exist_ok=True)
-        draft_file.write_text(json.dumps(browser_entries, indent=2), encoding="utf-8")
+        if not draft_file.exists():
+            with replaced_when_written(draft_file) as partial_draft:
+                partial_draft.write_text(json.dumps(browser_entries, indent=2), encoding="utf-8")
     save_applied_changes(game_id, applied)
     for tracker_file in {mod_manager_tracker, browser_tracker}:
         tracker_file.unlink(missing_ok=True)

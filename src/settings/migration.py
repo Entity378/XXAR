@@ -121,11 +121,13 @@ def _release_lock(lock: tuple[Path, int]) -> None:
 
 
 def _copy_one(src_file: Path, dst_file: Path) -> bool:
+    partial = dst_file.with_name(dst_file.name + ".xxar-partial")
     last_err: Exception | None = None
     for attempt in range(RETRY_COUNT):
         try:
             dst_file.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(str(src_file), str(dst_file))
+            shutil.copy2(str(src_file), str(partial))
+            os.replace(partial, dst_file)
             return True
         except OSError as e:
             last_err = e
@@ -136,7 +138,7 @@ def _copy_one(src_file: Path, dst_file: Path) -> bool:
 
 
 def _per_file_copy(src: Path, dst: Path) -> int:
-    # Copy src->dst skipping same-size files; returns failed count (0 = success).
+    # Copy src->dst skipping the files dst already has; returns failed count (0 = success).
     try:
         src_files = [p for p in src.rglob("*") if p.is_file()]
     except OSError as e:
@@ -156,12 +158,8 @@ def _per_file_copy(src: Path, dst: Path) -> int:
         dst_file = dst / rel
 
         if dst_file.exists():
-            try:
-                if dst_file.stat().st_size == src_file.stat().st_size:
-                    skipped += 1
-                    continue
-            except OSError:
-                pass
+            skipped += 1
+            continue
 
         if _copy_one(src_file, dst_file):
             copied += 1
@@ -192,7 +190,7 @@ def _migrate_dir(src: Path, dst: Path) -> None:
         if dst.exists():
             shutil.rmtree(str(dst))
         dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(src), str(dst))
+        os.rename(src, dst)
         _log("  atomic move ok")
         return
     except OSError as e:

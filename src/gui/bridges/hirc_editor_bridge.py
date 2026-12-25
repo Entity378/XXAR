@@ -397,11 +397,11 @@ class HircEditorBridge(QObject):
                 if self.restore_editor_draft(state):
                     self.save_draft()
                 # A WEM the saved draft no longer lists is left over from a reset or an undone add, so it goes before any new undo history can want it.
-                kept = {f"{source['id']}.wem" for entry in self._session.draft_state()["bnks"] for source in entry["added"]}
-                wem_dir = get_game_hirc_draft_wem_dir(self._session.game_id)
-                for wem_file in wem_dir.glob("*.wem") if wem_dir.exists() else []:
-                    if wem_file.name not in kept:
-                        wem_file.unlink(missing_ok=True)
+                if "bnks" in state:
+                    kept = {f"{source['id']}.wem" for entry in self._session.draft_state()["bnks"] for source in entry["added"]}
+                    for wem_file in get_game_hirc_draft_wem_dir(self._session.game_id).glob("*.wem"):
+                        if wem_file.name not in kept:
+                            wem_file.unlink(missing_ok=True)
                 self._refresh_changes_in_game()
         else:
             # A refresh reads the open banks again from the game's files, with the draft's edits on top as a start puts them.
