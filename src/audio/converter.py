@@ -45,6 +45,16 @@ def wem_format_tag_and_channels(wem_bytes):
     return wem_format[:2] if wem_format else None
 
 
+def free_path(path) -> Path:
+    path = Path(path)
+    candidate = path
+    number = 2
+    while candidate.exists():
+        candidate = path.with_name(f"{path.stem} ({number}){path.suffix}")
+        number += 1
+    return candidate
+
+
 class AudioConverter:
     def __init__(self):
         self.ffmpeg_path = self._find_ffmpeg()
@@ -147,7 +157,9 @@ class AudioConverter:
         except (ValueError, KeyError):
             return target_lufs
 
-        if not math.isfinite(headroom_lufs) or headroom_lufs >= target_lufs:
+        if not math.isfinite(headroom_lufs):
+            return None
+        if headroom_lufs >= target_lufs:
             return target_lufs
         logger.info(
             f"{input_file.name} peaks at {float(measured['input_tp']):.1f} dBTP: target lowered from "
@@ -186,8 +198,13 @@ class AudioConverter:
         wrote_output = False
         try:
             if normalize:
-                # EBU R128 two-pass loudness normalization.
                 normalize_lufs = self._reachable_lufs(input_file, normalize_lufs)
+                if normalize_lufs is None:
+                    logger.info(f"{input_file.name} is too quiet or too short to measure, so it keeps its level")
+                    normalize = False
+
+            if normalize:
+                # EBU R128 two-pass loudness normalization.
                 os.environ["FFMPEG_PATH"] = self.ffmpeg_path
                 normalizer = FFmpegNormalize(
                     normalization_type="ebu",
@@ -303,7 +320,7 @@ class AudioConverter:
 
         for i, wem_file in enumerate(wem_files):
             try:
-                output_file = output_dir / wem_file.with_suffix(".wav").name
+                output_file = free_path(output_dir / wem_file.with_suffix(".wav").name)
                 self.wem_to_wav(wem_file, output_file)
                 converted.append(output_file)
             except Exception as e:
@@ -333,7 +350,7 @@ class AudioConverter:
 
         for i, audio_file in enumerate(audio_files):
             try:
-                output_file = output_dir / audio_file.with_suffix(".wav").name
+                output_file = free_path(output_dir / audio_file.with_suffix(".wav").name)
                 self.any_to_wav(audio_file, output_file, normalize=normalize, normalize_lufs=normalize_lufs)
                 converted.append(output_file)
             except Exception as e:
@@ -360,7 +377,7 @@ class AudioConverter:
 
         converted = []
         for wav_file in wav_files:
-            wem_file = output_dir / wav_file.with_suffix(".wem").name
+            wem_file = free_path(output_dir / wav_file.with_suffix(".wem").name)
             try:
                 self.any_to_vorbis_wem(wav_file, wem_file, normalize=normalize, normalize_lufs=normalize_lufs)
                 converted.append(wem_file)

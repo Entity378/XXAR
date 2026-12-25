@@ -12,7 +12,7 @@ project_root = Path(__file__).parent.parent.parent.parent
 sys.path.insert(0, str(project_root))
 sys.path.insert(0, str(project_root / "src"))
 
-from src.audio.converter import AudioConverter
+from src.audio.converter import AudioConverter, free_path
 from src.system.localization import localized
 
 
@@ -102,10 +102,10 @@ class ConversionWorker(BaseWorker):
 
     def _single_output(self, input_p, output_p, suffix):
         if not output_p:
-            return None
-        if output_p.is_dir():
-            return str(output_p / input_p.with_suffix(suffix).name)
-        return str(output_p)
+            output_p = input_p.with_suffix(suffix)
+        elif output_p.is_dir():
+            output_p = output_p / input_p.with_suffix(suffix).name
+        return str(free_path(output_p))
 
 
 class AudioConversionBridge(QObject):
