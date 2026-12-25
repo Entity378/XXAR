@@ -3945,7 +3945,7 @@ Altキーを押しながら操作するとスナップしません。</translati
             <translation>イベント %1</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="178" />
+            <location filename="../../../audio/converter.py" line="179" />
             <source>FFmpeg not found.
 
 Please install ffmpeg:
@@ -3958,7 +3958,7 @@ ffmpegをインストールしてください：
   Ubuntu/Debian: sudo apt install ffmpeg</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="137" />
+            <location filename="../../../audio/converter.py" line="138" />
             <source>
 === Failed to convert %1 ===
 WEM files require vgmstream-cli for conversion.
@@ -3973,7 +3973,7 @@ WEMファイルの変換にはvgmstream-cliが必要です。
 </translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="141" />
+            <location filename="../../../audio/converter.py" line="142" />
             <source>
 === Failed to convert %1 ===
 WEM files use a custom Wwise audio format that requires vgmstream-cli.
@@ -3998,7 +3998,7 @@ FFmpegではこのWEMファイル形式をデコードできません。
 </translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="175" />
+            <location filename="../../../audio/converter.py" line="176" />
             <source>FFmpeg not found.
 
 Please install the audio tools from the Settings page.</source>
@@ -4007,12 +4007,12 @@ Please install the audio tools from the Settings page.</source>
 「設定」ページからオーディオツールをインストールしてください。</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="250" />
+            <location filename="../../../audio/converter.py" line="252" />
             <source>Failed to convert %1 to .wem: %2</source>
             <translation>%1 を.wemに変換できませんでした：%2</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="101" />
+            <location filename="../../../audio/converter.py" line="102" />
             <source>Audio conversion tools not found.
 
 Please install FFmpeg and vgmstream from the Settings page.</source>
@@ -4021,7 +4021,7 @@ Please install FFmpeg and vgmstream from the Settings page.</source>
 「設定」ページからFFmpegとvgmstreamをインストールしてください。</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="105" />
+            <location filename="../../../audio/converter.py" line="106" />
             <source>Audio conversion tools not found.
 
 Please install vgmstream-cli and ffmpeg:
@@ -4034,7 +4034,7 @@ vgmstream-cliとffmpegをインストールしてください：
   Ubuntu/Debian: sudo apt install vgmstream-cli ffmpeg</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="234" />
+            <location filename="../../../audio/converter.py" line="236" />
             <source>FFmpeg failed to convert %1: %2</source>
             <translation>FFmpegで %1 を変換できませんでした：%2</translation>
         </message>

@@ -3945,7 +3945,7 @@ Mantén Alt para no ajustar.</translation>
             <translation>Evento %1</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="178" />
+            <location filename="../../../audio/converter.py" line="179" />
             <source>FFmpeg not found.
 
 Please install ffmpeg:
@@ -3958,7 +3958,7 @@ Instala ffmpeg:
   Ubuntu/Debian: sudo apt install ffmpeg</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="137" />
+            <location filename="../../../audio/converter.py" line="138" />
             <source>
 === Failed to convert %1 ===
 WEM files require vgmstream-cli for conversion.
@@ -3973,7 +3973,7 @@ Instala las herramientas de audio desde la página de Configuración.
 </translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="141" />
+            <location filename="../../../audio/converter.py" line="142" />
             <source>
 === Failed to convert %1 ===
 WEM files use a custom Wwise audio format that requires vgmstream-cli.
@@ -3998,7 +3998,7 @@ FFmpeg no puede decodificar este formato de archivo WEM.
 </translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="175" />
+            <location filename="../../../audio/converter.py" line="176" />
             <source>FFmpeg not found.
 
 Please install the audio tools from the Settings page.</source>
@@ -4007,12 +4007,12 @@ Please install the audio tools from the Settings page.</source>
 Instala las herramientas de audio desde la página de Configuración.</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="250" />
+            <location filename="../../../audio/converter.py" line="252" />
             <source>Failed to convert %1 to .wem: %2</source>
             <translation>No se pudo convertir %1 a .wem: %2</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="101" />
+            <location filename="../../../audio/converter.py" line="102" />
             <source>Audio conversion tools not found.
 
 Please install FFmpeg and vgmstream from the Settings page.</source>
@@ -4021,7 +4021,7 @@ Please install FFmpeg and vgmstream from the Settings page.</source>
 Instala FFmpeg y vgmstream desde la página de Configuración.</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="105" />
+            <location filename="../../../audio/converter.py" line="106" />
             <source>Audio conversion tools not found.
 
 Please install vgmstream-cli and ffmpeg:
@@ -4034,7 +4034,7 @@ Instala vgmstream-cli y ffmpeg:
   Ubuntu/Debian: sudo apt install vgmstream-cli ffmpeg</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="234" />
+            <location filename="../../../audio/converter.py" line="236" />
             <source>FFmpeg failed to convert %1: %2</source>
             <translation>FFmpeg no pudo convertir %1: %2</translation>
         </message>

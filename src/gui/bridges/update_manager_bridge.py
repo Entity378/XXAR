@@ -16,7 +16,7 @@ from src.system.bundle_paths import is_frozen
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.network import open_url
-from src.system.subprocess_utils import HOST_SPAWN_KWARGS, IS_FLATPAK, IS_WINDOWS
+from src.system.subprocess_utils import IS_FLATPAK, IS_WINDOWS, SUBPROCESS_KWARGS
 
 logger = get_logger(__name__)
 
@@ -456,6 +456,6 @@ class UpdateManagerBridge(QObject):
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             close_fds=True,
-            **HOST_SPAWN_KWARGS,
+            **SUBPROCESS_KWARGS,
         )
         return True

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import numpy as np
 from ffmpeg_normalize import FFmpegNormalize
+from ffmpeg_normalize._cmd_utils import ffmpeg_env
 
 from src.settings.config_manager import get_tools_dir
 from src.system.localization import localized
@@ -206,18 +207,19 @@ class AudioConverter:
             if normalize:
                 # EBU R128 two-pass loudness normalization.
                 os.environ["FFMPEG_PATH"] = self.ffmpeg_path
-                normalizer = FFmpegNormalize(
-                    normalization_type="ebu",
-                    target_level=normalize_lufs,
-                    true_peak=TRUE_PEAK_CEILING_DBTP,
-                    loudness_range_target=11.0,
-                    sample_rate=sample_rate,
-                    audio_channels=channels,
-                    audio_codec="pcm_f32le",
-                    progress=False,
-                )
-                normalizer.add_media_file(str(input_file), str(output_file))
-                normalizer.run_normalization()
+                with ffmpeg_env(_subprocess_kwargs.get("env")):
+                    normalizer = FFmpegNormalize(
+                        normalization_type="ebu",
+                        target_level=normalize_lufs,
+                        true_peak=TRUE_PEAK_CEILING_DBTP,
+                        loudness_range_target=11.0,
+                        sample_rate=sample_rate,
+                        audio_channels=channels,
+                        audio_codec="pcm_f32le",
+                        progress=False,
+                    )
+                    normalizer.add_media_file(str(input_file), str(output_file))
+                    normalizer.run_normalization()
             else:
                 command = [
                     self.ffmpeg_path, "-i", str(input_file),
