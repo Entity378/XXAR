@@ -387,9 +387,9 @@ def move_state_groups(mod_patches: dict, new_id_by_group_id: dict):
                 added["group_id"] = new_id(added["group_id"])
             for path in edit.get("set_paths", []):
                 path["keys"] = [[new_id(group_id), key] for group_id, key in path["keys"]]
-            for keys in edit.get("remove_paths", []):
-                for pair in keys:
-                    pair[0] = new_id(pair[0])
+            removed_paths = edit.get("remove_paths", [])
+            for index, keys in enumerate(removed_paths):
+                removed_paths[index] = [[new_id(group_id), key] for group_id, key in keys]
     for group in mod_patches["hirc_node_prop_patches"]:
         for patch in group["objects"]:
             fields = patch.get("fields", {})
