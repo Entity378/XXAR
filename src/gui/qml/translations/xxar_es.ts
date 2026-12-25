@@ -126,32 +126,32 @@ Selecciona un directorio del juego para explorarlo.</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="994" />
-            <location filename="../pages/HircEditorPage.qml" line="212" />
+            <location filename="../pages/HircEditorPage.qml" line="210" />
             <source>Import %1 for Editing</source>
             <translation>Importar %1 para editar</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1001" />
-            <location filename="../pages/HircEditorPage.qml" line="217" />
+            <location filename="../pages/HircEditorPage.qml" line="215" />
             <source>Show Changes (%1)</source>
             <translation>Mostrar cambios (%1)</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1001" />
-            <location filename="../pages/HircEditorPage.qml" line="217" />
+            <location filename="../pages/HircEditorPage.qml" line="215" />
             <source>Show Changes</source>
             <translation>Mostrar cambios</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1006" />
-            <location filename="../pages/HircEditorPage.qml" line="221" />
+            <location filename="../pages/HircEditorPage.qml" line="219" />
             <location filename="../pages/HircExportOverlay.qml" line="12" />
             <source>Export as Mod Package</source>
             <translation>Exportar como mod</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1011" />
-            <location filename="../pages/HircEditorPage.qml" line="231" />
+            <location filename="../pages/HircEditorPage.qml" line="229" />
             <source>Reset All Changes</source>
             <translation>Restablecer todo</translation>
         </message>
@@ -217,68 +217,68 @@ Selecciona un directorio del juego para explorarlo.</translation>
             <translation>Reproducir el reemplazo</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2322" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2320" />
             <source>game timing</source>
             <translation>bucle del juego</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2376" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2445" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2374" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2443" />
             <source>Only for sounds a music track plays</source>
             <translation>Solo para sonidos que reproduce una pista de música</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2453" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2451" />
             <source>In game</source>
             <translation>En el juego</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2453" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2451" />
             <source>Staged</source>
             <translation>Preparado</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2471" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2469" />
             <source>Modified %1</source>
             <translation>Modificado: %1</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2503" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2501" />
             <source>Show it in the Browser</source>
             <translation>Mostrarlo en el Navegador</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2512" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2510" />
             <source>Remove from the stage</source>
             <translation>Quitar de los cambios preparados</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2523" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2521" />
             <source>No replacement matches.</source>
             <translation>Ningún reemplazo coincide.</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2540" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2538" />
             <source>1 in game</source>
             <translation>1 en el juego</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2540" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2538" />
             <source>%1 in game</source>
             <translation>%1 en el juego</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2541" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2539" />
             <source>1 staged</source>
             <translation>1 preparado</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2541" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2539" />
             <source>%1 staged</source>
             <translation>%1 preparados</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2720" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2718" />
             <source>Hash: </source>
             <translation>Hash: </translation>
         </message>
@@ -288,10 +288,10 @@ Selecciona un directorio del juego para explorarlo.</translation>
             <location filename="../dialogs/ModInfoDialog.qml" line="365" />
             <location filename="../dialogs/ModInfoDialog.qml" line="366" />
             <location filename="../pages/AudioBrowserPage.qml" line="1289" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2457" />
-            <location filename="../pages/GameBananaPage.qml" line="532" />
-            <location filename="../pages/ModManagerPage.qml" line="581" />
-            <location filename="../pages/ModManagerPage.qml" line="583" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2455" />
+            <location filename="../pages/GameBananaPage.qml" line="530" />
+            <location filename="../pages/ModManagerPage.qml" line="578" />
+            <location filename="../pages/ModManagerPage.qml" line="580" />
             <source>Unknown</source>
             <translation>Desconocido</translation>
         </message>
@@ -352,7 +352,7 @@ Selecciona un directorio del juego para explorarlo.</translation>
             <location filename="../dialogs/ModInfoDialog.qml" line="305" />
             <location filename="../pages/AudioBrowserPage.qml" line="1769" />
             <location filename="../pages/AudioBrowserPage.qml" line="1965" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2576" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2574" />
             <location filename="../pages/HircChangesOverlay.qml" line="281" />
             <source>Close</source>
             <translation>Cerrar</translation>
@@ -425,92 +425,92 @@ Selecciona un directorio del juego para explorarlo.</translation>
             <translation>Manual</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2462" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2460" />
             <source>Just now</source>
             <translation>Justo ahora</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2464" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2462" />
             <source>%1m ago</source>
             <translation>hace %1 min</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2466" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2464" />
             <source>%1h ago</source>
             <translation>hace %1 h</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2468" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2466" />
             <source>%1d ago</source>
             <translation>hace %1 d</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2523" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2521" />
             <source>No changes yet.
 Replace some audio files to see them here.</source>
             <translation>Aún no hay cambios.
 Reemplaza algunos archivos de audio para verlos aquí.</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2552" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2550" />
             <location filename="../pages/HircChangesOverlay.qml" line="260" />
-            <location filename="../pages/ModManagerPage.qml" line="535" />
+            <location filename="../pages/ModManagerPage.qml" line="532" />
             <source>Remove from Game</source>
             <translation>Quitar del juego</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2565" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2563" />
             <location filename="../pages/HircChangesOverlay.qml" line="272" />
             <source>Apply Changes</source>
             <translation>Aplicar cambios</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2604" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2602" />
             <source>Tag Sound</source>
             <translation>Etiquetar sonido</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2613" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2611" />
             <source>Name:</source>
             <translation>Nombre:</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2642" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2640" />
             <source>e.g., Astra Ultimate Voice</source>
             <translation>p. ej., Voz de la definitiva de Astra</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2649" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2647" />
             <source>Tags (comma-separated):</source>
             <translation>Etiquetas (separadas por comas):</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2678" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2676" />
             <source>e.g., astra, ultimate, voice</source>
             <translation>p. ej., astra, definitiva, voz</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2685" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2683" />
             <source>Notes:</source>
             <translation>Notas:</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2712" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2710" />
             <source>Additional notes...</source>
             <translation>Notas adicionales...</translation>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="85" />
             <location filename="../components/UiConfirmDialog.qml" line="30" />
-            <location filename="../dialogs/ConflictDialog.qml" line="410" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="941" />
+            <location filename="../dialogs/ConflictDialog.qml" line="409" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="940" />
             <location filename="../dialogs/ImportWizard.qml" line="706" />
             <location filename="../dialogs/MessageDialog.qml" line="13" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="359" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="358" />
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="229" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2737" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2998" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3096" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2735" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2996" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3094" />
             <location filename="../pages/HircAddWemOverlay.qml" line="163" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/SettingsPage.qml" line="69" />
@@ -518,64 +518,64 @@ Reemplaza algunos archivos de audio para verlos aquí.</translation>
             <translation>Cancelar</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2748" />
-            <location filename="../pages/SettingsPage.qml" line="1350" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2746" />
+            <location filename="../pages/SettingsPage.qml" line="1351" />
             <source>Save</source>
             <translation>Guardar</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2799" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2797" />
             <source>Mod Package Metadata</source>
             <translation>Metadatos del paquete de mod</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2808" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2806" />
             <source>Name*:</source>
             <translation>Nombre*:</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="410" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2837" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2835" />
             <source>My Awesome Mod</source>
             <translation>Mi mod increíble</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2844" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2842" />
             <source>Author*:</source>
             <translation>Autor*:</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="453" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2873" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2871" />
             <source>Your Name</source>
             <translation>Tu nombre</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="468" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2880" />
-            <location filename="../pages/SettingsPage.qml" line="1405" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2878" />
+            <location filename="../pages/SettingsPage.qml" line="1406" />
             <source>Version:</source>
             <translation>Versión:</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="503" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2907" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2905" />
             <source>Description:</source>
             <translation>Descripción:</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2934" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2932" />
             <source>Describe what your mod does...</source>
             <translation>Describe qué hace tu mod...</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="545" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2941" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2939" />
             <source>Thumbnail:</source>
             <translation>Miniatura:</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2975" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2973" />
             <source>Optional: Select thumbnail image</source>
             <translation>Opcional: selecciona una imagen de miniatura</translation>
         </message>
@@ -583,26 +583,26 @@ Reemplaza algunos archivos de audio para verlos aquí.</translation>
             <location filename="../dialogs/ImportWizard.qml" line="239" />
             <location filename="../dialogs/ImportWizard.qml" line="575" />
             <location filename="../dialogs/WelcomeDialog.qml" line="392" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2983" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2981" />
             <location filename="../pages/AudioConversionPage.qml" line="242" />
             <location filename="../pages/SettingsPage.qml" line="569" />
-            <location filename="../pages/SettingsPage.qml" line="800" />
+            <location filename="../pages/SettingsPage.qml" line="801" />
             <source>Browse</source>
             <translation>Examinar</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3008" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3006" />
             <location filename="../pages/HircExportOverlay.qml" line="78" />
             <source>Create Package</source>
             <translation>Crear paquete</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3056" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3054" />
             <source>Official Tag Database</source>
             <translation>Base de datos oficial de etiquetas</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3066" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3064" />
             <source>Downloaded %1 tag entries.
 
 How would you like to apply them?</source>
@@ -611,7 +611,7 @@ How would you like to apply them?</source>
 ¿Cómo quieres aplicarlas?</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3066" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3064" />
             <source>Downloaded %1 tag entry.
 
 How would you like to apply it?</source>
@@ -620,60 +620,60 @@ How would you like to apply it?</source>
 ¿Cómo quieres aplicarla?</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3077" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3075" />
             <source>Merge adds new entries and updates existing ones.
 Replace completely replaces your local database.</source>
             <translation>'Fusionar' agrega nuevas etiquetas y actualiza las existentes.
 'Reemplazar' sustituye por completo tu base local.</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3112" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3110" />
             <source>Replace</source>
             <translation>Reemplazar</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3128" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3126" />
             <source>Merge</source>
             <translation>Fusionar</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3187" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3185" />
             <source>New Official Tags Available!</source>
             <translation>¡Nuevas etiquetas oficiales disponibles!</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3197" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3195" />
             <source>%1 tag entries are available for download.</source>
             <translation>%1 etiquetas disponibles para descargar.</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3197" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3195" />
             <source>%1 tag entry is available for download.</source>
             <translation>%1 etiqueta disponible para descargar.</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3208" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3206" />
             <source>You can always download them later from the Options menu on this page.</source>
             <translation>Siempre puedes descargarlas después desde el menú Opciones de esta página.</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3221" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3219" />
             <location filename="../pages/SettingsPage.qml" line="72" />
             <source>Don't show this again</source>
             <translation>No volver a mostrar</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3241" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3239" />
             <source>Dismiss</source>
             <translation>Ignorar</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3260" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3258" />
             <source>Download Now</source>
             <translation>Descargar ahora</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="716" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="715" />
             <source>Download</source>
             <translation>Descargar</translation>
         </message>
@@ -950,20 +950,20 @@ Replace completely replaces your local database.</source>
             <translation>Los mods más arriba en la lista tienen prioridad</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="254" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="222" />
+            <location filename="../dialogs/ConflictDialog.qml" line="253" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="221" />
             <source>Keep this choice when you press Randomize</source>
             <translation>Conservar esta elección al pulsar 'Elegir al azar'</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="362" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="308" />
+            <location filename="../dialogs/ConflictDialog.qml" line="361" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="307" />
             <source>Randomize</source>
             <translation>Elegir al azar</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="387" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="333" />
+            <location filename="../dialogs/ConflictDialog.qml" line="386" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="332" />
             <source>Apply &amp; Save</source>
             <translation>Aplicar y guardar</translation>
         </message>
@@ -980,7 +980,7 @@ Replace completely replaces your local database.</source>
         <message>
             <location filename="../app/MainWindow.qml" line="95" />
             <location filename="../dialogs/MessageDialog.qml" line="12" />
-            <location filename="../dialogs/SuccessDialog.qml" line="83" />
+            <location filename="../dialogs/SuccessDialog.qml" line="72" />
             <source>OK</source>
             <translation>Aceptar</translation>
         </message>
@@ -1129,7 +1129,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="667" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="630" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="628" />
             <source>&lt; Back</source>
             <translation>&lt; Atrás</translation>
         </message>
@@ -1170,7 +1170,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="150" />
-            <location filename="../app/MainWindow.qml" line="999" />
+            <location filename="../app/MainWindow.qml" line="977" />
             <source>Processing...</source>
             <translation>Procesando...</translation>
         </message>
@@ -1218,7 +1218,7 @@ Replace completely replaces your local database.</source>
             <translation>Instalar y gestionar mods %1</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="1175" />
+            <location filename="../app/MainWindow.qml" line="1153" />
             <source>Drop %1 mods here to install</source>
             <translation>Suelta aquí los mods %1 para instalarlos</translation>
         </message>
@@ -1234,7 +1234,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="260" />
-            <location filename="../pages/SettingsPage.qml" line="893" />
+            <location filename="../pages/SettingsPage.qml" line="894" />
             <source>HIRC Editor</source>
             <translation>Editor HIRC</translation>
         </message>
@@ -1254,7 +1254,7 @@ Replace completely replaces your local database.</source>
             <translation>Cambiar la configuración de la aplicación</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="786" />
+            <location filename="../app/MainWindow.qml" line="764" />
             <source>Select active game</source>
             <translation>Seleccionar el juego activo</translation>
         </message>
@@ -1355,7 +1355,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/GameBananaModDialog.qml" line="97" />
-            <location filename="../pages/GameBananaPage.qml" line="485" />
+            <location filename="../pages/GameBananaPage.qml" line="483" />
             <source>%1 Native</source>
             <translation>Nativo de %1</translation>
         </message>
@@ -1370,99 +1370,99 @@ Replace completely replaces your local database.</source>
             <translation>Autor del mod</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="380" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="379" />
             <source>Downloads</source>
             <translation>Descargas</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="381" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="380" />
             <source>Likes</source>
             <translation>Me gusta</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="382" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="381" />
             <source>Views</source>
             <translation>Visitas</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="422" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="421" />
             <location filename="../dialogs/ModInfoDialog.qml" line="121" />
             <location filename="../pages/HircExportOverlay.qml" line="18" />
             <source>Description</source>
             <translation>Descripción</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="442" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="441" />
             <source>No description available</source>
             <translation>Sin descripción disponible</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="465" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="464" />
             <source>Available Files</source>
             <translation>Archivos disponibles</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="476" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="475" />
             <source>%1 Files</source>
             <translation>Archivos %1</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="501" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="601" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="500" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="600" />
             <source>%1/%2 installed</source>
             <translation>%1/%2 instalados</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="581" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="698" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="580" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="697" />
             <source>%1 downloads</source>
             <translation>%1 descargas</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="581" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="698" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="580" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="697" />
             <source>%1 download</source>
             <translation>%1 descarga</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="959" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="958" />
             <source>Install (%1)</source>
             <translation>Instalar (%1)</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="631" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="630" />
             <source>Other Files</source>
             <translation>Otros archivos</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="346" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="345" />
             <source>View on GameBanana</source>
             <translation>Ver en GameBanana</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="761" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="760" />
             <source>No downloadable files available</source>
             <translation>No hay archivos descargables disponibles</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="845" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="844" />
             <source>Multiple %1 files found</source>
             <translation>Se encontraron múltiples archivos %1</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="600" />
-            <location filename="../pages/GameBananaPage.qml" line="505" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="599" />
+            <location filename="../pages/GameBananaPage.qml" line="503" />
             <source>Installed</source>
             <translation>Instalado</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="602" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="960" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="601" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="959" />
             <source>Install</source>
             <translation>Instalar</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="855" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="854" />
             <source>Select the files you want to install, then press Install.</source>
             <translation>Selecciona los archivos que quieres instalar y pulsa Instalar.</translation>
         </message>
@@ -1542,7 +1542,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../pages/GameBananaPage.qml" line="229" />
-            <location filename="../pages/ModManagerPage.qml" line="105" />
+            <location filename="../pages/ModManagerPage.qml" line="104" />
             <source>Sort: %1</source>
             <translation>Orden: %1</translation>
         </message>
@@ -1562,32 +1562,32 @@ Replace completely replaces your local database.</source>
             <translation>Más recientes</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="345" />
+            <location filename="../pages/GameBananaPage.qml" line="343" />
             <source>Loading mods...</source>
             <translation>Cargando mods...</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="359" />
+            <location filename="../pages/GameBananaPage.qml" line="357" />
             <source>No mods found</source>
             <translation>No se encontraron mods</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="367" />
+            <location filename="../pages/GameBananaPage.qml" line="365" />
             <source>Try refreshing or check your connection</source>
             <translation>Intenta actualizar o comprueba tu conexión</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="521" />
+            <location filename="../pages/GameBananaPage.qml" line="519" />
             <source>Unknown Mod</source>
             <translation>Mod desconocido</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="532" />
+            <location filename="../pages/GameBananaPage.qml" line="530" />
             <source>by %1</source>
             <translation>por %1</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="575" />
+            <location filename="../pages/GameBananaPage.qml" line="573" />
             <source>Mod</source>
             <translation>Mod</translation>
         </message>
@@ -1642,66 +1642,66 @@ Replace completely replaces your local database.</source>
             <translation>Borrar mods (%1)</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="157" />
+            <location filename="../pages/ModManagerPage.qml" line="154" />
             <source>Enable All Mods</source>
             <translation>Activar todos los mods</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="162" />
+            <location filename="../pages/ModManagerPage.qml" line="159" />
             <source>Disable All Mods</source>
             <translation>Desactivar todos los mods</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="198" />
-            <location filename="../pages/ModManagerPage.qml" line="374" />
+            <location filename="../pages/ModManagerPage.qml" line="195" />
+            <location filename="../pages/ModManagerPage.qml" line="371" />
             <source>No mods installed.
 Click 'Install %1 Mod' to get started.</source>
             <translation>No hay mods instalados.
 Haz clic en 'Instalar mod %1' para comenzar.</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="285" />
-            <location filename="../pages/ModManagerPage.qml" line="454" />
+            <location filename="../pages/ModManagerPage.qml" line="282" />
+            <location filename="../pages/ModManagerPage.qml" line="451" />
             <source>By: %1</source>
             <translation>Por: %1</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="509" />
+            <location filename="../pages/ModManagerPage.qml" line="506" />
             <source>All changes applied</source>
             <translation>Todos los cambios aplicados</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="510" />
+            <location filename="../pages/ModManagerPage.qml" line="507" />
             <source>1 change to apply</source>
             <translation>1 cambio por aplicar</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="511" />
+            <location filename="../pages/ModManagerPage.qml" line="508" />
             <source>%1 changes to apply</source>
             <translation>%1 cambios por aplicar</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="519" />
+            <location filename="../pages/ModManagerPage.qml" line="516" />
             <source>No mods in game</source>
             <translation>Ningún mod en el juego</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="520" />
+            <location filename="../pages/ModManagerPage.qml" line="517" />
             <source>1 of 1 mod in game</source>
             <translation>1 de 1 mod en el juego</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="521" />
+            <location filename="../pages/ModManagerPage.qml" line="518" />
             <source>%1 of %2 mods in game</source>
             <translation>%1 de %2 mods en el juego</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="555" />
+            <location filename="../pages/ModManagerPage.qml" line="552" />
             <source>Working...</source>
             <translation>Procesando...</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="556" />
+            <location filename="../pages/ModManagerPage.qml" line="553" />
             <source>Working... %1%</source>
             <translation>Procesando... %1%</translation>
         </message>
@@ -1713,36 +1713,36 @@ Haz clic en 'Instalar mod %1' para comenzar.</translation>
         <message>
             <location filename="../pages/GameBananaPage.qml" line="247" />
             <location filename="../pages/HircMusicList.qml" line="70" />
-            <location filename="../pages/ModManagerPage.qml" line="172" />
+            <location filename="../pages/ModManagerPage.qml" line="169" />
             <source>Refresh</source>
             <translation>Actualizar</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="168" />
+            <location filename="../pages/ModManagerPage.qml" line="165" />
             <source>Open Mod Folder</source>
             <translation>Abrir la carpeta de mods</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="318" />
-            <location filename="../pages/ModManagerPage.qml" line="461" />
+            <location filename="../pages/ModManagerPage.qml" line="315" />
+            <location filename="../pages/ModManagerPage.qml" line="458" />
             <source>Enabled</source>
             <translation>Activado</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1986" />
-            <location filename="../pages/ModManagerPage.qml" line="318" />
-            <location filename="../pages/ModManagerPage.qml" line="461" />
+            <location filename="../pages/ModManagerPage.qml" line="315" />
+            <location filename="../pages/ModManagerPage.qml" line="458" />
             <source>Disabled</source>
             <translation>Desactivado</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="336" />
-            <location filename="../pages/ModManagerPage.qml" line="478" />
+            <location filename="../pages/ModManagerPage.qml" line="333" />
+            <location filename="../pages/ModManagerPage.qml" line="475" />
             <source>More info</source>
             <translation>Más info</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="553" />
+            <location filename="../pages/ModManagerPage.qml" line="550" />
             <source>Apply Mods</source>
             <translation>Aplicar mods</translation>
         </message>
@@ -1813,118 +1813,118 @@ Haz clic en 'Instalar mod %1' para comenzar.</translation>
             <translation>No se ha configurado ningún directorio del juego</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="740" />
+            <location filename="../pages/SettingsPage.qml" line="741" />
             <source>Mods Directory</source>
             <translation>Directorio de mods</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="748" />
+            <location filename="../pages/SettingsPage.qml" line="749" />
             <source>Choose where mod files are stored. Leave empty to use the default location.</source>
             <translation>Escoge dónde se guardan los archivos de mods. Déjalo vacío para usar la ubicación predeterminada.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="787" />
+            <location filename="../pages/SettingsPage.qml" line="788" />
             <source>Default mods directory...</source>
             <translation>Directorio predeterminado de mods...</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="273" />
+            <location filename="../pages/HircEditorPage.qml" line="271" />
             <source>Reset all changes?</source>
             <translation>¿Restablecer todos los cambios?</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="275" />
-            <location filename="../pages/SettingsPage.qml" line="812" />
+            <location filename="../pages/HircEditorPage.qml" line="273" />
+            <location filename="../pages/SettingsPage.qml" line="813" />
             <source>Reset</source>
             <translation>Restablecer</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="824" />
+            <location filename="../pages/SettingsPage.qml" line="825" />
             <source>Custom mods directory set</source>
             <translation>Directorio de mods personalizado configurado</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="856" />
+            <location filename="../pages/SettingsPage.qml" line="857" />
             <source>Mod Creation Mode</source>
             <translation>Modo de creación de mods</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="864" />
+            <location filename="../pages/SettingsPage.qml" line="865" />
             <source>Enable tools for creating new mods.</source>
             <translation>Activa las herramientas para crear mods nuevos.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="937" />
+            <location filename="../pages/SettingsPage.qml" line="938" />
             <source>Tutorial</source>
             <translation>Tutorial</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="956" />
+            <location filename="../pages/SettingsPage.qml" line="957" />
             <source>Redo Tutorial</source>
             <translation>Repetir el tutorial</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="498" />
-            <location filename="../pages/SettingsPage.qml" line="1002" />
+            <location filename="../pages/SettingsPage.qml" line="1003" />
             <source>Status:</source>
             <translation>Estado:</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="505" />
-            <location filename="../pages/SettingsPage.qml" line="1009" />
+            <location filename="../pages/SettingsPage.qml" line="1010" />
             <source>INSTALLED</source>
             <translation>INSTALADO</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="505" />
-            <location filename="../pages/SettingsPage.qml" line="1009" />
+            <location filename="../pages/SettingsPage.qml" line="1010" />
             <source>NOT INSTALLED</source>
             <translation>NO INSTALADO</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="528" />
-            <location filename="../pages/SettingsPage.qml" line="1022" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="526" />
+            <location filename="../pages/SettingsPage.qml" line="1023" />
             <source>Check</source>
             <translation>Comprobar</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1089" />
+            <location filename="../pages/SettingsPage.qml" line="1090" />
             <source>Check for new versions of %1.</source>
             <translation>Buscar nuevas versiones de %1.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1378" />
+            <location filename="../pages/SettingsPage.qml" line="1379" />
             <source>About %1</source>
             <translation>Acerca de %1</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1393" />
+            <location filename="../pages/SettingsPage.qml" line="1394" />
             <source>A tool for managing, making and applying audio mods to %1.</source>
             <translation>Una herramienta para gestionar, crear y aplicar mods de audio a %1.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1423" />
+            <location filename="../pages/SettingsPage.qml" line="1424" />
             <source>Authors:</source>
             <translation>Autores:</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1463" />
+            <location filename="../pages/SettingsPage.qml" line="1464" />
             <source>Some of the awesome people who made this possible</source>
             <translation>Algunas personas increíbles que hicieron esto posible.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1502" />
+            <location filename="../pages/SettingsPage.qml" line="1503" />
             <source>For making PCK extraction and packing scripts which have been used as reference.</source>
             <translation>Por crear los scripts de extracción y empaquetado de PCK que se usaron como referencia.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1523" />
+            <location filename="../pages/SettingsPage.qml" line="1524" />
             <source>For making HAMM and for making the Wwise project file.</source>
             <translation>Por crear HAMM y el archivo de proyecto de Wwise.</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="599" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="623" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="598" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="622" />
             <source>Installing...</source>
             <translation>Instalando...</translation>
         </message>
@@ -2016,181 +2016,181 @@ Solo hablo inglés e italiano.</translation>
             <translation>Carga las miniaturas de los mods desde GameBanana. Activarlo usa llamadas a la API y, si se usa en exceso, puede provocar bloqueos temporales por límite de solicitudes.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="945" />
+            <location filename="../pages/SettingsPage.qml" line="946" />
             <source>Walk through the main features of %1 with a guided tutorial.</source>
             <translation>Recorre las funciones principales de %1 con un tutorial guiado.</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="479" />
-            <location filename="../pages/SettingsPage.qml" line="982" />
+            <location filename="../pages/SettingsPage.qml" line="983" />
             <source>Windows Audio Tools</source>
             <translation>Herramientas de audio de Windows</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="486" />
-            <location filename="../pages/SettingsPage.qml" line="990" />
+            <location filename="../pages/SettingsPage.qml" line="991" />
             <source>FFmpeg and vgmstream are required to convert audio files.</source>
             <translation>FFmpeg y vgmstream son necesarios para convertir archivos de audio.</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="545" />
-            <location filename="../pages/SettingsPage.qml" line="1041" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="543" />
+            <location filename="../pages/SettingsPage.qml" line="1042" />
             <source>Install Audio Tools</source>
             <translation>Instalar herramientas de audio</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1081" />
+            <location filename="../pages/SettingsPage.qml" line="1082" />
             <source>Updates</source>
             <translation>Actualizaciones</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1564" />
+            <location filename="../pages/SettingsPage.qml" line="1565" />
             <source>For making the first %1 logo design.</source>
             <translation>Por crear el primer diseño del logo de %1.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1101" />
+            <location filename="../pages/SettingsPage.qml" line="1102" />
             <source>Current Version:</source>
             <translation>Versión actual:</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="692" />
+            <location filename="../pages/SettingsPage.qml" line="693" />
             <source>Horizontal Game Swap</source>
             <translation>Selector de juegos horizontal</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="700" />
+            <location filename="../pages/SettingsPage.qml" line="701" />
             <source>Switch games using a horizontal list at the top of %1, similar to XXMI Launcher.</source>
             <translation>Cambia de juego con una lista horizontal en la parte superior de %1, similar a XXMI Launcher.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="824" />
+            <location filename="../pages/SettingsPage.qml" line="825" />
             <source>Using default: %1</source>
             <translation>Usando el predeterminado: %1</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="900" />
+            <location filename="../pages/SettingsPage.qml" line="901" />
             <source>Show the HIRC Editor tab in the navigation bar. Lets you inspect and edit Wwise music HIRC sections directly.</source>
             <translation>Muestra la pestaña Editor HIRC en la barra de navegación. Te permite inspeccionar y editar directamente las secciones HIRC de la música de Wwise.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1120" />
+            <location filename="../pages/SettingsPage.qml" line="1121" />
             <source>Check for Updates</source>
             <translation>Buscar actualizaciones</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1157" />
+            <location filename="../pages/SettingsPage.qml" line="1158" />
             <source>Checking...</source>
             <translation>Comprobando...</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1169" />
+            <location filename="../pages/SettingsPage.qml" line="1170" />
             <source>Test Dialog</source>
             <translation>Diálogo de prueba</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1187" />
+            <location filename="../pages/SettingsPage.qml" line="1188" />
             <source>Check Automatically at Startup</source>
             <translation>Comprobar automáticamente al iniciar</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1194" />
+            <location filename="../pages/SettingsPage.qml" line="1195" />
             <source>Contact GitHub on launch to look for a new version. Turn this off to keep %1 fully offline.</source>
             <translation>Consulta GitHub al iniciar para buscar una nueva versión. Desactívalo para que %1 funcione totalmente sin conexión.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1225" />
+            <location filename="../pages/SettingsPage.qml" line="1226" />
             <source>Version %1 is available!</source>
             <translation>¡La versión %1 está disponible!</translation>
         </message>
         <message>
             <location filename="../dialogs/UpdateDialog.qml" line="145" />
-            <location filename="../pages/SettingsPage.qml" line="1234" />
+            <location filename="../pages/SettingsPage.qml" line="1235" />
             <source>Downloading... %1%</source>
             <translation>Descargando... %1%</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1234" />
+            <location filename="../pages/SettingsPage.qml" line="1235" />
             <source>Download &amp; Install</source>
             <translation>Descargar e instalar</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1234" />
+            <location filename="../pages/SettingsPage.qml" line="1235" />
             <source>Open Download Page</source>
             <translation>Abrir página de descarga</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1270" />
+            <location filename="../pages/SettingsPage.qml" line="1271" />
             <source>Update downloaded! Restart to apply.</source>
             <translation>¡Actualización descargada! Reinicia para aplicarla.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1279" />
+            <location filename="../pages/SettingsPage.qml" line="1280" />
             <source>Restart Now</source>
             <translation>Reiniciar ahora</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1294" />
+            <location filename="../pages/SettingsPage.qml" line="1295" />
             <source>GitHub Token (Dev Mode)</source>
             <translation>Token de GitHub (modo desarrollador)</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1301" />
+            <location filename="../pages/SettingsPage.qml" line="1302" />
             <source>Required for private repos. Leave empty for public repos.</source>
             <translation>Requerido para repositorios privados. Déjalo vacío para repositorios públicos.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1455" />
+            <location filename="../pages/SettingsPage.qml" line="1456" />
             <source>Credits</source>
             <translation>Créditos</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1481" />
+            <location filename="../pages/SettingsPage.qml" line="1482" />
             <source>For making the original audio modding scripts</source>
             <translation>Por crear los scripts originales de modificación de audio</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1544" />
+            <location filename="../pages/SettingsPage.qml" line="1545" />
             <source>For making a free concept ZZZ design which this programs design is based on.</source>
             <translation>Por crear un diseño conceptual gratuito de ZZZ en el que se basa el diseño de este programa.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1585" />
+            <location filename="../pages/SettingsPage.qml" line="1586" />
             <source>Maker of Zenless Tools, for making the Chat generator which assets of it where used.</source>
             <translation>Creador de Zenless Tools, por crear el generador de chats cuyos recursos se usaron.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1595" />
+            <location filename="../pages/SettingsPage.qml" line="1596" />
             <source>Testers</source>
             <translation>Testers</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1614" />
+            <location filename="../pages/SettingsPage.qml" line="1615" />
             <source>For helping me out the most during development.</source>
             <translation>Por ser quien más me ayudó durante el desarrollo.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1635" />
+            <location filename="../pages/SettingsPage.qml" line="1636" />
             <source>For helping me to do some testing and providing feedback.</source>
             <translation>Por ayudarme a hacer algunas pruebas y aportar comentarios.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1656" />
+            <location filename="../pages/SettingsPage.qml" line="1657" />
             <source>For helping me test the linux build.</source>
             <translation>Por ayudarme a probar la versión de Linux.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1666" />
+            <location filename="../pages/SettingsPage.qml" line="1667" />
             <source>Translators</source>
             <translation>Traductores</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1685" />
+            <location filename="../pages/SettingsPage.qml" line="1686" />
             <source>Spanish translation.</source>
             <translation>Traducción al español.</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1904" />
+            <location filename="../pages/SettingsPage.qml" line="1905" />
             <source>Save Settings</source>
             <translation>Guardar configuración</translation>
         </message>
@@ -2520,48 +2520,48 @@ propios paquetes de mod %1</translation>
             <translation>Puedes configurar esto después en la página de Configuración</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="545" />
-            <location filename="../pages/SettingsPage.qml" line="1041" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="543" />
+            <location filename="../pages/SettingsPage.qml" line="1042" />
             <source>Installing... %1%</source>
             <translation>Instalando... %1%</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="570" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="568" />
             <source>Audio tools are installed! You can now convert audio files.</source>
             <translation>¡Las herramientas de audio están instaladas! Ya puedes convertir archivos de audio.</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="571" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="569" />
             <source>You can install these tools later from the Settings page</source>
             <translation>Puedes instalar estas herramientas después en la página de Configuración</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="598" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="596" />
             <source>You're all set!</source>
             <translation>¡Ya estás listo!</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="607" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="605" />
             <source>%1 is configured for mod creation. Go make something!!</source>
             <translation>%1 está configurado para crear mods. ¡¡Ve a crear algo!!</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="608" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="606" />
             <source>%1 is ready to manage some mods. Install something!</source>
             <translation>%1 está listo para gestionar mods. ¡Instala algo!</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="678" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="676" />
             <source>Start Tutorial</source>
             <translation>Empezar tutorial</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="678" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="676" />
             <source>Continue &gt;</source>
             <translation>Continuar &gt;</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="739" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="737" />
             <source>You can always change this later in settings</source>
             <translation>Siempre puedes cambiar esto después en la configuración</translation>
         </message>
@@ -2582,7 +2582,7 @@ propios paquetes de mod %1</translation>
         </message>
         <message>
             <location filename="../components/UiDisclosure.qml" line="35" />
-            <location filename="../pages/HircTimelineFields.qml" line="468" />
+            <location filename="../pages/HircTimelineFields.qml" line="467" />
             <source>Advanced</source>
             <translation>Avanzado</translation>
         </message>
@@ -2630,7 +2630,7 @@ propios paquetes de mod %1</translation>
         </message>
         <message>
             <location filename="../pages/HircAddWemOverlay.qml" line="101" />
-            <location filename="../pages/HircTimelineFields.qml" line="276" />
+            <location filename="../pages/HircTimelineFields.qml" line="275" />
             <source>WEM id</source>
             <translation>ID de WEM</translation>
         </message>
@@ -2749,58 +2749,58 @@ propios paquetes de mod %1</translation>
             <translation>Revertir esta lista</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="130" />
+            <location filename="../pages/HircEditorPage.qml" line="128" />
             <source> (open)</source>
             <translation> (abierta)</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="146" />
+            <location filename="../pages/HircEditorPage.qml" line="144" />
             <source>Sequence groups</source>
             <translation>Grupos de secuencia</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="155" />
+            <location filename="../pages/HircEditorPage.qml" line="153" />
             <source>Segment timeline</source>
             <translation>Línea de tiempo del segmento</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="148" />
+            <location filename="../pages/HircEditorPage.qml" line="146" />
             <location filename="../pages/HircSwitchView.qml" line="54" />
             <source>Paths</source>
             <translation>Rutas</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="152" />
+            <location filename="../pages/HircEditorPage.qml" line="150" />
             <source>States &amp; triggers</source>
             <translation>Estados y disparadores</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="144" />
+            <location filename="../pages/HircEditorPage.qml" line="142" />
             <source>Properties</source>
             <translation>Propiedades</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="94" />
+            <location filename="../pages/HircEditorPage.qml" line="92" />
             <source>Search music by name, switch, playlist, segment or WEM id</source>
             <translation>Buscar música por nombre, switch, lista de reproducción, segmento o ID de WEM</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="198" />
+            <location filename="../pages/HircEditorPage.qml" line="196" />
             <source>Pick a switch, a playlist or a segment in the music list.</source>
             <translation>Elige un switch, una lista de reproducción o un segmento en la lista de música.</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="224" />
+            <location filename="../pages/HircEditorPage.qml" line="222" />
             <source>Nothing staged to export.</source>
             <translation>No hay nada preparado para exportar.</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="238" />
+            <location filename="../pages/HircEditorPage.qml" line="236" />
             <source>Nothing to reset.</source>
             <translation>No hay nada que restablecer.</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="274" />
+            <location filename="../pages/HircEditorPage.qml" line="272" />
             <source>Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.</source>
             <translation>Se descartarán todos los cambios de este borrador, y los que ya se hayan aplicado también se quitarán del juego. Los mods del Gestor de mods no se verán afectados.</translation>
         </message>
@@ -2978,7 +2978,7 @@ propios paquetes de mod %1</translation>
             <translation>Usar peso</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="150" />
+            <location filename="../pages/HircEditorPage.qml" line="148" />
             <location filename="../pages/HircGroupsView.qml" line="219" />
             <source>Transitions</source>
             <translation>Transiciones</translation>
@@ -3109,200 +3109,200 @@ propios paquetes de mod %1</translation>
             <translation>(sin nombre)</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="175" />
+            <location filename="../pages/HircTimelineFields.qml" line="174" />
             <source>Remove this cue</source>
             <translation>Quitar este cue</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="180" />
+            <location filename="../pages/HircTimelineFields.qml" line="179" />
             <source>None yet</source>
             <translation>Ninguno aún</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="186" />
+            <location filename="../pages/HircTimelineFields.qml" line="185" />
             <source>+ Cue</source>
             <translation>+ Cue</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="190" />
+            <location filename="../pages/HircTimelineFields.qml" line="189" />
             <source>Add a custom cue at the cursor</source>
             <translation>Agregar un cue personalizado en el cursor</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="210" />
+            <location filename="../pages/HircTimelineFields.qml" line="209" />
             <source>TRACK %1</source>
             <translation>PISTA %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="210" />
+            <location filename="../pages/HircTimelineFields.qml" line="209" />
             <source>NO TRACK</source>
             <translation>SIN PISTA</translation>
         </message>
         <message>
             <location filename="../dialogs/ConflictDialog.qml" line="90" />
-            <location filename="../pages/HircTimelineFields.qml" line="217" />
+            <location filename="../pages/HircTimelineFields.qml" line="216" />
             <location filename="../pages/HircTrackHead.qml" line="45" />
             <source>Track %1</source>
             <translation>Pista %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="226" />
+            <location filename="../pages/HircTimelineFields.qml" line="225" />
             <source>Volume (dB)</source>
             <translation>Volumen (dB)</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="228" />
-            <location filename="../pages/HircTrackHead.qml" line="157" />
+            <location filename="../pages/HircTimelineFields.qml" line="227" />
+            <location filename="../pages/HircTrackHead.qml" line="156" />
             <source>none</source>
             <translation>ninguno</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="234" />
+            <location filename="../pages/HircTimelineFields.qml" line="233" />
             <source>Track type</source>
             <translation>Tipo de pista</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="254" />
+            <location filename="../pages/HircTimelineFields.qml" line="253" />
             <source>Subtracks of this track</source>
             <translation>Subpistas de esta pista</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="266" />
+            <location filename="../pages/HircTimelineFields.qml" line="265" />
             <source>Source list</source>
             <translation>Lista de fuentes</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="267" />
+            <location filename="../pages/HircTimelineFields.qml" line="266" />
             <source>The WEMs the track loads. A clip plays only a WEM that is in this list; picking a source keeps the list in step.</source>
             <translation>Los WEM que carga la pista. Un clip solo reproduce un WEM que esté en esta lista; al elegir una fuente, la lista se mantiene sincronizada.</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="270" />
+            <location filename="../pages/HircTimelineFields.qml" line="269" />
             <source>Entry %1 of %2</source>
             <translation>N.º %1 de %2</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="295" />
+            <location filename="../pages/HircTimelineFields.qml" line="294" />
             <source>NO CLIP</source>
             <translation>SIN CLIP</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="321" />
+            <location filename="../pages/HircTimelineFields.qml" line="320" />
             <source>OF %1</source>
             <translation>DE %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="395" />
+            <location filename="../pages/HircTimelineFields.qml" line="394" />
             <source>%1 of %2</source>
             <translation>%1 de %2</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="295" />
+            <location filename="../pages/HircTimelineFields.qml" line="294" />
             <source>CLIP</source>
             <translation>CLIP</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="321" />
+            <location filename="../pages/HircTimelineFields.qml" line="320" />
             <source>NONE ON THIS TRACK</source>
             <translation>NINGUNO EN ESTA PISTA</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="337" />
+            <location filename="../pages/HircTimelineFields.qml" line="336" />
             <source>Source</source>
             <translation>Fuente</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="338" />
+            <location filename="../pages/HircTimelineFields.qml" line="337" />
             <source>Pick another WEM of the game or of this draft, type an id, or add a new one. Only the source changes: Replace audio… in the track menu also re-times the segment.</source>
             <translation>Elige otro WEM del juego o de este borrador, escribe un ID o agrega uno nuevo. Solo cambia la fuente: 'Reemplazar audio…' en el menú de la pista también reajusta los tiempos del segmento.</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="366" />
+            <location filename="../pages/HircTimelineFields.qml" line="365" />
             <source>Source length</source>
             <translation>Duración de la fuente</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="368" />
+            <location filename="../pages/HircTimelineFields.qml" line="367" />
             <source>Heard</source>
             <translation>Audible</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="369" />
+            <location filename="../pages/HircTimelineFields.qml" line="368" />
             <source>Where the clip is heard in the segment: from Play at + Begin trim to Play at + Source length + End trim.</source>
             <translation>Tramo del segmento en el que se oye el clip: desde 'Reproducir en' + 'Recorte inicial' hasta 'Reproducir en' + 'Duración de la fuente' + 'Recorte final'.</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="372" />
+            <location filename="../pages/HircTimelineFields.qml" line="371" />
             <source>Play at</source>
             <translation>Reproducir en</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="373" />
+            <location filename="../pages/HircTimelineFields.qml" line="372" />
             <location filename="../pages/HircTrackLane.qml" line="62" />
             <source>Begin trim</source>
             <translation>Recorte inicial</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="374" />
+            <location filename="../pages/HircTimelineFields.qml" line="373" />
             <location filename="../pages/HircTrackLane.qml" line="66" />
             <source>End trim</source>
             <translation>Recorte final</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="383" />
+            <location filename="../pages/HircTimelineFields.qml" line="382" />
             <source>Fade in (ms)</source>
             <translation>Fundido de entrada (ms)</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="383" />
+            <location filename="../pages/HircTimelineFields.qml" line="382" />
             <source>Also set by dragging the white handle at the start of the clip.</source>
             <translation>También puedes cambiarlo arrastrando el tirador blanco del inicio del clip.</translation>
         </message>
         <message>
             <location filename="../pages/HircRuleCard.qml" line="285" />
-            <location filename="../pages/HircTimelineFields.qml" line="387" />
+            <location filename="../pages/HircTimelineFields.qml" line="386" />
             <source>Fade-in curve</source>
             <translation>Curva de fundido de entrada</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="391" />
+            <location filename="../pages/HircTimelineFields.qml" line="390" />
             <location filename="../pages/HircTimelineView.qml" line="868" />
             <source>Subtrack</source>
             <translation>Subpista</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="392" />
+            <location filename="../pages/HircTimelineFields.qml" line="391" />
             <source>The subtrack this clip belongs to: each pass plays the clips of one subtrack. Add or remove subtracks from the track menu (…).</source>
             <translation>La subpista a la que pertenece este clip: cada pasada reproduce los clips de una subpista. Agrega o quita subpistas desde el menú de la pista (…).</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="401" />
+            <location filename="../pages/HircTimelineFields.qml" line="400" />
             <source>Fade out (ms)</source>
             <translation>Fundido de salida (ms)</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="401" />
+            <location filename="../pages/HircTimelineFields.qml" line="400" />
             <source>Also set by dragging the white handle at the end of the clip.</source>
             <translation>También puedes cambiarlo arrastrando el tirador blanco del final del clip.</translation>
         </message>
         <message>
             <location filename="../pages/HircRuleCard.qml" line="255" />
-            <location filename="../pages/HircTimelineFields.qml" line="405" />
+            <location filename="../pages/HircTimelineFields.qml" line="404" />
             <source>Fade-out curve</source>
             <translation>Curva de fundido de salida</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="409" />
+            <location filename="../pages/HircTimelineFields.qml" line="408" />
             <source>Source id</source>
             <translation>ID de la fuente</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="410" />
+            <location filename="../pages/HircTimelineFields.qml" line="409" />
             <source>Changes only the id in this clip: the source length and the track's source list stay as they are.</source>
             <translation>Solo cambia el ID en este clip: la duración de la fuente y la lista de fuentes de la pista se quedan como están.</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="466" />
+            <location filename="../pages/HircTimelineFields.qml" line="465" />
             <source>Fields</source>
             <translation>Campos</translation>
         </message>
@@ -3666,7 +3666,7 @@ Mantén Alt para no ajustar.</translation>
         </message>
         <message>
             <location filename="../pages/HircTimelineView.qml" line="871" />
-            <location filename="../pages/HircTrackHead.qml" line="123" />
+            <location filename="../pages/HircTrackHead.qml" line="122" />
             <source>Game</source>
             <translation>Juego</translation>
         </message>
@@ -3761,33 +3761,33 @@ Mantén Alt para no ajustar.</translation>
         </message>
         <message>
             <location filename="../pages/HircTimelineView.qml" line="862" />
-            <location filename="../pages/HircTrackHead.qml" line="83" />
+            <location filename="../pages/HircTrackHead.qml" line="82" />
             <source>Mute</source>
             <translation>Silenciar</translation>
         </message>
         <message>
             <location filename="../pages/HircTimelineView.qml" line="864" />
-            <location filename="../pages/HircTrackHead.qml" line="91" />
+            <location filename="../pages/HircTrackHead.qml" line="90" />
             <source>Solo</source>
             <translation>Solo</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackHead.qml" line="96" />
+            <location filename="../pages/HircTrackHead.qml" line="95" />
             <source>Replace…</source>
             <translation>Reemplazar…</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackHead.qml" line="116" />
+            <location filename="../pages/HircTrackHead.qml" line="115" />
             <source>Play subtrack %1 on every pass</source>
             <translation>Reproducir la subpista %1 en cada pasada</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackHead.qml" line="125" />
+            <location filename="../pages/HircTrackHead.qml" line="124" />
             <source>Pick a subtrack at every pass as the game does: Random at random, Sequence in order, Switch the one of the default state</source>
             <translation>Elegir una subpista en cada pasada como lo hace el juego: Aleatorio, al azar; Secuencia, en orden; Switch, la del estado predeterminado</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackHead.qml" line="135" />
+            <location filename="../pages/HircTrackHead.qml" line="134" />
             <source>Vol</source>
             <translation>Vol.</translation>
         </message>
@@ -3834,22 +3834,22 @@ Mantén Alt para no ajustar.</translation>
             <translation>subpista %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTreeRow.qml" line="101" />
+            <location filename="../pages/HircTreeRow.qml" line="99" />
             <source>GROUP</source>
             <translation>GRUPO</translation>
         </message>
         <message>
-            <location filename="../pages/HircTreeRow.qml" line="145" />
+            <location filename="../pages/HircTreeRow.qml" line="143" />
             <source>%1 (%2)</source>
             <translation>%1 (%2)</translation>
         </message>
         <message>
-            <location filename="../pages/HircTreeRow.qml" line="179" />
+            <location filename="../pages/HircTreeRow.qml" line="177" />
             <source>Avoid repeating the last</source>
             <translation>Evitar repetir los últimos</translation>
         </message>
         <message>
-            <location filename="../pages/HircTreeRow.qml" line="196" />
+            <location filename="../pages/HircTreeRow.qml" line="194" />
             <source>Shuffle</source>
             <translation>Orden aleatorio</translation>
         </message>
@@ -3880,37 +3880,37 @@ Mantén Alt para no ajustar.</translation>
             <translation>Volver al valor del juego</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="326" />
+            <location filename="../pages/HircFieldTable.qml" line="324" />
             <source>Open it</source>
             <translation>Abrirlo</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="345" />
+            <location filename="../pages/HircFieldTable.qml" line="343" />
             <source>Remove this row</source>
             <translation>Quitar esta fila</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="355" />
+            <location filename="../pages/HircFieldTable.qml" line="353" />
             <source>None.</source>
             <translation>Sin elementos.</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="280" />
+            <location filename="../pages/HircEditorPage.qml" line="278" />
             <source>Replace the draft?</source>
             <translation>¿Reemplazar el borrador?</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="282" />
+            <location filename="../pages/HircEditorPage.qml" line="280" />
             <source>The imported mod takes the place of this draft, and its 1 change can't come back with Undo.</source>
             <translation>El mod importado ocupa el lugar de este borrador, cuyo único cambio no se podrá recuperar con 'Deshacer'.</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="283" />
+            <location filename="../pages/HircEditorPage.qml" line="281" />
             <source>The imported mod takes the place of this draft, and its %1 changes can't come back with Undo.</source>
             <translation>El mod importado ocupa el lugar de este borrador, cuyos %1 cambios no se podrán recuperar con 'Deshacer'.</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="284" />
+            <location filename="../pages/HircEditorPage.qml" line="282" />
             <source>Choose the mod…</source>
             <translation>Elegir el mod…</translation>
         </message>
@@ -4148,12 +4148,12 @@ Instala vgmstream-cli y ffmpeg:
             <translation>Chino</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="35" />
+            <location filename="../../alert_dialogs.py" line="34" />
             <source>Original Audio Missing</source>
             <translation>Falta el audio original</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="36" />
+            <location filename="../../alert_dialogs.py" line="35" />
             <source>These mod targets do not exist in your game installation:
 %1
 
@@ -4166,12 +4166,12 @@ El juego descarga contenido bajo demanda, así que puede que este audio simpleme
  Descarga el contenido que falta desde el propio juego al iniciar sesión, o con la función de reparación del launcher, y luego vuelve a aplicar los mods.</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="43" />
+            <location filename="../../alert_dialogs.py" line="42" />
             <source>No Changes found</source>
             <translation>No se encontraron cambios</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="44" />
+            <location filename="../../alert_dialogs.py" line="43" />
             <source>No audio replacements found.
 
 Did you even replace anything?</source>
@@ -4180,7 +4180,7 @@ Did you even replace anything?</source>
 ¿Seguro que reemplazaste algo?</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="52" />
+            <location filename="../../alert_dialogs.py" line="51" />
             <source>No manual audio replacements found.
 
 Changes from installed mods are managed in the Mod Manager.</source>
@@ -4189,12 +4189,12 @@ Changes from installed mods are managed in the Mod Manager.</source>
 Los cambios de mods instalados se gestionan en el Gestor de mods.</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="59" />
+            <location filename="../../alert_dialogs.py" line="58" />
             <source>Missing Streaming Audio Files</source>
             <translation>Faltan archivos de audio de streaming</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="60" />
+            <location filename="../../alert_dialogs.py" line="59" />
             <source>No streamed PCK files were found in the game's audio folder.
 
 This means your game installation is incomplete or corrupted. Audio mods may not work correctly without these files.
@@ -4207,7 +4207,7 @@ Esto significa que tu instalación del juego está incompleta o corrupta. Es pos
 Por favor, repara los archivos del juego desde el launcher.</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="71" />
+            <location filename="../../alert_dialogs.py" line="70" />
             <source>%1
 
 Your game installation may be incomplete or corrupted. Some audio mods may not work correctly without these files.
@@ -4220,12 +4220,12 @@ Tu instalación del juego puede estar incompleta o corrupta. Es posible que algu
 Por favor, repara los archivos del juego desde el launcher.</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="80" />
+            <location filename="../../alert_dialogs.py" line="79" />
             <source>Operation In Progress</source>
             <translation>Operación en curso</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="81" />
+            <location filename="../../alert_dialogs.py" line="80" />
             <source>%1 is still writing game files.
 
 Wait for the current operation to finish, then try again.</source>
@@ -4234,12 +4234,12 @@ Wait for the current operation to finish, then try again.</source>
 Espera a que termine la operación actual y vuelve a intentarlo.</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="17" />
+            <location filename="../../alert_dialogs.py" line="16" />
             <source>Game Files In Use</source>
             <translation>Archivos del juego en uso</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="18" />
+            <location filename="../../alert_dialogs.py" line="17" />
             <source>%1 is holding its audio files open, so they cannot be written.
 
 Close the game completely, then try again.</source>
@@ -4248,12 +4248,12 @@ Close the game completely, then try again.</source>
 Cierra el juego por completo y vuelve a intentarlo.</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="23" />
+            <location filename="../../alert_dialogs.py" line="22" />
             <source>Permission Denied</source>
             <translation>Permiso denegado</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="24" />
+            <location filename="../../alert_dialogs.py" line="23" />
             <source>%1 does not have permission to write to the game folder.
 
 Try one of the following:
@@ -8904,7 +8904,7 @@ Instálalo manualmente con:  flatpak install --user %2</translation>
             <translation>Tipo de actualización desconocido: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/audio_browser_connector.py" line="314" />
+            <location filename="../../connectors/audio_browser_connector.py" line="313" />
             <source>Folder does not exist:
 %1</source>
             <translation>La carpeta no existe:
@@ -8997,12 +8997,12 @@ Open containing folder?</source>
             <translation>No se encontró el componente del asistente de importación</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="158" />
+            <location filename="../../connectors/mod_manager_connector.py" line="157" />
             <source>Opened: %1</source>
             <translation>Carpeta abierta: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="162" />
+            <location filename="../../connectors/mod_manager_connector.py" line="161" />
             <source>Could not open folder: %1</source>
             <translation>No se pudo abrir la carpeta: %1</translation>
         </message>
@@ -9101,27 +9101,27 @@ Esta carpeta debe contener 'StreamingAssets' y otras carpetas de datos del juego
             <translation>Error al guardar la configuración: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="144" />
+            <location filename="../../connectors/update_connector.py" line="146" />
             <source>GitHub token saved</source>
             <translation>Token de GitHub guardado</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="111" />
+            <location filename="../../connectors/update_connector.py" line="113" />
             <source>You're running the latest version!</source>
             <translation>¡Estás en la versión más reciente!</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="140" />
+            <location filename="../../connectors/update_connector.py" line="142" />
             <source>Update error: %1</source>
             <translation>Error al actualizar: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="67" />
+            <location filename="../../connectors/update_connector.py" line="66" />
             <source>Update Available -- v%1</source>
             <translation>Actualización disponible -- v%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="68" />
+            <location filename="../../connectors/update_connector.py" line="67" />
             <source>A new version of XXAR is available!
 
 Download the new .flatpak bundle from:</source>
@@ -9130,12 +9130,12 @@ Download the new .flatpak bundle from:</source>
 Descarga el nuevo paquete .flatpak desde:</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="202" />
+            <location filename="../../connectors/update_connector.py" line="204" />
             <source>Update Successful!</source>
             <translation>¡Actualización completada!</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="202" />
+            <location filename="../../connectors/update_connector.py" line="204" />
             <source>XXAR has been updated to version %1.</source>
             <translation>XXAR se ha actualizado a la versión %1.</translation>
         </message>
@@ -9149,7 +9149,7 @@ The portable build does not auto-update. Download the latest XXAR-windows-x64.zi
 La versión portable no se actualiza automáticamente. Descarga el último XXAR-windows-x64.zip desde:</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="88" />
+            <location filename="../../connectors/update_connector.py" line="89" />
             <source>A new version of XXAR is available!
 
 This version cannot install it automatically. Download the new installer from:</source>
@@ -9258,12 +9258,17 @@ Tu versión actual no puede instalarla automáticamente. Descarga el nuevo insta
             <translation>Escaneando %1 en busca de sonidos reubicados...</translation>
         </message>
         <message>
-            <location filename="../../../mods/override_pck_patcher.py" line="172" />
+            <location filename="../../../mods/override_pck_patcher.py" line="141" />
+            <source>%1 is not the game's original file. Repair the game files, then try again.</source>
+            <translation>%1 no es el archivo original del juego. Repara los archivos del juego y vuelve a intentarlo.</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/override_pck_patcher.py" line="162" />
             <source>Patched %1 (1 BNK conflict)</source>
             <translation>%1 parcheado (1 conflicto de BNK)</translation>
         </message>
         <message>
-            <location filename="../../../mods/override_pck_patcher.py" line="174" />
+            <location filename="../../../mods/override_pck_patcher.py" line="164" />
             <source>Patched %1 (%2 BNK conflicts)</source>
             <translation>%1 parcheado (%2 conflictos de BNK)</translation>
         </message>

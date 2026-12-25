@@ -99,27 +99,11 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
     # Null it only in the language whose override holds the modded WEM, so an En mod never disturbs the Jp copy.
     owners_by_bnk_id = _owners_by_bnk_id(override_pcks, target_wem_ids_by_bnk_id, persistent_root, game)
 
-    restored_overrides = []
+    overrides = []
     bnk_ids_to_null_by_folder = {}
     for override_pck in override_pcks:
-        # Pristine backup lives in the machine-local state dir so it survives the game wiping Persistent.
-        backup_path = patch_backup.ensure_backup(override_pck, persistent_root, game)
-        if backup_path is None or not backup_path.exists():
-            logger.error(f"No pristine backup for {override_pck.name}, skipping")
-            continue
-
-        # Restore from clean backup before patching so repeated applies are idempotent.
-        # The nulling that follows writes the ids in place and never changes the size, so only this copy could leave a truncated file.
         try:
-            backup_path.chmod(0o644)
-            copy_file_atomically(backup_path, override_pck)
-            override_pck.chmod(0o644)
-        except Exception as e:
-            logger.error(f"Failed to restore from backup: {e}")
-            continue
-
-        try:
-            indexer = PCKIndexer(str(override_pck))
+            indexer = PCKIndexer(patch_backup.pristine_path(override_pck, persistent_root, game))
             index = indexer.build_index()
         except Exception as e:
             logger.error(f"Failed to index {override_pck.name}: {e}")
@@ -141,25 +125,31 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
         bnk_ids_to_null_by_folder.setdefault(override_folder, set()).update(bnk_ids_to_null)
         override_streamed_ids = {entry["id"] for entry in index["sounds"] + index["externals"]}
         streamed_ids_to_null = streamed_wem_ids_by_folder.get(override_folder, set()) & override_streamed_ids
-        restored_overrides.append((override_pck, backup_path, override_folder, pck_bnk_ids, streamed_ids_to_null))
+        overrides.append((override_pck, override_folder, pck_bnk_ids, streamed_ids_to_null))
 
     patched_pcks = 0
     all_nulled_bnk_ids = set()
-    for override_pck, backup_path, override_folder, pck_bnk_ids, streamed_ids_to_null in restored_overrides:
+    for override_pck, override_folder, pck_bnk_ids, streamed_ids_to_null in overrides:
         # The game reads every override of a folder before the pck a bank moved to, so the bank is nulled in each one that holds it.
         bnk_ids_to_null = bnk_ids_to_null_by_folder[override_folder] & pck_bnk_ids
         if not bnk_ids_to_null and not streamed_ids_to_null:
             continue
 
+        # Pristine backup lives in the machine-local state dir so it survives the game wiping Persistent.
+        backup_path = patch_backup.ensure_backup(override_pck, persistent_root, game)
+        if backup_path is None:
+            raise RuntimeError(localized("%1 is not the game's original file. Repair the game files, then try again.", override_pck.name))
+
+        # Restore from clean backup before patching so repeated applies are idempotent.
+        # The nulling that follows writes the ids in place and never changes the size, so only this copy could leave a truncated file.
+        backup_path.chmod(0o644)
+        copy_file_atomically(backup_path, override_pck)
+        override_pck.chmod(0o644)
         try:
             nulled_bnk_ids, nulled_streamed_ids = _null_file_ids(override_pck, bnk_ids_to_null, streamed_ids_to_null)
-        except Exception as e:
-            logger.error(f"Failed to null the ids in {override_pck.name}: {e}")
-            try:
-                copy_file_atomically(backup_path, override_pck)
-            except Exception:
-                pass
-            continue
+        except Exception:
+            copy_file_atomically(backup_path, override_pck)
+            raise
 
         if nulled_bnk_ids or nulled_streamed_ids:
             patched_pcks += 1

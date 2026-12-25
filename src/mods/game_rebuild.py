@@ -283,6 +283,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         logger.error(f"Add-collision reallocation failed: {e}")
 
     streamed_index = streamed_wem_pcks(streaming_root, game)
+    override_names = ", ".join(sorted(game.protected_pcks))
     patch_bnk_content = {}
     try:
         patch_info = resolve_and_extract(replacements, streaming_root, persistent_root, game, streamed_index=streamed_index)
@@ -296,7 +297,6 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     except Exception as e:
         # Without the override's content the rebuilt banks would lack what the patch added, and nulling the override would then play them.
         # So the Apply stops here, with the game as the cleanup left it.
-        override_names = ", ".join(sorted(game.protected_pcks))
         raise ModApplicationError(localized("Failed to process %1: %2", override_names, e)) from e
     try:
         mirrored = add_streamed_duplicates(replacements, streaming_root, game, streamed_index=streamed_index)
@@ -359,7 +359,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             patch_override_pcks(persistent_root, replacements, game, streaming_root=streaming_root, status_callback=progress.show_message,
                                 bnk_ids_by_override=bnk_ids_by_override)
         except Exception as e:
-            logger.warning(f"Override PCK patching failed: {e}")
+            raise ModApplicationError(localized("Failed to process %1: %2", override_names, e)) from e
 
         try:
             # The WEM file the rebuild writes for each id, which tells the HIRC patches the codec of a new source and which of the game's WEMs are replaced.

@@ -126,32 +126,32 @@ Select a game directory to browse.</source>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="994" />
-            <location filename="../pages/HircEditorPage.qml" line="212" />
+            <location filename="../pages/HircEditorPage.qml" line="210" />
             <source>Import %1 for Editing</source>
             <translation>%1 を編集用にインポート</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1001" />
-            <location filename="../pages/HircEditorPage.qml" line="217" />
+            <location filename="../pages/HircEditorPage.qml" line="215" />
             <source>Show Changes (%1)</source>
             <translation>変更を表示（%1）</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1001" />
-            <location filename="../pages/HircEditorPage.qml" line="217" />
+            <location filename="../pages/HircEditorPage.qml" line="215" />
             <source>Show Changes</source>
             <translation>変更を表示</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1006" />
-            <location filename="../pages/HircEditorPage.qml" line="221" />
+            <location filename="../pages/HircEditorPage.qml" line="219" />
             <location filename="../pages/HircExportOverlay.qml" line="12" />
             <source>Export as Mod Package</source>
             <translation>MODとしてエクスポート</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1011" />
-            <location filename="../pages/HircEditorPage.qml" line="231" />
+            <location filename="../pages/HircEditorPage.qml" line="229" />
             <source>Reset All Changes</source>
             <translation>すべての変更をリセット</translation>
         </message>
@@ -217,68 +217,68 @@ Select a game directory to browse.</source>
             <translation>差し替えオーディオを再生</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2322" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2320" />
             <source>game timing</source>
             <translation>ゲームのループ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2376" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2445" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2374" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2443" />
             <source>Only for sounds a music track plays</source>
             <translation>音楽トラックで再生されるサウンドのみ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2453" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2451" />
             <source>In game</source>
             <translation>ゲーム内</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2453" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2451" />
             <source>Staged</source>
             <translation>登録済み</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2471" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2469" />
             <source>Modified %1</source>
             <translation>更新：%1</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2503" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2501" />
             <source>Show it in the Browser</source>
             <translation>ブラウザーで表示</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2512" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2510" />
             <source>Remove from the stage</source>
             <translation>登録を取り消す</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2523" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2521" />
             <source>No replacement matches.</source>
             <translation>一致する差し替えはありません。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2540" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2538" />
             <source>1 in game</source>
             <translation>ゲーム内 1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2540" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2538" />
             <source>%1 in game</source>
             <translation>ゲーム内 %1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2541" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2539" />
             <source>1 staged</source>
             <translation>登録済み 1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2541" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2539" />
             <source>%1 staged</source>
             <translation>登録済み %1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2720" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2718" />
             <source>Hash: </source>
             <translation>ハッシュ： </translation>
         </message>
@@ -288,10 +288,10 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ModInfoDialog.qml" line="365" />
             <location filename="../dialogs/ModInfoDialog.qml" line="366" />
             <location filename="../pages/AudioBrowserPage.qml" line="1289" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2457" />
-            <location filename="../pages/GameBananaPage.qml" line="532" />
-            <location filename="../pages/ModManagerPage.qml" line="581" />
-            <location filename="../pages/ModManagerPage.qml" line="583" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2455" />
+            <location filename="../pages/GameBananaPage.qml" line="530" />
+            <location filename="../pages/ModManagerPage.qml" line="578" />
+            <location filename="../pages/ModManagerPage.qml" line="580" />
             <source>Unknown</source>
             <translation>不明</translation>
         </message>
@@ -352,7 +352,7 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ModInfoDialog.qml" line="305" />
             <location filename="../pages/AudioBrowserPage.qml" line="1769" />
             <location filename="../pages/AudioBrowserPage.qml" line="1965" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2576" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2574" />
             <location filename="../pages/HircChangesOverlay.qml" line="281" />
             <source>Close</source>
             <translation>閉じる</translation>
@@ -425,92 +425,92 @@ Select a game directory to browse.</source>
             <translation>手動</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2462" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2460" />
             <source>Just now</source>
             <translation>たった今</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2464" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2462" />
             <source>%1m ago</source>
             <translation>%1分前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2466" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2464" />
             <source>%1h ago</source>
             <translation>%1時間前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2468" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2466" />
             <source>%1d ago</source>
             <translation>%1日前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2523" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2521" />
             <source>No changes yet.
 Replace some audio files to see them here.</source>
             <translation>まだ変更はありません。
 オーディオファイルを差し替えると、ここに表示されます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2552" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2550" />
             <location filename="../pages/HircChangesOverlay.qml" line="260" />
-            <location filename="../pages/ModManagerPage.qml" line="535" />
+            <location filename="../pages/ModManagerPage.qml" line="532" />
             <source>Remove from Game</source>
             <translation>ゲームから除去</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2565" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2563" />
             <location filename="../pages/HircChangesOverlay.qml" line="272" />
             <source>Apply Changes</source>
             <translation>変更を適用</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2604" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2602" />
             <source>Tag Sound</source>
             <translation>サウンドにタグ付け</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2613" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2611" />
             <source>Name:</source>
             <translation>名前：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2642" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2640" />
             <source>e.g., Astra Ultimate Voice</source>
             <translation>例：Astra Ultimate Voice</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2649" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2647" />
             <source>Tags (comma-separated):</source>
             <translation>タグ（カンマ区切り）：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2678" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2676" />
             <source>e.g., astra, ultimate, voice</source>
             <translation>例：astra, ultimate, voice</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2685" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2683" />
             <source>Notes:</source>
             <translation>メモ：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2712" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2710" />
             <source>Additional notes...</source>
             <translation>補足メモ...</translation>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="85" />
             <location filename="../components/UiConfirmDialog.qml" line="30" />
-            <location filename="../dialogs/ConflictDialog.qml" line="410" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="941" />
+            <location filename="../dialogs/ConflictDialog.qml" line="409" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="940" />
             <location filename="../dialogs/ImportWizard.qml" line="706" />
             <location filename="../dialogs/MessageDialog.qml" line="13" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="359" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="358" />
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="229" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2737" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2998" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3096" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2735" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2996" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3094" />
             <location filename="../pages/HircAddWemOverlay.qml" line="163" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/SettingsPage.qml" line="69" />
@@ -518,64 +518,64 @@ Replace some audio files to see them here.</source>
             <translation>キャンセル</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2748" />
-            <location filename="../pages/SettingsPage.qml" line="1350" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2746" />
+            <location filename="../pages/SettingsPage.qml" line="1351" />
             <source>Save</source>
             <translation>保存</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2799" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2797" />
             <source>Mod Package Metadata</source>
             <translation>MODパッケージのメタデータ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2808" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2806" />
             <source>Name*:</source>
             <translation>名前*：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="410" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2837" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2835" />
             <source>My Awesome Mod</source>
             <translation>例：最高のMOD</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2844" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2842" />
             <source>Author*:</source>
             <translation>作者*：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="453" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2873" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2871" />
             <source>Your Name</source>
             <translation>あなたの名前</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="468" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2880" />
-            <location filename="../pages/SettingsPage.qml" line="1405" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2878" />
+            <location filename="../pages/SettingsPage.qml" line="1406" />
             <source>Version:</source>
             <translation>バージョン：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="503" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2907" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2905" />
             <source>Description:</source>
             <translation>説明：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2934" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2932" />
             <source>Describe what your mod does...</source>
             <translation>MODの内容を説明してください...</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="545" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2941" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2939" />
             <source>Thumbnail:</source>
             <translation>サムネイル：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2975" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2973" />
             <source>Optional: Select thumbnail image</source>
             <translation>サムネイル画像を選択（任意）</translation>
         </message>
@@ -583,26 +583,26 @@ Replace some audio files to see them here.</source>
             <location filename="../dialogs/ImportWizard.qml" line="239" />
             <location filename="../dialogs/ImportWizard.qml" line="575" />
             <location filename="../dialogs/WelcomeDialog.qml" line="392" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2983" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2981" />
             <location filename="../pages/AudioConversionPage.qml" line="242" />
             <location filename="../pages/SettingsPage.qml" line="569" />
-            <location filename="../pages/SettingsPage.qml" line="800" />
+            <location filename="../pages/SettingsPage.qml" line="801" />
             <source>Browse</source>
             <translation>参照</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3008" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3006" />
             <location filename="../pages/HircExportOverlay.qml" line="78" />
             <source>Create Package</source>
             <translation>パッケージを作成</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3056" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3054" />
             <source>Official Tag Database</source>
             <translation>公式タグデータベース</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3066" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3064" />
             <source>Downloaded %1 tag entries.
 
 How would you like to apply them?</source>
@@ -611,7 +611,7 @@ How would you like to apply them?</source>
 どのように適用しますか？</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3066" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3064" />
             <source>Downloaded %1 tag entry.
 
 How would you like to apply it?</source>
@@ -620,60 +620,60 @@ How would you like to apply it?</source>
 どのように適用しますか？</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3077" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3075" />
             <source>Merge adds new entries and updates existing ones.
 Replace completely replaces your local database.</source>
             <translation>「マージ」は新しいエントリーを追加し、既存のエントリーを更新します。
 「置き換え」はローカルのデータベースを完全に置き換えます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3112" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3110" />
             <source>Replace</source>
             <translation>置き換え</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3128" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3126" />
             <source>Merge</source>
             <translation>マージ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3187" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3185" />
             <source>New Official Tags Available!</source>
             <translation>新しい公式タグが利用可能です</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3197" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3195" />
             <source>%1 tag entries are available for download.</source>
             <translation>%1 件のタグをダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3197" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3195" />
             <source>%1 tag entry is available for download.</source>
             <translation>%1 件のタグをダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3208" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3206" />
             <source>You can always download them later from the Options menu on this page.</source>
             <translation>このページの「オプション」メニューから、後でいつでもダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3221" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3219" />
             <location filename="../pages/SettingsPage.qml" line="72" />
             <source>Don't show this again</source>
             <translation>今後表示しない</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3241" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3239" />
             <source>Dismiss</source>
             <translation>閉じる</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3260" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3258" />
             <source>Download Now</source>
             <translation>今すぐダウンロード</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="716" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="715" />
             <source>Download</source>
             <translation>ダウンロード</translation>
         </message>
@@ -950,20 +950,20 @@ Replace completely replaces your local database.</source>
             <translation>リストの上にあるMODほど優先されます。</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="254" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="222" />
+            <location filename="../dialogs/ConflictDialog.qml" line="253" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="221" />
             <source>Keep this choice when you press Randomize</source>
             <translation>「ランダムに選択」を押しても、この選択を維持する</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="362" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="308" />
+            <location filename="../dialogs/ConflictDialog.qml" line="361" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="307" />
             <source>Randomize</source>
             <translation>ランダムに選択</translation>
         </message>
         <message>
-            <location filename="../dialogs/ConflictDialog.qml" line="387" />
-            <location filename="../dialogs/ModConflictDialog.qml" line="333" />
+            <location filename="../dialogs/ConflictDialog.qml" line="386" />
+            <location filename="../dialogs/ModConflictDialog.qml" line="332" />
             <source>Apply &amp; Save</source>
             <translation>適用して保存</translation>
         </message>
@@ -980,7 +980,7 @@ Replace completely replaces your local database.</source>
         <message>
             <location filename="../app/MainWindow.qml" line="95" />
             <location filename="../dialogs/MessageDialog.qml" line="12" />
-            <location filename="../dialogs/SuccessDialog.qml" line="83" />
+            <location filename="../dialogs/SuccessDialog.qml" line="72" />
             <source>OK</source>
             <translation>OK</translation>
         </message>
@@ -1129,7 +1129,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="667" />
-            <location filename="../dialogs/WelcomeDialog.qml" line="630" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="628" />
             <source>&lt; Back</source>
             <translation>&lt; 戻る</translation>
         </message>
@@ -1170,7 +1170,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="150" />
-            <location filename="../app/MainWindow.qml" line="999" />
+            <location filename="../app/MainWindow.qml" line="977" />
             <source>Processing...</source>
             <translation>処理中...</translation>
         </message>
@@ -1218,7 +1218,7 @@ Replace completely replaces your local database.</source>
             <translation>%1 MODをインストール・管理</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="1175" />
+            <location filename="../app/MainWindow.qml" line="1153" />
             <source>Drop %1 mods here to install</source>
             <translation>%1 MODをここにドロップしてインストール</translation>
         </message>
@@ -1234,7 +1234,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="260" />
-            <location filename="../pages/SettingsPage.qml" line="893" />
+            <location filename="../pages/SettingsPage.qml" line="894" />
             <source>HIRC Editor</source>
             <translation>HIRCエディター</translation>
         </message>
@@ -1254,7 +1254,7 @@ Replace completely replaces your local database.</source>
             <translation>アプリケーションの設定を変更</translation>
         </message>
         <message>
-            <location filename="../app/MainWindow.qml" line="786" />
+            <location filename="../app/MainWindow.qml" line="764" />
             <source>Select active game</source>
             <translation>使用するゲームを選択</translation>
         </message>
@@ -1355,7 +1355,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/GameBananaModDialog.qml" line="97" />
-            <location filename="../pages/GameBananaPage.qml" line="485" />
+            <location filename="../pages/GameBananaPage.qml" line="483" />
             <source>%1 Native</source>
             <translation>%1 対応</translation>
         </message>
@@ -1370,99 +1370,99 @@ Replace completely replaces your local database.</source>
             <translation>MOD作者</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="380" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="379" />
             <source>Downloads</source>
             <translation>ダウンロード数</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="381" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="380" />
             <source>Likes</source>
             <translation>いいね数</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="382" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="381" />
             <source>Views</source>
             <translation>閲覧数</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="422" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="421" />
             <location filename="../dialogs/ModInfoDialog.qml" line="121" />
             <location filename="../pages/HircExportOverlay.qml" line="18" />
             <source>Description</source>
             <translation>説明</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="442" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="441" />
             <source>No description available</source>
             <translation>説明はありません</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="465" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="464" />
             <source>Available Files</source>
             <translation>利用可能なファイル</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="476" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="475" />
             <source>%1 Files</source>
             <translation>%1 対応ファイル</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="501" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="601" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="500" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="600" />
             <source>%1/%2 installed</source>
             <translation>%1/%2 インストール済み</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="581" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="698" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="580" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="697" />
             <source>%1 downloads</source>
             <translation>%1 回ダウンロード</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="581" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="698" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="580" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="697" />
             <source>%1 download</source>
             <translation>%1 回ダウンロード</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="959" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="958" />
             <source>Install (%1)</source>
             <translation>インストール（%1）</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="631" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="630" />
             <source>Other Files</source>
             <translation>その他のファイル</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="346" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="345" />
             <source>View on GameBanana</source>
             <translation>GameBananaで見る</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="761" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="760" />
             <source>No downloadable files available</source>
             <translation>ダウンロード可能なファイルはありません</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="845" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="844" />
             <source>Multiple %1 files found</source>
             <translation>複数の %1 ファイルが見つかりました</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="600" />
-            <location filename="../pages/GameBananaPage.qml" line="505" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="599" />
+            <location filename="../pages/GameBananaPage.qml" line="503" />
             <source>Installed</source>
             <translation>インストール済み</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="602" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="960" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="601" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="959" />
             <source>Install</source>
             <translation>インストール</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="855" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="854" />
             <source>Select the files you want to install, then press Install.</source>
             <translation>インストールするファイルを選択して、「インストール」を押してください。</translation>
         </message>
@@ -1542,7 +1542,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../pages/GameBananaPage.qml" line="229" />
-            <location filename="../pages/ModManagerPage.qml" line="105" />
+            <location filename="../pages/ModManagerPage.qml" line="104" />
             <source>Sort: %1</source>
             <translation>並べ替え：%1</translation>
         </message>
@@ -1562,32 +1562,32 @@ Replace completely replaces your local database.</source>
             <translation>新着順</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="345" />
+            <location filename="../pages/GameBananaPage.qml" line="343" />
             <source>Loading mods...</source>
             <translation>MODを読み込み中...</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="359" />
+            <location filename="../pages/GameBananaPage.qml" line="357" />
             <source>No mods found</source>
             <translation>MODが見つかりません</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="367" />
+            <location filename="../pages/GameBananaPage.qml" line="365" />
             <source>Try refreshing or check your connection</source>
             <translation>更新するか、接続を確認してください</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="521" />
+            <location filename="../pages/GameBananaPage.qml" line="519" />
             <source>Unknown Mod</source>
             <translation>不明なMOD</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="532" />
+            <location filename="../pages/GameBananaPage.qml" line="530" />
             <source>by %1</source>
             <translation>作者：%1</translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="575" />
+            <location filename="../pages/GameBananaPage.qml" line="573" />
             <source>Mod</source>
             <translation>MOD</translation>
         </message>
@@ -1642,66 +1642,66 @@ Replace completely replaces your local database.</source>
             <translation>MODを削除（%1）</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="157" />
+            <location filename="../pages/ModManagerPage.qml" line="154" />
             <source>Enable All Mods</source>
             <translation>すべてのMODを有効にする</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="162" />
+            <location filename="../pages/ModManagerPage.qml" line="159" />
             <source>Disable All Mods</source>
             <translation>すべてのMODを無効にする</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="198" />
-            <location filename="../pages/ModManagerPage.qml" line="374" />
+            <location filename="../pages/ModManagerPage.qml" line="195" />
+            <location filename="../pages/ModManagerPage.qml" line="371" />
             <source>No mods installed.
 Click 'Install %1 Mod' to get started.</source>
             <translation>MODがインストールされていません。
 「%1 MODをインストール」をクリックして始めましょう。</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="285" />
-            <location filename="../pages/ModManagerPage.qml" line="454" />
+            <location filename="../pages/ModManagerPage.qml" line="282" />
+            <location filename="../pages/ModManagerPage.qml" line="451" />
             <source>By: %1</source>
             <translation>作者：%1</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="509" />
+            <location filename="../pages/ModManagerPage.qml" line="506" />
             <source>All changes applied</source>
             <translation>変更はすべて適用済み</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="510" />
+            <location filename="../pages/ModManagerPage.qml" line="507" />
             <source>1 change to apply</source>
             <translation>未適用の変更 1 件</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="511" />
+            <location filename="../pages/ModManagerPage.qml" line="508" />
             <source>%1 changes to apply</source>
             <translation>未適用の変更 %1 件</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="519" />
+            <location filename="../pages/ModManagerPage.qml" line="516" />
             <source>No mods in game</source>
             <translation>ゲーム内のMOD：なし</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="520" />
+            <location filename="../pages/ModManagerPage.qml" line="517" />
             <source>1 of 1 mod in game</source>
             <translation>ゲーム内のMOD：1 個中 1 個</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="521" />
+            <location filename="../pages/ModManagerPage.qml" line="518" />
             <source>%1 of %2 mods in game</source>
             <translation>ゲーム内のMOD：%2 個中 %1 個</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="555" />
+            <location filename="../pages/ModManagerPage.qml" line="552" />
             <source>Working...</source>
             <translation>処理中...</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="556" />
+            <location filename="../pages/ModManagerPage.qml" line="553" />
             <source>Working... %1%</source>
             <translation>処理中... %1%</translation>
         </message>
@@ -1713,36 +1713,36 @@ Click 'Install %1 Mod' to get started.</source>
         <message>
             <location filename="../pages/GameBananaPage.qml" line="247" />
             <location filename="../pages/HircMusicList.qml" line="70" />
-            <location filename="../pages/ModManagerPage.qml" line="172" />
+            <location filename="../pages/ModManagerPage.qml" line="169" />
             <source>Refresh</source>
             <translation>更新</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="168" />
+            <location filename="../pages/ModManagerPage.qml" line="165" />
             <source>Open Mod Folder</source>
             <translation>MODフォルダーを開く</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="318" />
-            <location filename="../pages/ModManagerPage.qml" line="461" />
+            <location filename="../pages/ModManagerPage.qml" line="315" />
+            <location filename="../pages/ModManagerPage.qml" line="458" />
             <source>Enabled</source>
             <translation>有効</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="1986" />
-            <location filename="../pages/ModManagerPage.qml" line="318" />
-            <location filename="../pages/ModManagerPage.qml" line="461" />
+            <location filename="../pages/ModManagerPage.qml" line="315" />
+            <location filename="../pages/ModManagerPage.qml" line="458" />
             <source>Disabled</source>
             <translation>無効</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="336" />
-            <location filename="../pages/ModManagerPage.qml" line="478" />
+            <location filename="../pages/ModManagerPage.qml" line="333" />
+            <location filename="../pages/ModManagerPage.qml" line="475" />
             <source>More info</source>
             <translation>詳細情報</translation>
         </message>
         <message>
-            <location filename="../pages/ModManagerPage.qml" line="553" />
+            <location filename="../pages/ModManagerPage.qml" line="550" />
             <source>Apply Mods</source>
             <translation>MODを適用</translation>
         </message>
@@ -1813,118 +1813,118 @@ Click 'Install %1 Mod' to get started.</source>
             <translation>ゲームフォルダーが設定されていません</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="740" />
+            <location filename="../pages/SettingsPage.qml" line="741" />
             <source>Mods Directory</source>
             <translation>MODフォルダー</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="748" />
+            <location filename="../pages/SettingsPage.qml" line="749" />
             <source>Choose where mod files are stored. Leave empty to use the default location.</source>
             <translation>MODファイルの保存場所を選択します。空欄にするとデフォルトの場所を使用します。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="787" />
+            <location filename="../pages/SettingsPage.qml" line="788" />
             <source>Default mods directory...</source>
             <translation>デフォルトのMODフォルダー...</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="273" />
+            <location filename="../pages/HircEditorPage.qml" line="271" />
             <source>Reset all changes?</source>
             <translation>すべての変更をリセットしますか？</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="275" />
-            <location filename="../pages/SettingsPage.qml" line="812" />
+            <location filename="../pages/HircEditorPage.qml" line="273" />
+            <location filename="../pages/SettingsPage.qml" line="813" />
             <source>Reset</source>
             <translation>リセット</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="824" />
+            <location filename="../pages/SettingsPage.qml" line="825" />
             <source>Custom mods directory set</source>
             <translation>カスタムのMODフォルダーを設定済み</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="856" />
+            <location filename="../pages/SettingsPage.qml" line="857" />
             <source>Mod Creation Mode</source>
             <translation>MOD作成モード</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="864" />
+            <location filename="../pages/SettingsPage.qml" line="865" />
             <source>Enable tools for creating new mods.</source>
             <translation>新しいMODを作成するためのツールを有効にします。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="937" />
+            <location filename="../pages/SettingsPage.qml" line="938" />
             <source>Tutorial</source>
             <translation>チュートリアル</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="956" />
+            <location filename="../pages/SettingsPage.qml" line="957" />
             <source>Redo Tutorial</source>
             <translation>チュートリアルをもう一度見る</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="498" />
-            <location filename="../pages/SettingsPage.qml" line="1002" />
+            <location filename="../pages/SettingsPage.qml" line="1003" />
             <source>Status:</source>
             <translation>状態：</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="505" />
-            <location filename="../pages/SettingsPage.qml" line="1009" />
+            <location filename="../pages/SettingsPage.qml" line="1010" />
             <source>INSTALLED</source>
             <translation>インストール済み</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="505" />
-            <location filename="../pages/SettingsPage.qml" line="1009" />
+            <location filename="../pages/SettingsPage.qml" line="1010" />
             <source>NOT INSTALLED</source>
             <translation>未インストール</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="528" />
-            <location filename="../pages/SettingsPage.qml" line="1022" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="526" />
+            <location filename="../pages/SettingsPage.qml" line="1023" />
             <source>Check</source>
             <translation>確認</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1089" />
+            <location filename="../pages/SettingsPage.qml" line="1090" />
             <source>Check for new versions of %1.</source>
             <translation>%1 の新しいバージョンを確認します。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1378" />
+            <location filename="../pages/SettingsPage.qml" line="1379" />
             <source>About %1</source>
             <translation>%1 について</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1393" />
+            <location filename="../pages/SettingsPage.qml" line="1394" />
             <source>A tool for managing, making and applying audio mods to %1.</source>
             <translation>%1 のオーディオMODを管理・作成・適用するためのツールです。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1423" />
+            <location filename="../pages/SettingsPage.qml" line="1424" />
             <source>Authors:</source>
             <translation>作者：</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1463" />
+            <location filename="../pages/SettingsPage.qml" line="1464" />
             <source>Some of the awesome people who made this possible</source>
             <translation>このアプリを支えてくれた素晴らしい人たち</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1502" />
+            <location filename="../pages/SettingsPage.qml" line="1503" />
             <source>For making PCK extraction and packing scripts which have been used as reference.</source>
             <translation>参考にさせてもらったPCKの展開・パッキング用スクリプトを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1523" />
+            <location filename="../pages/SettingsPage.qml" line="1524" />
             <source>For making HAMM and for making the Wwise project file.</source>
             <translation>HAMMとWwiseプロジェクトファイルを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../dialogs/GameBananaModDialog.qml" line="599" />
-            <location filename="../dialogs/GameBananaModDialog.qml" line="623" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="598" />
+            <location filename="../dialogs/GameBananaModDialog.qml" line="622" />
             <source>Installing...</source>
             <translation>インストール中...</translation>
         </message>
@@ -2016,181 +2016,181 @@ Discord: Entity378
             <translation>GameBananaからMODのサムネイルを読み込みます。有効にするとAPI呼び出しが発生し、使いすぎると一時的にレート制限がかかる場合があります。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="945" />
+            <location filename="../pages/SettingsPage.qml" line="946" />
             <source>Walk through the main features of %1 with a guided tutorial.</source>
             <translation>ガイド付きチュートリアルで %1 の主な機能を確認できます。</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="479" />
-            <location filename="../pages/SettingsPage.qml" line="982" />
+            <location filename="../pages/SettingsPage.qml" line="983" />
             <source>Windows Audio Tools</source>
             <translation>Windowsオーディオツール</translation>
         </message>
         <message>
             <location filename="../dialogs/WelcomeDialog.qml" line="486" />
-            <location filename="../pages/SettingsPage.qml" line="990" />
+            <location filename="../pages/SettingsPage.qml" line="991" />
             <source>FFmpeg and vgmstream are required to convert audio files.</source>
             <translation>オーディオファイルの変換にはFFmpegとvgmstreamが必要です。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="545" />
-            <location filename="../pages/SettingsPage.qml" line="1041" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="543" />
+            <location filename="../pages/SettingsPage.qml" line="1042" />
             <source>Install Audio Tools</source>
             <translation>オーディオツールをインストール</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1081" />
+            <location filename="../pages/SettingsPage.qml" line="1082" />
             <source>Updates</source>
             <translation>アップデート</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1564" />
+            <location filename="../pages/SettingsPage.qml" line="1565" />
             <source>For making the first %1 logo design.</source>
             <translation>最初の %1 ロゴをデザインしてくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1101" />
+            <location filename="../pages/SettingsPage.qml" line="1102" />
             <source>Current Version:</source>
             <translation>現在のバージョン：</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="692" />
+            <location filename="../pages/SettingsPage.qml" line="693" />
             <source>Horizontal Game Swap</source>
             <translation>横並びのゲーム切り替え</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="700" />
+            <location filename="../pages/SettingsPage.qml" line="701" />
             <source>Switch games using a horizontal list at the top of %1, similar to XXMI Launcher.</source>
             <translation>XXMI Launcherのように、%1 の上部の横並びリストでゲームを切り替えます。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="824" />
+            <location filename="../pages/SettingsPage.qml" line="825" />
             <source>Using default: %1</source>
             <translation>デフォルトを使用中：%1</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="900" />
+            <location filename="../pages/SettingsPage.qml" line="901" />
             <source>Show the HIRC Editor tab in the navigation bar. Lets you inspect and edit Wwise music HIRC sections directly.</source>
             <translation>ナビゲーションバーに「HIRCエディター」タブを表示します。WwiseミュージックのHIRCセクションを直接確認・編集できます。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1120" />
+            <location filename="../pages/SettingsPage.qml" line="1121" />
             <source>Check for Updates</source>
             <translation>アップデートを確認</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1157" />
+            <location filename="../pages/SettingsPage.qml" line="1158" />
             <source>Checking...</source>
             <translation>確認中...</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1169" />
+            <location filename="../pages/SettingsPage.qml" line="1170" />
             <source>Test Dialog</source>
             <translation>テストダイアログ</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1187" />
+            <location filename="../pages/SettingsPage.qml" line="1188" />
             <source>Check Automatically at Startup</source>
             <translation>起動時に自動で確認</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1194" />
+            <location filename="../pages/SettingsPage.qml" line="1195" />
             <source>Contact GitHub on launch to look for a new version. Turn this off to keep %1 fully offline.</source>
             <translation>起動時にGitHubに接続して新しいバージョンを確認します。オフにすると、%1 は完全にオフラインで動作します。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1225" />
+            <location filename="../pages/SettingsPage.qml" line="1226" />
             <source>Version %1 is available!</source>
             <translation>バージョン %1 が利用可能です。</translation>
         </message>
         <message>
             <location filename="../dialogs/UpdateDialog.qml" line="145" />
-            <location filename="../pages/SettingsPage.qml" line="1234" />
+            <location filename="../pages/SettingsPage.qml" line="1235" />
             <source>Downloading... %1%</source>
             <translation>ダウンロード中... %1%</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1234" />
+            <location filename="../pages/SettingsPage.qml" line="1235" />
             <source>Download &amp; Install</source>
             <translation>ダウンロードしてインストール</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1234" />
+            <location filename="../pages/SettingsPage.qml" line="1235" />
             <source>Open Download Page</source>
             <translation>ダウンロードページを開く</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1270" />
+            <location filename="../pages/SettingsPage.qml" line="1271" />
             <source>Update downloaded! Restart to apply.</source>
             <translation>アップデートをダウンロードしました！再起動すると適用されます。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1279" />
+            <location filename="../pages/SettingsPage.qml" line="1280" />
             <source>Restart Now</source>
             <translation>今すぐ再起動</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1294" />
+            <location filename="../pages/SettingsPage.qml" line="1295" />
             <source>GitHub Token (Dev Mode)</source>
             <translation>GitHubトークン（開発者モード）</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1301" />
+            <location filename="../pages/SettingsPage.qml" line="1302" />
             <source>Required for private repos. Leave empty for public repos.</source>
             <translation>プライベートリポジトリの場合は必須です。公開リポジトリの場合は空欄のままにしてください。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1455" />
+            <location filename="../pages/SettingsPage.qml" line="1456" />
             <source>Credits</source>
             <translation>クレジット</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1481" />
+            <location filename="../pages/SettingsPage.qml" line="1482" />
             <source>For making the original audio modding scripts</source>
             <translation>元となったオーディオMOD用スクリプトを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1544" />
+            <location filename="../pages/SettingsPage.qml" line="1545" />
             <source>For making a free concept ZZZ design which this programs design is based on.</source>
             <translation>このプログラムのデザインの元になった、ZZZのフリーコンセプトデザインを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1585" />
+            <location filename="../pages/SettingsPage.qml" line="1586" />
             <source>Maker of Zenless Tools, for making the Chat generator which assets of it where used.</source>
             <translation>Zenless Toolsの作者で、本アプリで素材を使用しているチャットジェネレーターを作成してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1595" />
+            <location filename="../pages/SettingsPage.qml" line="1596" />
             <source>Testers</source>
             <translation>テスター</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1614" />
+            <location filename="../pages/SettingsPage.qml" line="1615" />
             <source>For helping me out the most during development.</source>
             <translation>開発中に一番力になってくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1635" />
+            <location filename="../pages/SettingsPage.qml" line="1636" />
             <source>For helping me to do some testing and providing feedback.</source>
             <translation>テストとフィードバックで協力してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1656" />
+            <location filename="../pages/SettingsPage.qml" line="1657" />
             <source>For helping me test the linux build.</source>
             <translation>Linux版のテストに協力してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1666" />
+            <location filename="../pages/SettingsPage.qml" line="1667" />
             <source>Translators</source>
             <translation>翻訳者</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1685" />
+            <location filename="../pages/SettingsPage.qml" line="1686" />
             <source>Spanish translation.</source>
             <translation>スペイン語に翻訳してくれました。</translation>
         </message>
         <message>
-            <location filename="../pages/SettingsPage.qml" line="1904" />
+            <location filename="../pages/SettingsPage.qml" line="1905" />
             <source>Save Settings</source>
             <translation>設定を保存</translation>
         </message>
@@ -2520,48 +2520,48 @@ own %1 mod packages</source>
             <translation>これは後から「設定」ページで指定できます。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="545" />
-            <location filename="../pages/SettingsPage.qml" line="1041" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="543" />
+            <location filename="../pages/SettingsPage.qml" line="1042" />
             <source>Installing... %1%</source>
             <translation>インストール中... %1%</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="570" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="568" />
             <source>Audio tools are installed! You can now convert audio files.</source>
             <translation>オーディオツールはインストール済みです！オーディオファイルを変換できます。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="571" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="569" />
             <source>You can install these tools later from the Settings page</source>
             <translation>これらのツールは後から「設定」ページでインストールできます。</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="598" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="596" />
             <source>You're all set!</source>
             <translation>準備完了です！</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="607" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="605" />
             <source>%1 is configured for mod creation. Go make something!!</source>
             <translation>%1 でMODを制作する準備が整いました。さあ、何か作ってみましょう！！</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="608" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="606" />
             <source>%1 is ready to manage some mods. Install something!</source>
             <translation>%1 でMODを管理する準備ができました。何かインストールしてみましょう！</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="678" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="676" />
             <source>Start Tutorial</source>
             <translation>チュートリアルを開始</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="678" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="676" />
             <source>Continue &gt;</source>
             <translation>続行 &gt;</translation>
         </message>
         <message>
-            <location filename="../dialogs/WelcomeDialog.qml" line="739" />
+            <location filename="../dialogs/WelcomeDialog.qml" line="737" />
             <source>You can always change this later in settings</source>
             <translation>これは後からいつでも「設定」で変更できます。</translation>
         </message>
@@ -2582,7 +2582,7 @@ own %1 mod packages</source>
         </message>
         <message>
             <location filename="../components/UiDisclosure.qml" line="35" />
-            <location filename="../pages/HircTimelineFields.qml" line="468" />
+            <location filename="../pages/HircTimelineFields.qml" line="467" />
             <source>Advanced</source>
             <translation>詳細設定</translation>
         </message>
@@ -2630,7 +2630,7 @@ own %1 mod packages</source>
         </message>
         <message>
             <location filename="../pages/HircAddWemOverlay.qml" line="101" />
-            <location filename="../pages/HircTimelineFields.qml" line="276" />
+            <location filename="../pages/HircTimelineFields.qml" line="275" />
             <source>WEM id</source>
             <translation>WEM ID</translation>
         </message>
@@ -2749,58 +2749,58 @@ own %1 mod packages</source>
             <translation>このプレイリストの変更を破棄</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="130" />
+            <location filename="../pages/HircEditorPage.qml" line="128" />
             <source> (open)</source>
             <translation>（表示中）</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="146" />
+            <location filename="../pages/HircEditorPage.qml" line="144" />
             <source>Sequence groups</source>
             <translation>シーケンスグループ</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="155" />
+            <location filename="../pages/HircEditorPage.qml" line="153" />
             <source>Segment timeline</source>
             <translation>セグメントタイムライン</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="148" />
+            <location filename="../pages/HircEditorPage.qml" line="146" />
             <location filename="../pages/HircSwitchView.qml" line="54" />
             <source>Paths</source>
             <translation>パス</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="152" />
+            <location filename="../pages/HircEditorPage.qml" line="150" />
             <source>States &amp; triggers</source>
             <translation>ステートとトリガー</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="144" />
+            <location filename="../pages/HircEditorPage.qml" line="142" />
             <source>Properties</source>
             <translation>プロパティ</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="94" />
+            <location filename="../pages/HircEditorPage.qml" line="92" />
             <source>Search music by name, switch, playlist, segment or WEM id</source>
             <translation>名前、スイッチ、プレイリスト、セグメント、WEM IDで音楽を検索</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="198" />
+            <location filename="../pages/HircEditorPage.qml" line="196" />
             <source>Pick a switch, a playlist or a segment in the music list.</source>
             <translation>音楽リストからスイッチ、プレイリスト、セグメントのいずれかを選択してください。</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="224" />
+            <location filename="../pages/HircEditorPage.qml" line="222" />
             <source>Nothing staged to export.</source>
             <translation>エクスポートする変更がありません。</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="238" />
+            <location filename="../pages/HircEditorPage.qml" line="236" />
             <source>Nothing to reset.</source>
             <translation>リセットする変更がありません。</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="274" />
+            <location filename="../pages/HircEditorPage.qml" line="272" />
             <source>Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.</source>
             <translation>この下書きのすべての編集を破棄し、適用済みのものはゲームからも除去します。MODマネージャーのMODには影響しません。</translation>
         </message>
@@ -2978,7 +2978,7 @@ own %1 mod packages</source>
             <translation>ウェイトを使用</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="150" />
+            <location filename="../pages/HircEditorPage.qml" line="148" />
             <location filename="../pages/HircGroupsView.qml" line="219" />
             <source>Transitions</source>
             <translation>トランジション</translation>
@@ -3109,200 +3109,200 @@ own %1 mod packages</source>
             <translation>（名前なし）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="175" />
+            <location filename="../pages/HircTimelineFields.qml" line="174" />
             <source>Remove this cue</source>
             <translation>このキューを削除</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="180" />
+            <location filename="../pages/HircTimelineFields.qml" line="179" />
             <source>None yet</source>
             <translation>まだありません</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="186" />
+            <location filename="../pages/HircTimelineFields.qml" line="185" />
             <source>+ Cue</source>
             <translation>+ キュー</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="190" />
+            <location filename="../pages/HircTimelineFields.qml" line="189" />
             <source>Add a custom cue at the cursor</source>
             <translation>カーソル位置にカスタムキューを追加</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="210" />
+            <location filename="../pages/HircTimelineFields.qml" line="209" />
             <source>TRACK %1</source>
             <translation>トラック %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="210" />
+            <location filename="../pages/HircTimelineFields.qml" line="209" />
             <source>NO TRACK</source>
             <translation>トラックなし</translation>
         </message>
         <message>
             <location filename="../dialogs/ConflictDialog.qml" line="90" />
-            <location filename="../pages/HircTimelineFields.qml" line="217" />
+            <location filename="../pages/HircTimelineFields.qml" line="216" />
             <location filename="../pages/HircTrackHead.qml" line="45" />
             <source>Track %1</source>
             <translation>トラック %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="226" />
+            <location filename="../pages/HircTimelineFields.qml" line="225" />
             <source>Volume (dB)</source>
             <translation>ボリューム（dB）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="228" />
-            <location filename="../pages/HircTrackHead.qml" line="157" />
+            <location filename="../pages/HircTimelineFields.qml" line="227" />
+            <location filename="../pages/HircTrackHead.qml" line="156" />
             <source>none</source>
             <translation>なし</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="234" />
+            <location filename="../pages/HircTimelineFields.qml" line="233" />
             <source>Track type</source>
             <translation>トラックタイプ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="254" />
+            <location filename="../pages/HircTimelineFields.qml" line="253" />
             <source>Subtracks of this track</source>
             <translation>このトラックのサブトラック</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="266" />
+            <location filename="../pages/HircTimelineFields.qml" line="265" />
             <source>Source list</source>
             <translation>ソースリスト</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="267" />
+            <location filename="../pages/HircTimelineFields.qml" line="266" />
             <source>The WEMs the track loads. A clip plays only a WEM that is in this list; picking a source keeps the list in step.</source>
             <translation>トラックが読み込むWEMです。クリップはこのリストにあるWEMしか再生できません。ソースを選ぶと、リストもそれに合わせて更新されます。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="270" />
+            <location filename="../pages/HircTimelineFields.qml" line="269" />
             <source>Entry %1 of %2</source>
             <translation>%2 個中 %1 番目</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="295" />
+            <location filename="../pages/HircTimelineFields.qml" line="294" />
             <source>NO CLIP</source>
             <translation>クリップなし</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="321" />
+            <location filename="../pages/HircTimelineFields.qml" line="320" />
             <source>OF %1</source>
             <translation>/ %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="395" />
+            <location filename="../pages/HircTimelineFields.qml" line="394" />
             <source>%1 of %2</source>
             <translation>%1 / %2</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="295" />
+            <location filename="../pages/HircTimelineFields.qml" line="294" />
             <source>CLIP</source>
             <translation>クリップ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="321" />
+            <location filename="../pages/HircTimelineFields.qml" line="320" />
             <source>NONE ON THIS TRACK</source>
             <translation>このトラックにはなし</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="337" />
+            <location filename="../pages/HircTimelineFields.qml" line="336" />
             <source>Source</source>
             <translation>ソース</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="338" />
+            <location filename="../pages/HircTimelineFields.qml" line="337" />
             <source>Pick another WEM of the game or of this draft, type an id, or add a new one. Only the source changes: Replace audio… in the track menu also re-times the segment.</source>
             <translation>ゲームまたはこの下書きにある別のWEMを選ぶか、IDを入力するか、新しいWEMを追加します。変更されるのはソースだけです。トラックメニューの「オーディオを差し替え…」を使うと、セグメントのタイミングも調整されます。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="366" />
+            <location filename="../pages/HircTimelineFields.qml" line="365" />
             <source>Source length</source>
             <translation>ソースの長さ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="368" />
+            <location filename="../pages/HircTimelineFields.qml" line="367" />
             <source>Heard</source>
             <translation>再生範囲</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="369" />
+            <location filename="../pages/HircTimelineFields.qml" line="368" />
             <source>Where the clip is heard in the segment: from Play at + Begin trim to Play at + Source length + End trim.</source>
             <translation>セグメント内でクリップが聞こえる範囲です。「再生位置」＋「開始トリム」から「再生位置」＋「ソースの長さ」＋「終了トリム」までです。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="372" />
+            <location filename="../pages/HircTimelineFields.qml" line="371" />
             <source>Play at</source>
             <translation>再生位置</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="373" />
+            <location filename="../pages/HircTimelineFields.qml" line="372" />
             <location filename="../pages/HircTrackLane.qml" line="62" />
             <source>Begin trim</source>
             <translation>開始トリム</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="374" />
+            <location filename="../pages/HircTimelineFields.qml" line="373" />
             <location filename="../pages/HircTrackLane.qml" line="66" />
             <source>End trim</source>
             <translation>終了トリム</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="383" />
+            <location filename="../pages/HircTimelineFields.qml" line="382" />
             <source>Fade in (ms)</source>
             <translation>フェードイン（ms）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="383" />
+            <location filename="../pages/HircTimelineFields.qml" line="382" />
             <source>Also set by dragging the white handle at the start of the clip.</source>
             <translation>クリップ先頭の白いハンドルをドラッグしても設定できます。</translation>
         </message>
         <message>
             <location filename="../pages/HircRuleCard.qml" line="285" />
-            <location filename="../pages/HircTimelineFields.qml" line="387" />
+            <location filename="../pages/HircTimelineFields.qml" line="386" />
             <source>Fade-in curve</source>
             <translation>フェードインカーブ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="391" />
+            <location filename="../pages/HircTimelineFields.qml" line="390" />
             <location filename="../pages/HircTimelineView.qml" line="868" />
             <source>Subtrack</source>
             <translation>サブトラック</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="392" />
+            <location filename="../pages/HircTimelineFields.qml" line="391" />
             <source>The subtrack this clip belongs to: each pass plays the clips of one subtrack. Add or remove subtracks from the track menu (…).</source>
             <translation>このクリップが属するサブトラックです。周回ごとに1つのサブトラックのクリップが再生されます。サブトラックの追加と削除はトラックメニュー（…）から行います。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="401" />
+            <location filename="../pages/HircTimelineFields.qml" line="400" />
             <source>Fade out (ms)</source>
             <translation>フェードアウト（ms）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="401" />
+            <location filename="../pages/HircTimelineFields.qml" line="400" />
             <source>Also set by dragging the white handle at the end of the clip.</source>
             <translation>クリップ終端の白いハンドルをドラッグしても設定できます。</translation>
         </message>
         <message>
             <location filename="../pages/HircRuleCard.qml" line="255" />
-            <location filename="../pages/HircTimelineFields.qml" line="405" />
+            <location filename="../pages/HircTimelineFields.qml" line="404" />
             <source>Fade-out curve</source>
             <translation>フェードアウトカーブ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="409" />
+            <location filename="../pages/HircTimelineFields.qml" line="408" />
             <source>Source id</source>
             <translation>ソースID</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="410" />
+            <location filename="../pages/HircTimelineFields.qml" line="409" />
             <source>Changes only the id in this clip: the source length and the track's source list stay as they are.</source>
             <translation>このクリップ内のIDだけを変更します。ソースの長さとトラックのソースリストはそのまま残ります。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="466" />
+            <location filename="../pages/HircTimelineFields.qml" line="465" />
             <source>Fields</source>
             <translation>基本</translation>
         </message>
@@ -3666,7 +3666,7 @@ Altキーを押しながら操作するとスナップしません。</translati
         </message>
         <message>
             <location filename="../pages/HircTimelineView.qml" line="871" />
-            <location filename="../pages/HircTrackHead.qml" line="123" />
+            <location filename="../pages/HircTrackHead.qml" line="122" />
             <source>Game</source>
             <translation>ゲーム</translation>
         </message>
@@ -3761,33 +3761,33 @@ Altキーを押しながら操作するとスナップしません。</translati
         </message>
         <message>
             <location filename="../pages/HircTimelineView.qml" line="862" />
-            <location filename="../pages/HircTrackHead.qml" line="83" />
+            <location filename="../pages/HircTrackHead.qml" line="82" />
             <source>Mute</source>
             <translation>ミュート</translation>
         </message>
         <message>
             <location filename="../pages/HircTimelineView.qml" line="864" />
-            <location filename="../pages/HircTrackHead.qml" line="91" />
+            <location filename="../pages/HircTrackHead.qml" line="90" />
             <source>Solo</source>
             <translation>ソロ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackHead.qml" line="96" />
+            <location filename="../pages/HircTrackHead.qml" line="95" />
             <source>Replace…</source>
             <translation>差し替え…</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackHead.qml" line="116" />
+            <location filename="../pages/HircTrackHead.qml" line="115" />
             <source>Play subtrack %1 on every pass</source>
             <translation>周回ごとにサブトラック %1 を再生</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackHead.qml" line="125" />
+            <location filename="../pages/HircTrackHead.qml" line="124" />
             <source>Pick a subtrack at every pass as the game does: Random at random, Sequence in order, Switch the one of the default state</source>
             <translation>周回ごとにゲームと同じ方法でサブトラックを選ぶ：ランダムは無作為に、シーケンスは順番に、スイッチはデフォルトステートのもの</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackHead.qml" line="135" />
+            <location filename="../pages/HircTrackHead.qml" line="134" />
             <source>Vol</source>
             <translation>音量</translation>
         </message>
@@ -3834,22 +3834,22 @@ Altキーを押しながら操作するとスナップしません。</translati
             <translation>サブトラック %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTreeRow.qml" line="101" />
+            <location filename="../pages/HircTreeRow.qml" line="99" />
             <source>GROUP</source>
             <translation>グループ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTreeRow.qml" line="145" />
+            <location filename="../pages/HircTreeRow.qml" line="143" />
             <source>%1 (%2)</source>
             <translation>%1（%2）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTreeRow.qml" line="179" />
+            <location filename="../pages/HircTreeRow.qml" line="177" />
             <source>Avoid repeating the last</source>
             <translation>繰り返し回避：直近</translation>
         </message>
         <message>
-            <location filename="../pages/HircTreeRow.qml" line="196" />
+            <location filename="../pages/HircTreeRow.qml" line="194" />
             <source>Shuffle</source>
             <translation>シャッフル</translation>
         </message>
@@ -3880,37 +3880,37 @@ Altキーを押しながら操作するとスナップしません。</translati
             <translation>ゲームの値に戻す</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="326" />
+            <location filename="../pages/HircFieldTable.qml" line="324" />
             <source>Open it</source>
             <translation>開く</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="345" />
+            <location filename="../pages/HircFieldTable.qml" line="343" />
             <source>Remove this row</source>
             <translation>この行を削除</translation>
         </message>
         <message>
-            <location filename="../pages/HircFieldTable.qml" line="355" />
+            <location filename="../pages/HircFieldTable.qml" line="353" />
             <source>None.</source>
             <translation>項目はありません。</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="280" />
+            <location filename="../pages/HircEditorPage.qml" line="278" />
             <source>Replace the draft?</source>
             <translation>下書きを置き換えますか？</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="282" />
+            <location filename="../pages/HircEditorPage.qml" line="280" />
             <source>The imported mod takes the place of this draft, and its 1 change can't come back with Undo.</source>
             <translation>この下書きはインポートしたMODに置き換わり、下書きの変更 1 件は「元に戻す」で復元できなくなります。</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="283" />
+            <location filename="../pages/HircEditorPage.qml" line="281" />
             <source>The imported mod takes the place of this draft, and its %1 changes can't come back with Undo.</source>
             <translation>この下書きはインポートしたMODに置き換わり、下書きの変更 %1 件は「元に戻す」で復元できなくなります。</translation>
         </message>
         <message>
-            <location filename="../pages/HircEditorPage.qml" line="284" />
+            <location filename="../pages/HircEditorPage.qml" line="282" />
             <source>Choose the mod…</source>
             <translation>MODを選択…</translation>
         </message>
@@ -4148,12 +4148,12 @@ vgmstream-cliとffmpegをインストールしてください：
             <translation>中国語</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="35" />
+            <location filename="../../alert_dialogs.py" line="34" />
             <source>Original Audio Missing</source>
             <translation>元のオーディオがありません</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="36" />
+            <location filename="../../alert_dialogs.py" line="35" />
             <source>These mod targets do not exist in your game installation:
 %1
 
@@ -4166,12 +4166,12 @@ The game downloads content on demand, so this audio may simply not be downloaded
 ゲームにログインして不足しているコンテンツをダウンロードするか、ランチャーのゲーム修復機能を使ってから、もう一度MODを適用してください。</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="43" />
+            <location filename="../../alert_dialogs.py" line="42" />
             <source>No Changes found</source>
             <translation>変更が見つかりません</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="44" />
+            <location filename="../../alert_dialogs.py" line="43" />
             <source>No audio replacements found.
 
 Did you even replace anything?</source>
@@ -4180,7 +4180,7 @@ Did you even replace anything?</source>
 そもそも何か差し替えましたか？</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="52" />
+            <location filename="../../alert_dialogs.py" line="51" />
             <source>No manual audio replacements found.
 
 Changes from installed mods are managed in the Mod Manager.</source>
@@ -4189,12 +4189,12 @@ Changes from installed mods are managed in the Mod Manager.</source>
 インストール済みMODによる変更は「MODマネージャー」で管理されています。</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="59" />
+            <location filename="../../alert_dialogs.py" line="58" />
             <source>Missing Streaming Audio Files</source>
             <translation>ストリーミングオーディオファイルがありません</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="60" />
+            <location filename="../../alert_dialogs.py" line="59" />
             <source>No streamed PCK files were found in the game's audio folder.
 
 This means your game installation is incomplete or corrupted. Audio mods may not work correctly without these files.
@@ -4207,7 +4207,7 @@ Please repair your game files through the game launcher.</source>
 ゲームのランチャーからゲームファイルを修復してください。</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="71" />
+            <location filename="../../alert_dialogs.py" line="70" />
             <source>%1
 
 Your game installation may be incomplete or corrupted. Some audio mods may not work correctly without these files.
@@ -4220,12 +4220,12 @@ Please repair your game files through the game launcher.</source>
 ゲームのランチャーからゲームファイルを修復してください。</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="80" />
+            <location filename="../../alert_dialogs.py" line="79" />
             <source>Operation In Progress</source>
             <translation>処理を実行中</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="81" />
+            <location filename="../../alert_dialogs.py" line="80" />
             <source>%1 is still writing game files.
 
 Wait for the current operation to finish, then try again.</source>
@@ -4234,12 +4234,12 @@ Wait for the current operation to finish, then try again.</source>
 現在の処理が終わるのを待ってから、もう一度お試しください。</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="17" />
+            <location filename="../../alert_dialogs.py" line="16" />
             <source>Game Files In Use</source>
             <translation>ゲームファイル使用中</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="18" />
+            <location filename="../../alert_dialogs.py" line="17" />
             <source>%1 is holding its audio files open, so they cannot be written.
 
 Close the game completely, then try again.</source>
@@ -4248,12 +4248,12 @@ Close the game completely, then try again.</source>
 ゲームを完全に終了してから、もう一度お試しください。</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="23" />
+            <location filename="../../alert_dialogs.py" line="22" />
             <source>Permission Denied</source>
             <translation>アクセスが拒否されました</translation>
         </message>
         <message>
-            <location filename="../../alert_dialogs.py" line="24" />
+            <location filename="../../alert_dialogs.py" line="23" />
             <source>%1 does not have permission to write to the game folder.
 
 Try one of the following:
@@ -8904,7 +8904,7 @@ Install it manually with:  flatpak install --user %2</source>
             <translation>不明なアップデートの種類：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/audio_browser_connector.py" line="314" />
+            <location filename="../../connectors/audio_browser_connector.py" line="313" />
             <source>Folder does not exist:
 %1</source>
             <translation>フォルダーが存在しません：
@@ -8997,12 +8997,12 @@ Open containing folder?</source>
             <translation>インポートウィザードのコンポーネントが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="158" />
+            <location filename="../../connectors/mod_manager_connector.py" line="157" />
             <source>Opened: %1</source>
             <translation>開きました：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="162" />
+            <location filename="../../connectors/mod_manager_connector.py" line="161" />
             <source>Could not open folder: %1</source>
             <translation>フォルダーを開けませんでした：%1</translation>
         </message>
@@ -9101,27 +9101,27 @@ This folder should contain 'StreamingAssets' and other game data folders.</sourc
             <translation>設定の保存中にエラーが発生しました：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="144" />
+            <location filename="../../connectors/update_connector.py" line="146" />
             <source>GitHub token saved</source>
             <translation>GitHubトークンを保存しました。</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="111" />
+            <location filename="../../connectors/update_connector.py" line="113" />
             <source>You're running the latest version!</source>
             <translation>最新バージョンを使用しています！</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="140" />
+            <location filename="../../connectors/update_connector.py" line="142" />
             <source>Update error: %1</source>
             <translation>アップデートエラー：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="67" />
+            <location filename="../../connectors/update_connector.py" line="66" />
             <source>Update Available -- v%1</source>
             <translation>アップデートがあります（v%1）</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="68" />
+            <location filename="../../connectors/update_connector.py" line="67" />
             <source>A new version of XXAR is available!
 
 Download the new .flatpak bundle from:</source>
@@ -9130,12 +9130,12 @@ Download the new .flatpak bundle from:</source>
 新しい .flatpak バンドルを以下からダウンロードしてください：</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="202" />
+            <location filename="../../connectors/update_connector.py" line="204" />
             <source>Update Successful!</source>
             <translation>アップデート完了！</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="202" />
+            <location filename="../../connectors/update_connector.py" line="204" />
             <source>XXAR has been updated to version %1.</source>
             <translation>XXARはバージョン %1 にアップデートされました。</translation>
         </message>
@@ -9149,7 +9149,7 @@ The portable build does not auto-update. Download the latest XXAR-windows-x64.zi
 ポータブル版は自動アップデートされません。最新のXXAR-windows-x64.zip を以下からダウンロードしてください：</translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="88" />
+            <location filename="../../connectors/update_connector.py" line="89" />
             <source>A new version of XXAR is available!
 
 This version cannot install it automatically. Download the new installer from:</source>
@@ -9258,12 +9258,17 @@ This version cannot install it automatically. Download the new installer from:</
             <translation>移動したサウンドを探して %1 をスキャン中...</translation>
         </message>
         <message>
-            <location filename="../../../mods/override_pck_patcher.py" line="172" />
+            <location filename="../../../mods/override_pck_patcher.py" line="141" />
+            <source>%1 is not the game's original file. Repair the game files, then try again.</source>
+            <translation>%1 はゲームの元のファイルではありません。ゲームファイルを修復してから、もう一度お試しください。</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/override_pck_patcher.py" line="162" />
             <source>Patched %1 (1 BNK conflict)</source>
             <translation>%1 にパッチを適用しました（BNKの競合 1 件）</translation>
         </message>
         <message>
-            <location filename="../../../mods/override_pck_patcher.py" line="174" />
+            <location filename="../../../mods/override_pck_patcher.py" line="164" />
             <source>Patched %1 (%2 BNK conflicts)</source>
             <translation>%1 にパッチを適用しました（BNKの競合 %2 件）</translation>
         </message>

@@ -10,6 +10,7 @@ from src.mods.game_audio_lists import persistent_list, top_folder, xxh64_tag
 from src.settings.config_manager import get_game_state_dir
 from src.system.atomic_files import copy_file_atomically, discard_partial, partial_path, replace_with_partial
 from src.system.logger import get_logger
+from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
 
@@ -98,8 +99,14 @@ def _size_matches(path: Path, expected_size):
         return False
 
 
+def _has_nulled_ids(pck_path) -> bool:
+    index = PCKIndexer(str(pck_path)).build_index()
+    file_ids = [entry["id"] for entry in index["bnks"] + index["sounds"] + index["externals"]]
+    return 0 in file_ids
+
+
 def _capture_backup(live_pck, bpath, tag):
-    # Copy while hashing so the live file is read once; a decimal-tag mismatch discards the capture.
+    # Copy while hashing so the live file is read once; a decimal-tag mismatch discards the capture of a nulled file.
     partial_backup = partial_path(bpath)
     try:
         h = xxhash.xxh64()
@@ -111,7 +118,9 @@ def _capture_backup(live_pck, bpath, tag):
                 h.update(chunk)
                 dst.write(chunk)
         if str(tag).isdigit() and h.intdigest() != int(tag):
-            return False
+            if _has_nulled_ids(live_pck):
+                return False
+            logger.warning(f"{live_pck} is not the game's original, but none of its ids is nulled, so it is used as it is")
         shutil.copystat(live_pck, partial_backup)
         replace_with_partial(bpath)
         return True
@@ -166,7 +175,7 @@ def pristine_path(live_pck, persistent_root, game):
 
 def ensure_backup(live_pck: Path, persistent_root, game):
     # Write side: capture a pristine backup when missing, or recapture when the game's tag says the override changed.
-    # The live file is verified against the manifest (size, then xxh64 while copying), so a non-pristine live is never enshrined.
+    # The live file is verified against the manifest (size, then xxh64 while copying), so a nulled live is never enshrined.
     bpath = backup_path(live_pck, persistent_root, game.id)
     if bpath is None:
         return None
@@ -182,18 +191,13 @@ def ensure_backup(live_pck: Path, persistent_root, game):
     if not _size_matches(live_pck, expected_size):
         logger.error(f"Live {live_pck.name} has the wrong size vs the manifest; refusing capture")
         return None
-    try:
-        bpath.parent.mkdir(parents=True, exist_ok=True)
-        if not _capture_backup(live_pck, bpath, current_tag):
-            logger.error(f"Live {live_pck.name} does not match the manifest tag; refusing capture")
-            return None
-        ledger[rel_key] = current_tag
-        save_ledger(game.id, ledger)
-        logger.info(f"Captured pristine {live_pck.name} (tag={current_tag})")
-    except Exception as e:
-        # The capture goes through a partial file, so bpath is never left half-written; a stale backup stays and is never restored.
-        logger.error(f"Failed to capture {live_pck.name}: {e}")
+    bpath.parent.mkdir(parents=True, exist_ok=True)
+    if not _capture_backup(live_pck, bpath, current_tag):
+        logger.error(f"Live {live_pck.name} does not match the manifest tag; refusing capture")
         return None
+    ledger[rel_key] = current_tag
+    save_ledger(game.id, ledger)
+    logger.info(f"Captured {live_pck.name} (tag={current_tag})")
     return bpath
 
 
@@ -208,7 +212,8 @@ def restore_backups(persistent_root: Path, game):
         relative_path = bfile.relative_to(root)
         live_rel = relative_path.with_name(relative_path.name[:-len(BACKUP_SUFFIX)])
         target = persistent_root / live_rel
-        if _is_stale(live_rel.as_posix(), _current_tag(target, persistent_root, game), ledger):
+        current_tag = _current_tag(target, persistent_root, game)
+        if _is_stale(live_rel.as_posix(), current_tag, ledger):
             logger.info(f"Backup of {live_rel.as_posix()} predates the game's update; dropping it without restore")
             _drop_backup(bfile, live_rel.as_posix(), game.id, ledger)
             continue
@@ -217,6 +222,11 @@ def restore_backups(persistent_root: Path, game):
             _drop_backup(bfile, live_rel.as_posix(), game.id, ledger)
             continue
         try:
+            is_original = current_tag is None or xxh64_tag(bfile) == current_tag
+            if not is_original and target.exists() and not _has_nulled_ids(target):
+                logger.info(f"{live_rel.as_posix()} is whole again, so its backup, which is not the game's original, goes without a restore")
+                _drop_backup(bfile, live_rel.as_posix(), game.id, ledger)
+                continue
             target.parent.mkdir(parents=True, exist_ok=True)
             bfile.chmod(0o644)
             copy_file_atomically(bfile, target)
