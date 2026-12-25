@@ -147,14 +147,15 @@ class ReplaceAudioWorker(BaseWorker):
                     localized("Converting %1 to WEM...", custom_file.suffix)
                 )
                 converter = AudioConverter()
+                draft_wem = str(self.draft.new_wem_path(custom_file.stem))
                 # The bank names the codec of each sound, so a PTADPCM sound needs a PTADPCM WEM to be decoded at all.
                 if self.replaced_format_tag == PTADPCM_FORMAT_TAG:
                     wem_file = converter.any_to_ptadpcm_wem(
-                        str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs, replaced_channels=self.replaced_channels
+                        str(custom_file), draft_wem, normalize=self.normalize, normalize_lufs=self.normalize_lufs, replaced_channels=self.replaced_channels
                     )
                 else:
                     wem_file = converter.any_to_vorbis_wem(
-                        str(custom_file), normalize=self.normalize, normalize_lufs=self.normalize_lufs, replaced_channels=self.replaced_channels
+                        str(custom_file), draft_wem, normalize=self.normalize, normalize_lufs=self.normalize_lufs, replaced_channels=self.replaced_channels
                     )
 
             self.progress.emit(
@@ -2111,36 +2112,11 @@ class AudioBrowserBridge(QObject):
         display_id = replacement_wem_id(replacement_key)
 
         try:
-            replacements = self.draft.get_all_replacements()
-            wem_path_to_delete = None
-
-            if pck_key in replacements and replacement_key in replacements[pck_key]:
-                wem_path = replacements[pck_key][replacement_key].get("wem_path", "")
-
-                if wem_path:
-                    permanent_storage = get_config_dir() / "imported_mods"
-                    wem_file = Path(wem_path)
-
-                    try:
-                        if wem_file.is_relative_to(permanent_storage):
-                            wem_path_to_delete = wem_file
-                    except (ValueError, AttributeError):
-                        if str(permanent_storage) in str(wem_file):
-                            wem_path_to_delete = wem_file
-
             success = self.draft.remove_replacement(pck_key, replacement_key)
 
             if success:
                 self._emit_changes_count()
-
-                if wem_path_to_delete and wem_path_to_delete.exists():
-                    try:
-                        wem_path_to_delete.unlink()
-                        self.statusUpdate.emit(localized("Removed replacement and deleted imported mod file"))
-                    except Exception as e:
-                        self.statusUpdate.emit(localized("Removed replacement (but couldn't delete file: %1)", e))
-                else:
-                    self.statusUpdate.emit(localized("Removed replacement for file %1", display_id))
+                self.statusUpdate.emit(localized("Removed replacement for file %1", display_id))
 
                 replacements = self.draft.get_all_replacements()
                 if not replacements:
@@ -2163,7 +2139,7 @@ class AudioBrowserBridge(QObject):
         try:
             wem_bytes = Path(wem_path).read_bytes()
 
-            cache_key = f"replacement_{Path(wem_path).name}"
+            cache_key = f"replacement_{Path(wem_path).parent.name}_{Path(wem_path).name}"
             self.audio_player.play_wem(wem_bytes, cache_key)
 
             self.nowPlayingUpdate.emit(localized("Playing: %1", Path(wem_path).name))
@@ -2795,10 +2771,6 @@ class AudioBrowserBridge(QObject):
                     )
                     return
 
-                if draft.get_all_replacements():
-                    logger.info("Clearing existing changes before importing new mod")
-                    draft.clear_all_replacements()
-
                 mod_name = metadata.get("name", "Unknown")
                 mod_author = metadata.get("author", "Unknown")
                 mod_version = metadata.get("version", "1.0.0")
@@ -2820,8 +2792,7 @@ class AudioBrowserBridge(QObject):
                                 permanent_storage = get_config_dir() / "imported_mods"
                                 permanent_storage.mkdir(parents=True, exist_ok=True)
 
-                                thumbnail_ext = source_thumbnail.suffix
-                                permanent_thumbnail = permanent_storage / f"thumbnail_{mod_name.replace(' ', '_')}{thumbnail_ext}"
+                                permanent_thumbnail = permanent_storage / f"thumbnail_{game_id}{source_thumbnail.suffix}"
 
                                 shutil.copyfile(source_thumbnail, permanent_thumbnail)
                                 thumbnail_path = str(permanent_thumbnail)
@@ -2834,6 +2805,10 @@ class AudioBrowserBridge(QObject):
                             "description": mod_description,
                             "thumbnail": thumbnail_path
                         }
+
+                        if draft.get_all_replacements():
+                            logger.info("Clearing existing changes before importing new mod")
+                            draft.clear_all_replacements()
 
                         replacement_count = 0
                         normalized_replacements = mod_pkg._normalize_metadata_replacements(metadata)
@@ -2849,11 +2824,8 @@ class AudioBrowserBridge(QObject):
                                     logger.warning(f"WEM file not found: {wem_file}")
                                     continue
 
-                                permanent_storage = get_config_dir() / "imported_mods"
-                                permanent_storage.mkdir(parents=True, exist_ok=True)
-
-                                permanent_wem = permanent_storage / f"imported_{pck_name.replace('/','_')}_{file_id}_{replacement_count}.wem"
-                                shutil.copyfile(wem_path, permanent_wem)
+                                draft_wem = draft.new_wem_path(wem_path.stem)
+                                shutil.copyfile(wem_path, draft_wem)
 
                                 file_type = replacement.get("file_type", "wem")
                                 lang_id = replacement.get("lang_id", 0)
@@ -2865,7 +2837,7 @@ class AudioBrowserBridge(QObject):
                                 draft.add_replacement(
                                     pck_name,
                                     int(file_id),
-                                    str(permanent_wem),
+                                    str(draft_wem),
                                     file_type,
                                     lang_id,
                                     bnk_id,

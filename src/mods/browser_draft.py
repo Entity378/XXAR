@@ -1,5 +1,8 @@
 import json
+import shutil
+import tempfile
 from datetime import datetime
+from pathlib import Path
 
 from src.games.game_registry import DEFAULT_GAME_ID
 from src.mods.replacement_keys import replacement_key
@@ -18,9 +21,14 @@ class BrowserDraft:
         else:
             self.path = get_game_browser_changes_file(game_id or DEFAULT_GAME_ID)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.wem_dir = self.path.parent / "browser_draft_wems"
         self.replacements = {}
 
         self.load()
+
+    def new_wem_path(self, name) -> Path:
+        self.wem_dir.mkdir(exist_ok=True)
+        return Path(tempfile.mkdtemp(dir=self.wem_dir)) / f"{name}.wem"
 
     def add_replacement(self, pck_key, file_id, wem_path: str, file_type="wem", lang_id=0, bnk_id=None, loop_point_mode="auto", loop_point_manual_ms=0, volume_enabled=True, volume_db=0.0):
         if pck_key not in self.replacements:
@@ -92,3 +100,4 @@ class BrowserDraft:
     def clear_all_replacements(self):
         self.replacements = {}
         self.save()
+        shutil.rmtree(self.wem_dir, ignore_errors=True)
