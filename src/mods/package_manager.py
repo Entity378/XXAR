@@ -328,9 +328,6 @@ class ModPackageManager:
                     logger.warning(f"Existing mod '{mod_name}' v{existing_version} is newer than v{new_version}, skipping installation")
                     return None
 
-        if existing_uuid:
-            self.remove_mod(existing_uuid)
-
         mod_uuid = str(uuid.uuid4())
 
         mod_dir = self.mods_dir / mod_uuid
@@ -344,6 +341,11 @@ class ModPackageManager:
                 shutil.rmtree(mod_dir)
             raise InvalidModPackageError(localized("Failed to extract mod package: %1", e))
 
+        self.migrate_mod(mod_uuid, metadata, game_audio_dir)
+
+        if existing_uuid:
+            self.remove_mod(existing_uuid)
+
         self.mod_config["installed_mods"][mod_uuid] = {
             "enabled": False,
             "priority": len(self.mod_config["load_order"]),
@@ -353,7 +355,6 @@ class ModPackageManager:
 
         self.mod_config["load_order"].append(mod_uuid)
 
-        self.migrate_mod(mod_uuid, metadata, game_audio_dir)
         self.save_config()
 
         return {
@@ -452,11 +453,12 @@ class ModPackageManager:
         if mod_uuid in self.mod_config["load_order"]:
             self.mod_config["load_order"].remove(mod_uuid)
 
-        mod_dir = self.mods_dir / mod_uuid
-        if mod_dir.exists():
-            shutil.rmtree(mod_dir)
-
         self.save_config()
+
+        mod_dir = self.mods_dir / mod_uuid
+        shutil.rmtree(mod_dir, ignore_errors=True)
+        if mod_dir.exists():
+            logger.warning(f"Files of the removed mod are in use and stay in {mod_dir}")
 
     def update_load_order(self, ordered_uuids):
         for mod_uuid in ordered_uuids:
