@@ -1,10 +1,12 @@
 # Every Apply stores only its own page here and the game audio is rebuilt from all three, so no page removes what another put in.
 
 import json
+import shutil
 from pathlib import Path
 
+from src.mods.game_audio_lists import xxh64_tag
 from src.settings.config_manager import get_game_state_dir
-from src.system.atomic_files import copy_file_atomically, replaced_when_written
+from src.system.atomic_files import replaced_when_written
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
@@ -40,8 +42,8 @@ def _applied_changes_file(game_id) -> Path:
     return get_game_state_dir(game_id) / "applied_changes.json"
 
 
-def applied_hirc_editor_wem_dir(game_id) -> Path:
-    return get_game_state_dir(game_id) / "applied_hirc_editor_wems"
+def applied_wem_dir(game_id) -> Path:
+    return get_game_state_dir(game_id) / "applied_wems"
 
 
 def load_applied_changes(game_id) -> dict:
@@ -82,20 +84,29 @@ def save_applied_mod_uuids(game_id, mod_uuids):
         partial_file.write_text(json.dumps(sorted(mod_uuids), indent=1), encoding="utf-8")
 
 
-def store_hirc_editor_wems(game_id, wem_paths_by_id: dict) -> dict:
-    # The applied draft keeps copies of its added WEMs, since the draft drops a WEM file it no longer lists.
-    wem_dir = applied_hirc_editor_wem_dir(game_id)
+def _applied_replacements(applied: dict):
+    for page in PAGES:
+        for entries in applied[page]["replacements"].values():
+            yield from entries.values()
+
+
+def store_applied_wems(game_id, applied: dict):
+    # The pages keep copies of what they applied, since a mod can leave the library and a draft goes on changing.
+    wem_dir = applied_wem_dir(game_id)
     wem_dir.mkdir(parents=True, exist_ok=True)
-    stored_paths_by_id = {}
-    for wem_id, wem_path in wem_paths_by_id.items():
-        stored_paths_by_id[wem_id] = wem_dir / f"{wem_id}.wem"
-        copy_file_atomically(wem_path, stored_paths_by_id[wem_id])
-    return stored_paths_by_id
+    for replacement in _applied_replacements(applied):
+        wem_path = Path(replacement["wem_path"])
+        if wem_path.parent == wem_dir or not wem_path.is_file():
+            continue
+        stored_path = wem_dir / f"{xxh64_tag(wem_path)}.wem"
+        if not stored_path.exists():
+            with replaced_when_written(stored_path) as partial_wem:
+                shutil.copyfile(wem_path, partial_wem)
+        replacement["wem_path"] = str(stored_path)
 
 
-def prune_hirc_editor_wems(game_id, kept_wem_ids):
-    kept_names = {f"{wem_id}.wem" for wem_id in kept_wem_ids}
-    wem_dir = applied_hirc_editor_wem_dir(game_id)
-    for stored_path in wem_dir.glob("*.wem"):
-        if stored_path.name not in kept_names:
+def prune_applied_wems(game_id, applied: dict):
+    used_names = {Path(replacement["wem_path"]).name for replacement in _applied_replacements(applied)}
+    for stored_path in applied_wem_dir(game_id).glob("*.wem"):
+        if stored_path.name not in used_names:
             stored_path.unlink(missing_ok=True)

@@ -80,7 +80,7 @@ logger = get_logger(__name__)
 
 
 _DATA_DIR_NAMES = tuple(game.data_dir_name for game in get_supported_games())
-IN_GAME_FIELDS = ("wem_path", "file_type", "bnk_id", "lang_id", "date_modified", "loop_point_mode", "loop_point_manual_ms", "volume_enabled", "volume_db")
+IN_GAME_FIELDS = ("file_type", "bnk_id", "lang_id", "date_modified", "loop_point_mode", "loop_point_manual_ms", "volume_enabled", "volume_db")
 CODEC_NAMES = {WWISE_VORBIS_FORMAT_TAG: "Vorbis", PTADPCM_FORMAT_TAG: "PTADPCM", 0x0001: "PCM"}
 
 

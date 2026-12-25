@@ -39,15 +39,7 @@ from src.gui.bridges.hirc_playback import AudioOutputWorker, PlaybackEngine
 from src.gui.bridges.hirc_state_triggers import STATE_EDITS_KEY, STATE_TARGETS, StateTriggers
 from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.gui.file_dialogs import FileDialogs
-from src.mods.applied_changes import (
-    HIRC_EDITOR,
-    has_changes,
-    hirc_patch_groups,
-    load_applied_changes,
-    page_changes,
-    prune_hirc_editor_wems,
-    store_hirc_editor_wems,
-)
+from src.mods.applied_changes import HIRC_EDITOR, has_changes, hirc_patch_groups, load_applied_changes, page_changes
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.legacy_mods import mark_first_editor_adds
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
@@ -1365,6 +1357,12 @@ class HircEditorBridge(QObject):
                 "sound_name": media_add.get("name", ""), "is_add": True}
         return replacements
 
+    def _refuse_missing_wem(self, media_adds):
+        missing = [media_add["path"] for media_add in media_adds if not Path(media_add["path"]).exists()]
+        if missing:
+            self.toastRequested.emit(localized("A staged WEM is missing on disk: %1", missing[0]))
+        return bool(missing)
+
     def _refresh_changes_in_game(self):
         self._changes_in_game = has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR])
         self.changesInGameChanged.emit()
@@ -1385,11 +1383,8 @@ class HircEditorBridge(QObject):
             game_write_state().progressReported.emit(percent)
 
         def work():
-            stored_paths_by_id = store_hirc_editor_wems(game_id, {media_add["id"]: media_add["path"] for media_add in media_adds})
-            stored_adds = [dict(media_add, path=stored_paths_by_id[media_add["id"]]) for media_add in media_adds]
-            changes = page_changes(replacements=self.added_wem_replacements(stored_adds), **hirc_patches)
+            changes = page_changes(replacements=self.added_wem_replacements(media_adds), **hirc_patches)
             result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root, show_progress)
-            prune_hirc_editor_wems(game_id, stored_paths_by_id)
 
         def on_done():
             self._refresh_changes_in_game()
@@ -1410,6 +1405,8 @@ class HircEditorBridge(QObject):
                 self.removeChangesFromGame()
             else:
                 self.toastRequested.emit(localized("Nothing staged to apply."))
+            return
+        if self._refuse_missing_wem(media_adds):
             return
         skipped_triggers = self._states.skipped_triggers()
         draft_bnks = {(group["pck_name"], int(group["bnk_id"])) for group in hirc_patch_groups(hirc_patches)}
@@ -1473,9 +1470,7 @@ class HircEditorBridge(QObject):
             return
         if self._refuse_if_writing():
             return
-        missing = [media_add["path"] for media_add in media_adds if not Path(media_add["path"]).exists()]
-        if missing:
-            self.toastRequested.emit(localized("A staged WEM is missing on disk: %1", missing[0]))
+        if self._refuse_missing_wem(media_adds):
             return
         version = version or "1.0.0"
         file_name = FileDialogs.get_save_file(
