@@ -14,6 +14,7 @@ from PyQt6.QtCore import QAbstractListModel, QModelIndex, QObject, Qt, pyqtPrope
 import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
 from src.games.game_registry import get_game
+from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing
 from src.gui.bridges.hirc_audio_media import MEDIA, wave_needs_samples
 from src.gui.bridges.hirc_editor_model import (
@@ -1383,14 +1384,20 @@ class HircEditorBridge(QObject):
             game_write_state().progressReported.emit(percent)
 
         def work():
-            changes = page_changes(replacements=self.added_wem_replacements(media_adds), **hirc_patches)
-            result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root, show_progress)
+            try:
+                changes = page_changes(replacements=self.added_wem_replacements(media_adds), **hirc_patches)
+                result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root, show_progress)
+            except Exception as e:
+                dialog = alert_dialogs.write_failure(e)
+                if dialog:
+                    result["failure_text"] = dialog[1].split("\n")[0]
+                raise
 
         def on_done():
             self._refresh_changes_in_game()
             if "summary" in result and on_success:
                 on_success()
-            text = result_text(result["summary"]) if "summary" in result else failure_text
+            text = result_text(result["summary"]) if "summary" in result else result.get("failure_text", failure_text)
             self.set_status(text)
             self.toastRequested.emit(text)
 

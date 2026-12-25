@@ -1,6 +1,7 @@
 # Each rebuild starts from StreamingAssets, so whatever a page takes back leaves the game while the other pages' changes stay.
 
 import copy
+import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -36,7 +37,7 @@ from src.mods.patch_target_resolver import (
 from src.mods.persistent_originals import cleanup_persistent_overlay, locate_pck_paths, record_written_overlays
 from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.settings.config_manager import get_game_state_dir
-from src.system.atomic_files import remove_partial_files, replaced_when_written
+from src.system.atomic_files import remove_partial_files, replaced_when_written, when_free
 from src.system.filesystem_errors import exists_or_raise
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
@@ -96,6 +97,9 @@ def apply_page_changes(game_id, page, changes, streaming_root, persistent_root, 
     streaming_root = Path(streaming_root)
     if not exists_or_raise(streaming_root):
         raise ModApplicationError(localized("Game audio directory not found: %1", streaming_root))
+    # Check whether the file is being used by another process by attempting to rename it with the same name.
+    for pck in Path(persistent_root).rglob("*.pck"):
+        when_free(os.rename, pck, pck)
     upgrade_legacy_game_state(game_id, streaming_root, persistent_root)
     applied = load_applied_changes(game_id)
     applied[page] = changes

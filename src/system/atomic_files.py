@@ -56,6 +56,16 @@ def replace_with_partial(path):
             time.sleep(REPLACE_RETRY_SECONDS)
 
 
+def when_free(action, *args, **kwargs):
+    for attempt in range(REPLACE_ATTEMPTS):
+        try:
+            return action(*args, **kwargs)
+        except PermissionError:
+            if attempt == REPLACE_ATTEMPTS - 1:
+                raise
+            time.sleep(REPLACE_RETRY_SECONDS)
+
+
 def discard_partial(path) -> bool:
     return _remove(partial_path(path))
 
