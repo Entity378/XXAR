@@ -255,7 +255,6 @@ class AudioBrowserConnector:
             Q_ARG("QVariant", localized("Reset all changes?")),
             Q_ARG("QVariant", localized("Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.")),
             Q_ARG("QVariant", "reset_browser_changes"),
-            Q_ARG("QVariant", ""),
         )
 
     def _on_browser_dialog_confirmed(self, action_id):

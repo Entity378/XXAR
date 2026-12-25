@@ -4,7 +4,6 @@ from pathlib import Path
 
 from PyQt6.QtGui import QColor
 
-import src.games.app_config as app_config
 from src.settings.config_manager import get_config_dir
 from src.system.logger import get_logger
 
@@ -298,10 +297,6 @@ def theme_assets(game_id) -> dict:
                 else:
                     assets[path.name] = path.absolute().as_uri()
     return assets
-
-
-def asset_path(file_name: str) -> str:
-    return theme_assets(app_config.GAME_ID).get(file_name, f"../assets/{SHARED_FOLDER}/{file_name}")
 
 
 def game_asset_path(game_id, file_name: str) -> str:

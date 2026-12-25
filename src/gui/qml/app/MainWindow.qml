@@ -76,33 +76,33 @@ ApplicationWindow {
     signal conflictsResolved()
     signal selectGameRequested(string gameID)
 
-    function showConfirmDialog(title, message, actionId, customSticker) {
+    function showConfirmDialog(title, message, actionId) {
         messageDialog.title = title
         messageDialog.message = message
         messageDialog.actionId = actionId
         messageDialog.isConfirmation = true
         messageDialog.confirmText = qsTranslate("Application", "Confirm")
         messageDialog.cancelText = qsTranslate("Application", "Cancel")
-        messageDialog.customStickerPath = customSticker || ""
+        messageDialog.stickerPath = Theme.sticker("confirm")
         messageDialog.visible = true
     }
 
-    function showAlertDialog(title, message, customSticker, linkUrl, linkText) {
+    function showAlertDialog(title, message, sticker, linkUrl, linkText) {
         messageDialog.title = title
         messageDialog.message = message
         messageDialog.actionId = ""
         messageDialog.isConfirmation = false
         messageDialog.confirmText = qsTranslate("Application", "OK")
-        messageDialog.customStickerPath = customSticker || ""
+        messageDialog.stickerPath = Theme.sticker(sticker)
         messageDialog.linkUrl = linkUrl || ""
         messageDialog.linkText = linkText || ""
         messageDialog.visible = true
     }
 
-    function showSuccessDialog(title, message, customSticker) {
+    function showSuccessDialog(title, message, sticker) {
         successDialog.title = title
         successDialog.message = message
-        successDialog.customStickerPath = customSticker || ""
+        successDialog.stickerPath = Theme.sticker(sticker)
         successDialog.visible = true
     }
 

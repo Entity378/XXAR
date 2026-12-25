@@ -112,8 +112,7 @@ class GameBananaConnector:
             Qt.ConnectionType.QueuedConnection,
             Q_ARG("QVariant", localized("Download Complete")),
             Q_ARG("QVariant", localized("Saved to:\n%1\n\nOpen containing folder?", file_path)),
-            Q_ARG("QVariant", "open_non_native_folder"),
-            Q_ARG("QVariant", "")
+            Q_ARG("QVariant", "open_non_native_folder")
         )
 
     def on_gamebanana_dialog_confirmed(self, action_id):

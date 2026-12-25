@@ -13,7 +13,7 @@ UiOverlayDialog {
     property string cancelText: qsTranslate("Application", "Cancel")
     property bool isConfirmation: false
     property string actionId: ""
-    property string customStickerPath: ""
+    property string stickerPath: ""
 
     // Optional clickable line under the message, so URLs are not buried in wrapped text.
     property string linkUrl: ""
@@ -26,15 +26,10 @@ UiOverlayDialog {
     signal confirmed(string action)
     signal cancelled()
 
-    property int randomSticker: Math.floor(Math.random() * 3)
-
     cardHeight: contentColumn.height + 60
 
     onVisibleChanged: {
-        if (visible && customStickerPath === "") {
-            randomSticker = Math.floor(Math.random() * 3)
-        } else if (!visible) {
-            customStickerPath = ""
+        if (!visible) {
             linkUrl = ""
             linkText = ""
         }
@@ -54,10 +49,7 @@ UiOverlayDialog {
         Item { height: 10; width: 1 }
 
         Image {
-            source: root.customStickerPath !== "" ? root.customStickerPath :
-                    root.randomSticker === 0 ? Theme.asset("SunnaMad.png") :
-                    root.randomSticker === 1 ? Theme.asset("AntonWHAT.png") :
-                    Theme.asset("SeedSuprise.png")
+            source: root.stickerPath
             width: 160
             height: 160
             fillMode: Image.PreserveAspectFit

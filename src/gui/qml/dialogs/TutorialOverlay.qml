@@ -28,7 +28,7 @@ Item {
             { text: qsTranslate("Application", "This one imports non-%1 mods and converts them.").arg(appName), highlight: "tutorialImportButton" },
             { text: qsTranslate("Application", "Want a mod gone? select it, and a Remove button shows up here."), highlight: "tutorialButtonRow" },
             { text: qsTranslate("Application", "When you're done picking mods, apply. nothing happens until you do."), highlight: "tutorialApplyButton" },
-            { text: "", highlight: "tutorialApplyButton", sticker: "MiyabiMelon.png" },
+            { text: "", highlight: "tutorialApplyButton", sticker: "tutorial-sticker.png" },
             { text: qsTranslate("Application", "Oh and if you ever wanted to ask me something, im all ears (DM Entity378 on Discord or make an issue on the github)."), highlight: "tutorialApplyButton" },
         ]
         if (!inZenlessZoneZero) {
@@ -655,8 +655,8 @@ Item {
                                 anchors.centerIn: parent
                                 width: 120
                                 height: 120
-                                // Miyabi tells the tutorial in every game and theme, so her stickers are always ZZZ's.
-                                source: model.stickerSource !== "" ? Theme.gameAsset("zzz", model.stickerSource) : ""
+                                // Miyabi tells the tutorial in every game, so her sticker is a shared file.
+                                source: model.stickerSource !== "" ? Theme.asset(model.stickerSource) : ""
                                 fillMode: Image.PreserveAspectFit
                                 mipmap: true
                                 visible: model.stickerSource !== ""

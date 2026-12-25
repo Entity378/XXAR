@@ -72,12 +72,12 @@ class ModManagerBridge(QObject):
     progressUpdate = pyqtSignal(str, arguments=["message"])
     applySucceeded = pyqtSignal(str, arguments=["message"])
     errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
-    alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "stickerPath"])
+    alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
 
     modCreationModeChanged = pyqtSignal(bool, arguments=["enabled"])
     conflictsDetected = pyqtSignal(list, arguments=["conflicts"])
     modConflictsDetected = pyqtSignal(list, arguments=["modConflicts"])
-    modInstallSuccess = pyqtSignal(str, str, str, arguments=["title", "message", "imagePath"])
+    modInstallSuccess = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
 
     audioToolsStatusChanged = pyqtSignal(bool, arguments=["installed"])
     audioToolsProgress = pyqtSignal(int, arguments=["percent"])
@@ -411,7 +411,7 @@ class ModManagerBridge(QObject):
                 self.modInstallSuccess.emit(
                     localized("Mod Updated Successfully"),
                     localized("Updated to latest version:\n\nName: %1\nVersion: %2\n\nEnable the mod and click 'Apply Mods' to use it.", mod_name, version),
-                    ""
+                    "mod-installed"
                 )
             else:
                 logger.info(f"Installed successfully! UUID: {mod_uuid}")
@@ -420,7 +420,7 @@ class ModManagerBridge(QObject):
                 self.modInstallSuccess.emit(
                     localized("Mod Installed Successfully"),
                     localized("Successfully installed:\n\nName: %1\nVersion: %2\n\nEnable the mod and click 'Apply Mods' to use it.", mod_name, version),
-                    ""
+                    "mod-installed"
                 )
 
             self.modInstalled.emit(mod_uuid)

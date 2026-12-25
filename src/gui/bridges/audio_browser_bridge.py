@@ -44,7 +44,7 @@ from src.games.game_registry import (
     is_valid_game_data_dir,
     stored_audio_dirs,
 )
-from src.gui import alert_dialogs, themes
+from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing
 from src.gui.file_dialogs import FileDialogs
 from src.mods import patch_backup
@@ -262,8 +262,8 @@ class AudioBrowserBridge(QObject):
     languageTabLabelsChanged = pyqtSignal(list, arguments=["labels"])
     gameDirectoryReady = pyqtSignal(str, arguments=["path"])
     errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
-    alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "stickerPath"])
-    successDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "imagePath"])
+    alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
+    successDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
     searchResultsReady = pyqtSignal(str, list, arguments=["query", "results"])
     navigateToItem = pyqtSignal(str, str, str, arguments=["fileId", "pckPath", "bnkId"])
     changesReady = pyqtSignal(list, arguments=["changes"])
@@ -651,7 +651,7 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str)
     def _emitStreamingAlert(self, title, message):
-        self.alertDialogRequested.emit(title, message, "")
+        self.alertDialogRequested.emit(title, message, "error")
 
     @pyqtSlot(int)
     def onLanguageTabChanged(self, index):
@@ -2909,7 +2909,7 @@ class AudioBrowserBridge(QObject):
                             "The replacements are now loaded in your session.\n"
                             "You can view them in 'Show Changes', add more replacements, "
                             "or export as a new mod package.", mod_name, mod_author, mod_version, replacement_count),
-                            themes.asset_path("YanagiSmug.png")
+                            "mod-imported"
                         )
 
                     except Exception:

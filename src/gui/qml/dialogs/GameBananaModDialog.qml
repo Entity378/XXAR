@@ -832,7 +832,7 @@ UiOverlayDialog {
                 Item { height: 10; width: 1 }
 
                 Image {
-                    source: Theme.asset("YuFufuEat.png")
+                    source: Theme.asset("mod-chooser.png")
                     width: 160
                     height: 160
                     fillMode: Image.PreserveAspectFit

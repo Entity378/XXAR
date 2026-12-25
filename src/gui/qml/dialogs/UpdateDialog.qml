@@ -40,7 +40,7 @@ UiOverlayDialog {
         spacing: 20
 
         Image {
-            source: Theme.asset("VivianScribble.png")
+            source: Theme.asset("update-available.png")
             width: 120
             height: 120
             fillMode: Image.PreserveAspectFit

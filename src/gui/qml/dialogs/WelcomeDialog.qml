@@ -199,7 +199,7 @@ UiOverlayDialog {
                             spacing: 15
 
                             Image {
-                                source: Theme.asset("MiyabiMelon.png")
+                                source: Theme.asset("setup-mod-manager.png")
                                 width: 120
                                 height: 120
                                 fillMode: Image.PreserveAspectFit
@@ -260,7 +260,7 @@ UiOverlayDialog {
                             spacing: 15
 
                             Image {
-                                source: Theme.asset("SunnaSmug.png")
+                                source: Theme.asset("setup-mod-creator.png")
                                 width: 120
                                 height: 120
                                 fillMode: Image.PreserveAspectFit
@@ -584,7 +584,7 @@ UiOverlayDialog {
                     width: parent.width
 
                     Image {
-                        source: Theme.asset("BurniceYay.png")
+                        source: Theme.asset("setup-finished.png")
                         width: 240
                         height: 240
                         fillMode: Image.PreserveAspectFit

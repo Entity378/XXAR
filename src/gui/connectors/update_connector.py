@@ -4,7 +4,6 @@ from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, Qt
 from PyQt6.QtWidgets import QApplication
 
 import src.games.app_config as app_config
-from src.gui import themes
 from src.gui.bridges.update_manager_bridge import _get_real_exe_path, _is_managed_install, _prune_stale_update_artifacts
 from src.settings.config_manager import get_updates_dir, load_settings
 from src.system.localization import localized
@@ -67,6 +66,7 @@ class UpdateConnector:
                     localized("Update Available -- v%1", version),
                     localized("A new version of XXAR is available!\n\n"
                               "Download the new .flatpak bundle from:"),
+                    "warning",
                     link_url=RELEASES_PAGE_URL,
                     link_text=RELEASES_PAGE_LABEL,
                 )
@@ -77,6 +77,7 @@ class UpdateConnector:
                     localized("A new version of XXAR is available!\n\n"
                               "The portable build does not auto-update. Download the latest "
                               "XXAR-windows-x64.zip from:"),
+                    "warning",
                     link_url=RELEASES_PAGE_URL,
                     link_text=RELEASES_PAGE_LABEL,
                 )
@@ -87,6 +88,7 @@ class UpdateConnector:
                     localized("Update Available -- v%1", version),
                     localized("A new version of XXAR is available!\n\n"
                               "This version cannot install it automatically. Download the new installer from:"),
+                    "warning",
                     link_url=RELEASES_PAGE_URL,
                     link_text=RELEASES_PAGE_LABEL,
                 )
@@ -199,6 +201,6 @@ class UpdateConnector:
                     logger.warning(f"Update did not complete, still on {new_version}")
                     return
                 logger.info(f"Update success! {old_version} -> {new_version}")
-                self.show_success_dialog(localized("Update Successful!"), localized("XXAR has been updated to version %1.", new_version), themes.asset_path("VivianHappy.png"))
+                self.show_success_dialog(localized("Update Successful!"), localized("XXAR has been updated to version %1.", new_version), "update-successful")
         except Exception as e:
             logger.error(f"Error checking update success flag: {e}")

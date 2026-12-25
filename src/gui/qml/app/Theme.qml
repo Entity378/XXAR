@@ -148,7 +148,13 @@ QtObject {
         return uiTheme.assets[fileName] || "../assets/shared/" + fileName
     }
 
-    function gameAsset(gameId, fileName) {
-        return "../assets/themes/" + gameId + "/" + fileName
+    function sticker(name) {
+        var count = 0
+        while (uiTheme.assets[name + "-" + (count + 1) + ".png"])
+            count++
+        if (count === 0)
+            return asset(name + ".png")
+        var number = 1 + Math.floor(Math.random() * count)
+        return asset(name + "-" + number + ".png")
     }
 }

@@ -3042,7 +3042,7 @@ Item {
             Item { height: 10; width: 1 }
 
             Image {
-                source: Theme.asset("ZhuYuanWrite.png")
+                source: Theme.asset("tags-downloaded.png")
                 width: 160
                 height: 160
                 fillMode: Image.PreserveAspectFit
@@ -3173,7 +3173,7 @@ Item {
             Item { height: 10; width: 1 }
 
             Image {
-                source: Theme.asset("EvelynCall.png")
+                source: Theme.asset("tags-available.png")
                 width: 160
                 height: 160
                 fillMode: Image.PreserveAspectFit

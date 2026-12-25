@@ -569,26 +569,26 @@ class Application(
             Q_ARG("QVariant", full_message),
         )
 
-    def show_alert_dialog(self, title, message, sticker_path="", link_url="", link_text=""):
+    def show_alert_dialog(self, title, message, sticker="error", link_url="", link_text=""):
         QMetaObject.invokeMethod(
             self.root,
             "showAlertDialog",
             Qt.ConnectionType.QueuedConnection,
             Q_ARG("QVariant", title),
             Q_ARG("QVariant", message),
-            Q_ARG("QVariant", sticker_path),
+            Q_ARG("QVariant", sticker),
             Q_ARG("QVariant", link_url),
             Q_ARG("QVariant", link_text),
         )
 
-    def show_success_dialog(self, title, message, sticker_path=""):
+    def show_success_dialog(self, title, message, sticker="success"):
         QMetaObject.invokeMethod(
             self.root,
             "showSuccessDialog",
             Qt.ConnectionType.QueuedConnection,
             Q_ARG("QVariant", title),
             Q_ARG("QVariant", message),
-            Q_ARG("QVariant", sticker_path),
+            Q_ARG("QVariant", sticker),
         )
 
     def on_conversion_browse_input_file(self):

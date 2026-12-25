@@ -106,7 +106,6 @@ class ModManagerConnector:
             Q_ARG("QVariant", title),
             Q_ARG("QVariant", message),
             Q_ARG("QVariant", "remove_mod"),
-            Q_ARG("QVariant", ""),
         )
 
     def on_dialog_confirmed(self, action_id):

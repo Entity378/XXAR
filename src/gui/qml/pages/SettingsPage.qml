@@ -312,7 +312,7 @@ Item {
                                         onClicked: mainWindow.showAlertDialog(
                                             qsTranslate("Application", "Help Translate %1!").arg(appName),
                                             qsTranslate("Application", "I need your help to translate %1 to more languages!\n\nIf you're interested in translating, reach out to:\n\nDiscord: Entity378\n\nOr open an issue on the GitHub repo.\n\nI only speak English and Italian.").arg(appName),
-                                            Theme.asset("YeShunguangReed.png")
+                                            "help-translate"
                                         )
                                     }
                                 }
@@ -654,6 +654,7 @@ Item {
                                             settingsPage.gameBananaThumbnailsEnabled = true
                                         } else {
                                             thumbnailConfirmDialog.isChecked = false
+                                            thumbnailConfirmDialog.stickerPath = Theme.sticker("confirm")
                                             thumbnailConfirmDialog.visible = true
                                         }
                                     } else {

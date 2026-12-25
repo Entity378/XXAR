@@ -47,7 +47,7 @@ UiOverlayDialog {
         Item { height: 10; width: 1 }
 
         Image {
-            source: Theme.asset("AriaScared.png")
+            source: Theme.asset("find-matching-sound.png")
             width: 160
             height: 160
             fillMode: Image.PreserveAspectFit

@@ -9,17 +9,9 @@ UiOverlayDialog {
 
     property string title: qsTranslate("Application", "Success")
     property string message: qsTranslate("Application", "Operation completed successfully")
-    property string customStickerPath: ""
-
-    property int randomSticker: Math.floor(Math.random() * 3)
+    property string stickerPath: ""
 
     cardHeight: contentColumn.height + 60
-
-    onVisibleChanged: {
-        if (visible) {
-            randomSticker = Math.floor(Math.random() * 3)
-        }
-    }
 
     onDismissed: {
         hide()
@@ -37,10 +29,7 @@ UiOverlayDialog {
         Item { height: 10; width: 1 }
 
         Image {
-            source: root.customStickerPath !== "" ? root.customStickerPath :
-                    (root.randomSticker === 0 ? Theme.asset("AliceMoney.png") :
-                     root.randomSticker === 1 ? Theme.asset("AriaHappy.png") :
-                     Theme.asset("HarumasaHehe.png"))
+            source: root.stickerPath
             width: 160
             height: 160
             fillMode: Image.PreserveAspectFit
