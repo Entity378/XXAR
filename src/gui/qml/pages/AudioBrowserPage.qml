@@ -1347,6 +1347,7 @@ Item {
             if (shownRow.infoReady)
                 infoByRowKey[shownRow.rowKey] = { originalMs: shownRow.originalMs, replacementMs: shownRow.replacementMs, replacementFormat: shownRow.replacementFormat }
         }
+        var topRow = changesList.indexAt(0, changesList.contentY)
         changesModel.clear()
         for (var i = 0; i < changes.length; i++) {
             var info = infoByRowKey[changes[i].rowKey]
@@ -1381,6 +1382,8 @@ Item {
         }
         if (opening)
             changesOverlay.searchText = ""
+        else
+            changesList.positionViewAtIndex(topRow, ListView.Beginning)
         changesOverlay.countShown()
         changesOverlay.visible = true
         changesOverlay.closing = false
@@ -2089,7 +2092,7 @@ Item {
                 Item { Layout.fillWidth: true }
                 UiTextBox {
                     id: changesSearch
-                    visible: changesModel.count > 6
+                    visible: changesModel.count > 6 || changesOverlay.searchText !== ""
                     Layout.preferredWidth: 280
                     boxHeight: 30
                     allowDuringWrite: true

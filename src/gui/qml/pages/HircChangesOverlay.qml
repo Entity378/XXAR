@@ -80,7 +80,7 @@ UiDialogFrame {
         Item { Layout.fillWidth: true }
         UiTextBox {
             id: changesSearch
-            visible: overlay.rows.length > 6
+            visible: overlay.rows.length > 6 || overlay.searchText !== ""
             Layout.preferredWidth: 280
             boxHeight: 30
             allowDuringWrite: true
