@@ -14,8 +14,8 @@ RowLayout {
     readonly property var playlist: hircEditorBackend.playlist
     readonly property var options: hircEditorBackend.options
     readonly property string playlistId: String(playlist.id)
-    property int dragItemId: 0
-    property int dropTargetId: 0
+    property real dragItemId: 0
+    property real dropTargetId: 0
     property string dropPosition: ""
     // The first line of a timing check is as tall as its Show button, so the icon, the title and the button share one centre.
     readonly property real checkLineHeight: 26

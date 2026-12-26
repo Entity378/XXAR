@@ -1425,7 +1425,7 @@ class EditorSession:
         taken |= {object_id for draft in self.bnks.values() for playlist_id, piece in draft.pieces().items() for object_id in (playlist_id, piece["segment"], piece["track"])}
         ids = []
         while len(ids) < 3:
-            candidate = self.rng.randrange(1, 2 ** 32)
+            candidate = self.rng.randrange(1, 2 ** 31)
             if candidate not in taken:
                 taken.add(candidate)
                 ids.append(candidate)
