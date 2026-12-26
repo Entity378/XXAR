@@ -455,6 +455,7 @@ class SettingsConnector:
     def on_audio_tools_setup_success(self, title, message):
         if self.audio_browser_bridge:
             self.audio_browser_bridge.refresh_audio_tools()
+        self.hirc_editor_bridge.refresh_audio_tools()
         self.show_success_dialog(title, message)
 
     def on_browse_game_dir(self):

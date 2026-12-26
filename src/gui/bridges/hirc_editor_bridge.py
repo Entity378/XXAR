@@ -484,6 +484,8 @@ class HircEditorBridge(QObject):
         # Playlist mode goes on, since there the page follows the music.
         if self._engine.mode == "segment" and (self._engine.playing or self._paused) and self._play_state.get("segment_id") != self._session.segment_id:
             self.stopPlayback()
+        if self._session.segment() is None:
+            self.stopPlayback()
         if self._session.page == "playlist" and self._session.playlist() is not None:
             self._playlist_view = self._session.playlist_view()
         else:
@@ -517,6 +519,11 @@ class HircEditorBridge(QObject):
     @pyqtSlot(float)
     def setWaveZoom(self, pixels_per_second):
         self._wave_pixels_per_second = pixels_per_second
+        self.request_wave_audio()
+
+    def refresh_audio_tools(self):
+        MEDIA.converter = AudioConverter()
+        MEDIA.failed = set()
         self.request_wave_audio()
 
     def request_wave_audio(self):
