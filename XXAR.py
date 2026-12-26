@@ -87,8 +87,9 @@ try:
     from src.settings.migration import run_migrations
     run_migrations()
 
+    from src.settings.config_manager import get_data_dir
     from src.system.logger import setup_logging
-    setup_logging()
+    setup_logging(get_data_dir() / "logs")
 
     from src.gui.application import Application
 except ModuleNotFoundError as e:

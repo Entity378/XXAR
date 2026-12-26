@@ -7,6 +7,7 @@ from src.games.game_registry import (
     DEFAULT_GAME_ID,
     stored_audio_dirs,
 )
+from src.system.atomic_files import replaced_when_written
 from src.system.bundle_paths import get_base_path, is_frozen
 from src.system.subprocess_utils import IS_FLATPAK, IS_WINDOWS
 
@@ -231,9 +232,6 @@ def load_settings():
 
 def save_settings(settings):
     # A settings.json cut short reads as empty and would send XXAR back to its first start, so it is replaced only once whole.
-    # Imported here: atomic_files creates its logger at import, and the logger reads its folder from this module.
-    from src.system.atomic_files import replaced_when_written
-
     with replaced_when_written(get_settings_file()) as partial:
         partial.write_text(json.dumps(settings, indent=2), encoding="utf-8")
 

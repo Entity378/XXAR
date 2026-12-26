@@ -5,6 +5,7 @@ from pathlib import Path
 
 from src.mods import patch_backup
 from src.mods.hirc_music_index import read_hirc_chunk
+from src.mods.persistent_originals import canonical_pck_key
 from src.mods.replacement_keys import replacement_wem_id
 from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
@@ -148,9 +149,6 @@ def host_override_patch_groups(patch_groups, streaming_root: Path, persistent_ro
 
 def canonicalize_pck_keys(resolved, streaming_root: Path, game):
     # Rekeys every non-protected bucket to the pck locate_pck_paths rebuilds, so aliases of one pck merge instead of clobbering each other.
-    # The import is local because persistent_originals imports this module.
-    from src.mods.persistent_originals import canonical_pck_key
-
     if not streaming_root or not streaming_root.exists():
         return 0
     merged_buckets = 0

@@ -7,7 +7,8 @@ import subprocess
 from pathlib import Path
 import platform
 
-from src.system.logger import get_logger
+from src.settings.config_manager import get_data_dir
+from src.system.logger import get_logger, setup_logging
 from src.system.network import open_url
 from src.system.subprocess_utils import IS_WINDOWS
 from src.games.app_config import CONFIG_DIR_NAME
@@ -272,6 +273,7 @@ def main():
 
     args = parser.parse_args()
 
+    setup_logging(get_data_dir() / "logs")
     setup = WindowsAudioToolsSetup()
 
     if args.check:
