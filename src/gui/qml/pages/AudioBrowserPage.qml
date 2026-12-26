@@ -308,6 +308,7 @@ Item {
                         clip: true
 
                         Keys.onReturnPressed: searchRequested(text)
+                        Keys.onEnterPressed: searchRequested(text)
 
                         Text {
                             anchors.fill: parent

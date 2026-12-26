@@ -1551,7 +1551,7 @@ class AudioBrowserBridge(QObject):
                 "bnkId": str(location.get("bnk_id", "")),
             }
 
-        if query.isdigit():
+        if query.isdecimal():
             file_id = int(query)
             if file_id in self.file_id_index:
                 for location in self.file_id_index[file_id]:
