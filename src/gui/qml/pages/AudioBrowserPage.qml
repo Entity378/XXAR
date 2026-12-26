@@ -42,7 +42,6 @@ Item {
     signal playRequested()
     signal pauseRequested()
     signal stopRequested()
-    signal volumeAdjusted(int value)
     signal seekRequested(real position)
     signal openAudioFolderRequested(string folderType)
     signal downloadOfficialTagDatabaseRequested()
@@ -57,7 +56,6 @@ Item {
     property string nowPlayingText: qsTranslate("Application", "Not playing")
     property real playbackProgress: 0.0
     property string timeText: "00:00 / 00:00"
-    property int volume: 50
     property bool isPlaying: false
     property bool isPaused: false
     property bool playbackEnabled: false
@@ -1135,11 +1133,8 @@ Item {
                             Layout.preferredWidth: 150
                             from: 0
                             to: 100
-                            value: volume
-                            onMoved: {
-                                volume = value
-                                volumeAdjusted(value)
-                            }
+                            value: audioBrowserBackend.volume
+                            onMoved: audioBrowserBackend.setVolume(value)
                         }
 
                         Text {

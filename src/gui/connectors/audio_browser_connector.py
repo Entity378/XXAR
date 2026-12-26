@@ -43,7 +43,6 @@ class AudioBrowserConnector:
         self.audio_page.playRequested.connect(browser_bridge.play)
         self.audio_page.pauseRequested.connect(browser_bridge.pause)
         self.audio_page.stopRequested.connect(browser_bridge.stop)
-        self.audio_page.volumeAdjusted.connect(browser_bridge.setVolume)
         self.audio_page.seekRequested.connect(browser_bridge.seekTo)
         self.audio_page.normalizeAudioToggled.connect(browser_bridge.setNormalizeAudio)
         self.audio_page.normalizeTargetLufsSet.connect(browser_bridge.setNormalizeTargetLufs)

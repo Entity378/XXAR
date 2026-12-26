@@ -28,12 +28,12 @@ class AudioPlayer(QObject):
         self.playback_cache = playback_cache
         self.current_file = None
         self._state = "stopped"
+        self.volume = 50
 
         if IS_WINDOWS:
             self._ffplay_process = None
             self._ffplay_path = self._find_ffplay()
             self._ffprobe_path = self._find_ffprobe()
-            self._volume = 100
             self._duration_ms = 0
             self._play_start_time = 0
             self._pause_elapsed_ms = 0
@@ -47,6 +47,7 @@ class AudioPlayer(QObject):
             self.player = QMediaPlayer()
             self.audio_output = QAudioOutput()
             self.player.setAudioOutput(self.audio_output)
+            self.audio_output.setVolume(self.volume / 100)
             self.player.playbackStateChanged.connect(self._on_state_changed)
             self.player.positionChanged.connect(self.position_changed)
             self.player.durationChanged.connect(self.duration_changed)
@@ -122,7 +123,7 @@ class AudioPlayer(QObject):
     def _start_ffplay_at(self, position_ms):
         self._kill_ffplay_process()
 
-        vol = max(0, min(100, self._volume))
+        vol = max(0, min(100, self.volume))
         command = [
             self._ffplay_path,
             "-nodisp",
@@ -262,8 +263,8 @@ class AudioPlayer(QObject):
             self.player.stop()
 
     def set_volume(self, volume):
+        self.volume = volume
         if IS_WINDOWS:
-            self._volume = volume
             if self._state == "playing" and self._current_wav_path and self._ffplay_path:
                 elapsed = self._pause_elapsed_ms + int((time.monotonic() - self._play_start_time) * 1000)
                 self._start_ffplay_at(elapsed)

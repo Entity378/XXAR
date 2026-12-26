@@ -20,6 +20,7 @@ from PyQt6.QtCore import (
     QObject,
     Qt,
     QTimer,
+    pyqtProperty,
     pyqtSignal,
     pyqtSlot,
 )
@@ -270,6 +271,7 @@ class AudioBrowserBridge(QObject):
     nowPlayingUpdate = pyqtSignal(str, arguments=["text"])
     playbackStateUpdate = pyqtSignal(bool, bool, bool, arguments=["playing", "paused", "enabled"])
     progressUpdate = pyqtSignal(float, str, arguments=["position", "timeText"])
+    volumeChanged = pyqtSignal()
     treeCleared = pyqtSignal()
     treeItemsReady = pyqtSignal(list, arguments=["items"])
     languageTabsReady = pyqtSignal(list, arguments=["tabs"])
@@ -1285,9 +1287,14 @@ class AudioBrowserBridge(QObject):
         except Exception as e:
             self.errorOccurred.emit(localized("Preview Error"), str(e))
 
+    @pyqtProperty(int, notify=volumeChanged)
+    def volume(self):
+        return self.audio_player.volume
+
     @pyqtSlot(int)
     def setVolume(self, value):
         self.audio_player.set_volume(value)
+        self.volumeChanged.emit()
 
     @pyqtSlot(float)
     def seekTo(self, position):

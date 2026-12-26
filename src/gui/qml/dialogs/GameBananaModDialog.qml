@@ -328,7 +328,7 @@ UiOverlayDialog {
                             allowDuringWrite: true
                             visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
                             Layout.preferredWidth: 100
-                            from: 0; to: 100; value: 50
+                            from: 0; to: 100; value: audioBrowserBackend.volume
                             onMoved: audioBrowserBackend.setVolume(Math.round(value))
                         }
 
