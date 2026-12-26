@@ -1789,6 +1789,14 @@ class AudioBrowserBridge(QObject):
         all_replacements = (draft or self.draft).get_all_replacements()
         return {pck_name: dict(files) for pck_name, files in list(all_replacements.items()) if files}
 
+    def _refuse_missing_wem(self, replacements):
+        for entries in replacements.values():
+            for replacement in entries.values():
+                if not Path(replacement["wem_path"]).exists():
+                    self.errorOccurred.emit("", localized("A staged WEM is missing on disk: %1", replacement["wem_path"]))
+                    return True
+        return False
+
     def _emit_changes_count(self):
         replacements = self._get_user_replacements()
         count = sum(len(files) for files in replacements.values())
@@ -1978,7 +1986,7 @@ class AudioBrowserBridge(QObject):
                 )
             return
 
-        if self._refuse_if_writing():
+        if self._refuse_if_writing() or self._refuse_missing_wem(replacements):
             return
         draft = self.draft
         game = self._active_game()
@@ -1998,7 +2006,13 @@ class AudioBrowserBridge(QObject):
                 else:
                     self.statusUpdate.emit(localized("Applying %1 changes...", change_count))
                 summary = self._put_changes_in_game(game.id, staged, streaming_root, persistent_root)
-                if change_count == 1:
+                skipped = summary["skipped_missing_original"]
+                skipped_count = len(skipped)
+                if skipped_count == 1:
+                    message = localized("Applied with warnings: 1 PCK skipped.")
+                elif skipped_count:
+                    message = localized("Applied with warnings: %1 PCKs skipped.", skipped_count)
+                elif change_count == 1:
                     message = localized("Successfully applied 1 change!")
                 else:
                     message = localized("Successfully applied %1 changes!", change_count)
@@ -2006,6 +2020,8 @@ class AudioBrowserBridge(QObject):
                     message += " " + summary["own_changes_text"]
                     self.toastRequested.emit(message)
                 self.statusUpdate.emit(message)
+                if skipped:
+                    self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to apply changes"))
                 self._report_write_failure(e, localized("Failed to apply changes:\n%1", e))
@@ -2054,7 +2070,7 @@ class AudioBrowserBridge(QObject):
         if not replacements:
             self.errorOccurred.emit("", localized("No audio replacements found."))
             return
-        if self._refuse_if_writing():
+        if self._refuse_if_writing() or self._refuse_missing_wem(replacements):
             return
 
         default_name = f"{name.replace(' ', '_')}_v{version}{app_config.MOD_FILE_EXT}"
