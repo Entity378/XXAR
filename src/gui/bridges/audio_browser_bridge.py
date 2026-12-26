@@ -81,6 +81,9 @@ logger = get_logger(__name__)
 
 _DATA_DIR_NAMES = tuple(game.data_dir_name for game in get_supported_games())
 IN_GAME_FIELDS = ("file_type", "bnk_id", "lang_id", "date_modified", "loop_point_mode", "loop_point_manual_ms", "volume_enabled", "volume_db")
+MATCH_RESULT_COUNT = 20
+MATCH_BATCH_SIZE = 20
+
 CODEC_NAMES = {WWISE_VORBIS_FORMAT_TAG: "Vorbis", PTADPCM_FORMAT_TAG: "PTADPCM", 0x0001: "PCM"}
 
 
@@ -2541,14 +2544,17 @@ class AudioBrowserBridge(QObject):
 
                             _index_wem_bytes(wem_bytes)
 
-                            candidates.append((wem_bytes, {
+                            candidates.append({
                                 "id": wem_info["id"],
                                 "type": "wem",
                                 "pck_path": str(pck_file),
                                 "pck_name": pck_file.name,
                                 "lang_id": wem_info["lang_id"],
                                 "tags": tag_text,
-                            }))
+                                "hash": hashlib.sha256(wem_bytes).hexdigest(),
+                                "offset": wem_info["offset"],
+                                "size": wem_info["size"],
+                            })
                         except Exception:
                             pass
 
@@ -2579,7 +2585,7 @@ class AudioBrowserBridge(QObject):
 
                                     _index_wem_bytes(wem_bytes)
 
-                                    candidates.append((wem_bytes, {
+                                    candidates.append({
                                         "id": wem["wem_id"],
                                         "type": "wem_embedded",
                                         "pck_path": str(pck_file),
@@ -2587,7 +2593,10 @@ class AudioBrowserBridge(QObject):
                                         "bnk_id": bnk_info["id"],
                                         "lang_id": bnk_info["lang_id"],
                                         "tags": tag_text,
-                                    }))
+                                        "hash": hashlib.sha256(wem_bytes).hexdigest(),
+                                        "offset": bnk_info["offset"] + bnk_indexer.data_offset + wem["offset"],
+                                        "size": wem["size"],
+                                    })
                                 except Exception:
                                     pass
                         except Exception:
@@ -2620,23 +2629,19 @@ class AudioBrowserBridge(QObject):
                     Q_ARG(str, summary),
                 )
 
-            shortlist_candidates = candidates
+            votes_by_hash = {}
             if constellation_idx is not None and recording_hashes:
                 try:
-                    shortlist = constellation_idx.query(recording_hashes, top_k=200)
-                    if shortlist:
-                        shortlist_hashes = {entry[0] for entry in shortlist}
-                        shortlist_candidates = [
-                            (wem_bytes, info) for wem_bytes, info in candidates
-                            if hashlib.sha256(wem_bytes).hexdigest() in shortlist_hashes
-                        ]
-                        if not shortlist_candidates:
-                            shortlist_candidates = candidates
+                    for wem_hash, votes, _ in constellation_idx.query(recording_hashes, top_k=2000):
+                        votes_by_hash[wem_hash] = votes
                 except Exception as e:
                     logger.error(f"Constellation query failed: {e}")
-                    shortlist_candidates = candidates
 
-            candidate_count = len(shortlist_candidates)
+            voted_candidates = [info for info in candidates if info["hash"] in votes_by_hash]
+            voted_candidates.sort(key=lambda info: votes_by_hash[info["hash"]], reverse=True)
+            shortlist = voted_candidates[:MATCH_RESULT_COUNT] or candidates
+
+            candidate_count = len(shortlist)
             if candidate_count == 1:
                 match_status = localized("Matching against 1 sound...")
             else:
@@ -2653,24 +2658,36 @@ class AudioBrowserBridge(QObject):
                 QMetaObject.invokeMethod(
                     self, "_onMatchProgress",
                     Qt.ConnectionType.QueuedConnection,
-                    Q_ARG(int, current), Q_ARG(int, total),
+                    Q_ARG(int, batch_start + current), Q_ARG(int, candidate_count),
                 )
 
-            results = matcher.find_matches(
-                recording_fp, shortlist_candidates, top_n=20,
-                progress_callback=progress_callback,
-                cancel_event=cancel_event,
-            )
-
-            if cancel_event.is_set():
-                return
+            results = []
+            for batch_start in range(0, candidate_count, MATCH_BATCH_SIZE):
+                batch = []
+                for info in shortlist[batch_start:batch_start + MATCH_BATCH_SIZE]:
+                    with open(info["pck_path"], "rb") as pck:
+                        pck.seek(info["offset"])
+                        batch.append((pck.read(info["size"]), info))
+                matches = matcher.find_matches(
+                    recording_fp, batch, top_n=MATCH_RESULT_COUNT,
+                    progress_callback=progress_callback,
+                    cancel_event=cancel_event,
+                )
+                if cancel_event.is_set():
+                    return
+                for similarity, info in matches:
+                    # A sound that holds a fifth of the recording's peaks, lined up as in the recording, is the one.
+                    votes = votes_by_hash.get(info["hash"], 0)
+                    found_share = min(1, 5 * votes / max(len(recording_hashes), 1))
+                    results.append((similarity + (100 - similarity) * found_share, info))
+            results.sort(key=lambda result: result[0], reverse=True)
 
             self.fingerprint_database.save()
 
             match_results = []
             self._match_metadata = {}
 
-            for score, info in results:
+            for score, info in results[:MATCH_RESULT_COUNT]:
                 tag_text = info.get("tags", "")
                 location = None
                 file_id = info["id"]
