@@ -1057,6 +1057,8 @@ class DownloadModWorker(RequestPoolWorker):
                         return False
                     chunk = response.read(8192)
                     if not chunk:
+                        if downloaded < total_size:
+                            raise ConnectionError(localized("the connection closed before the end of the file"))
                         return True
 
                     f.write(chunk)
