@@ -1,4 +1,5 @@
 import json
+import os
 import shutil
 from pathlib import Path
 from urllib.parse import urlparse
@@ -28,7 +29,7 @@ from src.mods.package_manager import (
     ModPackageManager,
     count_replacements,
 )
-from src.mods.persistent_originals import overlays_in_place
+from src.mods.persistent_originals import load_written_overlays
 from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.settings.config_manager import (
     get_settings_file,
@@ -498,12 +499,17 @@ class ModManagerBridge(QObject):
         installed_uuids = {mod["uuid"] for mod in mods}
         enabled_uuids = {mod["uuid"] for mod in mods if mod["enabled"]}
         applied_uuids = load_applied_mod_uuids(self.active_game_id)
-        if not overlays_in_place(self.active_game_id, Path(self.persistent_dir)):
+        # An update or a repair of the game deletes the pcks XXAR wrote, all of them or only some.
+        written_overlays = load_written_overlays(self.active_game_id)
+        overlays_left = [name for name in written_overlays if os.path.isfile(Path(self.persistent_dir, name))]
+        if written_overlays and not overlays_left:
             applied_uuids = set()
         # A mod removed after the Apply still counts, since the game plays it until the next one.
         mod_count = len(installed_uuids.union(applied_uuids))
-        changes_to_apply_count = len(applied_uuids.symmetric_difference(enabled_uuids))
-        self.gameStateUpdated.emit(len(applied_uuids), mod_count, changes_to_apply_count)
+        uuids_to_apply = applied_uuids.symmetric_difference(enabled_uuids)
+        if len(overlays_left) < len(written_overlays):
+            uuids_to_apply = applied_uuids.union(enabled_uuids)
+        self.gameStateUpdated.emit(len(applied_uuids), mod_count, len(uuids_to_apply))
 
     def _on_game_write_busy_changed(self):
         if self._refresh_pending and not game_write_state().busy:
