@@ -190,6 +190,8 @@ class DownloadTagDatabaseWorker(BaseWorker):
 
             with open_url(request, timeout=30) as response:
                 data = response.read()
+            if self.is_cancelled():
+                return
 
             json.loads(data.decode("utf-8"))
 
@@ -434,6 +436,7 @@ class AudioBrowserBridge(QObject):
         self.game_id = game_id
         game = get_game(game_id)
         if game_changed:
+            self._workers.cancel("tag_db_download")
             self.merge_wem_enabled = game.merge_wem_default
             self.hide_useless_pck_enabled = game.hide_useless_pck_default
         self._active_browser_handler = AudioBrowserHandler(self, game_id)

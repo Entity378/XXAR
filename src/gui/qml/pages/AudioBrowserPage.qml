@@ -69,6 +69,16 @@ Item {
     property string highlightItemId: ""
     property int changesCount: 0
     property bool changesInGame: false
+    readonly property string activeGame: gameShort
+    onActiveGameChanged: {
+        searchResultsOverlay.visible = false
+        matchResultsOverlay.visible = false
+        changesOverlay.visible = false
+        tagOverlay.visible = false
+        metadataOverlay.visible = false
+        tagDatabaseOverlay.visible = false
+        tagDatabaseDownloading = false
+    }
     property bool tagDatabaseDownloading: false
     property int tagDatabaseEntryCount: 0
     property bool tagDatabaseNoticeVisible: false
