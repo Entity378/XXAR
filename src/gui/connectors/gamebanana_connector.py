@@ -64,10 +64,10 @@ class GameBananaConnector:
         gamebanana_bridge.downloadComplete.connect(self.on_gamebanana_download_complete)
         gamebanana_bridge.installComplete.connect(self.on_gamebanana_install_complete)
         gamebanana_bridge.multipleModsFound.connect(self.on_gamebanana_multiple_mods)
-        gamebanana_bridge.installStateChanged.connect(
-            lambda installing: QMetaObject.invokeMethod(
-                self.gamebanana_page, "setInstallState",
-                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", installing)
+        gamebanana_bridge.activeDownloadChanged.connect(
+            lambda url, installing: QMetaObject.invokeMethod(
+                self.gamebanana_page, "setActiveDownload",
+                Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", url), Q_ARG("QVariant", installing)
             )
         )
 

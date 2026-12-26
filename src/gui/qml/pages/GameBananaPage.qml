@@ -131,8 +131,8 @@ Item {
         modDialog.setDownloadProgress(progress)
     }
 
-    function setInstallState(installing) {
-        modDialog.setInstallState(installing)
+    function setActiveDownload(url, installing) {
+        modDialog.setActiveDownload(url, installing)
     }
 
     function showModChooser(names, zipPath) {

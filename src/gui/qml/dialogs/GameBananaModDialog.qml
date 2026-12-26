@@ -50,14 +50,13 @@ UiOverlayDialog {
 
     function setDownloadProgress(progress) {
         downloadProgress = progress
-        if (progress >= 100) {
-            isDownloading = false
-        }
     }
 
-    function setInstallState(installing) {
+    function setActiveDownload(url, installing) {
+        activeDownloadUrl = url
+        isDownloading = url !== "" && !installing
         isInstalling = installing
-        if (!installing) activeDownloadUrl = ""
+        downloadProgress = 0
     }
 
     function showModChooser(names, zipPath) {
@@ -607,17 +606,12 @@ UiOverlayDialog {
                                         enabled: !busy && !installed
                                         opacity: 1.0
                                         allowDuringWrite: true
-                                        onClicked: {
-                                            modDialog.activeDownloadUrl = modelData.download_url
-                                            modDialog.isDownloading = true
-                                            modDialog.downloadProgress = 0
-                                            downloadRequested(
-                                                modelData.download_url,
-                                                modelData.name,
-                                                modData.name,
-                                                modData.id
-                                            )
-                                        }
+                                        onClicked: downloadRequested(
+                                            modelData.download_url,
+                                            modelData.name,
+                                            modData.name,
+                                            modData.id
+                                        )
 
                                         Text { id: installingLabel; text: qsTranslate("Application", "Installing..."); font.family: Theme.fontFamily; font.pixelSize: Theme.fontSizeNormal; visible: false }
                                     }
@@ -722,15 +716,10 @@ UiOverlayDialog {
                                         enabled: !busy
                                         opacity: 1.0
                                         allowDuringWrite: true
-                                        onClicked: {
-                                            modDialog.activeDownloadUrl = modelData.download_url
-                                            modDialog.isDownloading = true
-                                            modDialog.downloadProgress = 0
-                                            modDialog.downloadToPathRequested(
-                                                modelData.download_url,
-                                                modelData.name
-                                            )
-                                        }
+                                        onClicked: modDialog.downloadToPathRequested(
+                                            modelData.download_url,
+                                            modelData.name
+                                        )
 
                                         Rectangle {
                                             visible: downloadButton.parent.parent.rowDownloading
@@ -986,10 +975,6 @@ UiOverlayDialog {
 
     onVisibleChanged: {
         if (!visible) {
-            isDownloading = false
-            isInstalling = false
-            downloadProgress = 0
-            activeDownloadUrl = ""
             pendingModNames = []
             pendingZipPath = ""
             if (videoLoader.item) videoLoader.item.stopVideo()

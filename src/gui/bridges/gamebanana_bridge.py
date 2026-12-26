@@ -966,13 +966,14 @@ class InstallModWorker(BaseWorker):
 
     def work(self):
         try:
+            mod_file_ext = get_game(self.game_id).mod_file_ext
             archive, namelist_fn, read_fn = _open_archive(self.archive_path)
             with archive:
                 all_names = namelist_fn()
-                mod_entries = [name for name in all_names if name.lower().endswith(app_config.MOD_FILE_EXT)]
+                mod_entries = [name for name in all_names if name.lower().endswith(mod_file_ext)]
 
             if not mod_entries:
-                self.finished.emit(False, localized("No %1 files found in the downloaded archive", app_config.MOD_FILE_EXT))
+                self.finished.emit(False, localized("No %1 files found in the downloaded archive", mod_file_ext))
                 return
 
             if self.chosen_mod is None and len(mod_entries) > 1:
@@ -1079,7 +1080,7 @@ class GameBananaBridge(QObject):
     modSupportUpdated = pyqtSignal("qint64", bool)
     installComplete = pyqtSignal(str)
     multipleModsFound = pyqtSignal("QVariantList", str)
-    installStateChanged = pyqtSignal(bool)
+    activeDownloadChanged = pyqtSignal(str, bool)
     installedModsChanged = pyqtSignal("QVariantList")
 
     def __init__(self):
@@ -1091,8 +1092,8 @@ class GameBananaBridge(QObject):
         self.current_sort = "default"
         self._install_queue = []
         game_write_state().busyChanged.connect(self._start_next_install)
-        self._current_download_url = ""
-        self._current_download_mod_id = 0
+        self._current_download = ()
+        self._chooser_downloads = {}
         self._mod_item_types = {}
         self._fetch_seq = 0
         self._pending_fetch_count = 0
@@ -1305,12 +1306,13 @@ class GameBananaBridge(QObject):
         temp_dir = get_temp_dir() / "gamebanana_downloads"
         save_path = temp_dir / filename
 
-        self._current_download_url = download_url
-        self._current_download_mod_id = mod_id
+        item_type = self._mod_item_types.get(mod_id, "Sound")
+        self._current_download = (mod_id, download_url, item_type, self._active_game_id)
         worker = DownloadModWorker(download_url, save_path)
         worker.progress.connect(self._forward_download_progress)
         worker.finished.connect(self._on_download_finished)
         self._workers.start("download", worker)
+        self.activeDownloadChanged.emit(download_url, False)
 
         logger.info(f"Starting download: {mod_name}")
 
@@ -1334,8 +1336,10 @@ class GameBananaBridge(QObject):
         worker.progress.connect(self._forward_download_progress)
         worker.finished.connect(self._on_non_native_download_finished)
         self._workers.start("download", worker)
+        self.activeDownloadChanged.emit(download_url, False)
 
     def _on_non_native_download_finished(self, success, result):
+        self.activeDownloadChanged.emit("", False)
         if success:
             self.nonNativeDownloadComplete.emit(result)
         else:
@@ -1345,36 +1349,37 @@ class GameBananaBridge(QObject):
         if success:
             self.downloadComplete.emit(result)
             logger.info(f"Download complete: {result}")
-            item_type = self._mod_item_types.get(self._current_download_mod_id, "Sound")
-            self._run_install(result, chosen_mod=None, gamebanana_id=self._current_download_mod_id, download_url=self._current_download_url, item_type=item_type)
+            self._run_install(result, None, *self._current_download)
         else:
+            self.activeDownloadChanged.emit("", False)
             self.errorOccurred.emit(localized("Download Failed"), result)
             logger.error(f"Download error: {result}")
 
-    def _run_install(self, archive_path, chosen_mod, gamebanana_id=0, download_url="", item_type="Sound"):
-        self.installStateChanged.emit(True)
+    def _run_install(self, archive_path, chosen_mod, gamebanana_id, download_url, item_type, game_id):
+        self.activeDownloadChanged.emit(download_url, True)
         # A download can finish during a game write: the install waits in the queue until the lock is free.
         if self._workers.is_running("install") or game_lock_holder() is not None:
-            self._install_queue.append((archive_path, chosen_mod, gamebanana_id, download_url, item_type))
+            self._install_queue.append((archive_path, chosen_mod, gamebanana_id, download_url, item_type, game_id))
             return
-        self._start_install_worker(archive_path, chosen_mod, gamebanana_id, download_url, item_type)
+        self._start_install_worker(archive_path, chosen_mod, gamebanana_id, download_url, item_type, game_id)
 
-    def _start_install_worker(self, archive_path, chosen_mod, gamebanana_id, download_url, item_type):
-        worker = InstallModWorker(archive_path, chosen_mod, gamebanana_id, download_url, item_type, game_id=self._active_game_id)
+    def _start_install_worker(self, archive_path, chosen_mod, gamebanana_id, download_url, item_type, game_id):
+        worker = InstallModWorker(archive_path, chosen_mod, gamebanana_id, download_url, item_type, game_id)
         worker.finished.connect(self._on_install_finished)
 
         def _on_multiple_found(names):
             if download_url:
                 _cache_set("mod_totals_by_url", download_url, len(names))
                 _save_cache()
+            self._chooser_downloads[archive_path] = (gamebanana_id, download_url, item_type, game_id)
+            self.activeDownloadChanged.emit("", False)
             self.multipleModsFound.emit(names, archive_path)
         worker.multipleFound.connect(_on_multiple_found)
         self._workers.start("install", worker, holds_game_lock=True)
 
     @pyqtSlot(str, str)
     def installChosenMod(self, zip_path, mod_name):
-        item_type = self._mod_item_types.get(self._current_download_mod_id, "Sound")
-        self._run_install(zip_path, mod_name, self._current_download_mod_id, self._current_download_url, item_type)
+        self._run_install(zip_path, mod_name, *self._chooser_downloads[zip_path])
 
     def _on_install_finished(self, success, message):
         if success:
@@ -1390,13 +1395,12 @@ class GameBananaBridge(QObject):
         if self._install_queue:
             QTimer.singleShot(0, self._start_next_install)
         else:
-            self.installStateChanged.emit(False)
+            self.activeDownloadChanged.emit("", False)
 
     def _start_next_install(self):
         if not self._install_queue or self._workers.is_running("install") or game_lock_holder() is not None:
             return
-        next_path, next_mod, next_gid, next_url, next_type = self._install_queue.pop(0)
-        self._start_install_worker(next_path, next_mod, next_gid, next_url, next_type)
+        self._start_install_worker(*self._install_queue.pop(0))
 
     @pyqtSlot(result="QVariantList")
     def getInstalledModNames(self):
