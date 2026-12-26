@@ -517,9 +517,9 @@ class AudioBrowserBridge(QObject):
             self.hideEmptyBnkChanged.emit(hide_empty_bnk)
 
             self._tag_database_notify_dismissed = settings.get("tag_db_notify_dismissed", False)
-            self._tag_database_last_seen_hash = settings.get("tag_db_last_seen_hash", "")
 
             selected_game = settings.get("selected_game", DEFAULT_GAME_ID)
+            self._tag_database_last_seen_hash = settings.get(f"{selected_game}_tag_db_last_seen_hash", "")
             game_audio_dir, _ = stored_audio_dirs(settings, selected_game)
             game_data_dir = find_game_data_dir(game_audio_dir)
             if is_valid_game_data_dir(game_data_dir):
@@ -3648,7 +3648,7 @@ class AudioBrowserBridge(QObject):
             if hasattr(self, "_tag_database_latest_hash"):
                 self._tag_database_last_seen_hash = self._tag_database_latest_hash
                 try:
-                    save_setting("tag_db_last_seen_hash", self._tag_database_latest_hash)
+                    save_setting(f"{self.game_id}_tag_db_last_seen_hash", self._tag_database_latest_hash)
                 except OSError as e:
                     logger.warning(f"Could not save the tag database hash: {e}")
         except Exception as e:
@@ -3684,7 +3684,7 @@ class AudioBrowserBridge(QObject):
         try:
             settings = load_settings()
             if hasattr(self, "_tag_database_latest_hash"):
-                settings["tag_db_last_seen_hash"] = self._tag_database_latest_hash
+                settings[f"{self.game_id}_tag_db_last_seen_hash"] = self._tag_database_latest_hash
                 self._tag_database_last_seen_hash = self._tag_database_latest_hash
 
             if dont_show_again:
