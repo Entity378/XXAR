@@ -1,7 +1,6 @@
 import io
 import json
 import math
-import os
 import shutil
 import subprocess
 import tempfile
@@ -9,8 +8,6 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
-from ffmpeg_normalize import FFmpegNormalize
-from ffmpeg_normalize._cmd_utils import ffmpeg_env
 
 from src.settings.config_manager import get_tools_dir
 from src.system.localization import localized
@@ -142,11 +139,10 @@ class AudioConverter:
                 localized("\n=== Failed to convert %1 ===\nWEM files use a custom Wwise audio format that requires vgmstream-cli.\n\nInstall vgmstream-cli:\n  Arch Linux (AUR): yay -S vgmstream-cli-bin\n  Ubuntu/Debian:    sudo apt install vgmstream-cli\n  Or build from:    https://github.com/vgmstream/vgmstream\n\nFFmpeg cannot decode this WEM file format.\n", wem_file.name)
             )
 
-    def _reachable_lufs(self, input_file, target_lufs):
-        # Loudnorm drops its linear mode and compresses whenever the target needs more gain than the peak ceiling allows.
-        # The target is lowered here to the loudest level a plain gain can still reach.
+    def _normalization_gain(self, input_file, target_lufs):
+        # One gain for the whole file, so its quiet and loud parts stay as far apart, and never one that lifts the true peak above the ceiling.
         command = [
-            self.ffmpeg_path, "-hide_banner", "-i", str(input_file),
+            self.ffmpeg_path, "-hide_banner", "-i", str(input_file), "-vn",
             "-af", "loudnorm=print_format=json",
             "-f", "null", "-",
         ]
@@ -154,19 +150,15 @@ class AudioConverter:
         report = result.stderr.decode("utf-8", errors="replace")
         try:
             measured = json.loads(report[report.rfind("{"):report.rfind("}") + 1])
-            headroom_lufs = float(measured["input_i"]) + TRUE_PEAK_CEILING_DBTP - float(measured["input_tp"])
+            loudness = float(measured["input_i"])
+            headroom = TRUE_PEAK_CEILING_DBTP - float(measured["input_tp"])
         except (ValueError, KeyError):
-            return target_lufs
+            return 0
 
-        if not math.isfinite(headroom_lufs):
-            return None
-        if headroom_lufs >= target_lufs:
-            return target_lufs
-        logger.info(
-            f"{input_file.name} peaks at {float(measured['input_tp']):.1f} dBTP: target lowered from "
-            f"{target_lufs} to {headroom_lufs:.1f} LUFS to keep the normalization linear"
-        )
-        return headroom_lufs
+        if not math.isfinite(loudness):
+            logger.info(f"{input_file.name} is too quiet or too short to measure, so it keeps its level")
+            return 0
+        return min(target_lufs - loudness, headroom)
 
     def _require_ffmpeg(self):
         if self.ffmpeg_path:
@@ -198,46 +190,24 @@ class AudioConverter:
 
         wrote_output = False
         try:
-            if normalize:
-                normalize_lufs = self._reachable_lufs(input_file, normalize_lufs)
-                if normalize_lufs is None:
-                    logger.info(f"{input_file.name} is too quiet or too short to measure, so it keeps its level")
-                    normalize = False
+            gain = self._normalization_gain(input_file, normalize_lufs) if normalize else 0
+            command = [
+                self.ffmpeg_path, "-i", str(input_file),
+                "-af", f"volume={gain:.2f}dB",
+                "-acodec", "pcm_f32le",
+                "-ar", str(sample_rate),
+                "-ac", str(channels),
+                "-rematrix_maxval", "1",
+                "-y", str(output_file),
+            ]
+            result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
+            if result.returncode != 0:
+                stderr_msg = result.stderr.decode("utf-8", errors="replace").strip()
+                lines = [l for l in stderr_msg.splitlines() if l.strip()]
+                short_reason = lines[-1] if lines else "unknown error"
+                raise RuntimeError(localized("FFmpeg failed to convert %1: %2", input_file.name, short_reason))
 
-            if normalize:
-                # EBU R128 two-pass loudness normalization.
-                os.environ["FFMPEG_PATH"] = self.ffmpeg_path
-                with ffmpeg_env(_subprocess_kwargs.get("env")):
-                    normalizer = FFmpegNormalize(
-                        normalization_type="ebu",
-                        target_level=normalize_lufs,
-                        true_peak=TRUE_PEAK_CEILING_DBTP,
-                        loudness_range_target=11.0,
-                        sample_rate=sample_rate,
-                        audio_channels=channels,
-                        audio_codec="pcm_f32le",
-                        progress=False,
-                    )
-                    normalizer.add_media_file(str(input_file), str(output_file))
-                    normalizer.run_normalization()
-            else:
-                command = [
-                    self.ffmpeg_path, "-i", str(input_file),
-                    "-acodec", "pcm_f32le",
-                    "-ar", str(sample_rate),
-                    "-ac", str(channels),
-                    "-rematrix_maxval", "1",
-                    "-y", str(output_file),
-                ]
-                result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
-                if result.returncode != 0:
-                    stderr_msg = result.stderr.decode("utf-8", errors="replace").strip()
-                    lines = [l for l in stderr_msg.splitlines() if l.strip()]
-                    short_reason = lines[-1] if lines else "unknown error"
-                    raise RuntimeError(localized("FFmpeg failed to convert %1: %2", input_file.name, short_reason))
-
-            norm_msg = f" (normalized to {normalize_lufs} LUFS)" if normalize else ""
-            logger.info(f"Converted: {input_file.name} -> {output_file.name}{norm_msg}")
+            logger.info(f"Converted: {input_file.name} -> {output_file.name} (gain {gain:+.1f} dB)")
             wrote_output = True
             return output_file
         finally:
