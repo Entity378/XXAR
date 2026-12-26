@@ -3440,11 +3440,11 @@ class AudioBrowserBridge(QObject):
     def _resolve_pck_path(self, pck_key):
         for data in self._item_data.values():
             p = data.get("pck_path", "")
-            if p and Path(p).name == Path(pck_key).name:
+            if p and Path(p).match(pck_key):
                 return p
 
         for loaded_path in self._pck_loaded:
-            if Path(loaded_path).name == Path(pck_key).name:
+            if Path(loaded_path).match(pck_key):
                 return loaded_path
 
         if self.game_data_dir:
