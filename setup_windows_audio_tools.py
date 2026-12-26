@@ -17,7 +17,6 @@ logger = get_logger(__name__)
 
 FFMPEG_URL = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
 VGMSTREAM_URL = "https://github.com/vgmstream/vgmstream/releases/latest/download/vgmstream-win64.zip"
-DOWNLOAD_TIMEOUT_SECONDS = 1800
 
 if IS_WINDOWS:
     _TOOLS_ROOT = Path(
@@ -111,7 +110,7 @@ class WindowsAudioToolsSetup:
         destination.parent.mkdir(parents=True, exist_ok=True)
 
         try:
-            with open_url(url, DOWNLOAD_TIMEOUT_SECONDS) as response, open(destination, "wb") as file:
+            with open_url(url, 30) as response, open(destination, "wb") as file:
                 total_size = int(response.headers.get("Content-Length", 0))
                 downloaded = 0
                 while True:

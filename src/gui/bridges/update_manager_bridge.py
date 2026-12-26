@@ -243,7 +243,7 @@ class DownloadUpdateWorker(BaseWorker):
             if self.github_token:
                 request.add_header("Authorization", f"token {self.github_token}")
 
-            with open_url(request, timeout=300) as response:
+            with open_url(request, timeout=30) as response:
                 total_size = int(response.headers.get("Content-Length", 0))
                 block_size = 8192
                 downloaded = 0
