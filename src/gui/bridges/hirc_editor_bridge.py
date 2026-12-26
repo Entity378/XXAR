@@ -327,7 +327,10 @@ class HircEditorBridge(QObject):
     def unloadAll(self):
         self.stopPlayback()
         self._workers.cancel("scan")
+        previous = self._session
         self._session = EditorSession(app_config.GAME_ID)
+        self._session.query = previous.query
+        self._session.filter = previous.filter
         self._objects = MusicObjects()
         self._objects.draft_pieces = self.draft_pieces
         self._session.history_parts[OBJECT_EDITS_KEY] = self._objects
