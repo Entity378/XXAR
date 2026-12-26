@@ -40,14 +40,10 @@ class ConversionWorker(BaseWorker):
             if self.mode == 0:
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting WEM files in directory..."))
-                    result = self.converter.batch_wem_to_wav(
+                    converted, failed = self.converter.batch_wem_to_wav(
                         str(input_p), str(output_p) if output_p else None
                     )
-                    converted_count = len(result)
-                    if converted_count == 1:
-                        self.conversionDone.emit(True, localized("Converted 1 WEM file to WAV"))
-                    else:
-                        self.conversionDone.emit(True, localized("Converted %1 WEM files to WAV", converted_count))
+                    self._finish_folder(converted, failed)
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
                     output_file = self._single_output(input_p, output_p, ".wav")
@@ -57,15 +53,11 @@ class ConversionWorker(BaseWorker):
             elif self.mode == 1:
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting audio files in directory..."))
-                    result = self.converter.batch_any_to_wav(
-                        str(input_p), str(output_p) if output_p else None,
+                    converted, failed = self.converter.batch_any_to_wav(
+                        str(input_p), str(output_p) if output_p else None, sample_rate=self.sample_rate,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
                     )
-                    converted_count = len(result)
-                    if converted_count == 1:
-                        self.conversionDone.emit(True, localized("Converted 1 file to WAV"))
-                    else:
-                        self.conversionDone.emit(True, localized("Converted %1 files to WAV", converted_count))
+                    self._finish_folder(converted, failed)
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
                     output_file = self._single_output(input_p, output_p, ".wav")
@@ -78,15 +70,11 @@ class ConversionWorker(BaseWorker):
             else:
                 if input_p.is_dir():
                     self.progress.emit(localized("Converting WAV files to WEM..."))
-                    result = self.converter.batch_wav_to_vorbis_wem(
+                    converted, failed = self.converter.batch_wav_to_vorbis_wem(
                         str(input_p), str(output_p) if output_p else None,
                         normalize=self.normalize, normalize_lufs=self.normalize_lufs
                     )
-                    converted_count = len(result)
-                    if converted_count == 1:
-                        self.conversionDone.emit(True, localized("Converted 1 WAV file to WEM"))
-                    else:
-                        self.conversionDone.emit(True, localized("Converted %1 WAV files to WEM", converted_count))
+                    self._finish_folder(converted, failed)
                 else:
                     self.progress.emit(localized("Converting %1...", input_p.name))
                     output_file = self._single_output(input_p, output_p, ".wem")
@@ -99,6 +87,12 @@ class ConversionWorker(BaseWorker):
         except Exception as e:
             error_msg = str(e)
             self.conversionDone.emit(False, localized("Conversion failed:\n%1", error_msg))
+
+    def _finish_folder(self, converted, failed):
+        for failure in failed:
+            self.progress.emit(failure)
+        found_count = len(converted) + len(failed)
+        self.conversionDone.emit(bool(converted), localized("Files converted: %1 of %2", len(converted), found_count))
 
     def _single_output(self, input_p, output_p, suffix):
         if not output_p:

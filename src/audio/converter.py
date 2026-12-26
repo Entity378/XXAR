@@ -86,13 +86,7 @@ class AudioConverter:
         self.ffmpeg_path = self._find_ffmpeg()
         self.vgmstream_path = self._find_vgmstream()
 
-    def wem_to_wav(self, wem_file, output_file=None):
-        wem_file = Path(wem_file)
-        if output_file is None:
-            output_file = wem_file.with_suffix(".wav")
-        else:
-            output_file = Path(output_file)
-
+    def _require_wem_decoder(self):
         if not self.vgmstream_path and not self.ffmpeg_path:
             if IS_WINDOWS:
                 raise RuntimeError(
@@ -102,6 +96,15 @@ class AudioConverter:
                 raise RuntimeError(
                     localized("Audio conversion tools not found.\n\nPlease install vgmstream-cli and ffmpeg:\n  Arch Linux: sudo pacman -S vgmstream ffmpeg\n  Ubuntu/Debian: sudo apt install vgmstream-cli ffmpeg")
                 )
+
+    def wem_to_wav(self, wem_file, output_file=None):
+        wem_file = Path(wem_file)
+        if output_file is None:
+            output_file = wem_file.with_suffix(".wav")
+        else:
+            output_file = Path(output_file)
+
+        self._require_wem_decoder()
 
         if self.vgmstream_path:
             try:
@@ -286,9 +289,11 @@ class AudioConverter:
             output_dir = Path(output_dir)
 
         output_dir.mkdir(parents=True, exist_ok=True)
+        self._require_wem_decoder()
 
         wem_files = list(input_dir.glob("*.wem"))
         converted = []
+        failed = []
 
         logger.info(f"\nConverting {len(wem_files)} .wem files to .wav...")
 
@@ -299,11 +304,12 @@ class AudioConverter:
                 converted.append(output_file)
             except Exception as e:
                 logger.error(f"[{i+1}/{len(wem_files)}] Conversion failed: {e}")
+                failed.append(f"{wem_file.name}: {e}")
 
         logger.info(f"\nConverted {len(converted)}/{len(wem_files)} files")
-        return converted
+        return converted, failed
 
-    def batch_any_to_wav(self, input_dir, output_dir=None, pattern="*", normalize=True, normalize_lufs=-9):
+    def batch_any_to_wav(self, input_dir, output_dir=None, sample_rate=48000, normalize=True, normalize_lufs=-9):
         input_dir = Path(input_dir)
         if output_dir is None:
             output_dir = input_dir / "wav"
@@ -311,6 +317,7 @@ class AudioConverter:
             output_dir = Path(output_dir)
 
         output_dir.mkdir(parents=True, exist_ok=True)
+        self._require_ffmpeg()
 
         audio_extensions = [".mp3", ".flac", ".ogg", ".m4a", ".aac", ".opus", ".wma"]
         audio_files = []
@@ -319,19 +326,21 @@ class AudioConverter:
             audio_files.extend(input_dir.glob(f"*{ext}"))
 
         converted = []
+        failed = []
 
         logger.info(f"\nConverting {len(audio_files)} audio files to .wav...")
 
         for i, audio_file in enumerate(audio_files):
             try:
                 output_file = free_path(output_dir / audio_file.with_suffix(".wav").name)
-                self.any_to_wav(audio_file, output_file, normalize=normalize, normalize_lufs=normalize_lufs)
+                self.any_to_wav(audio_file, output_file, sample_rate=sample_rate, normalize=normalize, normalize_lufs=normalize_lufs)
                 converted.append(output_file)
             except Exception as e:
                 logger.error(f"[{i+1}/{len(audio_files)}] Conversion failed: {e}")
+                failed.append(f"{audio_file.name}: {e}")
 
         logger.info(f"\nConverted {len(converted)}/{len(audio_files)} files")
-        return converted
+        return converted, failed
 
     def batch_wav_to_vorbis_wem(self, input_dir, output_dir=None, normalize=False, normalize_lufs=-9):
         input_dir = Path(input_dir)
@@ -344,12 +353,8 @@ class AudioConverter:
         self._require_ffmpeg()
 
         wav_files = list(input_dir.glob("*.wav"))
-
-        if not wav_files:
-            logger.info(f"No .wav files found in {input_dir}")
-            return []
-
         converted = []
+        failed = []
         for wav_file in wav_files:
             wem_file = free_path(output_dir / wav_file.with_suffix(".wem").name)
             try:
@@ -357,4 +362,5 @@ class AudioConverter:
                 converted.append(wem_file)
             except Exception as e:
                 logger.error(f"Error converting {wav_file.name}: {e}")
-        return converted
+                failed.append(f"{wav_file.name}: {e}")
+        return converted, failed

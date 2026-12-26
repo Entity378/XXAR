@@ -14,74 +14,74 @@
             <translation>停止中</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="184" />
+            <location filename="../pages/AudioBrowserPage.qml" line="195" />
             <source>Open Game Folder</source>
             <translation>ゲームフォルダーを開く</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="309" />
+            <location filename="../pages/AudioBrowserPage.qml" line="320" />
             <source>Search by ID, name, or tag</source>
             <translation>ID、名前、タグで検索</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="317" />
+            <location filename="../pages/AudioBrowserPage.qml" line="328" />
             <source>Search</source>
             <translation>検索</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="322" />
+            <location filename="../pages/AudioBrowserPage.qml" line="333" />
             <source>Clear</source>
             <translation>クリア</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="61" />
-            <location filename="../pages/AudioBrowserPage.qml" line="331" />
+            <location filename="../pages/AudioBrowserPage.qml" line="342" />
             <source>Find Matching Sound</source>
             <translation>一致するサウンドを検索</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="343" />
+            <location filename="../pages/AudioBrowserPage.qml" line="354" />
             <source>Options</source>
             <translation>オプション</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="389" />
+            <location filename="../pages/AudioBrowserPage.qml" line="400" />
             <source>Merge Streaming PCK</source>
             <translation>ストリーミングPCKをマージ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="398" />
+            <location filename="../pages/AudioBrowserPage.qml" line="409" />
             <source>Hide all non soundbank language PCK's</source>
             <translation>SoundBank以外の言語PCKをすべて非表示</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="407" />
+            <location filename="../pages/AudioBrowserPage.qml" line="418" />
             <source>Hide BNK files with no audio</source>
             <translation>オーディオのないBNKファイルを非表示</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="416" />
+            <location filename="../pages/AudioBrowserPage.qml" line="427" />
             <source>Normalize Audio on Replace</source>
             <translation>差し替え時にオーディオをノーマライズ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="431" />
+            <location filename="../pages/AudioBrowserPage.qml" line="442" />
             <location filename="../pages/AudioConversionPage.qml" line="90" />
             <source>Target:</source>
             <translation>目標：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="477" />
+            <location filename="../pages/AudioBrowserPage.qml" line="488" />
             <source>Downloading...</source>
             <translation>ダウンロード中...</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="478" />
+            <location filename="../pages/AudioBrowserPage.qml" line="489" />
             <source>Download Official Tags</source>
             <translation>公式タグをダウンロード</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="569" />
+            <location filename="../pages/AudioBrowserPage.qml" line="580" />
             <source>Tags help you identify and search
 for audio files. The official tag
 database provides community names
@@ -92,193 +92,193 @@ and labels for game audio.</source>
 による名前とラベルを利用できます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="580" />
+            <location filename="../pages/AudioBrowserPage.qml" line="591" />
             <source>Want to contribute?</source>
             <translation>協力しませんか？</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="609" />
+            <location filename="../pages/AudioBrowserPage.qml" line="620" />
             <source>Open Tag Database Folder</source>
             <translation>タグデータベースのフォルダーを開く</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="653" />
+            <location filename="../pages/AudioBrowserPage.qml" line="664" />
             <source>File</source>
             <translation>ファイル</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="662" />
+            <location filename="../pages/AudioBrowserPage.qml" line="673" />
             <source>ID</source>
             <translation>ID</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="745" />
+            <location filename="../pages/AudioBrowserPage.qml" line="756" />
             <location filename="../pages/HircChangesOverlay.qml" line="110" />
             <source>Type</source>
             <translation>種類</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="787" />
+            <location filename="../pages/AudioBrowserPage.qml" line="798" />
             <source>No audio files loaded.
 Select a game directory to browse.</source>
             <translation>オーディオファイルが読み込まれていません。
 参照するゲームフォルダーを選択してください。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="994" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1005" />
             <location filename="../pages/HircEditorPage.qml" line="210" />
             <source>Import %1 for Editing</source>
             <translation>%1 を編集用にインポート</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1001" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1012" />
             <location filename="../pages/HircEditorPage.qml" line="215" />
             <source>Show Changes (%1)</source>
             <translation>変更を表示（%1）</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1001" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1012" />
             <location filename="../pages/HircEditorPage.qml" line="215" />
             <source>Show Changes</source>
             <translation>変更を表示</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1006" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1017" />
             <location filename="../pages/HircEditorPage.qml" line="219" />
             <location filename="../pages/HircExportOverlay.qml" line="12" />
             <source>Export as Mod Package</source>
             <translation>MODとしてエクスポート</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1011" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1022" />
             <location filename="../pages/HircEditorPage.qml" line="229" />
             <source>Reset All Changes</source>
             <translation>すべての変更をリセット</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1058" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1069" />
             <source>Pause</source>
             <translation>一時停止</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1067" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1078" />
             <location filename="../pages/HircTimelineView.qml" line="356" />
             <source>Stop</source>
             <translation>停止</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1104" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1115" />
             <source>Volume:</source>
             <translation>ボリューム：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1289" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1300" />
             <source>Hash: %1</source>
             <translation>ハッシュ：%1</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1390" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1401" />
             <source>%1 s</source>
             <translation>%1 秒</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1724" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1735" />
             <source>BNK: %1</source>
             <translation>BNK: %1</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2066" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2077" />
             <source>1 replacement</source>
             <translation>1 件の差し替え</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2078" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2089" />
             <source>Search by name, ID or file</source>
             <translation>名前、ID、ファイルで検索</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2106" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2117" />
             <source>Status</source>
             <translation>状態</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2171" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2182" />
             <source>Play the original</source>
             <translation>元のオーディオを再生</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2181" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2192" />
             <source>Untagged</source>
             <translation>タグなし</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2212" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2223" />
             <source>Play the replacement</source>
             <translation>差し替えオーディオを再生</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2320" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2331" />
             <source>game timing</source>
             <translation>ゲームのループ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2374" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2443" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2385" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2454" />
             <source>Only for sounds a music track plays</source>
             <translation>音楽トラックで再生されるサウンドのみ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2451" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2462" />
             <source>In game</source>
             <translation>ゲーム内</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2451" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2462" />
             <source>Staged</source>
             <translation>登録済み</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2469" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2480" />
             <source>Modified %1</source>
             <translation>更新：%1</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2501" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2512" />
             <source>Show it in the Browser</source>
             <translation>ブラウザーで表示</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2510" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2521" />
             <source>Remove from the stage</source>
             <translation>登録を取り消す</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2521" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2532" />
             <source>No replacement matches.</source>
             <translation>一致する差し替えはありません。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2538" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2549" />
             <source>1 in game</source>
             <translation>ゲーム内 1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2538" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2549" />
             <source>%1 in game</source>
             <translation>ゲーム内 %1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2539" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2550" />
             <source>1 staged</source>
             <translation>登録済み 1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2539" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2550" />
             <source>%1 staged</source>
             <translation>登録済み %1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2718" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2729" />
             <source>Hash: </source>
             <translation>ハッシュ： </translation>
         </message>
@@ -287,8 +287,8 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ModInfoDialog.qml" line="208" />
             <location filename="../dialogs/ModInfoDialog.qml" line="365" />
             <location filename="../dialogs/ModInfoDialog.qml" line="366" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1289" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2455" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1300" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2466" />
             <location filename="../pages/GameBananaPage.qml" line="530" />
             <location filename="../pages/ModManagerPage.qml" line="578" />
             <location filename="../pages/ModManagerPage.qml" line="580" />
@@ -296,206 +296,206 @@ Select a game directory to browse.</source>
             <translation>不明</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2059" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2070" />
             <location filename="../pages/HircChangesOverlay.qml" line="68" />
             <source>Current Changes</source>
             <translation>現在の変更</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1411" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1422" />
             <source>Search Results for '%1' (%2 found)</source>
             <translation>「%1」の検索結果（%2 件）</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1587" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1598" />
             <source>Replace with Custom Audio...</source>
             <translation>カスタムオーディオに差し替え...</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1596" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1607" />
             <source>Tag This Sound...</source>
             <translation>このサウンドにタグ付け...</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1606" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1617" />
             <source>Mute Audio</source>
             <translation>オーディオをミュート</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1049" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1620" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1060" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1631" />
             <source>Play</source>
             <translation>再生</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1630" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1641" />
             <source>Export as WAV...</source>
             <translation>WAVとしてエクスポート...</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1644" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1655" />
             <source>Copy ID</source>
             <translation>IDをコピー</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1673" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1684" />
             <source>Search Results</source>
             <translation>検索結果</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1756" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1767" />
             <source>No results found.</source>
             <translation>結果が見つかりませんでした。</translation>
         </message>
         <message>
             <location filename="../dialogs/DiscordDialog.qml" line="61" />
             <location filename="../dialogs/ModInfoDialog.qml" line="305" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1769" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1965" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2574" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1780" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1976" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2585" />
             <location filename="../pages/HircChangesOverlay.qml" line="281" />
             <source>Close</source>
             <translation>閉じる</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1796" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1807" />
             <source>Match Results (%1 found)</source>
             <translation>マッチング結果（%1 件）</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1810" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1821" />
             <source>Score</source>
             <translation>スコア</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1818" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2101" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1829" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2112" />
             <source>Sound</source>
             <translation>サウンド</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1826" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1837" />
             <source>File ID</source>
             <translation>ファイルID</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1834" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1845" />
             <source>PCK</source>
             <translation>PCK</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1952" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1963" />
             <source>No matches found.</source>
             <translation>一致するものが見つかりませんでした。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2102" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2113" />
             <source>Replaced By</source>
             <translation>差し替え</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2104" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2115" />
             <source>Loop</source>
             <translation>ループ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2105" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2116" />
             <source>Vol (dB)</source>
             <translation>音量（dB）</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2107" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2118" />
             <location filename="../pages/HircChangesOverlay.qml" line="113" />
             <source>Actions</source>
             <translation>操作</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1984" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1995" />
             <source>Automatic</source>
             <translation>自動</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="679" />
+            <location filename="../pages/AudioBrowserPage.qml" line="690" />
             <source>Size</source>
             <translation>サイズ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1985" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1996" />
             <source>Manual</source>
             <translation>手動</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2460" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2471" />
             <source>Just now</source>
             <translation>たった今</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2462" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2473" />
             <source>%1m ago</source>
             <translation>%1分前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2464" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2475" />
             <source>%1h ago</source>
             <translation>%1時間前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2466" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2477" />
             <source>%1d ago</source>
             <translation>%1日前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2521" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2532" />
             <source>No changes yet.
 Replace some audio files to see them here.</source>
             <translation>まだ変更はありません。
 オーディオファイルを差し替えると、ここに表示されます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2550" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2561" />
             <location filename="../pages/HircChangesOverlay.qml" line="260" />
             <location filename="../pages/ModManagerPage.qml" line="532" />
             <source>Remove from Game</source>
             <translation>ゲームから除去</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2563" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2574" />
             <location filename="../pages/HircChangesOverlay.qml" line="272" />
             <source>Apply Changes</source>
             <translation>変更を適用</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2602" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2613" />
             <source>Tag Sound</source>
             <translation>サウンドにタグ付け</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2611" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2622" />
             <source>Name:</source>
             <translation>名前：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2640" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2651" />
             <source>e.g., Astra Ultimate Voice</source>
             <translation>例：Astra Ultimate Voice</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2647" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2658" />
             <source>Tags (comma-separated):</source>
             <translation>タグ（カンマ区切り）：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2676" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2687" />
             <source>e.g., astra, ultimate, voice</source>
             <translation>例：astra, ultimate, voice</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2683" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2694" />
             <source>Notes:</source>
             <translation>メモ：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2710" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2721" />
             <source>Additional notes...</source>
             <translation>補足メモ...</translation>
         </message>
@@ -508,9 +508,9 @@ Replace some audio files to see them here.</source>
             <location filename="../dialogs/MessageDialog.qml" line="13" />
             <location filename="../dialogs/ModConflictDialog.qml" line="358" />
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="223" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2735" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2998" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3096" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2746" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3009" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3107" />
             <location filename="../pages/HircAddWemOverlay.qml" line="163" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/SettingsPage.qml" line="69" />
@@ -518,64 +518,64 @@ Replace some audio files to see them here.</source>
             <translation>キャンセル</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2746" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2757" />
             <location filename="../pages/SettingsPage.qml" line="1351" />
             <source>Save</source>
             <translation>保存</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2797" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2808" />
             <source>Mod Package Metadata</source>
             <translation>MODパッケージのメタデータ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2806" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2817" />
             <source>Name*:</source>
             <translation>名前*：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="410" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2835" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2846" />
             <source>My Awesome Mod</source>
             <translation>例：最高のMOD</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2842" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2853" />
             <source>Author*:</source>
             <translation>作者*：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="453" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2871" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2882" />
             <source>Your Name</source>
             <translation>あなたの名前</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="468" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2878" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2889" />
             <location filename="../pages/SettingsPage.qml" line="1406" />
             <source>Version:</source>
             <translation>バージョン：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="503" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2905" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2916" />
             <source>Description:</source>
             <translation>説明：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2934" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2945" />
             <source>Describe what your mod does...</source>
             <translation>MODの内容を説明してください...</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="545" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2941" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2952" />
             <source>Thumbnail:</source>
             <translation>サムネイル：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2975" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2986" />
             <source>Optional: Select thumbnail image</source>
             <translation>サムネイル画像を選択（任意）</translation>
         </message>
@@ -583,7 +583,7 @@ Replace some audio files to see them here.</source>
             <location filename="../dialogs/ImportWizard.qml" line="239" />
             <location filename="../dialogs/ImportWizard.qml" line="575" />
             <location filename="../dialogs/WelcomeDialog.qml" line="392" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2983" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2994" />
             <location filename="../pages/AudioConversionPage.qml" line="243" />
             <location filename="../pages/SettingsPage.qml" line="569" />
             <location filename="../pages/SettingsPage.qml" line="801" />
@@ -591,18 +591,18 @@ Replace some audio files to see them here.</source>
             <translation>参照</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3008" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3019" />
             <location filename="../pages/HircExportOverlay.qml" line="78" />
             <source>Create Package</source>
             <translation>パッケージを作成</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3056" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3067" />
             <source>Official Tag Database</source>
             <translation>公式タグデータベース</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3066" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3077" />
             <source>Downloaded %1 tag entries.
 
 How would you like to apply them?</source>
@@ -611,7 +611,7 @@ How would you like to apply them?</source>
 どのように適用しますか？</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3066" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3077" />
             <source>Downloaded %1 tag entry.
 
 How would you like to apply it?</source>
@@ -620,55 +620,55 @@ How would you like to apply it?</source>
 どのように適用しますか？</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3077" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3088" />
             <source>Merge adds new entries and updates existing ones.
 Replace completely replaces your local database.</source>
             <translation>「マージ」は新しいエントリーを追加し、既存のエントリーを更新します。
 「置き換え」はローカルのデータベースを完全に置き換えます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3112" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3123" />
             <source>Replace</source>
             <translation>置き換え</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3128" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3139" />
             <source>Merge</source>
             <translation>マージ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3187" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3198" />
             <source>New Official Tags Available!</source>
             <translation>新しい公式タグが利用可能です</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3197" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3208" />
             <source>%1 tag entries are available for download.</source>
             <translation>%1 件のタグをダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3197" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3208" />
             <source>%1 tag entry is available for download.</source>
             <translation>%1 件のタグをダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3208" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3219" />
             <source>You can always download them later from the Options menu on this page.</source>
             <translation>このページの「オプション」メニューから、後でいつでもダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3221" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3232" />
             <location filename="../pages/SettingsPage.qml" line="72" />
             <source>Don't show this again</source>
             <translation>今後表示しない</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3241" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3252" />
             <source>Dismiss</source>
             <translation>閉じる</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3260" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3271" />
             <source>Download Now</source>
             <translation>今すぐダウンロード</translation>
         </message>
@@ -1488,7 +1488,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/ModInfoDialog.qml" line="225" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2066" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2077" />
             <source>%1 replacements</source>
             <translation>%1 件の差し替え</translation>
         </message>
@@ -1528,7 +1528,7 @@ Replace completely replaces your local database.</source>
             <translation>MODを検索...</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="457" />
+            <location filename="../pages/AudioBrowserPage.qml" line="468" />
             <location filename="../pages/AudioConversionPage.qml" line="122" />
             <location filename="../pages/GameBananaPage.qml" line="233" />
             <location filename="../pages/ModManagerPage.qml" line="32" />
@@ -1724,7 +1724,7 @@ Click 'Install %1 Mod' to get started.</source>
             <translation>有効</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1986" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1997" />
             <location filename="../pages/ModManagerPage.qml" line="315" />
             <location filename="../pages/ModManagerPage.qml" line="458" />
             <source>Disabled</source>
@@ -3049,8 +3049,8 @@ own %1 mod packages</source>
             <translation>イグジットキュー</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="716" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2103" />
+            <location filename="../pages/AudioBrowserPage.qml" line="727" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2114" />
             <location filename="../pages/HircTimelineFields.qml" line="85" />
             <source>Duration</source>
             <translation>長さ</translation>
@@ -3940,7 +3940,7 @@ Altキーを押しながら操作するとスナップしません。</translati
             <translation>イベント %1</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="179" />
+            <location filename="../../../audio/converter.py" line="175" />
             <source>FFmpeg not found.
 
 Please install ffmpeg:
@@ -3953,7 +3953,7 @@ ffmpegをインストールしてください：
   Ubuntu/Debian: sudo apt install ffmpeg</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="138" />
+            <location filename="../../../audio/converter.py" line="139" />
             <source>
 === Failed to convert %1 ===
 WEM files require vgmstream-cli for conversion.
@@ -3968,7 +3968,7 @@ WEMファイルの変換にはvgmstream-cliが必要です。
 </translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="142" />
+            <location filename="../../../audio/converter.py" line="143" />
             <source>
 === Failed to convert %1 ===
 WEM files use a custom Wwise audio format that requires vgmstream-cli.
@@ -3993,7 +3993,7 @@ FFmpegではこのWEMファイル形式をデコードできません。
 </translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="176" />
+            <location filename="../../../audio/converter.py" line="172" />
             <source>FFmpeg not found.
 
 Please install the audio tools from the Settings page.</source>
@@ -4002,12 +4002,12 @@ Please install the audio tools from the Settings page.</source>
 「設定」ページからオーディオツールをインストールしてください。</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="253" />
+            <location filename="../../../audio/converter.py" line="227" />
             <source>Failed to convert %1 to .wem: %2</source>
             <translation>%1 を.wemに変換できませんでした：%2</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="102" />
+            <location filename="../../../audio/converter.py" line="93" />
             <source>Audio conversion tools not found.
 
 Please install FFmpeg and vgmstream from the Settings page.</source>
@@ -4016,7 +4016,7 @@ Please install FFmpeg and vgmstream from the Settings page.</source>
 「設定」ページからFFmpegとvgmstreamをインストールしてください。</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="106" />
+            <location filename="../../../audio/converter.py" line="97" />
             <source>Audio conversion tools not found.
 
 Please install vgmstream-cli and ffmpeg:
@@ -4029,7 +4029,7 @@ vgmstream-cliとffmpegをインストールしてください：
   Ubuntu/Debian: sudo apt install vgmstream-cli ffmpeg</translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="237" />
+            <location filename="../../../audio/converter.py" line="212" />
             <source>FFmpeg failed to convert %1: %2</source>
             <translation>FFmpegで %1 を変換できませんでした：%2</translation>
         </message>
@@ -4083,7 +4083,7 @@ vgmstream-cliとffmpegをインストールしてください：
             <translation>Persistent側のAudioAssetsフォルダーが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="674" />
+            <location filename="../../../games/audio_browser_handler.py" line="670" />
             <source>Loop point Manual mode ignored for 1 track with invalid manual duration.</source>
             <translation>1 個のトラックは手動ループ長が無効なため、ループポイントの手動モードを無視しました。</translation>
         </message>
@@ -4093,17 +4093,17 @@ vgmstream-cliとffmpegをインストールしてください：
             <translation>%1：1 個のバンクファイルで、1 個のトラックIDにHIRCパッチを適用しました。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="676" />
+            <location filename="../../../games/audio_browser_handler.py" line="672" />
             <source>Loop point Manual mode ignored for %1 tracks with invalid manual duration.</source>
             <translation>%1 個のトラックは手動ループ長が無効なため、ループポイントの手動モードを無視しました。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="682" />
+            <location filename="../../../games/audio_browser_handler.py" line="678" />
             <source>Could not determine duration for 1 track: %1</source>
             <translation>1 個のトラックの長さを特定できませんでした：%1</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="684" />
+            <location filename="../../../games/audio_browser_handler.py" line="680" />
             <source>Could not determine duration for %1 tracks: %2</source>
             <translation>%1 個のトラックの長さを特定できませんでした：%2</translation>
         </message>
@@ -4306,783 +4306,788 @@ Try one of the following:
             <translation>WAVファイルを選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="453" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="466" />
             <source>No game directory configured. Set it in Settings.</source>
             <translation>ゲームフォルダーが設定されていません。「設定」で指定してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="817" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="834" />
             <source>Indexing %1...</source>
             <translation>%1 のインデックスを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1259" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1276" />
             <source>Stopped</source>
             <translation>停止しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1279" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1296" />
             <source>playing</source>
             <translation>再生中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1280" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1297" />
             <source>paused</source>
             <translation>一時停止中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1281" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1298" />
             <source>stopped</source>
             <translation>停止中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1283" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1300" />
             <source>Playback: %1</source>
             <translation>再生状態：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1302" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1319" />
             <source>Playback Error</source>
             <translation>再生エラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1622" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1643" />
             <source>Navigated to file %1 in %2</source>
             <translation>%2 内のファイル %1 に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1627" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1648" />
             <source>Ready</source>
             <translation>準備完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1654" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1675" />
             <source>Select Custom Audio</source>
             <translation>カスタムオーディオを選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1665" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1686" />
             <source>Converting audio...</source>
             <translation>オーディオを変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1666" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1687" />
             <source>Processing your custom audio...</source>
             <translation>カスタムオーディオを処理中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1701" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1722" />
             <source>Export as WAV</source>
             <translation>WAVとしてエクスポート</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1949" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1977" />
             <source>%1 %2%</source>
             <translation>%1 %2%</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2044" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2080" />
             <source>Select Thumbnail Image</source>
             <translation>サムネイル画像を選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2063" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2099" />
             <source>Save Mod Package</source>
             <translation>MODパッケージを保存</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2325" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2371" />
             <source>Match cancelled</source>
             <translation>照合をキャンセルしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2330" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2376" />
             <source>Select Audio Recording</source>
             <translation>録音ファイルを選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2710" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2756" />
             <source>No matches found</source>
             <translation>一致するものは見つかりませんでした。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2729" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2775" />
             <source>Match Error</source>
             <translation>照合エラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2743" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2789" />
             <source>Select %1 Mod to Import for Editing</source>
             <translation>編集用にインポートする %1 MODを選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3527" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3576" />
             <source>Downloading official tag database...</source>
             <translation>公式タグデータベースをダウンロード中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3554" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3603" />
             <source>Tag database download failed: %1</source>
             <translation>タグデータベースのダウンロードに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="162" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="170" />
             <source>Staging replacement...</source>
             <translation>差し替えを登録中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="171" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="179" />
             <source>Replacement staged: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation>差し替えを登録しました：%1（ID: %2）。「変更を適用」をクリックすると反映されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="541" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="554" />
             <source>Could not find a supported *_Data folder. Supported folders: %1</source>
             <translation>対応している*_Dataフォルダーが見つかりません。対応フォルダー：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="724" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="753" />
             <source>No PCK files found</source>
             <translation>PCKファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="786" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="803" />
             <source>Found 1 PCK file - building index...</source>
             <translation>1 個のPCKファイルが見つかりました。インデックスを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="788" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="805" />
             <source>Found %1 PCK files - building index...</source>
             <translation>%1 個のPCKファイルが見つかりました。インデックスを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1212" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1229" />
             <source>Loading audio...</source>
             <translation>オーディオを読み込み中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1217" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1234" />
             <source>Playing: %1.wem</source>
             <translation>再生中：%1.wem</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1219" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1236" />
             <source>Playing %1.wem</source>
             <translation>%1.wemを再生中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1238" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1255" />
             <source>Playing: %1.wem (from BNK %2)</source>
             <translation>再生中：%1.wem（BNK %2 内）</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1241" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1258" />
             <source>Playing %1.wem from BNK</source>
             <translation>BNK内の %1.wemを再生中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1396" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1413" />
             <source>Loop point mode updated for %1 (%2).</source>
             <translation>%1（%2）のループポイントモードを更新しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1437" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1454" />
             <source>Invalid loop duration format. Use mm:ss.SSS.</source>
             <translation>ループの長さの形式が正しくありません。mm:ss.SSS形式で入力してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1452" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1469" />
             <source>Loop point manual duration updated for %1 (%2).</source>
             <translation>%1（%2）の手動ループ長を更新しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1501" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1518" />
             <source>Volume updated to %3 dB for %1 (%2).</source>
             <translation>%1（%2）のボリュームを %3 dBに更新しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1511" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1528" />
             <source>Index still building... Please wait</source>
             <translation>インデックスを作成中です。しばらくお待ちください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1575" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1592" />
             <source>No files found matching '%1'</source>
             <translation>「%1」に一致するファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1580" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1597" />
             <source>Cannot navigate to file %1</source>
             <translation>ファイル %1 に移動できません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1650" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1671" />
             <source>Error</source>
             <translation>エラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1650" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1671" />
             <source>Could not find item data</source>
             <translation>項目のデータが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1686" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1707" />
             <source>Error: Failed to stage replacement</source>
             <translation>エラー：差し替えの登録に失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1689" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1710" />
             <source>Failed to stage replacement:
 %1</source>
             <translation>差し替えの登録に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1702" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1723" />
             <source>WAV Files (%1)</source>
             <translation>WAVファイル (%1)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1710" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1731" />
             <source>Exporting audio...</source>
             <translation>オーディオをエクスポート中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1721" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1741" />
             <source>Exported to %1</source>
             <translation>%1 にエクスポートしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1739" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1759" />
             <source>Creating silent audio replacement...</source>
             <translation>無音の差し替えを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1762" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1782" />
             <source>Converting silent audio to WEM...</source>
             <translation>無音のオーディオをWEMに変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1779" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1799" />
             <source>Audio muted: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation>オーディオをミュートしました：%1（ID: %2）。「変更を適用」をクリックすると反映されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1882" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1910" />
             <source>Showing 1 replacement</source>
             <translation>1 件の差し替えを表示中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1884" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1912" />
             <source>Showing %1 replacements</source>
             <translation>%1 件の差し替えを表示中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1923" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1951" />
             <source>%1 kHz · %2 · %3</source>
             <translation>%1 kHz · %2 · %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1945" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1973" />
             <source>Warning: %1 not found, skipping</source>
             <translation>警告：%1 が見つからないため、スキップします。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2036" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2072" />
             <source>No audio replacements found. Replace some audio files first.</source>
             <translation>オーディオの差し替えが見つかりません。先にオーディオファイルを差し替えてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2045" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2081" />
             <source>Images (%1);;All Files (*)</source>
             <translation>画像 (%1);;すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2055" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2091" />
             <source>No audio replacements found.</source>
             <translation>オーディオの差し替えが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2064" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2100" />
             <source>%1 Mod Packages (*%2);;All Files (*)</source>
             <translation>%1 MODパッケージ (*%2);;すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2139" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2175" />
             <source>Replacement audio file not found: %1</source>
             <translation>差し替えオーディオファイルが見つかりません：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2148" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2184" />
             <source>Playing: %1</source>
             <translation>再生中：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2150" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2186" />
             <source>Playing replacement audio</source>
             <translation>差し替えオーディオを再生中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2189" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2225" />
             <source>Cannot navigate: no game directory selected</source>
             <translation>移動できません：ゲームフォルダーが選択されていません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2227" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2263" />
             <source>Could not find PCK file: %1</source>
             <translation>PCKファイルが見つかりません：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2298" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2344" />
             <source>No tagging context available</source>
             <translation>タグ付けの対象がありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2309" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2355" />
             <source>Tagged sound: %1</source>
             <translation>サウンドにタグを付けました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2343" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2389" />
             <source>Please select a game directory first.</source>
             <translation>先にゲームフォルダーを選択してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2347" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2393" />
             <source>The file index is still building. Please wait.</source>
             <translation>ファイルインデックスを作成中です。しばらくお待ちください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2351" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2397" />
             <source>A match is already in progress</source>
             <translation>すでに照合を実行中です。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2456" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2502" />
             <source>Scanning 1 PCK file for sounds...</source>
             <translation>1 個のPCKファイルからサウンドをスキャン中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2458" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2504" />
             <source>Scanning %1 PCK files for sounds...</source>
             <translation>%1 個のPCKファイルからサウンドをスキャン中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2595" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2641" />
             <source>Matching against 1 sound...</source>
             <translation>1 個のサウンドと照合中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2597" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2643" />
             <source>Matching against %1 sounds...</source>
             <translation>%1 個のサウンドと照合中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2705" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2751" />
             <source>Found 1 match -- best score: %1%</source>
             <translation>1 件の一致が見つかりました（最高スコア：%1%）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2707" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2753" />
             <source>Found %1 matches -- best score: %2%</source>
             <translation>%1 件の一致が見つかりました（最高スコア：%2%）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3345" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3391" />
             <source>Indexing... %1/%2 PCK file</source>
             <translation>インデックスを作成中... PCKファイル %1/%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3347" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3393" />
             <source>Indexing... %1/%2 PCK files</source>
             <translation>インデックスを作成中... PCKファイル %1/%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3362" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3408" />
             <source>Index ready - 1 unique file ID</source>
             <translation>インデックス作成完了：固有のファイルID 1 件</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3364" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3410" />
             <source>Index ready - %1 unique file IDs</source>
             <translation>インデックス作成完了：固有のファイルID %1 件</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3559" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3608" />
             <source>No downloaded database available</source>
             <translation>ダウンロード済みのデータベースがありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="147" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="157" />
             <source>Converting %1 to WEM...</source>
             <translation>%1 をWEMに変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="209" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="219" />
             <source>Downloaded file is not valid JSON</source>
             <translation>ダウンロードしたファイルは有効なJSONではありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="216" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="226" />
             <source>Network error: %1</source>
             <translation>ネットワークエラー：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="218" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="228" />
             <source>Download failed: %1</source>
             <translation>ダウンロードに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="962" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="979" />
             <source>Loaded 1 file from %1</source>
             <translation>%1 から 1 個のファイルを読み込みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="964" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="981" />
             <source>Loaded %1 files from %2</source>
             <translation>%2 から %1 個のファイルを読み込みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="968" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="985" />
             <source>Error loading %1: %2</source>
             <translation>%1 の読み込みエラー：%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1191" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1208" />
             <source>Error loading BNK %1: %2</source>
             <translation>BNK %1 の読み込みエラー：%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1227" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1244" />
             <source>Extracting BNK from PCK...</source>
             <translation>PCKからBNKを抽出中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1266" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1283" />
             <source>Preview Error</source>
             <translation>プレビューエラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1570" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1587" />
             <source>Found 1 match for '%1'</source>
             <translation>「%1」に一致する結果が 1 件見つかりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1572" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1589" />
             <source>Found %1 matches for '%2'</source>
             <translation>「%2」に一致する結果が %1 件見つかりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1724" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1744" />
             <source>Export failed</source>
             <translation>エクスポートに失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1725" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1745" />
             <source>Export Error</source>
             <translation>エクスポートエラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1783" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1803" />
             <source>Error: Failed to mute audio</source>
             <translation>エラー：オーディオのミュートに失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1784" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1804" />
             <source>Failed to mute audio:
 %1</source>
             <translation>オーディオのミュートに失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1818" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1846" />
             <source>WEM (in BNK)</source>
             <translation>WEM（BNK内）</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1840" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1868" />
             <source>WEM %1 · %2 › bnk %3</source>
             <translation>WEM %1 · %2 › bnk %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1842" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1870" />
             <source>WEM %1 · %2</source>
             <translation>WEM %1 · %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1916" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1944" />
             <source>mono</source>
             <translation>モノラル</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1971" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1999" />
             <source>No Directory</source>
             <translation>フォルダー未選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1977" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2005" />
             <source>No changes to apply.</source>
             <translation>適用する変更がありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2002" />
-            <source>Successfully applied 1 change!</source>
-            <translation>1 件の変更を適用しました！</translation>
+            <location filename="../../bridges/audio_browser_bridge.py" line="2032" />
+            <source>Applied with warnings: 1 PCK skipped.</source>
+            <translation>適用しました（警告あり）：1 個のPCKをスキップしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2004" />
-            <source>Successfully applied %1 changes!</source>
-            <translation>%1 件の変更を適用しました！</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2025" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2061" />
             <source>Changes removed from the game.</source>
             <translation>ゲームから変更を除去しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2091" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2127" />
             <source>Creating mod package...</source>
             <translation>MODパッケージを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2104" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2140" />
             <source>Mod package created: %1</source>
             <translation>MODパッケージを作成しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2122" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2158" />
             <source>Removed replacement for file %1</source>
             <translation>ファイル %1 の差し替えを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2131" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2167" />
             <source>Could not find replacement for file %1</source>
             <translation>ファイル %1 の差し替えが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2134" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2170" />
             <source>Failed to remove change: %1</source>
             <translation>変更の削除に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2249" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2295" />
             <source>All changes reset</source>
             <translation>すべての変更をリセットしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2293" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2339" />
             <source>Failed to load sound info:
 %1</source>
             <translation>サウンド情報の読み込みに失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2320" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2366" />
             <source>Failed to save tag:
 %1</source>
             <translation>タグの保存に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2376" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2422" />
             <source>%1 and %2 not found. Install audio tools from Settings first.</source>
             <translation>%1 と %2 が見つかりません。先に「設定」からオーディオツールをインストールしてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2378" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2424" />
             <source>%1 not found. Install audio tools from Settings first.</source>
             <translation>%1 が見つかりません。先に「設定」からオーディオツールをインストールしてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2394" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2440" />
             <source>Analyzing recording...</source>
             <translation>録音を解析中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2567" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2613" />
             <source>Indexed 1 new sound (%1 skipped)</source>
             <translation>新しいサウンド 1 個をインデックス化しました（%1 個をスキップ）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2569" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2615" />
             <source>Indexed %1 new sounds (%2 skipped)</source>
             <translation>新しいサウンド %1 個をインデックス化しました（%2 個をスキップ）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2764" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2810" />
             <source>Importing %1 mod for editing...</source>
             <translation>編集用に %1 MODをインポート中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3545" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3594" />
             <source>Official tag database downloaded (1 entry)</source>
             <translation>公式タグデータベースをダウンロードしました（1 件）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3547" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3596" />
             <source>Official tag database downloaded (%1 entries)</source>
             <translation>公式タグデータベースをダウンロードしました（%1 件）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3549" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3598" />
             <source>Failed to read downloaded database: %1</source>
             <translation>ダウンロードしたデータベースを読み込めませんでした：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3566" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3615" />
             <source>Merged tag database -- 1 entry imported</source>
             <translation>タグデータベースをマージしました（1 件のエントリーをインポート）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3581" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3630" />
             <source>Failed to apply tag database: %1</source>
             <translation>タグデータベースの適用に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="212" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="222" />
             <source>Official tag database not found on GitHub</source>
             <translation>GitHubに公式タグデータベースが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="214" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="224" />
             <source>HTTP error: %1 %2</source>
             <translation>HTTPエラー：%1 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1313" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1330" />
             <source>Merge mode enabled</source>
             <translation>マージモード：有効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1313" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1330" />
             <source>Merge mode disabled</source>
             <translation>マージモード：無効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1324" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1341" />
             <source>Hide useless PCK enabled</source>
             <translation>不要なPCKを非表示：有効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1324" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1341" />
             <source>Hide useless PCK disabled</source>
             <translation>不要なPCKを非表示：無効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1336" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1353" />
             <source>Hide empty BNK enabled</source>
             <translation>空のBNKを非表示：有効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1336" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1353" />
             <source>Hide empty BNK disabled</source>
             <translation>空のBNKを非表示：無効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1918" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1816" />
+            <source>A staged WEM is missing on disk: %1</source>
+            <translation>登録済みのWEMがディスク上にありません：%1</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="1946" />
             <source>stereo</source>
             <translation>ステレオ</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1920" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1948" />
             <source>%1 channels</source>
             <translation>%1 チャンネル</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1997" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2025" />
             <source>Applying 1 change...</source>
             <translation>1 件の変更を適用中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1999" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2027" />
             <source>Applying %1 changes...</source>
             <translation>%1 件の変更を適用中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2010" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2034" />
+            <source>Applied with warnings: %1 PCKs skipped.</source>
+            <translation>適用しました（警告あり）：%1 個のPCKをスキップしました。</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="2046" />
             <source>Failed to apply changes</source>
             <translation>変更の適用に失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2011" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2047" />
             <source>Failed to apply changes:
 %1</source>
             <translation>変更の適用に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2027" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2063" />
             <source>Failed to remove changes from the game</source>
             <translation>ゲームから変更を除去できませんでした</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2028" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2064" />
             <source>Failed to remove changes from the game:
 %1</source>
             <translation>ゲームから変更を除去できませんでした：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2106" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2142" />
             <source>Failed to create mod package</source>
             <translation>MODパッケージの作成に失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2107" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2143" />
             <source>Failed to create mod package:
 %1</source>
             <translation>MODパッケージの作成に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2127" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2163" />
             <source>All changes have been removed</source>
             <translation>すべての変更を削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2251" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2297" />
             <source>Failed to reset: %1</source>
             <translation>リセットに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2402" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2448" />
             <source>Failed to process the selected audio file.</source>
             <translation>選択したオーディオファイルを処理できませんでした。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2425" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2471" />
             <source>No audio directory loaded.</source>
             <translation>オーディオフォルダーが読み込まれていません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2560" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2606" />
             <source>No audio files found in the current directory.</source>
             <translation>現在のフォルダーにオーディオファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2675" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2721" />
             <source>Matching failed: %1</source>
             <translation>照合に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2773" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2819" />
             <source>Wrong mod type</source>
             <translation>MODの種類が正しくありません</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2774" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2820" />
             <source>This mod contains HIRC edits.
 Import it from the HIRC Editor instead.</source>
             <translation>このMODにはHIRCの編集が含まれています。
 「HIRCエディター」からインポートしてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2897" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2943" />
             <source>Failed to import %1</source>
             <translation>%1 MODのインポートに失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2900" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2946" />
             <source>Failed to import %1 mod for editing:
 
 %2</source>
@@ -5091,22 +5096,32 @@ Import it from the HIRC Editor instead.</source>
 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3568" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3617" />
             <source>Merged tag database -- %1 entries imported</source>
             <translation>タグデータベースをマージしました（%1 件のエントリーをインポート）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1530" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1547" />
             <source>File %1</source>
             <translation>ファイル %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2879" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2036" />
+            <source>Successfully applied 1 change!</source>
+            <translation>1 件の変更を適用しました！</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="2038" />
+            <source>Successfully applied %1 changes!</source>
+            <translation>%1 件の変更を適用しました！</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="2925" />
             <source>Mod Imported for Editing</source>
             <translation>編集用にMODをインポートしました</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2880" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2926" />
             <source>Successfully imported:
 
 Name: %1
@@ -5127,98 +5142,103 @@ You can view them in 'Show Changes', add more replacements, or export as a new m
 「変更を表示」で確認したり、差し替えを追加したり、新しいMODパッケージとしてエクスポートしたりできます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3570" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3619" />
             <source>Replaced tag database -- 1 entry imported</source>
             <translation>タグデータベースを置き換えました（1 件のエントリーをインポート）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3572" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3621" />
             <source>Replaced tag database -- %1 entries imported</source>
             <translation>タグデータベースを置き換えました（%1 件のエントリーをインポート）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2874" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2920" />
             <source>Imported '%1' - 1 replacement loaded. You can now view, edit, or add more replacements.</source>
             <translation>「%1」をインポートしました。1 件の差し替えを読み込みました。差し替えの表示や編集、追加ができます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2876" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2922" />
             <source>Imported '%1' - %2 replacements loaded. You can now view, edit, or add more replacements.</source>
             <translation>「%1」をインポートしました。%2 件の差し替えを読み込みました。差し替えの表示や編集、追加ができます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="142" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="95" />
+            <source>Files converted: %1 of %2</source>
+            <translation>変換したファイル: %2 件中 %1 件</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_conversion_bridge.py" line="136" />
             <source>Input: %1</source>
             <translation>入力：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="143" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="137" />
             <source>Output: %1</source>
             <translation>出力：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="144" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="138" />
             <source>Mode: %1</source>
             <translation>モード：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="145" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="139" />
             <source>Normalize: %1</source>
             <translation>ノーマライズ：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="146" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="140" />
             <source>Starting conversion...
 </source>
             <translation>変換を開始しています...
 </translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="130" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="124" />
             <source>Please select an input file or directory</source>
             <translation>入力ファイルまたはフォルダーを選択してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="134" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="128" />
             <source>Input path does not exist:
 %1</source>
             <translation>入力パスが存在しません：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="138" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="132" />
             <source>Busy</source>
             <translation>処理中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="138" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="132" />
             <source>A conversion is already in progress.</source>
             <translation>すでに変換を実行中です。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="163" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="157" />
             <source>Conversion Complete</source>
             <translation>変換完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="165" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="159" />
             <source>Conversion Error</source>
             <translation>変換エラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="101" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="89" />
             <source>Conversion failed:
 %1</source>
             <translation>変換に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="145" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="139" />
             <source>On (%1 LUFS)</source>
             <translation>オン（%1 LUFS）</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="145" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="139" />
             <source>Off</source>
             <translation>オフ</translation>
         </message>
@@ -5228,54 +5248,24 @@ You can view them in 'Show Changes', add more replacements, or export as a new m
             <translation>フォルダー内のWEMファイルを変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="52" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="48" />
             <source>Converting %1...</source>
             <translation>%1 を変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="55" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="51" />
             <source>Converted to: %1</source>
             <translation>変換しました。出力先：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="48" />
-            <source>Converted 1 WEM file to WAV</source>
-            <translation>1 個のWEMファイルをWAVに変換しました。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="50" />
-            <source>Converted %1 WEM files to WAV</source>
-            <translation>%1 個のWEMファイルをWAVに変換しました。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="59" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="55" />
             <source>Converting audio files in directory...</source>
             <translation>フォルダー内のオーディオファイルを変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="80" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="72" />
             <source>Converting WAV files to WEM...</source>
             <translation>WAVファイルをWEMに変換中...</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="66" />
-            <source>Converted 1 file to WAV</source>
-            <translation>1 個のファイルをWAVに変換しました。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="68" />
-            <source>Converted %1 files to WAV</source>
-            <translation>%1 個のファイルをWAVに変換しました。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="87" />
-            <source>Converted 1 WAV file to WEM</source>
-            <translation>1 個のWAVファイルをWEMに変換しました。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="89" />
-            <source>Converted %1 WAV files to WEM</source>
-            <translation>%1 個のWAVファイルをWEMに変換しました。</translation>
         </message>
         <message>
             <location filename="../../bridges/gamebanana_bridge.py" line="1216" />
@@ -5483,11 +5473,6 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <location filename="../../bridges/hirc_editor_bridge.py" line="1083" />
             <source>Converting %1 to WEM…</source>
             <translation>%1 をWEMに変換中…</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1373" />
-            <source>A staged WEM is missing on disk: %1</source>
-            <translation>登録済みのWEMがディスク上にありません：%1</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_bridge.py" line="1386" />
@@ -8827,16 +8812,6 @@ MODを有効にして「MODを適用」をクリックすると使用できま�
             <translation>MODの除去に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="632" />
-            <source>Applied with warnings: 1 PCK skipped.</source>
-            <translation>適用しました（警告あり）：1 個のPCKをスキップしました。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="634" />
-            <source>Applied with warnings: %1 PCKs skipped.</source>
-            <translation>適用しました（警告あり）：%1 個のPCKをスキップしました。</translation>
-        </message>
-        <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="836" />
             <source>Exporting %1...</source>
             <translation>%1 をエクスポート中...</translation>
@@ -8904,7 +8879,7 @@ Install it manually with:  flatpak install --user %2</source>
             <translation>不明なアップデートの種類：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/audio_browser_connector.py" line="313" />
+            <location filename="../../connectors/audio_browser_connector.py" line="316" />
             <source>Folder does not exist:
 %1</source>
             <translation>フォルダーが存在しません：
