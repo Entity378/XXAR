@@ -299,8 +299,7 @@ class FetchModsWorker(RequestPoolWorker):
             }
 
             if self.sort and self.sort != "default":
-                params["_sOrderBy"] = self.sort
-                params["_sOrder"] = "DESC"
+                params["_sSort"] = self.sort
 
             url = f"{GAMEBANANA_API_BASE}/Sound/Index?{filters}&{urllib.parse.urlencode(params)}"
 
@@ -409,8 +408,7 @@ class FetchMiscModsWorker(RequestPoolWorker):
             filters = f"_aFilters[Generic_Game]={self.gamebanana_game_id}"
             params = {"_nPage": self.page, "_nPerpage": self.per_page}
             if self.sort and self.sort != "default":
-                params["_sOrderBy"] = self.sort
-                params["_sOrder"] = "DESC"
+                params["_sSort"] = self.sort
 
             url = f"{GAMEBANANA_API_BASE}/Mod/Index?{filters}&{urllib.parse.urlencode(params)}"
             logger.info(f"Fetching misc mods: {url}")

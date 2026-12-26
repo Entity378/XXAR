@@ -49,9 +49,6 @@ Item {
             if (modDiff !== 0) return modDiff
             return (b.date_added || 0) - (a.date_added || 0)
         })
-        else if (sortIndex === 1) list.sort(function(a, b) { return (b.downloads || 0) - (a.downloads || 0) })
-        else if (sortIndex === 2) list.sort(function(a, b) { return (b.likes || 0) - (a.likes || 0) })
-        else if (sortIndex === 3) list.sort(function(a, b) { return (b.date_added || 0) - (a.date_added || 0) })
         return list
     }
 
@@ -234,7 +231,7 @@ Item {
 
                     onActivated: {
                         sortIndex = index
-                        var sortKeys = ["default", "Downloads", "Likes", "DateAdded"]
+                        var sortKeys = ["default", "Generic_MostDownloaded", "Generic_MostLiked", "Generic_Newest"]
                         currentSort = sortKeys[index] || "default"
                         currentPage = 1
                         loadModsRequested(1, currentSort)
