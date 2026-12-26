@@ -602,20 +602,16 @@ class AudioBrowserHandler:
 
         # The patches come from base_file's own index, so every bank is found.
         target_path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            with replaced_when_written(target_path) as partial_pck:
-                packer = PCKPacker(base_file, partial_pck)
-                try:
-                    packer.load_original_pck()
-                    for bnk_id, lang_id, new_bytes, psids in patches:
-                        if packer.replace_bnk_raw(bnk_id, new_bytes, lang_id):
-                            patched_track_ids.update(psids)
-                    packer.pack()
-                finally:
-                    packer.close()
-        except Exception:
-            logger.exception(f"rebuild failed for {target_path.name}")
-            return False
+        with replaced_when_written(target_path) as partial_pck:
+            packer = PCKPacker(base_file, partial_pck)
+            try:
+                packer.load_original_pck()
+                for bnk_id, lang_id, new_bytes, psids in patches:
+                    if packer.replace_bnk_raw(bnk_id, new_bytes, lang_id):
+                        patched_track_ids.update(psids)
+                packer.pack()
+            finally:
+                packer.close()
         logger.info(f"Rebuilt {target_path.name}: {len(patches)} bank(s) patched (volume-insert path)")
         return True
 
