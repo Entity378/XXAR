@@ -1200,7 +1200,9 @@ class HircEditorBridge(QObject):
             return False
         if kind == "obj":
             edit = self._objects.edits.get(number)
-            return edit is not None and edit["type"] in (HIRC_TYPE_MUSIC_SEGMENT, HIRC_TYPE_MUSIC_TRACK, HIRC_TYPE_MUSIC_SWITCH, HIRC_TYPE_MUSIC_RANSEQ)
+            if edit is None or edit["key"] not in self._session.summary_by_key:
+                return False
+            return edit["type"] in (HIRC_TYPE_MUSIC_SEGMENT, HIRC_TYPE_MUSIC_TRACK, HIRC_TYPE_MUSIC_SWITCH, HIRC_TYPE_MUSIC_RANSEQ)
         if kind == "src":
             return self.track_playing_source(key, number) is not None
         return True
