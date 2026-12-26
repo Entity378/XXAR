@@ -62,6 +62,8 @@ UiOverlayDialog {
     function showModChooser(names, zipPath) {
         pendingModNames = names
         pendingZipPath = zipPath
+        closing = false
+        visible = true
     }
 
     ColumnLayout {
@@ -821,9 +823,10 @@ UiOverlayDialog {
                 Item { height: 10; width: 1 }
 
                 Image {
+                    id: chooserSticker
                     source: Theme.asset("mod-chooser.png")
-                    width: 160
-                    height: 160
+                    width: Math.min(160, Math.round(modDialog.height / 5))
+                    height: width
                     fillMode: Image.PreserveAspectFit
                     mipmap: true
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -850,16 +853,17 @@ UiOverlayDialog {
                     lineHeight: 1.4
                 }
 
-                Column {
+                UiScrollColumn {
                     width: parent.width
+                    height: Math.min(contentHeight, modDialog.height - chooserSticker.height - 300)
                     spacing: 6
 
                     Repeater {
                         model: modDialog.pendingModNames
 
                         Item {
-                            width: parent.width
-                            height: 48
+                            Layout.fillWidth: true
+                            implicitHeight: 48
 
                             readonly property bool checked: modChooser.checkedNames.indexOf(modelData) !== -1
 
@@ -975,8 +979,6 @@ UiOverlayDialog {
 
     onVisibleChanged: {
         if (!visible) {
-            pendingModNames = []
-            pendingZipPath = ""
             if (videoLoader.item) videoLoader.item.stopVideo()
             if (audioPreviewPlaying) {
                 audioBrowserBackend.stop()
