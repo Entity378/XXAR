@@ -192,6 +192,10 @@ def record_mods_already_applied(game_id):
             wem_path = Path(replacement.get("wem_path") or "")
             if wem_path.is_relative_to(mods_dir):
                 mod_uuids.add(wem_path.relative_to(mods_dir).parts[0])
+    for metadata_file in mods_dir.glob("*/metadata.json"):
+        metadata = json.loads(metadata_file.read_text(encoding="utf-8"))
+        if metadata.get("hirc_patches") or metadata.get("hirc_playlist_patches"):
+            mod_uuids.discard(metadata_file.parent.name)
     if mod_uuids:
         save_applied_mod_uuids(game_id, mod_uuids)
 
