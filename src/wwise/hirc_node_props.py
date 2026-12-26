@@ -2,8 +2,11 @@
 
 import copy
 
+from src.system.logger import get_logger
 from src.wwise.hirc_objects import bnk_version, read_hirc_object, write_hirc_object
 from src.wwise.hirc_music_bnk import chunk_span, iter_hirc_objects, rebuild_hirc
+
+logger = get_logger(__name__)
 
 
 def props_holder(fields: dict):
@@ -60,10 +63,14 @@ def apply_node_prop_patches(bnk_bytes: bytes, patches: list):
         if not object_patches:
             continue
         fields = read_hirc_object(object_type, version, bnk_bytes, data_start, data_end)
-        for patch in object_patches:
-            apply_edit_to_fields(fields, patch)
-        body = write_hirc_object(object_type, version, fields)
-        read_hirc_object(object_type, version, body)
+        try:
+            for patch in object_patches:
+                apply_edit_to_fields(fields, patch)
+            body = write_hirc_object(object_type, version, fields)
+            read_hirc_object(object_type, version, body)
+        except Exception:
+            logger.exception(f"The patches of object {object_id} do not fit the game's bank any more, so it stays as it is")
+            continue
         replaced[(object_type, object_id)] = body
     if not replaced:
         return bnk_bytes, 0
