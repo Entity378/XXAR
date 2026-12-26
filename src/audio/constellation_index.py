@@ -2,6 +2,7 @@ import hashlib
 import sqlite3
 import threading
 from collections import defaultdict
+from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 
@@ -19,6 +20,14 @@ class ConstellationIndex:
         self.path = sqlite_path
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._lock = threading.Lock()
+        try:
+            with closing(sqlite3.connect(self.path)) as connection:
+                connection.execute("PRAGMA journal_mode=WAL")
+        except sqlite3.OperationalError:
+            pass
+        except sqlite3.DatabaseError as e:
+            logger.warning(f"The index of the sounds is damaged and starts over: {e}")
+            self.path.unlink()
         self._conn = sqlite3.connect(
             str(self.path),
             check_same_thread=False,
