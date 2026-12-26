@@ -1492,8 +1492,6 @@ class EditorSession:
 
         if not self.edit("", change, bnk):
             return False
-        if bnk is self.bnk():
-            self.segment_id = segment["id"]
         if retimed.get("chain"):
             tail = localized(" The clips after it moved with the chain.")
         else:
@@ -1515,8 +1513,6 @@ class EditorSession:
 
         if not self.edit("", change, bnk):
             return False
-        if bnk is self.bnk():
-            self.segment_id = segment["id"]
         self.status = localized("Staged %1 as WEM %2 on track %3 (%4).", file_name, wem_id, track["id"], fmt_short(length_ms))
         return True
 
