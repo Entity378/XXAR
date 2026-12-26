@@ -401,7 +401,6 @@ class HircEditorBridge(QObject):
             # A refresh reads the open banks again from the game's files, with the draft's edits on top as a start puts them.
             state = self._session.draft_state()
             self._session.bnks = {}
-            self._session.waiting_bnks.entries = []
             if self._session.restore_draft(state):
                 self.save_draft()
         playlist_count = sum(len(summary["playlists"]) for summary in library["summaries"])
@@ -1541,8 +1540,9 @@ class HircEditorBridge(QObject):
             self.toastRequested.emit(localized("This is an audio-replacement mod, not a HIRC edit: import it from the Browser."))
             return
         wem_dir = get_game_hirc_draft_wem_dir(game_id)
+        wem_dir.mkdir(parents=True, exist_ok=True)
         # The mod's WEMs wait in a folder of their own until the import has worked, so a failed one leaves the draft's WEMs as they were.
-        staging_dir = Path(tempfile.mkdtemp(prefix="hirc_import_wems_", dir=str(get_temp_dir())))
+        staging_dir = Path(tempfile.mkdtemp(prefix="hirc_import_wems_", dir=str(wem_dir)))
         # The worker reads the banks of the library as it is now, since a scan ending meanwhile replaces it on the GUI thread.
         summary_by_key = dict(self._session.summary_by_key)
         streaming_root, _ = get_game_audio_dirs(game_id)
@@ -1581,11 +1581,10 @@ class HircEditorBridge(QObject):
                     return
                 state = result["state"]
                 self.stopPlayback()
-                self._session.discard_draft()
-                wem_dir.mkdir(parents=True, exist_ok=True)
                 for wem_id in result["added"]:
                     os.replace(staging_dir / f"{wem_id}.wem", wem_dir / f"{wem_id}.wem")
                     MEDIA.forget(wem_id)
+                self._session.discard_draft()
                 self.restore_editor_draft(state)
                 self.save_draft()
                 count = len(self.change_rows())

@@ -1539,6 +1539,7 @@ class EditorSession:
 
     def restore_draft(self, state: dict) -> int:
         # Returns how many banks it found in another pck than the one the draft names, which the draft saved next names instead.
+        self.waiting_bnks.entries = []
         moved = 0
         for entry in state.get("bnks") or []:
             saved_pck, saved_bnk_id = entry.get("pck", ""), int(entry["bnk"])
