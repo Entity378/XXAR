@@ -302,6 +302,8 @@ class ImportWizardWorker(BaseWorker):
                     }
 
                 shutil.rmtree(temp_dir / "extracted", ignore_errors=True)
+                modified_pck_names = set(file_id[0] for file_id in file_id_to_pck)
+                unused_file_count = len(input_pck_names - modified_pck_names)
 
                 for pck_name, pck_files_map in replacements.items():
                     file_count = sum(len(files) for files in pck_files_map.values())
@@ -441,7 +443,8 @@ class ImportWizardWorker(BaseWorker):
                         if len(candidates) == 1:
                             pck_name = str(candidates[0])
                         else:
-                            pck_name = "Unknown.pck"
+                            self.progress.emit(localized("Warning: File ID %1 not found in any game PCK", file_id))
+                            continue
                         bnk_id = None
                         for part in Path(wem_path).parts:
                             if part.endswith("_bnk"):
@@ -486,12 +489,17 @@ class ImportWizardWorker(BaseWorker):
                 else:
                     self.progress.emit(localized("Processed %1 WEM files into %2 PCKs", processed_count, target_pck_count))
 
+                unused_file_count = processed_count
                 for pck_name, pck_files in replacements.items():
                     file_count = sum(len(files) for files in pck_files.values())
+                    unused_file_count -= file_count
                     if file_count == 1:
                         self.progress.emit(localized("  %1: 1 file", pck_name))
                     else:
                         self.progress.emit(localized("  %1: %2 files", pck_name, file_count))
+
+            if not replacements:
+                raise Exception(localized("No sound of the game would change. A PCK file must keep its original name, and a WEM file must be named after its sound ID."))
 
             self.progress.emit(localized("Creating %1 package...", app_config.MOD_FILE_EXT))
             self.progressPercent.emit(70)
@@ -536,21 +544,34 @@ class ImportWizardWorker(BaseWorker):
             install_result = self.mod_package_manager.install_mod(str(save_path))
 
             if install_result is None:
-                return localized("Installation skipped: A newer version is already installed")
+                raise Exception(localized("A newer version of '%1' is already installed.", metadata_content["name"]))
 
-            mod_uuid = install_result["uuid"]
             mod_name = install_result["mod_name"]
             version = install_result["version"]
             replaced = install_result["replaced"]
 
             self.progressPercent.emit(100)
 
-            if replaced:
-                return localized("Mod updated successfully!\n%1 v%2\nUUID: %3", mod_name, version, mod_uuid)
-            else:
-                return localized("Mod imported and installed successfully!\n%1 v%2\nUUID: %3", mod_name, version, mod_uuid)
+            sound_ids = set()
+            for bnks in replacements.values():
+                for bnk_files in bnks.values():
+                    sound_ids.update(bnk_files)
 
-        except Exception as e:
+            if replaced:
+                lines = [localized("Updated: %1 v%2", mod_name, version)]
+            else:
+                lines = [localized("Installed: %1 v%2", mod_name, version)]
+            if len(sound_ids) == 1:
+                lines.append(localized("The mod replaces 1 sound"))
+            else:
+                lines.append(localized("The mod replaces %1 sounds", len(sound_ids)))
+            if unused_file_count == 1:
+                lines.append(localized("1 file changes no sound of the game"))
+            elif unused_file_count:
+                lines.append(localized("%1 files change no sound of the game", unused_file_count))
+            return "\n".join(lines)
+
+        except Exception:
             if temp_dir and temp_dir.exists():
                 shutil.rmtree(temp_dir)
-            raise Exception(localized("Failed to convert mod: %1", e))
+            raise

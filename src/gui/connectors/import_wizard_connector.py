@@ -199,7 +199,7 @@ class ImportWizardConnector:
 
         if success:
             logger.info(f"Import finished: {message}")
-            self.mod_manager_bridge.progressUpdate.emit(message)
+            self.show_success_toast(message)
             self.mod_manager_bridge.refreshMods()
         else:
             logger.error(f"Import failed: {message}")
