@@ -156,13 +156,13 @@ def save_patched_bnk(game_id: str, key: str, bnk_bytes: bytes) -> str:
     return str(path)
 
 
-def load_cached_library(game_id: str, fingerprint: list, names_count: int):
+def load_cached_library(game_id: str, fingerprint: list):
     try:
         with open(library_cache_file(game_id), "r", encoding="utf-8") as cache_file:
             cached = json.load(cache_file)
     except (OSError, ValueError):
         return None
-    if cached.get("version") != LIBRARY_CACHE_VERSION or cached.get("fingerprint") != fingerprint or cached.get("names_count") != names_count:
+    if cached.get("version") != LIBRARY_CACHE_VERSION or cached.get("fingerprint") != fingerprint:
         return None
     # The patched banks sit in the cache folder, which can be emptied apart from the library file.
     stored_paths = {entry["pck_path"] for entry in cached["bnk_entries"].values()}
@@ -192,7 +192,7 @@ def save_cached_library(game_id: str, library: dict):
 
 
 def scan_music_library(game_id: str, is_cancelled, report) -> dict:
-    # A pck that changed since the last scan invalidates the cache, so a game update is picked up.
+    # A pck or a sound's name that changed since the last scan invalidates the cache, so a game update and a rename are picked up.
     streaming_root, persistent_root = get_game_audio_dirs(game_id)
     pcks = list_game_pcks(game_id, streaming_root)
     names = load_sound_names(game_id)
@@ -203,11 +203,11 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
     # So they sit at the same offsets, and the live file never goes away as a backup does when an Apply restores it.
     override_locations = override_bnk_locations(persistent_root, game)
     override_paths = sorted({Path(location["path"]) for location in override_locations.values()})
-    fingerprint = []
+    fingerprint = [[file_id, name] for file_id, name in sorted(names.items())]
     for path in pcks + override_paths:
         stat = path.stat()
         fingerprint.append([str(path), stat.st_size, stat.st_mtime_ns])
-    cached = load_cached_library(game_id, fingerprint, len(names))
+    cached = load_cached_library(game_id, fingerprint)
     if cached is not None:
         cached_bnk_count = len(cached["summaries"])
         if cached_bnk_count == 1:
@@ -315,7 +315,7 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
     if streaming_root:
         original_ids = get_original_id_index(streaming_root) | build_override_id_index(persistent_root, game)
     library = {
-        "version": LIBRARY_CACHE_VERSION, "fingerprint": fingerprint, "names_count": len(names), "summaries": summaries,
+        "version": LIBRARY_CACHE_VERSION, "fingerprint": fingerprint, "summaries": summaries,
         "media_index": media_index, "original_ids": original_ids,
         "music_pcks": list_music_pcks(game_id, streaming_root, pcks) if streaming_root else [],
         "object_bnks": object_bnks, "bnk_entries": bnk_entries, "init_bnk": init_bnk,
