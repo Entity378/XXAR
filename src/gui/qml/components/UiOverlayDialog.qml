@@ -1,5 +1,6 @@
 import QtQuick 2.15
 import QtQuick.Effects
+import QtQuick.Window 2.15
 import "../app"
 
 // The frame an overlay dialog shares: a fading backdrop and a card that grows in when visible turns true, and fades out on hide().
@@ -32,11 +33,18 @@ Item {
     Connections {
         target: overlay
         function onVisibleChanged() {
-            if (overlay.visible)
-                overlay.forceActiveFocus()
+            overlay.forceActiveFocus()
+            // Once closed it gives the focus up, or Space would click its last button again.
+            if (!overlay.visible)
+                overlay.focus = false
         }
     }
     Keys.onEscapePressed: overlay.dismissed()
+    // A button that turns off once clicked, or a dialog that closes over this one, leaves the focus to nobody.
+    Window.onActiveFocusItemChanged: {
+        if (visible && Window.activeFocusItem === Window.contentItem)
+            forceActiveFocus()
+    }
 
     Timer {
         id: hideTimer
