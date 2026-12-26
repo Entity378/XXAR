@@ -9,6 +9,7 @@ import sys
 import time
 from pathlib import Path
 
+from src.system.atomic_files import replaced_when_written
 from src.system.subprocess_utils import IS_WINDOWS
 
 RETRY_COUNT = 3
@@ -333,9 +334,8 @@ def _migrate_legacy_mod_state(roaming: Path) -> None:
 
 def _write_json_atomically(path: Path, data) -> None:
     # The file is replaced only once whole, as save_settings does, which this module cannot import before the migrations.
-    partial = path.with_name(path.name + ".xxar-partial")
-    partial.write_text(json.dumps(data, indent=2), encoding="utf-8")
-    os.replace(partial, path)
+    with replaced_when_written(path) as partial:
+        partial.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
 
 def _with_moved_paths(value, moved_prefixes):
