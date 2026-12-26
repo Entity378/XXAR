@@ -955,8 +955,7 @@ Item {
                                         contextMenu.visible = true
                                     }
                                 } else if (mouse.button === Qt.LeftButton && (model.hasChildren || false)) {
-                                    treeItem.expanded = !treeItem.expanded
-                                    treeModel.setProperty(index, "expanded", treeItem.expanded)
+                                    treeModel.setProperty(index, "expanded", !treeItem.expanded)
                                     if (treeItem.expanded) {
                                         if (model.itemType === "PCK") {
                                             audioBrowserBackend.expandPckItem(model.pckPath)
@@ -1217,6 +1216,7 @@ Item {
                     treeModel.get(k).pckPath === firstItem.pckPath &&
                     treeModel.get(k).langId === (firstItem.parentLang || "")) {
                     insertIndex = k + 1
+                    treeModel.setProperty(k, "expanded", true)
 
                     while (insertIndex < treeModel.count &&
                            treeModel.get(insertIndex).depth > treeModel.get(k).depth) {
@@ -1230,6 +1230,7 @@ Item {
                 if (treeModel.get(j).pckPath === firstItem.parentPck &&
                     treeModel.get(j).itemType === "PCK") {
                     insertIndex = j + 1
+                    treeModel.setProperty(j, "expanded", true)
 
                     while (insertIndex < treeModel.count &&
                            treeModel.get(insertIndex).depth > 0) {
