@@ -1589,8 +1589,8 @@ Item {
 
         UiMenuPanel {
             id: menuPanel
-            x: contextMenuX
-            y: contextMenuY
+            x: Math.min(contextMenuX, parent.width - width)
+            y: Math.min(contextMenuY, parent.height - height)
             width: 260
             implicitHeight: menuColumn.implicitHeight + 8
 
