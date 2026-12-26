@@ -97,7 +97,8 @@ class ConversionWorker(BaseWorker):
     def _single_output(self, input_p, output_p, suffix):
         if not output_p:
             output_p = input_p.with_suffix(suffix)
-        elif output_p.is_dir():
+        elif output_p.is_dir() or not output_p.suffix:
+            output_p.mkdir(parents=True, exist_ok=True)
             output_p = output_p / input_p.with_suffix(suffix).name
         return str(free_path(output_p))
 
