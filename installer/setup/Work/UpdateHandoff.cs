@@ -13,6 +13,7 @@ namespace XXAR.Setup
     {
         // The app's updater launches us and only then quits, so its files are still locked for a moment.
         private static readonly TimeSpan ShutdownGrace = TimeSpan.FromSeconds(60);
+        private static readonly TimeSpan StartupGrace = TimeSpan.FromSeconds(60);
 
         public static void WaitForAppToClose(string installedRoot)
         {
@@ -30,7 +31,8 @@ namespace XXAR.Setup
             Journal.Info(AppLock.IsRunning(launcher) ? "XXAR is still running" : "XXAR closed");
         }
 
-        public static void Relaunch(string root)
+        // Returns once XXAR shows its window, which takes seconds: closing before then left the screen empty, as if it had not restarted.
+        public static bool Relaunch(string root)
         {
             var payloadFolder = InstallLocations.PayloadFolderIn(root);
             var start = new ProcessStartInfo(InstallLocations.LauncherIn(root))
@@ -47,12 +49,23 @@ namespace XXAR.Setup
 
             try
             {
-                Process.Start(start);
+                var app = Process.Start(start);
                 Journal.Info("restarted XXAR");
+
+                var giveUpAt = DateTime.UtcNow + StartupGrace;
+                while (!app.HasExited && DateTime.UtcNow < giveUpAt)
+                {
+                    if (app.MainWindowHandle != IntPtr.Zero) return true;
+                    Thread.Sleep(200);
+                    app.Refresh();
+                }
+                Journal.Info("XXAR did not open");
+                return false;
             }
             catch (Exception ex)
             {
                 Journal.Error("could not restart XXAR", ex);
+                return false;
             }
         }
 

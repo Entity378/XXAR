@@ -65,9 +65,12 @@ namespace XXAR.Setup.Steps
                     await Task.Run(() => RunJob(progress));
                     if (updating)
                     {
-                        UpdateHandoff.Relaunch(wizard.Session.TargetRoot);
-                        wizard.Exit(0);
-                        return;
+                        CurrentAction.Text = "Starting XXAR...";
+                        if (await Task.Run(() => UpdateHandoff.Relaunch(wizard.Session.TargetRoot)))
+                        {
+                            wizard.Exit(0);
+                            return;
+                        }
                     }
                     wizard.ShowStep(new FinishStep(wizard, FinishOutcome.Success, removing));
                     return;
