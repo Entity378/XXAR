@@ -7,7 +7,7 @@ from src.games.game_registry import (
     DEFAULT_GAME_ID,
     stored_audio_dirs,
 )
-from src.system.atomic_files import replaced_when_written
+from src.system.atomic_files import replaced_when_written, when_free
 from src.system.bundle_paths import get_base_path, is_frozen
 from src.system.subprocess_utils import IS_FLATPAK, IS_WINDOWS
 
@@ -221,13 +221,9 @@ def get_game_hirc_draft_wem_dir(game_id=DEFAULT_GAME_ID):
 def load_settings():
     # Never raise on a missing or malformed settings.json.
     try:
-        settings_file = get_settings_file()
-        if settings_file.exists():
-            with open(settings_file, "r", encoding="utf-8") as f:
-                return json.load(f)
-    except Exception:
-        pass
-    return {}
+        return json.loads(when_free(get_settings_file().read_text, encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return {}
 
 
 def save_settings(settings):

@@ -25,7 +25,7 @@ from src.settings.config_manager import (
     load_settings,
     resolve_mod_library_dir,
 )
-from src.system.atomic_files import replaced_when_written
+from src.system.atomic_files import replaced_when_written, when_free
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.hirc_music_bnk import fnv1_hash
@@ -153,14 +153,13 @@ class ModPackageManager:
 
         try:
             if os.path.isfile(self.config_path):
-                with open(self.config_path, "r", encoding="utf-8") as f:
-                    self.mod_config = json.load(f)
+                self.mod_config = json.loads(when_free(self.config_path.read_text, encoding="utf-8"))
             else:
                 self.mod_config = {
                     "installed_mods": {},
                     "load_order": []
                 }
-        except Exception as e:
+        except ValueError as e:
             logger.warning(f"Failed to load mod config: {e}")
             self.mod_config = {
                 "installed_mods": {},

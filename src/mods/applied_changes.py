@@ -6,7 +6,7 @@ from pathlib import Path
 
 from src.mods.game_audio_lists import xxh64_tag
 from src.settings.config_manager import get_game_state_dir
-from src.system.atomic_files import replaced_when_written
+from src.system.atomic_files import replaced_when_written, when_free
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
@@ -48,10 +48,10 @@ def applied_wem_dir(game_id) -> Path:
 
 def load_applied_changes(game_id) -> dict:
     try:
-        stored = json.loads(_applied_changes_file(game_id).read_text(encoding="utf-8"))
+        stored = json.loads(when_free(_applied_changes_file(game_id).read_text, encoding="utf-8"))
     except FileNotFoundError:
         stored = {}
-    except (OSError, ValueError) as e:
+    except ValueError as e:
         logger.error(f"Could not read what each page applied, starting from none: {e}")
         stored = {}
     applied = {}
