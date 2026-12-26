@@ -214,6 +214,7 @@ Rectangle {
                     dimParentWhileLocked: false
                     enabled: model.expandable === true || row.selectable
                     cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onPressed: forceActiveFocus()
                     // The arrow opens a node; the rest of a row that can be picked picks it.
                     onClicked: function(mouse) {
                         var onArrow = mouse.x < 8 + row.indent + 18

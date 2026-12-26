@@ -961,7 +961,7 @@ ColumnLayout {
             }
             return texts
         }
-        visible: timeline.flagLead(order) === order
+        visible: flagMouse.pressed || timeline.flagLead(order) === order
         x: timeline.clampToView(timeline.posX(ms)) - 1
         y: 5
         width: flagRectangle.width

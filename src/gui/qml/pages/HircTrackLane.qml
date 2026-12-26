@@ -25,6 +25,7 @@ Item {
     readonly property var liveClips: (track.clips || []).map(function(clip, index) { return index === lane.dragIndex && lane.dragClip ? lane.dragClip : clip })
 
     function startDrag(kind, index, item, mouse) {
+        forceActiveFocus()
         dragKind = kind
         dragIndex = index
         dragStartX = item.mapToItem(lane, mouse.x, mouse.y).x
@@ -125,6 +126,7 @@ Item {
         dimParentWhileLocked: false
         preventStealing: true
         onPressed: function(mouse) {
+            forceActiveFocus()
             lane.pressX = mouse.x
             lane.pressMs = lane.timelineView.clickMsAt(mouse.x, (mouse.modifiers & Qt.AltModifier) !== 0, "cursor")
             var hit = lane.childAt(mouse.x, mouse.y)

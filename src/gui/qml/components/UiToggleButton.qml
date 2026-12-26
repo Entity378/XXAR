@@ -35,6 +35,7 @@ Rectangle {
         hoverEnabled: true
         allowDuringWrite: toggle.allowDuringWrite
         cursorShape: Qt.PointingHandCursor
+        onPressed: forceActiveFocus()
         onClicked: toggle.clicked()
     }
 
