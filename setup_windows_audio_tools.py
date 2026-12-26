@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import os
+import shutil
 import sys
 import zipfile
 import subprocess
@@ -133,9 +134,13 @@ class WindowsAudioToolsSetup:
     def extract_zip(self, zip_path, extract_dir, tool_name):
         logger.info(f"\nExtracting {tool_name}...")
 
+        partial_dir = extract_dir.with_name(f"{extract_dir.name}.partial")
         try:
             with zipfile.ZipFile(zip_path, "r") as zip_ref:
-                zip_ref.extractall(extract_dir)
+                zip_ref.extractall(partial_dir)
+            if extract_dir.exists():
+                shutil.rmtree(extract_dir)
+            partial_dir.rename(extract_dir)
 
             logger.info("Extraction complete!")
             zip_path.unlink()
@@ -144,6 +149,7 @@ class WindowsAudioToolsSetup:
 
         except Exception as e:
             logger.error(f"Extraction failed: {e}")
+            shutil.rmtree(partial_dir, ignore_errors=True)
             return False
 
     def install_ffmpeg(self):
