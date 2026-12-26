@@ -6649,12 +6649,12 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>Grupo agregado; todas las rutas aceptan cualquiera de sus valores.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1916" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1920" />
             <source>Curve of clip %1 changed.</source>
             <translation>Se cambió la curva del clip %1.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1930" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1934" />
             <source>Curve added to clip %1.</source>
             <translation>Curva agregada al clip %1.</translation>
         </message>
@@ -7144,7 +7144,7 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>Un switch sin grupos reproduce un solo objeto: agrega primero un grupo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1875" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1879" />
             <source>Group %1 changed.</source>
             <translation>Se cambió el grupo %1.</translation>
         </message>
@@ -7157,6 +7157,11 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <location filename="../../bridges/hirc_editor_session.py" line="556" />
             <source>item %1</source>
             <translation>elemento %1</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/hirc_editor_session.py" line="1877" />
+            <source>This switch already has group %1.</source>
+            <translation>Este switch ya tiene el grupo %1.</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_music_cards.py" line="42" />

@@ -1871,7 +1871,11 @@ class EditorSession:
             label = localized("Group %1 moved to place %2.", row + 1, position + 1)
         elif column_key == "group_id":
             states = self.history_parts.get(STATE_EDITS_KEY)
-            arguments[row]["group_id"] = states.resolve_group(value) if states else parse_name_or_id(value)[0]
+            group_id = states.resolve_group(value) if states else parse_name_or_id(value)[0]
+            group_ids = [argument["group_id"] for argument in arguments]
+            if group_id in group_ids and group_id != group_ids[row]:
+                raise ValueError(localized("This switch already has group %1.", value))
+            arguments[row]["group_id"] = group_id
             label = localized("Group %1 changed.", row + 1)
         elif column_key == "group_type":
             arguments[row]["group_type"] = round_half_up(parse_number(value))

@@ -6649,12 +6649,12 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <translation>グループを追加しました。すべてのパスがこのグループのどの値にも当てはまります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1916" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1920" />
             <source>Curve of clip %1 changed.</source>
             <translation>クリップ %1 のカーブを変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1930" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1934" />
             <source>Curve added to clip %1.</source>
             <translation>クリップ %1 にカーブを追加しました。</translation>
         </message>
@@ -7144,7 +7144,7 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <translation>グループのないスイッチは1つのオブジェクトしか再生しません。先にグループを追加してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1875" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1879" />
             <source>Group %1 changed.</source>
             <translation>グループ %1 を変更しました。</translation>
         </message>
@@ -7157,6 +7157,11 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <location filename="../../bridges/hirc_editor_session.py" line="556" />
             <source>item %1</source>
             <translation>アイテム %1</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/hirc_editor_session.py" line="1877" />
+            <source>This switch already has group %1.</source>
+            <translation>このスイッチにはすでにグループ %1 があります。</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_music_cards.py" line="42" />
