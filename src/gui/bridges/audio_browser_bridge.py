@@ -370,7 +370,7 @@ class AudioBrowserBridge(QObject):
         self._playback_duration = 0
         self._playing_text = ""
 
-        self._imported_mod_metadata = None
+        self._imported_mod_metadata = {}
         self._match_cancel = threading.Event()
         self._tag_database_temp_path = None
         self._tag_database_notify_dismissed = False
@@ -2083,7 +2083,7 @@ class AudioBrowserBridge(QObject):
             self.errorOccurred.emit("", localized("No audio replacements found. Replace some audio files first."))
             return
 
-        self.exportMetadataDialogReady.emit(self._imported_mod_metadata or {})
+        self.exportMetadataDialogReady.emit(self._imported_mod_metadata.get(self.game_id, {}))
 
     @pyqtSlot()
     def browseThumbnail(self):
@@ -2309,7 +2309,7 @@ class AudioBrowserBridge(QObject):
 
         def on_done():
             if result.get("reset"):
-                self._imported_mod_metadata = None
+                self._imported_mod_metadata.pop(game_id, None)
             self._after_game_write()
 
         self._start_write("reset", FunctionWorker(work), on_done=on_done)
@@ -2974,7 +2974,7 @@ class AudioBrowserBridge(QObject):
 
         def on_done():
             if "imported_mod_metadata" in result:
-                self._imported_mod_metadata = result["imported_mod_metadata"]
+                self._imported_mod_metadata[game_id] = result["imported_mod_metadata"]
             self._emit_changes_count()
 
         self._start_write("import", FunctionWorker(work), on_done=on_done)
