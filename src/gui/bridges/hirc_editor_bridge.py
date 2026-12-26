@@ -1718,6 +1718,7 @@ class HircEditorBridge(QObject):
             return
         worker = AudioOutputWorker(self._engine)
         worker.played.connect(self._on_played)
+        worker.failed.connect(self._on_audio_failed)
         self._workers.start("audio", worker)
 
     def prepare_playback(self):
@@ -1816,6 +1817,10 @@ class HircEditorBridge(QObject):
     @pyqtSlot("QVariant")
     def setTrackGains(self, gains):
         self._engine.set_track_gains(plain(gains) or {})
+
+    def _on_audio_failed(self):
+        self.stopPlayback()
+        self.toastRequested.emit(localized("There is no audio device to play this on."))
 
     def _on_played(self, frame):
         self._played_frame = frame

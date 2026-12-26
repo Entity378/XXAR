@@ -625,6 +625,7 @@ class MixerDevice(QIODevice):
 class AudioOutputWorker(BaseWorker):
     # Keeps the audio sink and its event loop on a thread of their own, so a busy page never starves the output.
     played = pyqtSignal(float)
+    failed = pyqtSignal()
 
     def __init__(self, engine: PlaybackEngine):
         super().__init__()
@@ -638,6 +639,7 @@ class AudioOutputWorker(BaseWorker):
         device = QMediaDevices.defaultAudioOutput()
         if not device.isFormatSupported(audio_format):
             logger.warning("The audio output does not take 48 kHz stereo")
+            self.failed.emit()
             return
         sink = QAudioSink(device, audio_format)
         sink.setBufferSize(int(OUTPUT_RATE * 4 * 0.12))
