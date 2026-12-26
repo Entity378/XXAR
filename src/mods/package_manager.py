@@ -302,6 +302,16 @@ class ModPackageManager:
         metadata = self.validate_mod_package(mod_path)
 
         mod_name = metadata.get("name", "")
+        author = metadata.get("author", "")
+        name_with_author = f"{mod_name} ({author})"
+        for mod_info in self.mod_config.get("installed_mods", {}).values():
+            existing_metadata = mod_info.get("metadata", {})
+            existing_name = existing_metadata.get("name", "")
+            taken_by_another_author = existing_name == mod_name and existing_metadata.get("author", "") != author
+            if taken_by_another_author or existing_name == name_with_author:
+                mod_name = name_with_author
+                break
+        metadata["name"] = mod_name
         new_version = metadata.get("version", "1.0.0")
         existing_uuid = None
         replaced = False
