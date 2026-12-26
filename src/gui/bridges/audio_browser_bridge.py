@@ -1724,12 +1724,11 @@ class AudioBrowserBridge(QObject):
 
             wem_bytes = self._original_wem_bytes(metadata)
 
-            temp_wem = Path(tempfile.mktemp(suffix=".wem", dir=str(get_temp_dir())))
-            temp_wem.write_bytes(wem_bytes)
-
-            converter = AudioConverter()
-            converter.wem_to_wav(str(temp_wem), filename)
-            temp_wem.unlink()
+            with tempfile.TemporaryDirectory(dir=get_temp_dir()) as temp_dir:
+                temp_wem = Path(temp_dir) / f"{file_id}.wem"
+                temp_wem.write_bytes(wem_bytes)
+                temp_wav = AudioConverter().wem_to_wav(temp_wem)
+                shutil.copyfile(temp_wav, filename)
 
             self.statusUpdate.emit(localized("Exported to %1", Path(filename).name))
 
@@ -3441,7 +3440,7 @@ class AudioBrowserBridge(QObject):
 
     def _find_item_meta(self, item_id, item_type, pck_path, parent_bnk=""):
         for key, data in self._item_data.items():
-            if data.get("type") == "wem" and str(data.get("file_id")) == item_id:
+            if data.get("type") == "wem" and str(data.get("file_id")) == item_id and not parent_bnk:
                 if not pck_path or data.get("pck_path") == pck_path:
                     return data
             elif data.get("type") == "wem_embedded" and str(data.get("wem_id")) == item_id:
