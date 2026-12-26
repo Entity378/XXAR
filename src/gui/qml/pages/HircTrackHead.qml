@@ -143,8 +143,8 @@ Rectangle {
                 handlePressedColor: Theme.accentLight
                 Layout.fillWidth: true
                 Layout.preferredHeight: 18
-                from: -24
-                to: 12
+                from: Math.min(-24, head.track.vol || 0)
+                to: Math.max(12, head.track.vol || 0)
                 stepSize: 0.5
                 value: head.track.vol === null || head.track.vol === undefined ? 0 : head.track.vol
                 onMoved: head.volumeMoved(value)
