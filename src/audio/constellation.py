@@ -165,7 +165,7 @@ def decode_wem_bytes(ffmpeg_path, wem_bytes, vgmstream_path, sample_rate=SAMPLE_
 
         try:
             subprocess.run(
-                [vgmstream_path, "-o", str(tmp_wav_path), str(tmp_wem_path)],
+                [vgmstream_path, "-i", "-o", str(tmp_wav_path), str(tmp_wem_path)],
                 capture_output=True, check=True, timeout=10,
                 **_subprocess_kwargs,
             )

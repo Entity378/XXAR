@@ -107,6 +107,7 @@ class AudioConverter:
             try:
                 subprocess.run([
                     self.vgmstream_path,
+                    "-i",
                     "-o", str(output_file),
                     str(wem_file)
                 ], check=True, capture_output=True, **_subprocess_kwargs)
