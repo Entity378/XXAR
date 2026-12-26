@@ -12,6 +12,7 @@ from src.games.game_registry import (
     find_game_data_dir,
     get_audio_settings_keys,
     get_game,
+    get_supported_games,
     is_data_dir_of_game,
     is_valid_game_data_dir,
     normalize_game_data_dir,
@@ -26,6 +27,7 @@ from src.settings.config_manager import (
     get_game_mod_library_dir,
     get_settings_file,
     load_settings,
+    resolve_mod_library_dir,
     save_setting,
     save_settings,
 )
@@ -542,14 +544,20 @@ class SettingsConnector:
         custom_mods_dir = self.settings_page.property("modsDirectory") or ""
 
         settings = load_settings()
+        current_game = settings.get("selected_game", DEFAULT_GAME_ID)
+        target_game_id = self._settings_target_game_id or current_game
+        for game in get_supported_games():
+            game_mods_dir = resolve_mod_library_dir(game.id, settings)
+            if custom_mods_dir and game.id != target_game_id and Path(custom_mods_dir) == game_mods_dir:
+                self.show_alert_dialog(localized("Invalid Directory"), localized("%1 already keeps its mods in this folder. Choose another one.", game.display_name))
+                return
+
         settings["mod_creation_mode"] = mod_creation_mode
         settings["enable_gb_thumbnails"] = enable_gb_thumbnails
         settings["horizontal_game_swap"] = horizontal_game_swap
         settings["hide_gb_thumbnail_warning"] = hide_gb_thumbnail_warning
         self.root.setProperty("horizontalGameSwapEnabled", horizontal_game_swap)
-        current_game = settings.get("selected_game", DEFAULT_GAME_ID)
         current_data_dir = self._get_saved_game_data_dir(settings, current_game)
-        target_game_id = self._settings_target_game_id or current_game
         custom_mods_key = get_custom_mod_library_settings_key(target_game_id)
         settings[custom_mods_key] = custom_mods_dir
         if target_game_id == DEFAULT_GAME_ID:

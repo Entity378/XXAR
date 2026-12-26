@@ -8978,34 +8978,34 @@ Open containing folder?</source>
             <translation>フォルダーを開けませんでした：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="159" />
+            <location filename="../../connectors/settings_connector.py" line="161" />
             <source>Active game: %1</source>
             <translation>現在のゲーム：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="468" />
+            <location filename="../../connectors/settings_connector.py" line="470" />
             <source>Select %1 Folder</source>
             <translation>%1 フォルダーを選択</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="483" />
+            <location filename="../../connectors/settings_connector.py" line="485" />
             <source>Select Mods Directory</source>
             <translation>MODフォルダーを選択</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="519" />
+            <location filename="../../connectors/settings_connector.py" line="521" />
             <source>Found game directory:
 %1</source>
             <translation>ゲームフォルダーが見つかりました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="529" />
+            <location filename="../../connectors/settings_connector.py" line="531" />
             <source>Not Found</source>
             <translation>見つかりません</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="529" />
+            <location filename="../../connectors/settings_connector.py" line="531" />
             <source>Could not auto-detect game directory.
 
 Please select the %1 folder manually using the Browse button.</source>
@@ -9014,37 +9014,37 @@ Please select the %1 folder manually using the Browse button.</source>
 「参照」ボタンを使って %1 フォルダーを手動で選択してください。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="786" />
+            <location filename="../../connectors/settings_connector.py" line="794" />
             <source>Found game directory!</source>
             <translation>ゲームフォルダーが見つかりました！</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="425" />
+            <location filename="../../connectors/settings_connector.py" line="427" />
             <source>UI scale saved. Restart to apply.</source>
             <translation>UIスケールを保存しました。再起動すると反映されます。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="578" />
+            <location filename="../../connectors/settings_connector.py" line="586" />
             <source>Settings have been saved successfully!</source>
             <translation>設定を保存しました！</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="699" />
+            <location filename="../../connectors/settings_connector.py" line="707" />
             <source>Welcome setup complete! Settings have been saved.</source>
             <translation>初期設定が完了しました！設定を保存しました。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="161" />
+            <location filename="../../connectors/settings_connector.py" line="163" />
             <source>No folder configured for this game yet. Set it in Settings.</source>
             <translation>このゲームのフォルダーはまだ設定されていません。「設定」で指定してください。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="166" />
+            <location filename="../../connectors/settings_connector.py" line="168" />
             <source>Failed to swap game: %1</source>
             <translation>ゲームの切り替えに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="473" />
+            <location filename="../../connectors/settings_connector.py" line="475" />
             <source>Please select the %1 folder.
 
 This folder should contain 'StreamingAssets' and other game data folders.</source>
@@ -9053,12 +9053,17 @@ This folder should contain 'StreamingAssets' and other game data folders.</sourc
 このフォルダーには「StreamingAssets」などのゲームデータフォルダーが含まれているはずです。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="568" />
+            <location filename="../../connectors/settings_connector.py" line="552" />
+            <source>%1 already keeps its mods in this folder. Choose another one.</source>
+            <translation>%1 はすでにこのフォルダーにMODを保存しています。別のフォルダーを選んでください。</translation>
+        </message>
+        <message>
+            <location filename="../../connectors/settings_connector.py" line="576" />
             <source>The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.</source>
             <translation>選択したフォルダーは、選択中のゲーム（%1）と一致しません。「%2」フォルダーを選ぶか、別のゲームのタブに切り替えてください。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="602" />
+            <location filename="../../connectors/settings_connector.py" line="610" />
             <source>Failed to save settings:
 
 %1</source>
@@ -9067,7 +9072,7 @@ This folder should contain 'StreamingAssets' and other game data folders.</sourc
 %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="703" />
+            <location filename="../../connectors/settings_connector.py" line="711" />
             <source>Error saving settings: %1</source>
             <translation>設定の保存中にエラーが発生しました：%1</translation>
         </message>

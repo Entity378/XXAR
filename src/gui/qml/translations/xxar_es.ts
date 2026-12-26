@@ -8978,34 +8978,34 @@ Open containing folder?</source>
             <translation>No se pudo abrir la carpeta: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="159" />
+            <location filename="../../connectors/settings_connector.py" line="161" />
             <source>Active game: %1</source>
             <translation>Juego activo: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="468" />
+            <location filename="../../connectors/settings_connector.py" line="470" />
             <source>Select %1 Folder</source>
             <translation>Seleccionar carpeta %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="483" />
+            <location filename="../../connectors/settings_connector.py" line="485" />
             <source>Select Mods Directory</source>
             <translation>Seleccionar directorio de mods</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="519" />
+            <location filename="../../connectors/settings_connector.py" line="521" />
             <source>Found game directory:
 %1</source>
             <translation>Directorio del juego encontrado:
 %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="529" />
+            <location filename="../../connectors/settings_connector.py" line="531" />
             <source>Not Found</source>
             <translation>No encontrado</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="529" />
+            <location filename="../../connectors/settings_connector.py" line="531" />
             <source>Could not auto-detect game directory.
 
 Please select the %1 folder manually using the Browse button.</source>
@@ -9014,37 +9014,37 @@ Please select the %1 folder manually using the Browse button.</source>
 Por favor, selecciona la carpeta %1 manualmente con el botón Examinar.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="786" />
+            <location filename="../../connectors/settings_connector.py" line="794" />
             <source>Found game directory!</source>
             <translation>¡Directorio del juego encontrado!</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="425" />
+            <location filename="../../connectors/settings_connector.py" line="427" />
             <source>UI scale saved. Restart to apply.</source>
             <translation>Escala de interfaz guardada. Reinicia para aplicarla.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="578" />
+            <location filename="../../connectors/settings_connector.py" line="586" />
             <source>Settings have been saved successfully!</source>
             <translation>¡La configuración se guardó correctamente!</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="699" />
+            <location filename="../../connectors/settings_connector.py" line="707" />
             <source>Welcome setup complete! Settings have been saved.</source>
             <translation>¡Asistente de bienvenida completado! La configuración se ha guardado.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="161" />
+            <location filename="../../connectors/settings_connector.py" line="163" />
             <source>No folder configured for this game yet. Set it in Settings.</source>
             <translation>Aún no hay una carpeta configurada para este juego. Defínela en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="166" />
+            <location filename="../../connectors/settings_connector.py" line="168" />
             <source>Failed to swap game: %1</source>
             <translation>Error al cambiar de juego: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="473" />
+            <location filename="../../connectors/settings_connector.py" line="475" />
             <source>Please select the %1 folder.
 
 This folder should contain 'StreamingAssets' and other game data folders.</source>
@@ -9053,12 +9053,17 @@ This folder should contain 'StreamingAssets' and other game data folders.</sourc
 Esta carpeta debe contener 'StreamingAssets' y otras carpetas de datos del juego.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="568" />
+            <location filename="../../connectors/settings_connector.py" line="552" />
+            <source>%1 already keeps its mods in this folder. Choose another one.</source>
+            <translation>%1 ya guarda sus mods en esta carpeta. Elige otra carpeta.</translation>
+        </message>
+        <message>
+            <location filename="../../connectors/settings_connector.py" line="576" />
             <source>The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.</source>
             <translation>La carpeta seleccionada no corresponde al juego elegido (%1). Elige la carpeta '%2' o cambia a la pestaña de otro juego.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="602" />
+            <location filename="../../connectors/settings_connector.py" line="610" />
             <source>Failed to save settings:
 
 %1</source>
@@ -9067,7 +9072,7 @@ Esta carpeta debe contener 'StreamingAssets' y otras carpetas de datos del juego
 %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="703" />
+            <location filename="../../connectors/settings_connector.py" line="711" />
             <source>Error saving settings: %1</source>
             <translation>Error al guardar la configuración: %1</translation>
         </message>
