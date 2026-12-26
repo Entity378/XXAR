@@ -225,7 +225,7 @@ Rectangle {
                     label: qsTranslate("Application", "Volume (dB)")
                     UiTextBox {
                         width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; placeholder: qsTranslate("Application", "none")
-                        value: box.fields.vol === null || box.fields.vol === undefined ? "" : String(box.fields.vol)
+                        value: box.fields.vol || ""
                         onCommitted: function(text) { hircEditorBackend.setTrackVolume(box.fields.track_id, text) }
                     }
                 }

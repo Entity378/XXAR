@@ -616,7 +616,7 @@ class EditorSession:
         else:
             type_tip = localized("Each pass picks one of the %1 subtracks. Replace every one of them, or the original still plays on some passes.", nsub)
         view.update({
-            "has_track": True, "track_id": track["id"], "vol": track["vol"], "type": track["type"], "nsub": nsub,
+            "has_track": True, "track_id": track["id"], "vol": number_text(track["vol"]), "type": track["type"], "nsub": nsub,
             "src_list": listed, "source_index": source_index,
             "trk_note": localized("Source list edited") if original is not None and listed != original["src_list"] else "",
             "type_tip": type_tip, "clip_count": len(track["clips"]),
