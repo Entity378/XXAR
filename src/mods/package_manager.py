@@ -670,7 +670,7 @@ class ModPackageManager:
 
             replacements_data = {}
 
-            for pck_name, files in current_replacements.items():
+            for pck_number, (pck_name, files) in enumerate(current_replacements.items()):
                 replacements_data[pck_name] = {}
 
                 for key, replacement in files.items():
@@ -686,12 +686,12 @@ class ModPackageManager:
                     bnk_id = replacement.get("bnk_id")
                     if bnk_id is not None:
                         bnk_key = f"{bnk_id}.bnk"
-                        sub_dir = wem_dir / str(bnk_id)
-                        wem_relative = f"wem_files/{bnk_id}/{actual_file_id}.wem"
+                        sub_dir = wem_dir / str(pck_number) / str(bnk_id)
+                        wem_relative = f"wem_files/{pck_number}/{bnk_id}/{actual_file_id}.wem"
                     else:
                         bnk_key = "direct"
-                        sub_dir = wem_dir / "direct"
-                        wem_relative = f"wem_files/direct/{actual_file_id}.wem"
+                        sub_dir = wem_dir / str(pck_number) / "direct"
+                        wem_relative = f"wem_files/{pck_number}/direct/{actual_file_id}.wem"
 
                     sub_dir.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(wem_path, sub_dir / f"{actual_file_id}.wem")
@@ -753,7 +753,7 @@ class ModPackageManager:
             with open(temp_dir / "metadata.json", "w", encoding="utf-8") as f:
                 json.dump(metadata_content, f, indent=2)
 
-            with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zip_file:
+            with replaced_when_written(output_path) as partial_package, zipfile.ZipFile(partial_package, "w", zipfile.ZIP_DEFLATED) as zip_file:
                 for file_path in temp_dir.rglob("*"):
                     if file_path.is_file():
                         arcname = file_path.relative_to(temp_dir)

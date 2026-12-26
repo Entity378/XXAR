@@ -2103,6 +2103,7 @@ class AudioBrowserBridge(QObject):
                 mod_pkg.create_mod_package(filename, metadata, replacements, thumb_path)
                 self.statusUpdate.emit(localized("Mod package created: %1", Path(filename).name))
             except Exception as e:
+                self.statusUpdate.emit(localized("Failed to create mod package"))
                 self.errorOccurred.emit("", localized("Failed to create mod package:\n%1", e))
 
         self._start_write("export", FunctionWorker(work))

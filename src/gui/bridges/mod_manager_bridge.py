@@ -24,13 +24,12 @@ from src.mods.applied_changes import MOD_MANAGER, load_applied_mod_uuids, page_c
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.hirc_conflicts import ranked_by_preference
 from src.mods.package_manager import (
-    _AUDIO_SETTING_KEYS,
     InvalidModPackageError,
     ModPackageManager,
     count_replacements,
 )
 from src.mods.persistent_originals import overlays_in_place
-from src.mods.replacement_keys import replacement_key
+from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.settings.config_manager import (
     get_settings_file,
     get_tools_dir,
@@ -805,40 +804,16 @@ class ModManagerBridge(QObject):
                 return
 
             current_replacements = {}
-            for pck_name, bnks in full_metadata.get("replacements", {}).items():
+            normalized_replacements = self.mod_package_manager._normalize_metadata_replacements(full_metadata)
+            for pck_name, files in normalized_replacements.items():
                 current_replacements[pck_name] = {}
-                for bnk_key, files in bnks.items():
-                    if bnk_key == "direct":
-                        bnk_id = None
-                        sub_dir = wem_dir / "direct"
-                    else:
-                        bnk_id_str = bnk_key[:-len(".bnk")] if bnk_key.endswith(".bnk") else bnk_key
-                        try:
-                            bnk_id = int(bnk_id_str)
-                        except ValueError:
-                            bnk_id = bnk_id_str
-                        sub_dir = wem_dir / str(bnk_id)
-                    for file_id, replacement in files.items():
-                        # A migrated entry keeps its original wem_files/<bnk_id>/ location even when its target pck changed.
-                        relative_path = replacement.get("wem_file", "")
-                        wem_file = mod_dir / relative_path if relative_path else sub_dir / f"{file_id}.wem"
-                        if not wem_file.exists():
-                            continue
-                        key = replacement_key(bnk_id, file_id)
-                        entry = {
-                            "wem_path": str(wem_file),
-                            "sound_name": replacement.get("sound_name", ""),
-                            "lang_id": replacement.get("lang_id", 0),
-                            "bnk_id": bnk_id,
-                            "file_type": replacement.get("file_type", "wem"),
-                        }
-                        for audio_key in _AUDIO_SETTING_KEYS:
-                            if audio_key in replacement:
-                                entry[audio_key] = replacement[audio_key]
-                        # HIRC-editor mods add a new WEM id; keep the flag or apply won't guard the add.
-                        if replacement.get("is_add"):
-                            entry["is_add"] = True
-                        current_replacements[pck_name][key] = entry
+                for file_id, replacement in files.items():
+                    wem_file = mod_dir / replacement["wem_file"]
+                    if not wem_file.is_file():
+                        continue
+                    wem_id = replacement_wem_id(file_id, replacement)
+                    key = replacement_key(replacement.get("bnk_id"), wem_id)
+                    current_replacements[pck_name][key] = dict(replacement, wem_path=str(wem_file))
 
             export_metadata = {
                 "name": full_metadata.get("name", "Unknown"),

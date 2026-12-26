@@ -4391,37 +4391,37 @@ Prueba una de estas opciones:
             <translation>Guardar paquete de mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2324" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2325" />
             <source>Match cancelled</source>
             <translation>Búsqueda de coincidencias cancelada</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2329" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2330" />
             <source>Select Audio Recording</source>
             <translation>Seleccionar grabación de audio</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2708" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2710" />
             <source>No matches found</source>
             <translation>No se encontraron coincidencias</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2727" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2729" />
             <source>Match Error</source>
             <translation>Error en la búsqueda de coincidencias</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2741" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2743" />
             <source>Select %1 Mod to Import for Editing</source>
             <translation>Seleccionar mod %1 para importar y editar</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3525" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3527" />
             <source>Downloading official tag database...</source>
             <translation>Descargando la base de datos oficial de etiquetas...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3552" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3554" />
             <source>Tag database download failed: %1</source>
             <translation>Error al descargar la base de datos de etiquetas: %1</translation>
         </message>
@@ -4608,117 +4608,107 @@ Prueba una de estas opciones:
             <translation>Paquetes de mod %1 (*%2);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2138" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2139" />
             <source>Replacement audio file not found: %1</source>
             <translation>No se encontró el archivo de audio de reemplazo: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2147" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2148" />
             <source>Playing: %1</source>
             <translation>Reproduciendo: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2149" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2150" />
             <source>Playing replacement audio</source>
             <translation>Reproduciendo audio de reemplazo</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2188" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2189" />
             <source>Cannot navigate: no game directory selected</source>
             <translation>No se puede navegar: no se ha seleccionado ningún directorio del juego</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2226" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2227" />
             <source>Could not find PCK file: %1</source>
             <translation>No se encontró el archivo PCK: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2297" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2298" />
             <source>No tagging context available</source>
             <translation>No hay contexto de etiquetado disponible</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2308" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2309" />
             <source>Tagged sound: %1</source>
             <translation>Sonido etiquetado: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2342" />
-            <source>No Directory</source>
-            <translation>No hay directorio</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2342" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2343" />
             <source>Please select a game directory first.</source>
             <translation>Por favor, selecciona primero un directorio del juego.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2346" />
-            <source>Not Ready</source>
-            <translation>No está listo</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2346" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2347" />
             <source>The file index is still building. Please wait.</source>
             <translation>El índice de archivos aún se está creando. Espera, por favor.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2350" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2351" />
             <source>A match is already in progress</source>
             <translation>Ya hay una búsqueda de coincidencias en curso</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2454" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2456" />
             <source>Scanning 1 PCK file for sounds...</source>
             <translation>Escaneando 1 archivo PCK en busca de sonidos...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2456" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2458" />
             <source>Scanning %1 PCK files for sounds...</source>
             <translation>Escaneando %1 archivos PCK en busca de sonidos...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2593" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2595" />
             <source>Matching against 1 sound...</source>
             <translation>Comparando con 1 sonido...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2595" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2597" />
             <source>Matching against %1 sounds...</source>
             <translation>Comparando con %1 sonidos...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2703" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2705" />
             <source>Found 1 match -- best score: %1%</source>
             <translation>Se encontró 1 coincidencia -- mejor puntuación: %1%</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2705" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2707" />
             <source>Found %1 matches -- best score: %2%</source>
             <translation>Se encontraron %1 coincidencias -- mejor puntuación: %2%</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3343" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3345" />
             <source>Indexing... %1/%2 PCK file</source>
             <translation>Indexando... %1/%2 archivo PCK</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3345" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3347" />
             <source>Indexing... %1/%2 PCK files</source>
             <translation>Indexando... %1/%2 archivos PCK</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3360" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3362" />
             <source>Index ready - 1 unique file ID</source>
             <translation>Índice listo: 1 ID de archivo único</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3362" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3364" />
             <source>Index ready - %1 unique file IDs</source>
             <translation>Índice listo: %1 ID de archivo únicos</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3557" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3559" />
             <source>No downloaded database available</source>
             <translation>No hay ninguna base de datos descargada disponible</translation>
         </message>
@@ -4825,6 +4815,11 @@ Prueba una de estas opciones:
             <translation>mono</translation>
         </message>
         <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="1971" />
+            <source>No Directory</source>
+            <translation>No hay directorio</translation>
+        </message>
+        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="1977" />
             <source>No changes to apply.</source>
             <translation>No hay cambios para aplicar.</translation>
@@ -4855,91 +4850,91 @@ Prueba una de estas opciones:
             <translation>Paquete de mod creado: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2121" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2122" />
             <source>Removed replacement for file %1</source>
             <translation>Se borró el reemplazo del archivo %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2130" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2131" />
             <source>Could not find replacement for file %1</source>
             <translation>No se pudo encontrar el reemplazo para el archivo %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2133" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2134" />
             <source>Failed to remove change: %1</source>
             <translation>Error al borrar el cambio: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2248" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2249" />
             <source>All changes reset</source>
             <translation>Todos los cambios se restablecieron</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2292" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2293" />
             <source>Failed to load sound info:
 %1</source>
             <translation>Error al cargar la información del sonido:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2319" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2320" />
             <source>Failed to save tag:
 %1</source>
             <translation>Error al guardar etiqueta:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2375" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2376" />
             <source>%1 and %2 not found. Install audio tools from Settings first.</source>
             <translation>No se encontraron %1 ni %2. Primero instala las herramientas de audio desde Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2377" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2378" />
             <source>%1 not found. Install audio tools from Settings first.</source>
             <translation>No se encontró %1. Primero instala las herramientas de audio desde Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2393" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2394" />
             <source>Analyzing recording...</source>
             <translation>Analizando la grabación...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2565" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2567" />
             <source>Indexed 1 new sound (%1 skipped)</source>
             <translation>Se indexó 1 sonido nuevo (%1 omitidos)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2567" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2569" />
             <source>Indexed %1 new sounds (%2 skipped)</source>
             <translation>Se indexaron %1 sonidos nuevos (%2 omitidos)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2762" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2764" />
             <source>Importing %1 mod for editing...</source>
             <translation>Importando mod %1 para editar...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3543" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3545" />
             <source>Official tag database downloaded (1 entry)</source>
             <translation>Base de datos oficial de etiquetas descargada (1 entrada)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3545" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3547" />
             <source>Official tag database downloaded (%1 entries)</source>
             <translation>Base de datos oficial de etiquetas descargada (%1 entradas)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3547" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3549" />
             <source>Failed to read downloaded database: %1</source>
             <translation>Error al leer la base de datos de etiquetas descargada: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3564" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3566" />
             <source>Merged tag database -- 1 entry imported</source>
             <translation>Base de datos de etiquetas fusionada -- 1 entrada importada</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3579" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3581" />
             <source>Failed to apply tag database: %1</source>
             <translation>Error al aplicar la base de datos de etiquetas: %1</translation>
         </message>
@@ -5029,60 +5024,65 @@ Prueba una de estas opciones:
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2106" />
+            <source>Failed to create mod package</source>
+            <translation>Error al crear paquete de mod</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="2107" />
             <source>Failed to create mod package:
 %1</source>
             <translation>Error al crear paquete de mod:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2126" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2127" />
             <source>All changes have been removed</source>
             <translation>Se borraron todos los cambios</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2250" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2251" />
             <source>Failed to reset: %1</source>
             <translation>Error al restablecer: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2401" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2402" />
             <source>Failed to process the selected audio file.</source>
             <translation>No se pudo procesar el archivo de audio seleccionado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2424" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2425" />
             <source>No audio directory loaded.</source>
             <translation>No hay directorio de audio cargado.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2558" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2560" />
             <source>No audio files found in the current directory.</source>
             <translation>No se encontraron archivos de audio en el directorio actual.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2673" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2675" />
             <source>Matching failed: %1</source>
             <translation>Error en la búsqueda de coincidencias: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2771" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2773" />
             <source>Wrong mod type</source>
             <translation>Tipo de mod incorrecto</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2772" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2774" />
             <source>This mod contains HIRC edits.
 Import it from the HIRC Editor instead.</source>
             <translation>Este mod contiene ediciones HIRC.
 Impórtalo desde el Editor HIRC.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2895" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2897" />
             <source>Failed to import %1</source>
             <translation>Error al importar %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2898" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2900" />
             <source>Failed to import %1 mod for editing:
 
 %2</source>
@@ -5091,7 +5091,7 @@ Impórtalo desde el Editor HIRC.</translation>
 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3566" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3568" />
             <source>Merged tag database -- %1 entries imported</source>
             <translation>Base de datos de etiquetas fusionada -- %1 entradas importadas</translation>
         </message>
@@ -5101,12 +5101,12 @@ Impórtalo desde el Editor HIRC.</translation>
             <translation>Archivo %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2877" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2879" />
             <source>Mod Imported for Editing</source>
             <translation>Mod importado para editar</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2878" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2880" />
             <source>Successfully imported:
 
 Name: %1
@@ -5127,22 +5127,22 @@ Los reemplazos se han cargado en tu sesión.
 Puedes verlos en 'Mostrar cambios', agregar más reemplazos o exportarlos como un nuevo paquete de mod.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3568" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3570" />
             <source>Replaced tag database -- 1 entry imported</source>
             <translation>Base de datos de etiquetas reemplazada -- 1 entrada importada</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3570" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3572" />
             <source>Replaced tag database -- %1 entries imported</source>
             <translation>Base de datos de etiquetas reemplazada -- %1 entradas importadas</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2872" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2874" />
             <source>Imported '%1' - 1 replacement loaded. You can now view, edit, or add more replacements.</source>
             <translation>Importado '%1' - 1 reemplazo cargado. Puedes ver, editar o agregar más reemplazos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2874" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2876" />
             <source>Imported '%1' - %2 replacements loaded. You can now view, edit, or add more replacements.</source>
             <translation>Importado '%1' - %2 reemplazos cargados. Puedes ver, editar o agregar más reemplazos.</translation>
         </message>
@@ -8563,22 +8563,22 @@ UUID: %3</translation>
             <translation>Se procesaron %1 archivos WEM en %2 PCK</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="229" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="228" />
             <source>Starting Windows audio tools setup...</source>
             <translation>Iniciando la instalación de las herramientas de audio de Windows...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="495" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="494" />
             <source>Mods directory not found: %1. Connect its drive or choose another one in Settings.</source>
             <translation>No se encontró el directorio de mods: %1. Conecta su unidad o elige otro en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="216" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="215" />
             <source>Platform Not Supported</source>
             <translation>Plataforma no compatible</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="217" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="216" />
             <source>Automated audio tools installation is for Windows only.
 
 On Linux, install via package manager:
@@ -8589,17 +8589,17 @@ En Linux, instálalas con el gestor de paquetes:
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="240" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="239" />
             <source>Audio tools setup complete</source>
             <translation>Instalación de herramientas de audio completada</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="242" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="241" />
             <source>Audio Tools Setup Complete</source>
             <translation>Instalación de herramientas de audio completada</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="243" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="242" />
             <source>FFmpeg and vgmstream have been successfully downloaded and installed.
 
 You can now convert audio files for modding.</source>
@@ -8608,52 +8608,52 @@ You can now convert audio files for modding.</source>
 Ya puedes convertir archivos de audio para crear mods.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="301" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="300" />
             <source>All mods enabled</source>
             <translation>Todos los mods activados</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="314" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="313" />
             <source>All mods disabled</source>
             <translation>Todos los mods desactivados</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="329" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="328" />
             <source>Missing Directory</source>
             <translation>Falta el directorio</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="330" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="329" />
             <source>Game audio directory not set. Please configure it in settings first.</source>
             <translation>No se ha definido el directorio de audio del juego. Defínelo primero en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="336" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="335" />
             <source>Persistent audio directory not set. Please configure it in settings first.</source>
             <translation>No se ha definido el directorio de audio Persistent. Defínelo primero en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="443" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="442" />
             <source>Mod removed</source>
             <translation>Mod borrado</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="474" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="473" />
             <source>Failed to remove some mods: %1</source>
             <translation>Error al borrar algunos mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="767" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="768" />
             <source>Export Mod as %1</source>
             <translation>Exportar mod como %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="60" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="59" />
             <source>Audio tools setup failed.</source>
             <translation>Falló la instalación de las herramientas de audio.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="64" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="63" />
             <source>Audio tools setup failed (see the log for details):
 
 %1</source>
@@ -8662,67 +8662,67 @@ Ya puedes convertir archivos de audio para crear mods.</translation>
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="288" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="287" />
             <source>Mod enabled</source>
             <translation>Mod activado</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="288" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="287" />
             <source>Mod disabled</source>
             <translation>Mod desactivado</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="292" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="291" />
             <source>Failed to toggle mod: %1</source>
             <translation>Error al cambiar el estado del mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="305" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="304" />
             <source>Failed to enable all mods: %1</source>
             <translation>Error al activar todos los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="318" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="317" />
             <source>Failed to disable all mods: %1</source>
             <translation>Error al desactivar todos los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="346" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="345" />
             <source>Clearing mods from game...</source>
             <translation>Limpiando los mods del juego...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="350" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="349" />
             <source>Mods cleared (still enabled in the manager)</source>
             <translation>Mods quitados del juego (siguen activados en el gestor)</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="351" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="350" />
             <source>Mods removed from the game</source>
             <translation>Mods quitados del juego</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="397" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="396" />
             <source>Installation Skipped</source>
             <translation>Instalación omitida</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="398" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="397" />
             <source>A newer version of '%1' is already installed.</source>
             <translation>Ya hay instalada una versión más reciente de '%1'.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="409" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="408" />
             <source>Updated: %1 to v%2</source>
             <translation>Actualizado: %1 a v%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="412" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="411" />
             <source>Mod Updated Successfully</source>
             <translation>Mod actualizado correctamente</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="413" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="412" />
             <source>Updated to latest version:
 
 Name: %1
@@ -8737,12 +8737,12 @@ Versión: %2
 Activa el mod y haz clic en 'Aplicar mods' para usarlo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="421" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="420" />
             <source>Mod Installed Successfully</source>
             <translation>Mod instalado correctamente</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="422" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="421" />
             <source>Successfully installed:
 
 Name: %1
@@ -8757,92 +8757,92 @@ Versión: %2
 Activa el mod y haz clic en 'Aplicar mods' para usarlo.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="430" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="429" />
             <source>Invalid Mod Package</source>
             <translation>Paquete de mod no válido</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="433" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="432" />
             <source>Failed to install mod: %1</source>
             <translation>Error al instalar el mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="448" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="447" />
             <source>Failed to remove mod: %1</source>
             <translation>Error al borrar el mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="468" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="467" />
             <source>1 mod removed</source>
             <translation>1 mod borrado</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="470" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="469" />
             <source>%1 mods removed</source>
             <translation>%1 mods borrados</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="601" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="602" />
             <source>Applying mods...</source>
             <translation>Aplicando mods...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="607" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="608" />
             <source>Failed to apply mods: %1</source>
             <translation>Error al aplicar los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="636" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="637" />
             <source>Mods applied successfully!</source>
             <translation>¡Mods aplicados correctamente!</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="758" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="759" />
             <source>Mod not found</source>
             <translation>No se encontró el mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="782" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="783" />
             <source>Mod files not found</source>
             <translation>No se encontraron los archivos del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="787" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="788" />
             <source>Mod metadata not found</source>
             <translation>No se encontraron los metadatos del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="802" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="803" />
             <source>Mod audio files not found</source>
             <translation>No se encontraron los archivos de audio del mod</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="885" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="862" />
             <source>Failed to export mod: %1</source>
             <translation>Error al exportar el mod: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="354" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="353" />
             <source>Failed to clear mods: %1</source>
             <translation>Error al limpiar los mods: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="631" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="632" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation>Aplicado con advertencias: 1 PCK omitido.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="633" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="634" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation>Aplicado con advertencias: %1 PCK omitidos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="859" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="836" />
             <source>Exporting %1...</source>
             <translation>Exportando %1...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="874" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="851" />
             <source>Mod exported to %1</source>
             <translation>Mod exportado a %1</translation>
         </message>
@@ -9153,77 +9153,77 @@ This version cannot install it automatically. Download the new installer from:</
 Tu versión actual no puede instalarla automáticamente. Descarga el nuevo instalador desde:</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="222" />
+            <location filename="../../../mods/game_rebuild.py" line="223" />
             <source>Your changes are used instead of the mods' on: %1.</source>
             <translation>Tus cambios tienen prioridad sobre los mods en estos puntos: %1.</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="53" />
+            <location filename="../../../mods/game_rebuild.py" line="54" />
             <source>%1 file</source>
             <translation>%1 archivo</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="53" />
+            <location filename="../../../mods/game_rebuild.py" line="54" />
             <source>%1 files</source>
             <translation>%1 archivos</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="99" />
+            <location filename="../../../mods/game_rebuild.py" line="100" />
             <source>Game audio directory not found: %1</source>
             <translation>No se encontró el directorio de audio del juego: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="237" />
+            <location filename="../../../mods/game_rebuild.py" line="238" />
             <source>Cleaning up old PCK files...</source>
             <translation>Limpiando archivos PCK antiguos...</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="417" />
+            <location filename="../../../mods/game_rebuild.py" line="425" />
             <source>Applied %1 of 1 PCK; %2 skipped (original audio missing)</source>
             <translation>Se aplicaron %1 de 1 PCK; %2 omitido (falta el audio original)</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="295" />
+            <location filename="../../../mods/game_rebuild.py" line="304" />
             <source>Reallocated 1 colliding WEM id to a free id</source>
             <translation>Se reasignó 1 ID de WEM en conflicto a un ID libre</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="316" />
+            <location filename="../../../mods/game_rebuild.py" line="324" />
             <source>Failed to process %1: %2</source>
             <translation>Error al procesar %1: %2</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="327" />
+            <location filename="../../../mods/game_rebuild.py" line="335" />
             <source>Failed to run loop point post-processing: %1</source>
             <translation>Error al ejecutar el posprocesado de puntos de bucle: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="357" />
+            <location filename="../../../mods/game_rebuild.py" line="365" />
             <source>Processing %1...</source>
             <translation>Procesando %1...</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="419" />
+            <location filename="../../../mods/game_rebuild.py" line="427" />
             <source>Applied %1 of %2 PCKs; %3 skipped (original audio missing)</source>
             <translation>Se aplicaron %1 de %2 PCK; %3 omitidos (falta el audio original)</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="297" />
+            <location filename="../../../mods/game_rebuild.py" line="306" />
             <source>Reallocated %1 colliding WEM ids to free ids</source>
             <translation>Se reasignaron %1 ID de WEM en conflicto a ID libres</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="393" />
+            <location filename="../../../mods/game_rebuild.py" line="401" />
             <source>Failed to apply HIRC track patches: %1</source>
             <translation>Error al aplicar los parches HIRC de pistas: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="421" />
+            <location filename="../../../mods/game_rebuild.py" line="429" />
             <source>Applied 1 PCK successfully</source>
             <translation>Se aplicó correctamente 1 PCK</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="423" />
+            <location filename="../../../mods/game_rebuild.py" line="431" />
             <source>Applied %1 PCKs successfully</source>
             <translation>Se aplicaron correctamente %1 PCK</translation>
         </message>
@@ -9278,12 +9278,12 @@ Tu versión actual no puede instalarla automáticamente. Descarga el nuevo insta
             <translation>No es un archivo ZIP válido: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="663" />
+            <location filename="../../../mods/package_manager.py" line="648" />
             <source>Resolving mod conflicts...</source>
             <translation>Resolviendo conflictos entre mods...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="669" />
+            <location filename="../../../mods/package_manager.py" line="654" />
             <source>No mods enabled - cleaning up...</source>
             <translation>No hay mods activados - limpiando...</translation>
         </message>
@@ -9298,7 +9298,7 @@ Tu versión actual no puede instalarla automáticamente. Descarga el nuevo insta
             <translation>JSON no válido en metadata.json: %1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="341" />
+            <location filename="../../../mods/package_manager.py" line="351" />
             <source>Failed to extract mod package: %1</source>
             <translation>Error al extraer el paquete de mod: %1</translation>
         </message>
