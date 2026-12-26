@@ -1834,7 +1834,7 @@ class AudioBrowserBridge(QObject):
     @pyqtSlot()
     def showChanges(self):
         replacements = self._get_user_replacements()
-        if not replacements:
+        if not replacements and not self.changes_in_game():
             self.alertDialogRequested.emit(*alert_dialogs.no_changes_to_show())
             return
 
@@ -1902,7 +1902,7 @@ class AudioBrowserBridge(QObject):
 
                 changes.append(change_entry)
 
-        if not changes:
+        if not changes and not applied_replacements:
             self.alertDialogRequested.emit(*alert_dialogs.no_manual_changes_to_show())
             return
 
@@ -2161,7 +2161,7 @@ class AudioBrowserBridge(QObject):
                 self.statusUpdate.emit(localized("Removed replacement for file %1", display_id))
 
                 replacements = self.draft.get_all_replacements()
-                if not replacements:
+                if not replacements and not self.changes_in_game():
                     self.closeChangesDialog.emit()
                     self.statusUpdate.emit(localized("All changes have been removed"))
                 else:

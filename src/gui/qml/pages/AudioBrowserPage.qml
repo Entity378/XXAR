@@ -2539,7 +2539,7 @@ Item {
 
                 Text {
                     anchors.centerIn: parent
-                    text: changesModel.count === 0 ? qsTranslate("Application", "No changes yet.\nReplace some audio files to see them here.") : qsTranslate("Application", "No replacement matches.")
+                    text: changesModel.count === 0 ? qsTranslate("Application", "The changes you applied are still in the game.") : qsTranslate("Application", "No replacement matches.")
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeNormal
@@ -2553,6 +2553,7 @@ Item {
                 spacing: Theme.spacingSmall
 
                 Text {
+                    visible: changesModel.count > 0
                     text: {
                         var inGame = changesOverlay.inGameCount
                         var staged = changesModel.count - inGame

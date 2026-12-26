@@ -259,27 +259,32 @@ Select a game directory to browse.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2559" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2542" />
+            <source>The changes you applied are still in the game.</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../pages/AudioBrowserPage.qml" line="2560" />
             <source>1 in game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2559" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2560" />
             <source>%1 in game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2560" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2561" />
             <source>1 staged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2560" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2561" />
             <source>%1 staged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2739" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2740" />
             <source>Hash: </source>
             <translation type="unfinished"></translation>
         </message>
@@ -353,7 +358,7 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ModInfoDialog.qml" line="305" />
             <location filename="../pages/AudioBrowserPage.qml" line="1790" />
             <location filename="../pages/AudioBrowserPage.qml" line="1986" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2595" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2596" />
             <location filename="../pages/HircChangesOverlay.qml" line="281" />
             <source>Close</source>
             <translation type="unfinished"></translation>
@@ -446,56 +451,50 @@ Select a game directory to browse.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2542" />
-            <source>No changes yet.
-Replace some audio files to see them here.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2571" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2572" />
             <location filename="../pages/HircChangesOverlay.qml" line="260" />
             <location filename="../pages/ModManagerPage.qml" line="532" />
             <source>Remove from Game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2584" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2585" />
             <location filename="../pages/HircChangesOverlay.qml" line="272" />
             <source>Apply Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2623" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2624" />
             <source>Tag Sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2632" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2633" />
             <source>Name:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2661" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2662" />
             <source>e.g., Astra Ultimate Voice</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2668" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2669" />
             <source>Tags (comma-separated):</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2697" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2698" />
             <source>e.g., astra, ultimate, voice</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2704" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2705" />
             <source>Notes:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2731" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2732" />
             <source>Additional notes...</source>
             <translation type="unfinished"></translation>
         </message>
@@ -508,9 +507,9 @@ Replace some audio files to see them here.</source>
             <location filename="../dialogs/MessageDialog.qml" line="13" />
             <location filename="../dialogs/ModConflictDialog.qml" line="358" />
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="223" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2756" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3019" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3117" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2757" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3020" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3118" />
             <location filename="../pages/HircAddWemOverlay.qml" line="163" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/SettingsPage.qml" line="69" />
@@ -518,64 +517,64 @@ Replace some audio files to see them here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2767" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2768" />
             <location filename="../pages/SettingsPage.qml" line="1351" />
             <source>Save</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2818" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2819" />
             <source>Mod Package Metadata</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2827" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2828" />
             <source>Name*:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="410" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2856" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2857" />
             <source>My Awesome Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2863" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2864" />
             <source>Author*:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="453" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2892" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2893" />
             <source>Your Name</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="468" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2899" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2900" />
             <location filename="../pages/SettingsPage.qml" line="1406" />
             <source>Version:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="503" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2926" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2927" />
             <source>Description:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2955" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2956" />
             <source>Describe what your mod does...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="545" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2962" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2963" />
             <source>Thumbnail:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2996" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2997" />
             <source>Optional: Select thumbnail image</source>
             <translation type="unfinished"></translation>
         </message>
@@ -583,7 +582,7 @@ Replace some audio files to see them here.</source>
             <location filename="../dialogs/ImportWizard.qml" line="239" />
             <location filename="../dialogs/ImportWizard.qml" line="575" />
             <location filename="../dialogs/WelcomeDialog.qml" line="392" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3004" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3005" />
             <location filename="../pages/AudioConversionPage.qml" line="243" />
             <location filename="../pages/SettingsPage.qml" line="569" />
             <location filename="../pages/SettingsPage.qml" line="801" />
@@ -591,79 +590,79 @@ Replace some audio files to see them here.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3029" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3030" />
             <location filename="../pages/HircExportOverlay.qml" line="78" />
             <source>Create Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3077" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3078" />
             <source>Official Tag Database</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3087" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3088" />
             <source>Downloaded %1 tag entries.
 
 How would you like to apply them?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3087" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3088" />
             <source>Downloaded %1 tag entry.
 
 How would you like to apply it?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3098" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3099" />
             <source>Merge adds new entries and updates existing ones.
 Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3133" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3134" />
             <source>Replace</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3149" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3150" />
             <source>Merge</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3208" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3209" />
             <source>New Official Tags Available!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3218" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3219" />
             <source>%1 tag entries are available for download.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3218" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3219" />
             <source>%1 tag entry is available for download.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3229" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3230" />
             <source>You can always download them later from the Options menu on this page.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3242" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3243" />
             <location filename="../pages/SettingsPage.qml" line="72" />
             <source>Don't show this again</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3262" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3263" />
             <source>Dismiss</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3281" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3282" />
             <source>Download Now</source>
             <translation type="unfinished"></translation>
         </message>
