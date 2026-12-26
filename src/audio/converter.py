@@ -226,6 +226,7 @@ class AudioConverter:
                     "-acodec", "pcm_f32le",
                     "-ar", str(sample_rate),
                     "-ac", str(channels),
+                    "-rematrix_maxval", "1",
                     "-y", str(output_file),
                 ]
                 result = subprocess.run(command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, **_subprocess_kwargs)
@@ -245,7 +246,7 @@ class AudioConverter:
                 output_file.unlink(missing_ok=True)
 
     def _encoder_output(self, wav_file, output_options):
-        command = [self.ffmpeg_path, "-hide_banner", "-loglevel", "error", "-i", str(wav_file), *output_options, "-"]
+        command = [self.ffmpeg_path, "-hide_banner", "-loglevel", "error", "-i", str(wav_file), *output_options, "-rematrix_maxval", "1", "-"]
         result = subprocess.run(command, capture_output=True, **_subprocess_kwargs)
         if result.returncode != 0:
             lines = [line for line in result.stderr.decode("utf-8", errors="replace").splitlines() if line.strip()]
