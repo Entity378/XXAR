@@ -186,24 +186,24 @@ GAMEBANANA_API_BASE = "https://gamebanana.com/apiv11"
 GAMEBANANA_USER_AGENT = f"{APP_NAME}/{APP_VERSION}"
 
 
-def _tree_has_mod(tree):
+def _tree_has_mod(tree, mod_file_ext):
     if isinstance(tree, list):
         for item in tree:
-            if isinstance(item, str) and item.lower().endswith(app_config.MOD_FILE_EXT):
+            if isinstance(item, str) and item.lower().endswith(mod_file_ext):
                 return True
             elif isinstance(item, (dict, list)):
-                if _tree_has_mod(item):
+                if _tree_has_mod(item, mod_file_ext):
                     return True
     elif isinstance(tree, dict):
         for key, value in tree.items():
-            if isinstance(key, str) and key.lower().endswith(app_config.MOD_FILE_EXT):
+            if isinstance(key, str) and key.lower().endswith(mod_file_ext):
                 return True
-            if _tree_has_mod(value):
+            if _tree_has_mod(value, mod_file_ext):
                 return True
     return False
 
 
-def _archive_has_mod(file_id):
+def _archive_has_mod(file_id, mod_file_ext):
     # The site's File endpoint is undocumented and broke on apiv11, so the documented Core API backs it up.
     # True/False from the archive listing, None when neither API could be read.
     for url, listing_key in (
@@ -217,7 +217,7 @@ def _archive_has_mod(file_id):
         except Exception:
             continue
         if isinstance(data, dict) and listing_key in data:
-            return _tree_has_mod(data[listing_key])
+            return _tree_has_mod(data[listing_key], mod_file_ext)
     return None
 
 
@@ -236,6 +236,7 @@ class RequestPoolWorker(BaseWorker):
     def __init__(self):
         super().__init__()
         self.cancel_requested = threading.Event()
+        self.mod_file_ext = app_config.MOD_FILE_EXT
 
     def cancel(self):
         self.cancel_requested.set()
@@ -533,19 +534,24 @@ class FetchMiscModsWorker(RequestPoolWorker):
                             _cache_set("mod_support_misc", mod_id, True)
                             _cache_set("mod_thumbnail", mod_id, thumbnail)
                             return (True, thumbnail)
+                every_file_read = True
                 for f in data.get("_aFiles", []):
                     # A check cut short is not cached, since the files left might hold the mod.
                     if self.is_cancelled():
                         return (False, "")
                     if isinstance(f, dict):
                         file_id = f.get("_idRow", 0)
-                        if file_id and _archive_has_mod(file_id):
+                        has_mod = _archive_has_mod(file_id, self.mod_file_ext) if file_id else False
+                        if has_mod:
                             _cache_set("mod_support_misc", mod_id, True)
                             _cache_set("mod_thumbnail", mod_id, thumbnail)
                             return (True, thumbnail)
+                        if has_mod is None:
+                            every_file_read = False
+                if every_file_read:
+                    _cache_set("mod_support_misc", mod_id, False)
         except Exception as e:
             logger.error(f"Error checking misc mod {mod_id}: {e}")
-        _cache_set("mod_support_misc", mod_id, False)
         return (False, "")
 
     def _extract_thumbnail(self, data):
@@ -771,7 +777,7 @@ class FetchModDetailsWorker(RequestPoolWorker):
                     if cached:
                         any_supported = True
                     continue
-                result = _archive_has_mod(file_id)
+                result = _archive_has_mod(file_id, self.mod_file_ext)
                 f["has_mod_file"] = bool(result)
                 if result is not None and str(file_id).isdigit():
                     _cache_set("file_has_mod", int(file_id), result)
@@ -881,6 +887,7 @@ class FetchModSupportWorker(RequestPoolWorker):
                         _cache_set("mod_support", mod_id, True)
                         return (mod_id, True)
 
+            every_file_read = True
             files_data = data.get("_aFiles", []) if isinstance(data, dict) else []
             if isinstance(files_data, list):
                 for file_entry in files_data:
@@ -889,13 +896,16 @@ class FetchModSupportWorker(RequestPoolWorker):
                         return None
                     if isinstance(file_entry, dict):
                         file_id = file_entry.get("_idRow", 0)
-                        if file_id:
-                            if _archive_has_mod(file_id):
-                                _cache_set("mod_support", mod_id, True)
-                                return (mod_id, True)
+                        has_mod = _archive_has_mod(file_id, self.mod_file_ext) if file_id else False
+                        if has_mod:
+                            _cache_set("mod_support", mod_id, True)
+                            return (mod_id, True)
+                        if has_mod is None:
+                            every_file_read = False
+            if every_file_read:
+                _cache_set("mod_support", mod_id, False)
         except Exception as e:
             logger.error(f"Error checking mod support for {mod_id}: {e}")
-        _cache_set("mod_support", mod_id, False)
         return (mod_id, False)
 
     def work(self):
