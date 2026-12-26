@@ -368,6 +368,7 @@ class AudioBrowserBridge(QObject):
         self._pending_change_info = None
         self._pending_navigation = None
         self._playback_duration = 0
+        self._playing_text = ""
 
         self._imported_mod_metadata = None
         self._match_cancel = threading.Event()
@@ -1234,9 +1235,9 @@ class AudioBrowserBridge(QObject):
             self.statusUpdate.emit(localized("Loading audio..."))
             wem_bytes, read_path = self._streamed_wem_bytes(metadata["pck_path"], metadata["file_id"], metadata["lang_id"])
             cache_key = self.playback_cache.get_cache_key(read_path, metadata["file_id"], "wem")
+            self._playing_text = localized("Playing: %1.wem", metadata["file_id"])
             self.audio_player.play_wem(wem_bytes, cache_key)
 
-            self.nowPlayingUpdate.emit(localized("Playing: %1.wem", metadata["file_id"]))
             self.playbackStateUpdate.emit(True, False, True)
             self.statusUpdate.emit(localized("Playing %1.wem", metadata["file_id"]))
 
@@ -1255,10 +1256,8 @@ class AudioBrowserBridge(QObject):
                 wem_id = metadata.get("wem_id") or metadata.get("file_id")
                 cache_key = self.playback_cache.get_cache_key(read_path, f"{metadata['bnk_id']}_{wem_id}", "wem_bnk")
 
+            self._playing_text = localized("Playing: %1.wem (from BNK %2)", wem_id, metadata.get("bnk_id", ""))
             self.audio_player.play_wem(wem_bytes, cache_key)
-            self.nowPlayingUpdate.emit(
-                localized("Playing: %1.wem (from BNK %2)", wem_id, metadata.get("bnk_id", ""))
-            )
             self.playbackStateUpdate.emit(True, False, True)
             self.statusUpdate.emit(localized("Playing %1.wem from BNK", wem_id))
 
@@ -1276,13 +1275,13 @@ class AudioBrowserBridge(QObject):
     @pyqtSlot()
     def stop(self):
         self.audio_player.stop()
-        self.nowPlayingUpdate.emit(localized("Not playing"))
         self.progressUpdate.emit(0.0, "00:00 / 00:00")
         self.statusUpdate.emit(localized("Stopped"))
 
     @pyqtSlot(str)
     def playUrl(self, url):
         try:
+            self._playing_text = localized("Playing: %1", Path(url).name)
             self.audio_player.play_url(url)
         except Exception as e:
             self.errorOccurred.emit(localized("Preview Error"), str(e))
@@ -1310,10 +1309,12 @@ class AudioBrowserBridge(QObject):
         self.statusUpdate.emit(localized("Playback: %1", state_names.get(state, state)))
         has_audio = self.audio_player.current_file is not None
         if state == "playing":
+            self.nowPlayingUpdate.emit(self._playing_text)
             self.playbackStateUpdate.emit(True, False, True)
         elif state == "paused":
             self.playbackStateUpdate.emit(False, True, True)
         elif state == "stopped":
+            self.nowPlayingUpdate.emit(localized("Not playing"))
             self.playbackStateUpdate.emit(False, False, has_audio)
 
     def _on_position_changed(self, position):
@@ -2189,9 +2190,9 @@ class AudioBrowserBridge(QObject):
             wem_bytes = Path(wem_path).read_bytes()
 
             cache_key = f"replacement_{Path(wem_path).parent.name}_{Path(wem_path).name}"
+            self._playing_text = localized("Playing: %1", Path(wem_path).name)
             self.audio_player.play_wem(wem_bytes, cache_key)
 
-            self.nowPlayingUpdate.emit(localized("Playing: %1", Path(wem_path).name))
             self.playbackStateUpdate.emit(True, False, True)
             self.statusUpdate.emit(localized("Playing replacement audio"))
 
