@@ -468,6 +468,7 @@ class BNKDraft:
         model["sources"] = music_sources(model)
         self.orig = model
         self.cur = copy_model(model)
+        self.piece_objects = {"playlists": {}, "segments": {}, "tracks": {}}
         # GI writes a true flag as 255 and the other games as 1, so a switch without true flags takes the bank's.
         self.true_flag = next((switch["true_flag"] for switch in model["switches"].values() if switch.get("true_flag")), 1)
         self.segment_color_index = {segment_id: index for index, segment_id in enumerate(model["segments"])}
@@ -508,6 +509,7 @@ class BNKDraft:
         playlist_id, fields = int(piece["id"]), copy.deepcopy(piece["fields"])
         for model_key, items in objects.items():
             self.cur[model_key].update(copy.deepcopy(items))
+            self.piece_objects[model_key].update(copy.deepcopy(items))
         self.layouts.update(layouts)
         self.cur.setdefault("pieces", {})[playlist_id] = fields
         switch = self.cur["switches"].get(fields["switch"])
@@ -1161,13 +1163,12 @@ class BNKDraft:
 
     def restore_segment(self, segment_id: int):
         # A segment with every track of it back to the game's, since a replaced WEM moves its cues and the other clips of its chain.
-        # A segment of a new piece has no game copy, so it stays as it is.
-        if segment_id not in self.orig["segments"]:
-            return
-        for track_id in self.orig["segments"][segment_id]["tracks"]:
-            if track_id in self.orig["tracks"]:
-                self.cur["tracks"][track_id] = copy.deepcopy(self.orig["tracks"][track_id])
-        self.cur["segments"][segment_id] = copy.deepcopy(self.orig["segments"][segment_id])
+        # A segment of a new piece has no game copy, so it goes back to how the piece was made.
+        original = self.orig if segment_id in self.orig["segments"] else self.piece_objects
+        for track_id in original["segments"][segment_id]["tracks"]:
+            if track_id in original["tracks"]:
+                self.cur["tracks"][track_id] = copy.deepcopy(original["tracks"][track_id])
+        self.cur["segments"][segment_id] = copy.deepcopy(original["segments"][segment_id])
 
     def snapshot(self) -> bytes:
         return pickle.dumps(self.cur, protocol=pickle.HIGHEST_PROTOCOL)
