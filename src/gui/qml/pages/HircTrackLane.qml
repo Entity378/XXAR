@@ -34,8 +34,6 @@ Item {
         pressMs = timelineView.clickMsAt(dragStartX, (mouse.modifiers & Qt.AltModifier) !== 0, "cursor")
         dragStartClip = Object.assign({}, track.clips[index])
         dragClip = Object.assign({}, track.clips[index])
-        if (kind === "move")
-            hircEditorBackend.selectClip(track.id, index)
     }
 
     function moveDrag(item, mouse) {
@@ -103,8 +101,7 @@ Item {
         }
         if (!dragMoved)
             timelineView.setCursor(pressMs)
-        if (kind !== "move")
-            hircEditorBackend.selectClip(track.id, index)
+        hircEditorBackend.selectClip(track.id, index)
     }
 
     WaveformLane {
