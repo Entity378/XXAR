@@ -1187,6 +1187,8 @@ Item {
             }
         }
         langTabs.currentIndex = restoredIndex
+        if (restoredIndex > 0)
+            languageTabChanged(restoredIndex)
     }
 
     function relabelLanguageTabs(labels) {
