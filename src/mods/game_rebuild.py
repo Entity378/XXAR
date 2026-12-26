@@ -31,6 +31,7 @@ from src.mods.patch_target_resolver import (
     install_whole_patch_bnks,
     override_music_track_bnks,
     resolve_and_extract,
+    sound_key,
     streamed_wem_pcks,
     whole_override_bnks,
 )
@@ -257,20 +258,28 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         save_applied_changes(game_id, applied)
 
     # Each page's keys are merged into canonical pck names first, so a later page wins the same sound under any spelling.
-    replacements = {}
+    copies_by_sound = {}
     contested_counts = Counter()
+    streamed_index = streamed_wem_pcks(streaming_root, game)
     for page in PAGES:
         page_replacements = copy.deepcopy(applied[page]["replacements"])
         try:
             canonicalize_pck_keys(page_replacements, streaming_root, game)
         except Exception as e:
             logger.warning(f"Canonicalizing the pck keys failed: {e}")
+        page_copies_by_sound = {}
         for pck_name, entries in page_replacements.items():
-            pck_entries = replacements.setdefault(pck_name, {})
-            if page == BROWSER:
-                contested_keys = entries.keys() & pck_entries.keys()
-                contested_counts["file"] += len(contested_keys)
-            pck_entries.update(entries)
+            for key, replacement in entries.items():
+                sound = sound_key(pck_name, key, replacement, streamed_index)
+                page_copies_by_sound.setdefault(sound, []).append((pck_name, key, replacement))
+        if page == BROWSER:
+            contested_sounds = page_copies_by_sound.keys() & copies_by_sound.keys()
+            contested_counts["file"] = len(contested_sounds)
+        copies_by_sound.update(page_copies_by_sound)
+    replacements = {}
+    for copies in copies_by_sound.values():
+        for pck_name, key, replacement in copies:
+            replacements.setdefault(pck_name, {})[key] = replacement
     # The pages settle their music as mods do in the conflict dialog, and the last of them, the user's editor, comes first.
     changes_by_page = copy.deepcopy(applied)
     separate_state_groups(changes_by_page[MOD_MANAGER], changes_by_page[HIRC_EDITOR])
@@ -298,7 +307,6 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     except Exception as e:
         logger.error(f"Add-collision reallocation failed: {e}")
 
-    streamed_index = streamed_wem_pcks(streaming_root, game)
     override_names = ", ".join(sorted(game.protected_pcks))
     patch_bnk_content = {}
     try:

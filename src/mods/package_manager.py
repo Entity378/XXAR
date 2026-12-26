@@ -5,7 +5,6 @@ import shutil
 import tempfile
 import uuid
 import zipfile
-from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -15,9 +14,10 @@ from src.games.app_config import APP_VERSION as app_version
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
 from src.mods.applied_changes import HIRC_PATCH_KEYS, MOD_MANAGER, has_changes, hirc_patch_groups, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
-from src.mods.hirc_conflicts import hirc_conflicts, move_state_groups, own_state_group_ids, preference_ranking, settled_patches
+from src.mods.hirc_conflicts import hirc_conflicts, move_state_groups, own_state_group_ids, ranked_by_preference, settled_patches
 from src.mods.legacy_mods import convert_first_editor_mod
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_metadata
+from src.mods.patch_target_resolver import sound_key, streamed_wem_pcks
 from src.mods.persistent_originals import canonical_pck_key
 from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import (
@@ -476,16 +476,15 @@ class ModPackageManager:
         resolved = {}
         bucket_by_canonical_key = {}
         canonical_keys = {}
-        conflicts_tracker = defaultdict(lambda: defaultdict(list))
+        copies_by_sound = {}
+        game = get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
+        streamed_index = streamed_wem_pcks(Path(game_audio_dir), game)
 
         def canonical_key(pck_name, entries=None):
             # Mods spell one pck in several ways (relative to Full/ before 1.1.5, by its file alone), so each spelling goes to the file it names, as in the rebuild.
-            # A spelling resolves once, so a preference finds the bucket its mods went to.
             if pck_name not in canonical_keys:
                 canonical_keys[pck_name] = canonical_pck_key(Path(game_audio_dir), pck_name, entries)
             return canonical_keys[pck_name]
-
-        all_replacements = defaultdict(lambda: defaultdict(dict))
 
         orphaned = [uuid for uuid in list(self.mod_config.get("load_order", []))
                     if uuid in self.mod_config["installed_mods"]
@@ -515,8 +514,9 @@ class ModPackageManager:
 
             normalized_replacements = self._normalize_metadata_replacements(metadata)
             for raw_pck_name, files in normalized_replacements.items():
+                canonical_name = canonical_key(raw_pck_name, files)
                 # The first spelling seen names the bucket, so mods sharing one key format keep it as written.
-                pck_name = bucket_by_canonical_key.setdefault(canonical_key(raw_pck_name, files), raw_pck_name)
+                pck_name = bucket_by_canonical_key.setdefault(canonical_name, raw_pck_name)
                 if pck_name not in resolved:
                     resolved[pck_name] = {}
 
@@ -541,7 +541,6 @@ class ModPackageManager:
                         "file_type": replacement.get("file_type", "wem"),
                         "sound_name": replacement.get("sound_name", ""),
                         "file_id": actual_wem_id,
-                        "conflicts_with": []
                     }
                     for key in _AUDIO_SETTING_KEYS:
                         if key in replacement:
@@ -549,59 +548,37 @@ class ModPackageManager:
                     if replacement.get("is_add"):
                         entry["is_add"] = True
 
-                    all_replacements[pck_name][conflict_key][mod_name] = entry
+                    sound = sound_key(canonical_name, conflict_key, entry, streamed_index)
+                    copies_by_mod = copies_by_sound.setdefault(sound, {})
+                    copies_by_mod.setdefault(mod_name, []).append((pck_name, conflict_key, entry))
 
-                    if conflict_key in resolved[pck_name]:
-                        prev_uuid = resolved[pck_name][conflict_key]["mod_uuid"]
-                        if prev_uuid != mod_uuid:
-                            conflicts_tracker[pck_name][conflict_key].append(prev_uuid)
+        conflicts = []
+        for copies_by_mod in copies_by_sound.values():
+            # The last loaded comes first, as the Apply picks without a saved choice.
+            mod_names = list(reversed(copies_by_mod))
+            first_pck_name, first_key, first_entry = copies_by_mod[mod_names[0]][0]
+            preference_key = f"{first_pck_name}:{first_key}"
+            ranking = ranked_by_preference(mod_names, preferences.get(preference_key))
+            for pck_name, conflict_key, entry in copies_by_mod[ranking[0]]:
+                resolved[pck_name][conflict_key] = entry
+            if len(ranking) > 1:
+                conflicts.append({
+                    "kind": "file",
+                    "pcks": [first_pck_name],
+                    "file_id": first_key,
+                    "sound_name": first_entry["sound_name"],
+                    "reasons": [],
+                    "ranking": ranking,
+                    "preference_key": preference_key,
+                })
 
-                    resolved[pck_name][conflict_key] = entry
-
-        for pref_key, preference in preferences.items():
-            pck_name, _, file_id = pref_key.partition(":")
-            pck_name = bucket_by_canonical_key.get(canonical_key(pck_name), pck_name)
-            replacement_by_mod = all_replacements.get(pck_name, {}).get(file_id, {})
-            for mod_name in preference_ranking(preference):
-                # The first mod of the saved order that still replaces the file wins it.
-                if mod_name in replacement_by_mod:
-                    resolved[pck_name][file_id] = replacement_by_mod[mod_name]
-                    logger.info(f"Applied preference: {pref_key} -> {mod_name}")
-                    break
-
-        for pck_name, files in conflicts_tracker.items():
-            for file_id, conflicting_uuids in files.items():
-                if file_id in resolved.get(pck_name, {}):
-                    resolved[pck_name][file_id]["conflicts_with"] = conflicting_uuids
-
-        return resolved
+        return resolved, conflicts
 
     def get_conflicts_summary(self, game_audio_dir, persistent_audio_dir):
-        resolved = self.resolve_conflicts(game_audio_dir)
+        resolved, conflicts = self.resolve_conflicts(game_audio_dir)
 
         total_replacements = sum(len(files) for files in resolved.values())
         affected_pcks = list(resolved.keys())
-        conflicts = []
-
-        for pck_name, files in resolved.items():
-            for file_id, replacement in files.items():
-                if replacement.get("conflicts_with"):
-                    loser_names = []
-                    for loser_uuid in replacement["conflicts_with"]:
-                        if loser_uuid in self.mod_config["installed_mods"]:
-                            loser_name = self.mod_config["installed_mods"][loser_uuid]["metadata"].get("name", "Unknown")
-                            loser_names.append(loser_name)
-
-                    # The last loaded comes first, as the Apply picks without a saved choice.
-                    conflicts.append({
-                        "kind": "file",
-                        "pcks": [pck_name],
-                        "file_id": file_id,
-                        "sound_name": replacement.get("sound_name", f"File {file_id}"),
-                        "reasons": [],
-                        "ranking": [replacement["mod_name"], *reversed(loser_names)],
-                        "preference_key": f"{pck_name}:{file_id}",
-                    })
 
         mods_patches = self._mods_hirc_patches()
         conflicts += hirc_conflicts(mods_patches, game_audio_dir, persistent_audio_dir)
@@ -657,11 +634,9 @@ class ModPackageManager:
     def apply_mods(self, game_audio_dir, persistent_audio_dir, progress_callback=None, conflict_preferences=None):
         game_audio_dir = Path(game_audio_dir)
         game = get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
-        # Installed mods move to the current game version first, so an update that moved sounds to other pcks does not break them.
-        self.migrate_installed_mods(game_audio_dir, game)
         if progress_callback:
             progress_callback(localized("Resolving mod conflicts..."), 0)
-        replacements = self.resolve_conflicts(game_audio_dir, preferences=conflict_preferences)
+        replacements, _ = self.resolve_conflicts(game_audio_dir, preferences=conflict_preferences)
         mods_patches = self._mods_hirc_patches()
         hirc_patches = settled_patches(mods_patches, game_audio_dir, persistent_audio_dir, conflict_preferences or {})
         mod_changes = page_changes(replacements=replacements, **hirc_patches)

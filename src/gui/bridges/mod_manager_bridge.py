@@ -571,6 +571,8 @@ class ModManagerBridge(QObject):
             if not enabled_mods:
                 logger.info("No mods enabled, will clean up modded PCK files...")
 
+            # Installed mods move to the current game version first, so an update that moved sounds to other pcks neither breaks them nor hides a conflict.
+            self.mod_package_manager.migrate_installed_mods(Path(self.game_audio_dir))
             conflicts = self.mod_package_manager.get_mod_conflicts_summary(self.game_audio_dir, self.persistent_dir)
             if conflicts["conflicts"]:
                 conflict_count = len(conflicts["conflicts"])

@@ -214,6 +214,18 @@ def streamed_copies_for_pck(streamed_copies, pck_name):
     return copies_in_folder or streamed_copies
 
 
+def sound_key(pck_name, key, replacement, streamed_index):
+    # A bank can hold the start of a sound a Streamed pck holds whole, and then both copies go by the streamed one.
+    if replacement.get("bnk_id") is None:
+        return pck_name, key
+    wem_id = replacement_wem_id(key, replacement)
+    streamed_copies = streamed_index.get(wem_id)
+    if not streamed_copies:
+        return pck_name, key
+    streamed_pck, _ = streamed_copies_for_pck(streamed_copies, pck_name)[0]
+    return streamed_pck, str(wem_id)
+
+
 def add_streamed_duplicates(resolved, streaming_root, game, streamed_index=None):
     # Mirror each bank-embedded replacement into the Streamed_*.pck holding the same WEM id, patching both copies.
     # Mutates `resolved` in place and returns the mirror count; a caller-provided index avoids re-indexing.
