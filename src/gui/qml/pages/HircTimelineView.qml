@@ -293,12 +293,9 @@ ColumnLayout {
             scrollTo(shownCursor - 60 / pixelsPerSecond * 1000)
     }
 
-    Connections {
-        target: hircEditorBackend
-        function onPlaybackChanged() {
-            if (!hircEditorBackend.playing && hircEditorBackend.playSegmentId === timeline.segment.id)
-                timeline.cursor = hircEditorBackend.playPosition
-        }
+    onPlayingHereChanged: {
+        if (!playingHere && hircEditorBackend.playSegmentId === segment.id)
+            cursor = hircEditorBackend.playPosition
     }
 
     // A segment opened together with the call fits itself later, so the scroll waits until after that.
