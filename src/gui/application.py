@@ -1,3 +1,4 @@
+import ctypes
 import os
 import sys
 from pathlib import Path
@@ -21,6 +22,7 @@ from PyQt6.QtCore import (
     pyqtSlot,
 )
 from PyQt6.QtGui import QFontDatabase, QGuiApplication, QIcon, QSurfaceFormat
+from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtQml import QQmlApplicationEngine
 from PyQt6.QtWidgets import QApplication
 
@@ -66,7 +68,7 @@ from src.gui.connectors.settings_connector import SettingsConnector
 from src.gui.connectors.update_connector import UpdateConnector
 from src.gui.file_dialogs import FileDialogs
 from src.mods.legacy_mods import upgrade_legacy_state_of_every_game
-from src.settings.config_manager import load_settings, save_settings
+from src.settings.config_manager import get_data_dir, load_settings, save_settings
 from src.system.localization import localized
 from src.system.bundle_paths import is_frozen
 
@@ -234,6 +236,12 @@ class Application(
         if self.root is not None:
             self.show_error_toast("", localized("Something went wrong; the details are in the log."))
 
+    def _show_window(self):
+        self.instance_server.nextPendingConnection().deleteLater()
+        self.root.setWindowStates(self.root.windowStates() & ~Qt.WindowState.WindowMinimized)
+        self.root.raise_()
+        self.root.requestActivate()
+
     def run(self):
         sys.excepthook = self.report_uncaught_error
         logger.info("=" * 50)
@@ -254,6 +262,22 @@ class Application(
         self.app = QApplication(sys.argv)
         self.app.setApplicationName(APP_NAME)
         self.app.setApplicationVersion(QCoreApplication.applicationVersion())
+
+        instance_name = (get_data_dir() / "xxar.instance").as_posix()
+        if IS_WINDOWS:
+            # Only the program just started may come to the front, and -1 passes that right to any other.
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)
+        open_instance = QLocalSocket()
+        open_instance.connectToServer(instance_name)
+        if open_instance.waitForConnected():
+            logger.info("XXAR is already open, so its window comes to the front instead")
+            return 0
+        QLocalServer.removeServer(instance_name)
+        self.instance_server = QLocalServer()
+        self.instance_server.newConnection.connect(self._show_window)
+        self.instance_server.listen(instance_name)
+        self.app.aboutToQuit.connect(self.instance_server.close)
+
         # Join every worker thread before the process exits so none is destroyed mid-run.
         self.app.aboutToQuit.connect(shutdown_all_workers)
         # Registry for connector-driven workers (import wizard, game auto-detect).
