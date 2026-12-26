@@ -71,6 +71,9 @@ class AudioBrowserConnector:
                 Qt.ConnectionType.QueuedConnection, Q_ARG("QVariant", tabs)
             )
         )
+        browser_bridge.languageTabSelected.connect(
+            lambda index: self.audio_page.setProperty("languageTabIndex", index)
+        )
         browser_bridge.languageTabLabelsChanged.connect(
             lambda labels: QMetaObject.invokeMethod(
                 self.audio_page, "relabelLanguageTabs",

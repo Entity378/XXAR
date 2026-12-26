@@ -69,6 +69,7 @@ Item {
     property string highlightItemId: ""
     property int changesCount: 0
     property bool changesInGame: false
+    property alias languageTabIndex: langTabs.currentIndex
     readonly property string activeGame: gameShort
     onActiveGameChanged: {
         searchResultsOverlay.visible = false

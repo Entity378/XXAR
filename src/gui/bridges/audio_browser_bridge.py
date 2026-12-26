@@ -263,6 +263,7 @@ class AudioBrowserBridge(QObject):
     treeItemsReady = pyqtSignal(list, arguments=["items"])
     languageTabsReady = pyqtSignal(list, arguments=["tabs"])
     languageTabLabelsChanged = pyqtSignal(list, arguments=["labels"])
+    languageTabSelected = pyqtSignal(int, arguments=["index"])
     gameDirectoryReady = pyqtSignal(str, arguments=["path"])
     errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
     alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
@@ -352,6 +353,7 @@ class AudioBrowserBridge(QObject):
         self._workers = WorkerRegistry("audio_browser")
         self._index_cancel = threading.Event()
         self._pending_change_info = None
+        self._pending_navigation = None
         self._playback_duration = 0
 
         self._imported_mod_metadata = None
@@ -661,6 +663,7 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(int)
     def onLanguageTabChanged(self, index):
+        self._pending_navigation = None
         self._load_language_tab(index)
 
     def _load_language_tab(self, index):
@@ -679,6 +682,21 @@ class AudioBrowserBridge(QObject):
         self.current_language_folder = folder_name
         folder_path = self.language_folders[folder_name]["path"]
         self._load_pck_files(folder_path)
+
+    @staticmethod
+    def _pck_row(pck_path):
+        return {
+            "fileName": Path(pck_path).name,
+            "itemId": "",
+            "fileSize": "",
+            "duration": "",
+            "itemType": "PCK",
+            "tags": "",
+            "hasChildren": True,
+            "depth": 0,
+            "pckPath": pck_path,
+            "isModified": False,
+        }
 
     def _load_pck_files(self, directory: Path):
         cache_key = str(directory)
@@ -737,19 +755,7 @@ class AudioBrowserBridge(QObject):
                 continue
 
             pck_path = str(pck_file)
-            item = {
-                "fileName": pck_file.name,
-                "itemId": "",
-                "fileSize": "",
-                "duration": "",
-                "itemType": "PCK",
-                "tags": "",
-                "hasChildren": True,
-                "depth": 0,
-                "pckPath": pck_path,
-                "isModified": False,
-            }
-            items.append(item)
+            items.append(self._pck_row(pck_path))
 
             self._item_data[f"pck:{pck_path}"] = {
                 "type": "pck",
@@ -1598,6 +1604,10 @@ class AudioBrowserBridge(QObject):
                 bnk_id = str(alt_loc.get("bnk_id", ""))
                 item_type = "wem_embedded"
 
+        if f"pck:{pck_path}" not in self._item_data:
+            self._item_data[f"pck:{pck_path}"] = {"type": "pck", "path": pck_path}
+            self.treeItemsReady.emit([self._pck_row(pck_path)])
+
         needs_delay = False
         if pck_path not in self._pck_loaded:
             self.expandPckItem(pck_path)
@@ -2246,6 +2256,16 @@ class AudioBrowserBridge(QObject):
             self.statusUpdate.emit(localized("Could not find PCK file: %1", pck_key))
             return
 
+        pck_file = Path(pck_path)
+        for tab_index, folder_name in enumerate(self._active_browser_handler.ordered_folder_keys()):
+            folder = self.language_folders[folder_name]
+            if pck_file.parent == folder["path"] or pck_file in folder.get("pck_files", []):
+                self.languageTabSelected.emit(tab_index)
+                self._load_language_tab(tab_index)
+                break
+        if not self.index_ready:
+            self._pending_navigation = (pck_key, file_id, item_type, bnk_id)
+            return
         self.navigateToSearchResult(file_id, item_type, pck_path, bnk_id)
 
     @pyqtSlot()
@@ -3381,6 +3401,9 @@ class AudioBrowserBridge(QObject):
             self.statusUpdate.emit(localized("Index ready - 1 unique file ID"))
         else:
             self.statusUpdate.emit(localized("Index ready - %1 unique file IDs", file_id_count))
+        if self._pending_navigation:
+            navigation, self._pending_navigation = self._pending_navigation, None
+            self.navigateToChange(*navigation)
 
     def _resolve_pck_path(self, pck_key):
         for data in self._item_data.values():

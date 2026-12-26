@@ -161,7 +161,7 @@ class AudioBrowserHandler:
 
     def language_tab_labels(self):
         labels = []
-        for folder_name in self._ordered_folder_keys():
+        for folder_name in self.ordered_folder_keys():
             info = self.bridge.language_folders[folder_name]
             labels.append(f"{localized(info['friendly_name'])} ({info['pck_count']})")
         return labels
@@ -170,7 +170,7 @@ class AudioBrowserHandler:
         b = self.bridge
         # A Persistent-pointed tab flips to StreamingAssets as soon as the promoted copy exists (e.g. after a Mod Manager apply).
         b._repoint_language_folders_to_streaming()
-        ordered = self._ordered_folder_keys()
+        ordered = self.ordered_folder_keys()
         if index < 0 or index >= len(ordered):
             return
 
@@ -179,7 +179,7 @@ class AudioBrowserHandler:
         folder_path = b.language_folders[folder_name]["path"]
         b._load_pck_files(folder_path)
 
-    def _ordered_folder_keys(self):
+    def ordered_folder_keys(self):
         priority = dict(self.game.subfolder_sort_priority)
 
         def sort_key(name: str):
