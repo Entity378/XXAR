@@ -71,6 +71,7 @@ class ModManagerBridge(QObject):
     modRemoved = pyqtSignal(str, arguments=["modUuid"])
     progressUpdate = pyqtSignal(str, arguments=["message"])
     applySucceeded = pyqtSignal(str, arguments=["message"])
+    toastRequested = pyqtSignal(str, arguments=["message"])
     errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
     alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
 
@@ -854,7 +855,7 @@ class ModManagerBridge(QObject):
                         hirc_editor_draft=hirc_editor_draft,
                     )
                     logger.info(f"Mod exported successfully to: {save_path}")
-                    self.progressUpdate.emit(localized("Mod exported to %1", Path(save_path).name))
+                    self.toastRequested.emit(localized("Mod exported to %1", Path(save_path).name))
                 except Exception as e:
                     logger.exception(f"Failed to export mod: {str(e)}")
                     self.errorOccurred.emit("", localized("Failed to export mod: %1", e))
