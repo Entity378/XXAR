@@ -445,6 +445,8 @@ class AudioBrowserBridge(QObject):
         self.cancel_indexing()
         self.game_data_dir = None
         self.language_folders = {}
+        self.current_language_folder = ""
+        self.file_id_index = {}
         self._set_active_browser_handler(game_id)
         self.treeCleared.emit()
         self.languageTabsReady.emit([])

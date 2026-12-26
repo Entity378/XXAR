@@ -2346,8 +2346,8 @@ Item {
                                             validator: RegularExpressionValidator { regularExpression: /^(\d{0,7}(\.\d{0,3})?|\d{0,2}:\d{0,2}(\.\d{0,6})?)$/ }
                                             // Each key saves what the text reads so far but leaves the shown value, which would rewrite the text under the cursor, to Enter or leaving the field.
                                             onTextEdited: function(text) {
-                                                var micros = parseDurationMicros(text)
-                                                if (micros !== null && micros >= rowLoopManualSpin.from) {
+                                                var micros = valueFromText(text, locale)
+                                                if (micros >= rowLoopManualSpin.from) {
                                                     changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(micros))
                                                     changesOverlay.markStaged(changeRow.rowIndex)
                                                 }
