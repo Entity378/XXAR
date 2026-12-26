@@ -931,7 +931,7 @@ class HircEditorBridge(QObject):
         track_id = int(plain(track_id))
         before_objects = self._objects.snapshot()
         changed = self._session.set_track_type(track_id, track_type)
-        if changed and self._objects.drop_fields(track_id, "switch_params"):
+        if changed and self._objects.drop_fields(track_id, ("switch_params", "transition_params")):
             self._session.undo_stack[-1].append((OBJECT_EDITS_KEY, before_objects))
         self.after_edit(changed)
 

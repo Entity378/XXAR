@@ -218,12 +218,12 @@ class MusicObjects:
             field_values[path] = copy.deepcopy(value)
         return self.store_edit(key, object_id, set_values, removed, field_values)
 
-    def drop_fields(self, object_id: int, prefix: str) -> bool:
+    def drop_fields(self, object_id: int, prefixes: tuple) -> bool:
         edit = self.edits.get(object_id)
-        if not edit or not any(path.startswith(prefix) for path in edit["fields"]):
+        if not edit or not any(path.startswith(prefixes) for path in edit["fields"]):
             return False
         set_values, removed, field_values = self.edit_parts(object_id)
-        return self.store_edit(edit["key"], object_id, set_values, removed, {path: value for path, value in field_values.items() if not path.startswith(prefix)})
+        return self.store_edit(edit["key"], object_id, set_values, removed, {path: value for path, value in field_values.items() if not path.startswith(prefixes)})
 
     def follow_renamed(self, renamed_group_ids: dict, renamed_states_by_group: dict):
         # The Properties of a Switch track name by id the group of the draft that picks its subtrack, and its states.
@@ -481,13 +481,9 @@ class MusicObjects:
         first, second = self.object_bnk(key), self.object_bnk(other_key)
         if first is None or second is None or first.type_of(object_id) is None or first.type_of(object_id) != second.type_of(object_id):
             return False
-        first_fields, second_fields = first.fields(object_id), second.fields(object_id)
-        if first_fields is None or second_fields is None:
+        if first.fields(object_id) is None or second.fields(object_id) is None:
             return False
-        try:
-            return all(field_value(first_fields, path) == field_value(second_fields, path) for path in paths)
-        except (KeyError, IndexError, TypeError, ValueError):
-            return False
+        return all(self.game_value(key, object_id, path) == self.game_value(other_key, object_id, path) for path in paths)
 
     def change_rows(self) -> list:
         kinds = {HIRC_TYPE_STATE: translatable("STATE"), HIRC_TYPE_MUSIC_SEGMENT: translatable("SEGMENT"), HIRC_TYPE_MUSIC_TRACK: translatable("TRACK"),
