@@ -135,15 +135,15 @@ class ImportWizardWorker(BaseWorker):
                     extracted_path = temp_dir / "extracted" / str(pck_idx)
 
                     indexer = PCKIndexer(str(pck_path))
-                    indexer.extract_all(str(extracted_path), extract_bnk=True)
+                    indexer.extract_all(str(extracted_path))
 
                     loose_wem_files = list(extracted_path.rglob("*.wem"))
                     embedded_wem_files = []
 
-                    bnk_files = list(extracted_path.rglob("*.bnk"))
-                    for bnk_file in bnk_files:
+                    for bnk_info in indexer.index_data["bnks"]:
+                        bnk_id, lang_id = bnk_info["id"], bnk_info["lang_id"]
                         try:
-                            bnk_bytes = bnk_file.read_bytes()
+                            bnk_bytes = indexer.extract_single_file(bnk_id, "bnk", lang_id)
                             bnk_indexer = BNKIndexer(bnk_bytes)
                             bnk_indexer.parse_didx()
 
@@ -151,12 +151,13 @@ class ImportWizardWorker(BaseWorker):
                                 wem_id = str(wem["wem_id"])
                                 wem_data = bnk_indexer.extract_wem(wem["wem_id"])
                                 if wem_data:
-                                    embedded_wem = extracted_path / "bnk_embedded" / f"{wem_id}.wem"
+                                    embedded_wem = extracted_path / "bnk_embedded" / f"{bnk_id}_{lang_id}" / f"{wem_id}.wem"
                                     embedded_wem.parent.mkdir(parents=True, exist_ok=True)
                                     embedded_wem.write_bytes(wem_data)
                                     embedded_wem_files.append(embedded_wem)
+                                    extracted_embedded_wems[(pck_name, bnk_id, lang_id, wem_id)] = embedded_wem
                         except Exception as e:
-                            self.progress.emit(localized("Warning: Could not parse BNK %1: %2", bnk_file.name, e))
+                            self.progress.emit(localized("Warning: Could not parse BNK %1: %2", bnk_id, e))
 
                     audio_file_count = len(loose_wem_files) + len(embedded_wem_files)
                     if audio_file_count == 1:
@@ -167,9 +168,7 @@ class ImportWizardWorker(BaseWorker):
                     self.progressPercent.emit(pck_progress)
 
                     for wem_file in loose_wem_files:
-                        extracted_loose_wems[wem_file.stem] = wem_file
-                    for wem_file in embedded_wem_files:
-                        extracted_embedded_wems[wem_file.stem] = wem_file
+                        extracted_loose_wems[(pck_name, wem_file.stem)] = wem_file
 
                 game_audio_dir = Path(self.game_audio_dir)
                 if not game_audio_dir.exists():
@@ -181,7 +180,8 @@ class ImportWizardWorker(BaseWorker):
                 self.progressPercent.emit(30)
 
                 file_id_to_pck = {}
-                modified_loose_ids = set()
+                modified_loose_wems = {}
+                modified_bnk_sounds = set()
                 skipped_bnks = 0
                 skipped_wems = 0
 
@@ -195,6 +195,7 @@ class ImportWizardWorker(BaseWorker):
                     temp_bnk_dir = Path(_tbd)
 
                     for index, (game_pck_path, game_pck_name, priority) in enumerate(scan_sources):
+                        pck_name = Path(game_pck_name).name
                         scan_progress = int(30 + ((index + 1) / max(total_game_pcks, 1)) * 25)
                         self.progressPercent.emit(scan_progress)
 
@@ -213,7 +214,7 @@ class ImportWizardWorker(BaseWorker):
                                     bnk_indexer.parse_didx()
 
                                     for wem in bnk_indexer.wem_list:
-                                        file_id = str(wem["wem_id"])
+                                        file_id = (pck_name, bnk_id, bnk_info["lang_id"], str(wem["wem_id"]))
                                         if file_id in extracted_embedded_wems:
                                             original_wem = bnk_indexer.extract_wem(wem["wem_id"])
                                             modded_wem = extracted_embedded_wems[file_id].read_bytes()
@@ -222,11 +223,12 @@ class ImportWizardWorker(BaseWorker):
                                             lang_id = bnk_info["lang_id"]
                                             if file_id not in file_id_to_pck or priority > file_id_to_pck[file_id][3]:
                                                 file_id_to_pck[file_id] = (game_pck_name, bnk_id, lang_id, priority)
+                                            modified_bnk_sounds.add((Path(game_pck_name).parent, str(wem["wem_id"])))
                                 except Exception:
                                     skipped_bnks += 1
 
                             for wem_info in indexer.index_data["sounds"] + indexer.index_data["externals"]:
-                                file_id = str(wem_info["id"])
+                                file_id = (pck_name, str(wem_info["id"]))
                                 lang_id = wem_info["lang_id"]
                                 if file_id in extracted_loose_wems:
                                     try:
@@ -236,7 +238,7 @@ class ImportWizardWorker(BaseWorker):
                                             continue
                                     except Exception:
                                         skipped_wems += 1
-                                    modified_loose_ids.add(file_id)
+                                    modified_loose_wems[str(wem_info["id"])] = extracted_loose_wems[file_id]
                                     if file_id not in file_id_to_pck or priority > file_id_to_pck[file_id][3]:
                                         file_id_to_pck[file_id] = (game_pck_name, None, lang_id, priority)
 
@@ -261,31 +263,38 @@ class ImportWizardWorker(BaseWorker):
 
                 for file_id in file_id_to_pck:
                     game_pck_name, bnk_id, lang_id, priority = file_id_to_pck[file_id]
+                    wem_id = file_id[-1]
+                    # The Apply copies a bank's sound into the Streamed pck of its folder by itself.
+                    in_streamed_pck = Path(game_pck_name).name.startswith(self.game.streamed_pck_filter_prefix)
+                    if bnk_id is None and in_streamed_pck and (Path(game_pck_name).parent, wem_id) in modified_bnk_sounds:
+                        continue
 
                     if game_pck_name not in replacements:
                         replacements[game_pck_name] = {}
                     pck_number = list(replacements).index(game_pck_name)
                     if bnk_id is not None:
                         sub_dir = wem_dir / str(pck_number) / str(bnk_id)
-                        wem_relative = f"wem_files/{pck_number}/{bnk_id}/{file_id}.wem"
+                        wem_relative = f"wem_files/{pck_number}/{bnk_id}/{wem_id}.wem"
                         bnk_key = f"{bnk_id}.bnk"
                     else:
                         sub_dir = wem_dir / str(pck_number) / "direct"
-                        wem_relative = f"wem_files/{pck_number}/direct/{file_id}.wem"
+                        wem_relative = f"wem_files/{pck_number}/direct/{wem_id}.wem"
                         bnk_key = "direct"
 
                     sub_dir.mkdir(parents=True, exist_ok=True)
                     # The loose copy is the full audio, so it wins over a bank prefetch whenever it changed.
-                    if file_id in modified_loose_ids:
+                    if file_id in extracted_loose_wems:
                         modded_wem_path = extracted_loose_wems[file_id]
+                    elif wem_id in modified_loose_wems:
+                        modded_wem_path = modified_loose_wems[wem_id]
                     else:
                         modded_wem_path = extracted_embedded_wems[file_id]
-                    shutil.copyfile(modded_wem_path, sub_dir / f"{file_id}.wem")
+                    shutil.copyfile(modded_wem_path, sub_dir / f"{wem_id}.wem")
 
                     if bnk_key not in replacements[game_pck_name]:
                         replacements[game_pck_name][bnk_key] = {}
 
-                    replacements[game_pck_name][bnk_key][file_id] = {
+                    replacements[game_pck_name][bnk_key][wem_id] = {
                         "wem_file": wem_relative,
                         "sound_name": "",
                         "lang_id": lang_id,
