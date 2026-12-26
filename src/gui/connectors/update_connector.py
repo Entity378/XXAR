@@ -1,10 +1,8 @@
-import subprocess
-
 from PyQt6.QtCore import Q_ARG, QCoreApplication, QMetaObject, Qt
 from PyQt6.QtWidgets import QApplication
 
 import src.games.app_config as app_config
-from src.gui.bridges.update_manager_bridge import _get_real_exe_path, _is_managed_install, _prune_stale_update_artifacts
+from src.gui.bridges.update_manager_bridge import _is_managed_install, _prune_stale_update_artifacts
 from src.settings.config_manager import get_updates_dir, load_settings
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -177,16 +175,7 @@ class UpdateConnector:
         except Exception as e:
             logger.error(f"Failed to write update success flag: {e}")
 
-        if IS_WINDOWS:
-            QApplication.quit()
-        else:
-            exe = _get_real_exe_path()
-            logger.info(f"Launching updated binary: {exe}")
-            subprocess.Popen(
-                [exe],
-                start_new_session=True,
-            )
-            QApplication.quit()
+        QApplication.quit()
 
     def _check_update_success_flag(self):
         try:

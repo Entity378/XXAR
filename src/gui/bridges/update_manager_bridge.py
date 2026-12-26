@@ -443,13 +443,9 @@ class UpdateManagerBridge(QObject):
             return False
 
         # Host reinstalls in place (rewrites the OSTree ref); running app keeps the old commit until relaunch.
-        args = [
-            "flatpak-spawn", "--host",
-            "flatpak", "install", "--user",
-            "--noninteractive", "--assumeyes",
-            "--reinstall",
-            str(bundle),
-        ]
+        install_command = f'flatpak install --user --noninteractive --assumeyes --reinstall "{bundle}"'
+        open_command = f"flatpak run {os.environ['FLATPAK_ID']}"
+        args = ["flatpak-spawn", "--host", "sh", "-c", f"{install_command}; {open_command}"]
         logger.info(f"Running on host: {' '.join(args)}")
         subprocess.Popen(
             args,
