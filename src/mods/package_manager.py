@@ -255,7 +255,7 @@ class ModPackageManager:
                                     raise InvalidModPackageError(
                                         localized("Referenced WEM file points outside the mod: %1", wem_file)
                                     )
-                                if wem_file and wem_file not in file_list:
+                                if wem_file not in file_list:
                                     raise InvalidModPackageError(
                                         localized("Referenced WEM file not found in archive: %1", wem_file)
                                     )
@@ -267,7 +267,7 @@ class ModPackageManager:
                                 raise InvalidModPackageError(
                                     localized("Referenced WEM file points outside the mod: %1", wem_file)
                                 )
-                            if wem_file and wem_file not in file_list:
+                            if wem_file not in file_list:
                                 raise InvalidModPackageError(
                                     localized("Referenced WEM file not found in archive: %1", wem_file)
                                 )
@@ -419,7 +419,7 @@ class ModPackageManager:
                 continue
 
             thumbnail_path = None
-            if "thumbnail" in mod_info["metadata"]:
+            if mod_info["metadata"].get("thumbnail"):
                 thumb_file = mod_dir / mod_info["metadata"]["thumbnail"]
                 if thumb_file.exists():
                     thumbnail_path = thumb_file

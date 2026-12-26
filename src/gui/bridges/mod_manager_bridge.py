@@ -791,7 +791,7 @@ class ModManagerBridge(QObject):
                 full_metadata = json.load(f)
 
             thumbnail_path = None
-            if "thumbnail" in full_metadata:
+            if full_metadata.get("thumbnail"):
                 thumbnail_file = mod_dir / full_metadata["thumbnail"]
                 if thumbnail_file.exists():
                     thumbnail_path = str(thumbnail_file)
