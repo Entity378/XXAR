@@ -1004,7 +1004,17 @@ Item {
                     objectName: "tutorialImportModButton"
                     text: qsTranslate("Application", "Import %1 for Editing").arg(modFileExt)
                     buttonColor: Theme.accent
-                    onClicked: importModForEditingRequested()
+                    onClicked: {
+                        if (changesCount === 0) {
+                            importModForEditingRequested()
+                            return
+                        }
+                        mainWindow.showConfirmDialog(
+                            qsTranslate("Application", "Replace the draft?"),
+                            qsTranslate("Application", "The imported mod takes the place of this draft, and its changes can't come back."),
+                            "import_mod_for_editing"
+                        )
+                    }
                 }
                 UiButton {
                     allowDuringWrite: true

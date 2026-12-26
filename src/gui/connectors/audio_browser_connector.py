@@ -263,6 +263,8 @@ class AudioBrowserConnector:
     def _on_browser_dialog_confirmed(self, action_id):
         if action_id == "reset_browser_changes":
             self.audio_browser_bridge.resetAllChanges()
+        elif action_id == "import_mod_for_editing":
+            self.audio_browser_bridge.importModForEditing()
 
     def _on_audio_tag_dialog(self, sound_info):
         if self.audio_page:
