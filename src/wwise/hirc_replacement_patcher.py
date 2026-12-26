@@ -2,7 +2,7 @@ import struct
 from dataclasses import dataclass, field
 
 from src.system.logger import get_logger
-from src.wwise.hirc_music_bnk import iter_hirc_objects, track_prop_bundle_offset
+from src.wwise.hirc_music_bnk import FADE_OUT_AUTOMATION, iter_hirc_objects, track_prop_bundle_offset
 from src.wwise.hirc_objects import ENTRY_CUE_ID, EXIT_CUE_ID, HIRC_TYPE_MUSIC_SEGMENT, HIRC_TYPE_MUSIC_TRACK, VOLUME_PROP_ID
 
 logger = get_logger(__name__)
@@ -17,6 +17,10 @@ _TRACK_SRC_INFO_SIZE = 44
 _TRACK_SRC_PLAY_AT_OFFSET_IN_ITEM = 12   # offset of fPlayAt within a playlist item
 _TRACK_SRC_DURATION_OFFSET_IN_ITEM = 36  # offset of fSrcDuration within a playlist item
 
+# AkClipAutomation layout: clipIndex(4) + type(4) + pointCount(4), then each point as seconds(4) + value(4) + curve(4).
+_AUTOMATION_HEADER_SIZE = 12
+_AUTOMATION_POINT_SIZE = 12
+
 # AkBankSourceData layout (14 bytes per source).
 # Fields: pluginID(4) + streamType(1) + sourceID(4) + mediaSize(4) + sourceBits(1).
 _SOURCE_DATA_SIZE = 14
@@ -29,6 +33,7 @@ class TrackPatchInfo:
     source_duration_offset: int
     play_at_offset: int
     clear_region_offset: int # Offset of the eventID, where the playlist fields rewritten by a duration patch begin.
+    fade_out_value_offset: int | None = None  # offset of the last value of the clip's fade-out
 
 
 @dataclass
@@ -234,6 +239,9 @@ def apply_duration_patches(content, targets, duration_ms_by_source):
         if content[item_fields] == new_item_fields:
             continue
         content[item_fields] = new_item_fields
+        # The old audio's fade-out would silence a longer one from there on, so it no longer falls.
+        if track.fade_out_value_offset is not None:
+            struct.pack_into("<f", content, track.fade_out_value_offset, 1.0)
         patched_offsets += 1
         patched_source_ids.add(track.source_id)
 
@@ -483,6 +491,16 @@ def _parse_track_clips(content, data_start, object_size):
             )
         )
         offset += _TRACK_SRC_INFO_SIZE
+
+    if clips:
+        automation_count_offset = offset + 4  # after numSubTrack(4)
+        automation_count = struct.unpack_from("<I", content, automation_count_offset)[0]
+        automation_offset = automation_count_offset + 4
+        for _ in range(automation_count):
+            clip_index, automation_type, point_count = struct.unpack_from("<III", content, automation_offset)
+            automation_offset += _AUTOMATION_HEADER_SIZE + point_count * _AUTOMATION_POINT_SIZE
+            if automation_type == FADE_OUT_AUTOMATION:
+                clips[clip_index].fade_out_value_offset = automation_offset - 8
     return object_id, track_source_ids, clips, offset
 
 

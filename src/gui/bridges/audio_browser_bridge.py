@@ -1785,7 +1785,7 @@ class AudioBrowserBridge(QObject):
             self.draft.add_replacement(
                 pck_key, file_id, str(wem_file),
                 "wem" if bnk_id is None else "bnk",
-                lang_id, bnk_id,
+                lang_id, bnk_id, loop_point_mode="disabled",
             )
 
             self.statusUpdate.emit(localized("Audio muted: %1 (ID: %2) - Click 'Apply Changes' to activate", pck_key, file_id))
