@@ -2782,7 +2782,7 @@ Item {
     UiOverlayDialog {
         id: metadataOverlay
         cardWidth: Math.min(500, width - 60)
-        cardHeight: Math.min(550, height - 80)
+        cardHeight: Math.min(550, height - 20)
         cardRadius: Theme.radiusLarge
         cardBorderColor: Theme.card
         onDismissed: hide()
@@ -2909,7 +2909,9 @@ Item {
             }
             Rectangle {
                 Layout.fillWidth: true
+                Layout.fillHeight: true
                 Layout.preferredHeight: 100
+                Layout.maximumHeight: 100
                 color: Theme.card
                 radius: Theme.radiusMedium
 

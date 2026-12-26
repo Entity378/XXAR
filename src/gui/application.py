@@ -416,10 +416,11 @@ class Application(
         screen = QGuiApplication.primaryScreen()
         screen_geo = screen.availableGeometry()
 
-        avail_x = screen_geo.x()
-        avail_y = screen_geo.y()
-        avail_w = screen_geo.width()
-        avail_h = screen_geo.height()
+        margins = root.frameMargins()
+        avail_x = screen_geo.x() + margins.left()
+        avail_y = screen_geo.y() + margins.top()
+        avail_w = screen_geo.width() - margins.left() - margins.right()
+        avail_h = screen_geo.height() - margins.top() - margins.bottom()
 
         win_w = min(root.property("width"), avail_w)
         win_h = min(root.property("height"), avail_h)

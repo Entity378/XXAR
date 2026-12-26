@@ -7,7 +7,7 @@ import "../components"
 UiOverlayDialog {
     id: root
     cardWidth: 700
-    cardHeight: 660
+    cardHeight: Math.min(660, height - 20)
     // No answer to Esc or a click outside: leaving the welcome halfway would skip the setup.
     objectName: "welcomeDialog"
     z: 1500

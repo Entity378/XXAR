@@ -7,7 +7,7 @@ import "../components"
 UiOverlayDialog {
     id: importWizard
     cardWidth: 700
-    cardHeight: 650
+    cardHeight: Math.min(650, height - 20)
     cardBorderWidth: 0
     // Esc and a click outside cancel the wizard as its Cancel does, except while it imports.
     onDismissed: if (!isImporting) cancelWizard()

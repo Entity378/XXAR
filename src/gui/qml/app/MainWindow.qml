@@ -15,7 +15,7 @@ ApplicationWindow {
     width: Math.min(1440, Math.max(1024, Math.round(Screen.desktopAvailableWidth * 0.85)))
     height: Math.min(1024, Math.max(768, Math.round(Screen.desktopAvailableHeight * 0.85)))
     minimumWidth: 1024
-    minimumHeight: 768
+    minimumHeight: Math.min(768, Math.max(630, Screen.desktopAvailableHeight - 50))
     title: appName + " - " + activeAppFullName
 
     property int currentTab: 1

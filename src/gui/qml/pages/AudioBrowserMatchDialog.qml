@@ -7,11 +7,13 @@ import "../components"
 UiOverlayDialog {
     id: root
     cardWidth: Math.min(550, width - 40)
-    cardHeight: Math.min(contentColumn.height + 60, height - 80)
+    cardHeight: Math.min(contentColumn.height + 2 * margin, height)
     backdropGradient: false
     // Esc and a click outside close as Cancel does, but never stop a match that runs: only Cancel does that.
     onDismissed: if (!isMatching) hide()
     objectName: "audioBrowserMatchDialog"
+
+    readonly property int margin: height < 640 ? 10 : 30
 
     property bool isMatching: false
     property int matchProgress: 0
@@ -41,8 +43,8 @@ UiOverlayDialog {
         width: parent.width - 60
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 30
-        spacing: 20
+        anchors.topMargin: root.margin
+        spacing: root.height < 640 ? 10 : 20
 
         Item { height: 10; width: 1 }
 
@@ -113,14 +115,6 @@ UiOverlayDialog {
 
         Column {
             width: parent.width
-            spacing: 12
-
-            Text {
-                text: qsTranslate("Application", "Select Recording")
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: 14
-            }
 
             Rectangle {
                 width: parent.width
@@ -136,7 +130,7 @@ UiOverlayDialog {
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.right: browseButton.left
                     anchors.rightMargin: 10
-                    text: root.selectedFileName || qsTranslate("Application", "No file selected")
+                    text: root.selectedFileName || qsTranslate("Application", "Select Recording")
                     color: root.selectedFileName ? Theme.text : Theme.textDescription
                     font.family: Theme.fontFamily
                     font.pixelSize: 13

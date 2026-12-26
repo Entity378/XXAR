@@ -26,10 +26,11 @@ Item {
     property string logText: ""
 
     UiPageFrame {
-        ColumnLayout {
+        UiScrollColumn {
             anchors.fill: parent
             anchors.margins: Theme.spacingMedium
             spacing: Theme.spacingMedium
+            minimumColumnHeight: height
 
             Text {
                 text: qsTranslate("Application", "Conversion Mode")
@@ -329,7 +330,7 @@ Item {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.minimumHeight: 120
+                Layout.minimumHeight: 100
                 color: Theme.window
                 radius: Theme.radiusMedium
 
