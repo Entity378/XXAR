@@ -2339,15 +2339,15 @@ class AudioBrowserBridge(QObject):
     @pyqtSlot(str, bool)
     def startMatchingWithFile(self, recording_path, language_only=False):
         if not self.game_data_dir:
-            self.errorOccurred.emit(localized("No Directory"), localized("Please select a game directory first."))
+            self._onMatchError(localized("Please select a game directory first."))
             return
 
         if not self.index_ready:
-            self.errorOccurred.emit(localized("Not Ready"), localized("The file index is still building. Please wait."))
+            self._onMatchError(localized("The file index is still building. Please wait."))
             return
 
         if self._workers.is_running("match"):
-            self.statusUpdate.emit(localized("A match is already in progress"))
+            self._onMatchError(localized("A match is already in progress"))
             return
 
         self._match_cancel = threading.Event()
@@ -2428,7 +2428,8 @@ class AudioBrowserBridge(QObject):
             pck_files = list(self._active_browser_handler.collect_pck_files(directory))
             total_pcks = len(pck_files)
 
-            active_lang_name = (self.current_language_folder or "").strip().lower()
+            active_folder = self.language_folders.get(self.current_language_folder, {})
+            active_lang_name = active_folder.get("friendly_name", "").lower()
 
             constellation_idx = self.constellation_index
             index_stats = {"indexed": 0, "skipped": 0}
@@ -2478,7 +2479,7 @@ class AudioBrowserBridge(QObject):
                         if cancel_event.is_set():
                             return
                         if (language_only and active_lang_name and wem_info["lang_id"] != 0
-                                and indexer.lang_map.get(wem_info["lang_id"], "") != active_lang_name):
+                                and not indexer.lang_map.get(wem_info["lang_id"], "").startswith(active_lang_name)):
                             continue
                         try:
                             wem_bytes = indexer.extract_single_file(
@@ -2508,7 +2509,7 @@ class AudioBrowserBridge(QObject):
                         if cancel_event.is_set():
                             return
                         if (language_only and active_lang_name and bnk_info["lang_id"] != 0
-                                and indexer.lang_map.get(bnk_info["lang_id"], "") != active_lang_name):
+                                and not indexer.lang_map.get(bnk_info["lang_id"], "").startswith(active_lang_name)):
                             continue
                         try:
                             bnk_bytes = indexer.extract_single_file(
