@@ -130,8 +130,8 @@ class ImportWizardWorker(BaseWorker):
                 extracted_loose_wems = {}
                 extracted_embedded_wems = {}
                 total_pcks_to_extract = len(files)
-                for pck_idx, (pck_name, pck_info) in enumerate(files.items()):
-                    pck_path = pck_info["path"]
+                for pck_idx, pck_path in enumerate(files):
+                    pck_name = Path(pck_path).name
                     extracted_path = temp_dir / "extracted" / str(pck_idx)
 
                     indexer = PCKIndexer(str(pck_path))
@@ -175,7 +175,7 @@ class ImportWizardWorker(BaseWorker):
                 if not game_audio_dir.exists():
                     raise Exception(localized("Game audio directory not set. Please set it in Settings first."))
 
-                input_pck_names = set(f"{name}.pck" if not name.endswith(".pck") else name for name in files.keys())
+                input_pck_names = set(Path(pck_path).name for pck_path in files)
                 target_wem_ids = set(extracted_loose_wems) | set(extracted_embedded_wems)
                 self.progress.emit(localized("Scanning matching game PCKs (%1) to locate %2 extracted WEM file(s)...", ", ".join(input_pck_names), len(target_wem_ids)))
                 self.progressPercent.emit(30)
@@ -262,13 +262,16 @@ class ImportWizardWorker(BaseWorker):
                 for file_id in file_id_to_pck:
                     game_pck_name, bnk_id, lang_id, priority = file_id_to_pck[file_id]
 
+                    if game_pck_name not in replacements:
+                        replacements[game_pck_name] = {}
+                    pck_number = list(replacements).index(game_pck_name)
                     if bnk_id is not None:
-                        sub_dir = wem_dir / str(bnk_id)
-                        wem_relative = f"wem_files/{bnk_id}/{file_id}.wem"
+                        sub_dir = wem_dir / str(pck_number) / str(bnk_id)
+                        wem_relative = f"wem_files/{pck_number}/{bnk_id}/{file_id}.wem"
                         bnk_key = f"{bnk_id}.bnk"
                     else:
-                        sub_dir = wem_dir / "direct"
-                        wem_relative = f"wem_files/direct/{file_id}.wem"
+                        sub_dir = wem_dir / str(pck_number) / "direct"
+                        wem_relative = f"wem_files/{pck_number}/direct/{file_id}.wem"
                         bnk_key = "direct"
 
                     sub_dir.mkdir(parents=True, exist_ok=True)
@@ -279,8 +282,6 @@ class ImportWizardWorker(BaseWorker):
                         modded_wem_path = extracted_embedded_wems[file_id]
                     shutil.copyfile(modded_wem_path, sub_dir / f"{file_id}.wem")
 
-                    if game_pck_name not in replacements:
-                        replacements[game_pck_name] = {}
                     if bnk_key not in replacements[game_pck_name]:
                         replacements[game_pck_name][bnk_key] = {}
 
@@ -302,7 +303,10 @@ class ImportWizardWorker(BaseWorker):
 
             elif import_mode in ["wem_file", "wem_folder"]:
                 # Normalize 16-char hex IDs to decimal up front.
-                files = {k if len(k) != 16 else str(int(k,16)): self.data["files"][k] for k in self.data["files"]}
+                files = {}
+                for wem_path in self.data["files"]:
+                    file_id = Path(wem_path).stem
+                    files[wem_path] = file_id if len(file_id) != 16 else str(int(file_id, 16))
 
                 self.progress.emit(localized("Processing WEM files..."))
                 self.progressPercent.emit(5)
@@ -312,9 +316,9 @@ class ImportWizardWorker(BaseWorker):
                 if not game_audio_dir.exists():
                     raise Exception(localized("Game audio directory not set. Please set it in Settings first."))
 
-                target_wem_ids = set(files.keys())
+                target_wem_ids = set(files.values())
                 target_id_to_key = {}
-                for file_id in files.keys():
+                for file_id in target_wem_ids:
                     try:
                         int_id = int(file_id)
                         target_id_to_key[int_id] = file_id
@@ -360,8 +364,7 @@ class ImportWizardWorker(BaseWorker):
                                     if file_id is not None:
                                         lang_id = bnk_info["lang_id"]
 
-                                        if file_id not in file_id_to_pck or priority > file_id_to_pck[file_id][3]:
-                                            file_id_to_pck[file_id] = (pck_name, bnk_id, lang_id, priority)
+                                        file_id_to_pck.setdefault(file_id, []).append((pck_name, bnk_id, lang_id, priority))
                                         bnk_wems += 1
                             except Exception:
                                 pass
@@ -373,8 +376,7 @@ class ImportWizardWorker(BaseWorker):
                             lang_id = wem_info["lang_id"]
 
                             if file_id is not None:
-                                if file_id not in file_id_to_pck or priority > file_id_to_pck[file_id][3]:
-                                    file_id_to_pck[file_id] = (pck_name, None, lang_id, priority)
+                                file_id_to_pck.setdefault(file_id, []).append((pck_name, None, lang_id, priority))
                                 standalone_wems += 1
 
                         if standalone_wems > 0 or bnk_wems > 0:
@@ -398,11 +400,22 @@ class ImportWizardWorker(BaseWorker):
                     self.progress.emit(localized("Found %1 file IDs in %2 PCK files", found_id_count, total_pcks))
                 self.progressPercent.emit(60)
 
-                for file_id, wem_info in files.items():
-                    wem_path = wem_info["path"]
-
+                for wem_path, file_id in files.items():
                     if file_id in file_id_to_pck:
-                        pck_name, bnk_id, lang_id, priority = file_id_to_pck[file_id]
+                        # An extracted file can sit under folders named after its pck, language and bank, which tell files of one name apart.
+                        places = file_id_to_pck[file_id]
+                        ranks = []
+                        for pck_name, bnk_id, lang_id, priority in places:
+                            place_folders = (Path(pck_name).with_suffix("") / f"{bnk_id}_bnk").parts
+                            named_folders = [name for name in place_folders if name in Path(wem_path).parts]
+                            ranks.append((len(named_folders), priority))
+                        pck_name, bnk_id, lang_id, priority = places[ranks.index(max(ranks))]
+                        if bnk_id is None:
+                            # The Apply copies a bank's sound into the Streamed pck of its folder, never the other way round, so the bank's copy goes first.
+                            for place in places:
+                                place_pck_name, _, _, place_priority = place
+                                if Path(place_pck_name).parent == Path(pck_name).parent and place_priority > priority:
+                                    pck_name, bnk_id, lang_id, priority = place
                         location_str = localized(" in BNK %1", bnk_id) if bnk_id is not None else ""
                         priority_str = self._priority_suffix(priority)
                         self.progress.emit(localized("File %1 -> %2%3%4 (lang %5)", file_id, pck_name, priority_str, location_str, lang_id))
@@ -428,20 +441,21 @@ class ImportWizardWorker(BaseWorker):
                         lang_id = 0
                         self.progress.emit(localized("Warning: File ID %1 not found in any game PCK", file_id))
 
+                    if pck_name not in replacements:
+                        replacements[pck_name] = {}
+                    pck_number = list(replacements).index(pck_name)
                     if bnk_id is not None:
-                        sub_dir = wem_dir / str(bnk_id)
-                        wem_relative = f"wem_files/{bnk_id}/{file_id}.wem"
+                        sub_dir = wem_dir / str(pck_number) / str(bnk_id)
+                        wem_relative = f"wem_files/{pck_number}/{bnk_id}/{file_id}.wem"
                         bnk_key = f"{bnk_id}.bnk"
                     else:
-                        sub_dir = wem_dir / "direct"
-                        wem_relative = f"wem_files/direct/{file_id}.wem"
+                        sub_dir = wem_dir / str(pck_number) / "direct"
+                        wem_relative = f"wem_files/{pck_number}/direct/{file_id}.wem"
                         bnk_key = "direct"
 
                     sub_dir.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(wem_path, sub_dir / f"{file_id}.wem")
 
-                    if pck_name not in replacements:
-                        replacements[pck_name] = {}
                     if bnk_key not in replacements[pck_name]:
                         replacements[pck_name][bnk_key] = {}
 

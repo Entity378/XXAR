@@ -153,15 +153,10 @@ class ImportWizardConnector:
         QMetaObject.invokeMethod(self.import_wizard, "startImporting", Qt.ConnectionType.QueuedConnection)
 
         import_mode = wizard_data["importMode"]
-        files_dict = {}
-
-        for file_path in self.wizard_selected_files:
-            file_id = Path(file_path).stem
-            files_dict[file_id] = {"path": file_path}
 
         import_data = {
             "import_mode": import_mode,
-            "files": files_dict,
+            "files": self.wizard_selected_files,
             "metadata": {
                 "name": wizard_data["modName"],
                 "author": wizard_data["modAuthor"],
