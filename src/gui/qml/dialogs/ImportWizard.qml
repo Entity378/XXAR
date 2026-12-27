@@ -23,6 +23,10 @@ UiOverlayDialog {
     property string importMode: "pck_file"
     property var selectedFiles: []
     property string selectedFolder: ""
+    onImportModeChanged: {
+        selectedFiles = []
+        selectedFolder = ""
+    }
     property string thumbnailPath: ""
 
     property string modName: ""
