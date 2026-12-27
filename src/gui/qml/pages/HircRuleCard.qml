@@ -261,19 +261,13 @@ Rectangle {
                         UiLabeledField {
                             Layout.fillWidth: true
                             label: qsTranslate("Application", "Jump to")
-                            UiSelectBox {
-                                width: parent.width
-                                boxColor: Theme.window
-                                options: {
-                                    var choices = [{ text: qsTranslate("Application", "Start of playlist"), value: 0 }]
-                                    var leaves = card.playlistView.leaves || []
-                                    for (var i = 0; i < leaves.length; i++)
-                                        choices.push({ text: leaves[i].label, value: leaves[i].id })
-                                    return choices
-                                }
-                                value: card.rule.jump_to
-                                onPicked: function(value) { card.set("jump_to", value) }
-                            }
+                            UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.options.jump_types; value: card.rule.jump_type; onPicked: function(value) { card.set("jump_type", value) } }
+                        }
+                        UiLabeledField {
+                            visible: card.rule.jump_items.length > 0
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Item")
+                            UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.rule.jump_items; value: card.rule.jump_to; onPicked: function(value) { card.set("jump_to", value) } }
                         }
                         UiLabeledField {
                             Layout.fillWidth: true

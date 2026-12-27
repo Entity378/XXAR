@@ -28,6 +28,7 @@ from src.gui.bridges.hirc_editor_model import (
     fmt_time,
     item_field_labels,
     iter_tree,
+    jump_names,
     round_half_up,
     round_time,
     loop_text,
@@ -59,6 +60,7 @@ from src.wwise.hirc_objects import TRACK_TYPE_SWITCH
 from src.wwise.hirc_music_bnk import (
     ANY_OBJECT_ID,
     CURVE_LINEAR,
+    JUMP_TO_ITEM,
     MAX_LOOP_COUNT,
     RS_TYPE_CONTINUOUS_RANDOM,
     RS_TYPE_LEAF,
@@ -498,6 +500,15 @@ class EditorSession:
         count = len(container["rules"])
         for index, rule in enumerate(container["rules"]):
             in_use = [label for key, label in rare_rule_field_labels().items() if rule[key] != RULE_DEFAULTS[key]]
+            jump_items = []
+            if rule["jump_type"] == JUMP_TO_ITEM:
+                destination = bnk.playlist(rule["to_ids"][0]) if self.page == "switch" else container
+                leaves = tree_leaves(destination["tree"]) if destination else []
+                jump_items = [{"text": localized("None"), "value": 0}]
+                for leaf in leaves:
+                    jump_items.append({"text": bnk.seg_label(leaf["seg"]) + " · " + localized("item %1", leaf["id"]), "value": leaf["id"]})
+                if rule["jump_to"] not in [item["value"] for item in jump_items]:
+                    jump_items.append({"text": localized("item %1", rule["jump_to"]), "value": rule["jump_to"]})
             views.append({
                 "id": rule["id"], "index": index, "hit": rule is looping,
                 "from": self.rule_end_value(rule["from_ids"]), "to": self.rule_end_value(rule["to_ids"]),
@@ -505,7 +516,8 @@ class EditorSession:
                 "exit_at": rule["exit_at"], "fade_out": rule["fade_out"], "post_exit": rule["post_exit"],
                 "sync_to": rule["sync_to"], "fade_in": rule["fade_in"], "pre_entry": rule["pre_entry"],
                 "cue_filter": bnk.cue_filter_text(rule["cue_filter"]), "fade_out_offset": rule["fade_out_offset"],
-                "curve_out": rule["curve_out"], "jump_to": rule["jump_to"], "fade_in_offset": rule["fade_in_offset"],
+                "curve_out": rule["curve_out"], "jump_type": rule["jump_type"], "jump_to": rule["jump_to"], "jump_items": jump_items,
+                "fade_in_offset": rule["fade_in_offset"],
                 "curve_in": rule["curve_in"], "trans_seg": rule["trans_seg"], "trans_fade_in": rule["trans_fade_in"],
                 "trans_fade_out": rule["trans_fade_out"], "trans_pre_entry": rule["trans_pre_entry"],
                 "trans_post_exit": rule["trans_post_exit"], "in_use": localized("set: %1", ", ".join(in_use)) if in_use else "",
@@ -553,7 +565,6 @@ class EditorSession:
             "rules": self.rule_views(), "checks": checks, "checks_warn": sum(1 for check in checks if check["sev"] == "warn"),
             "segments": self.segment_choices([segment_id for segment_id in segment_ids if bnk.segment(segment_id) is not None]),
             "all_segments": self.segment_choices(list(bnk.cur["segments"].keys())),
-            "leaves": [{"id": leaf["id"], "label": localized("item %1", leaf["id"]) + " · " + bnk.seg_label(leaf["seg"])} for leaf in tree_leaves(playlist["tree"])],
             "seg_name": bnk.seg_label(self.segment_id) if self.segment_id is not None else "",
         }
 
@@ -902,6 +913,8 @@ class EditorSession:
             rule[field] = new_value
             if field == "trans_seg":
                 rule["has_transition"] = bool(new_value)
+            if field == "to_ids":
+                rule["jump_to"] = 0
 
         return self.edit(localized("Rule %1: %2 changed.", rule_id, rule_field_labels().get(field, key)), change)
 
@@ -1775,7 +1788,7 @@ class EditorSession:
                                [column("group_type", localized("Kind"), "select", group_kinds, 160), column("group_id", localized("Group"), "text")],
                                argument_rows, add=localized("Add a group") if switch["regular"] else "", remove=switch["regular"], move=switch["regular"]),
             "rules": self.rule_views(), "segments": segment_choices, "all_segments": self.segment_choices(list(bnk.cur["segments"].keys())),
-            "leaves": [], "seg_name": "", "any_label": localized("Anything"),
+            "seg_name": "", "any_label": localized("Anything"),
         }
 
     def edit_switch_field(self, name: str, value) -> bool:
@@ -1975,5 +1988,6 @@ class EditorSession:
         return chosen["id"] if chosen else None
 
     def option_lists(self) -> dict:
-        names_by_key = {"rs": rs_names(), "exit_at": exit_at_names(), "sync_to": sync_to_names(), "curves": curve_names(), "track_types": track_type_names()}
+        names_by_key = {"rs": rs_names(), "exit_at": exit_at_names(), "sync_to": sync_to_names(), "jump_types": jump_names(), "curves": curve_names(),
+                        "track_types": track_type_names()}
         return {key: [{"text": name, "value": index} for index, name in enumerate(names)] for key, names in names_by_key.items()}

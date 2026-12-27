@@ -65,6 +65,10 @@ def sync_to_names() -> list:
     return [localized("Entry cue"), localized("Same time as playing segment"), localized("Random cue"), localized("Random custom cue"), localized("Last exit position")]
 
 
+def jump_names() -> list:
+    return [localized("Start of playlist"), localized("Specific item"), localized("Last played segment"), localized("Next segment")]
+
+
 def curve_names() -> list:
     return [localized("Logarithmic (base 3)"), localized("Sine"), localized("Logarithmic (base 1.41)"), localized("Inverted S-curve"), localized("Linear"),
             localized("S-curve"), localized("Exponential (base 1.41)"), localized("Reciprocal sine"), localized("Exponential (base 3)"), localized("Constant")]
@@ -80,7 +84,7 @@ def switch_mode_names() -> list:
 
 def rare_rule_field_labels() -> dict:
     return {"cue_filter": localized("cue filter"), "fade_out_offset": localized("fade-out offset"), "curve_out": localized("fade-out curve"),
-            "jump_to": localized("jump to"), "fade_in_offset": localized("fade-in offset"), "curve_in": localized("fade-in curve"),
+            "jump_type": localized("jump to"), "fade_in_offset": localized("fade-in offset"), "curve_in": localized("fade-in curve"),
             "trans_seg": localized("transition segment")}
 
 
@@ -89,7 +93,7 @@ def rule_field_labels() -> dict:
             "fade_out": localized("Fade-out (ms)"), "curve_out": localized("Fade-out curve"), "fade_out_offset": localized("Fade-out offset (ms)"),
             "post_exit": localized("Play post-exit"), "sync_to": localized("Sync to"), "fade_in": localized("Fade-in (ms)"),
             "curve_in": localized("Fade-in curve"), "fade_in_offset": localized("Fade-in offset (ms)"), "pre_entry": localized("Play pre-entry"),
-            "jump_to": localized("Jump to"), "trans_seg": localized("Transition segment"), "trans_fade_in": localized("Transition fade-in (ms)"),
+            "jump_type": localized("Jump to"), "jump_to": localized("Item"), "trans_seg": localized("Transition segment"), "trans_fade_in": localized("Transition fade-in (ms)"),
             "trans_fade_out": localized("Transition fade-out (ms)"), "trans_pre_entry": localized("Transition pickup"),
             "trans_post_exit": localized("Transition tail")}
 
@@ -1016,13 +1020,16 @@ class BNKDraft:
                 if key == "sync_to":
                     names = sync_to_names()
                     return names[value] if 0 <= value < len(names) else str(value)
+                if key == "jump_type":
+                    names = jump_names()
+                    return names[value] if 0 <= value < len(names) else str(value)
                 if key.startswith("curve") or key.startswith("trans_curve"):
                     return curve_name(value)
                 if isinstance(value, bool):
                     return on_off(value)
                 if key in ("from_ids", "to_ids"):
                     return rule_end_text(value)
-                if key == "trans_seg" and not value:
+                if key in ("trans_seg", "jump_to") and not value:
                     return localized("none")
                 return str(value)
 
