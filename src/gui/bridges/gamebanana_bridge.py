@@ -1004,7 +1004,7 @@ class InstallModWorker(BaseWorker):
                         manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_item_type"] = self.item_type
                     if self.download_url:
                         manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_download_url"] = self.download_url
-                        manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_chosen_mod"] = Path(target).name
+                        manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_chosen_mod"] = target
                         total = _cache.get("mod_totals_by_url", {}).get(self.download_url)
                         if total and total > 1:
                             manager.mod_config["installed_mods"][mod_uuid]["metadata"]["gamebanana_mod_total"] = total
