@@ -291,7 +291,7 @@ class AudioConverter:
         output_dir.mkdir(parents=True, exist_ok=True)
         self._require_wem_decoder()
 
-        wem_files = list(input_dir.glob("*.wem"))
+        wem_files = [path for path in input_dir.iterdir() if path.suffix.lower() == ".wem"]
         converted = []
         failed = []
 
@@ -320,10 +320,7 @@ class AudioConverter:
         self._require_ffmpeg()
 
         audio_extensions = [".mp3", ".flac", ".ogg", ".m4a", ".aac", ".opus", ".wma"]
-        audio_files = []
-
-        for ext in audio_extensions:
-            audio_files.extend(input_dir.glob(f"*{ext}"))
+        audio_files = [path for path in input_dir.iterdir() if path.suffix.lower() in audio_extensions]
 
         converted = []
         failed = []
@@ -352,7 +349,7 @@ class AudioConverter:
         output_dir.mkdir(parents=True, exist_ok=True)
         self._require_ffmpeg()
 
-        wav_files = list(input_dir.glob("*.wav"))
+        wav_files = [path for path in input_dir.iterdir() if path.suffix.lower() == ".wav"]
         converted = []
         failed = []
         for wav_file in wav_files:
