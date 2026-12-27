@@ -845,7 +845,7 @@ class BNKDraft:
                 track = self.cur["tracks"].get(track_id)
                 if track is not None and sub_count(track) > 1:
                     add("warn", segment_id, 0, localized("Track %1 has %2 subtracks (%3)", track_id, sub_count(track), track_type_names()[track["type"]]),
-                        localized("One subtrack plays per pass. XXAR does not re-time segments whose tracks have subtracks, so check the cues by hand after a replacement."))
+                        localized("One subtrack plays per pass. After a replacement the Exit can move to the end of the new audio, while the other subtracks keep their length, so check the cues by hand."))
         segments_by_source = {}
         for segment_id in segment_ids:
             segment = self.segment(segment_id)

@@ -6170,8 +6170,8 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_model.py" line="848" />
-            <source>One subtrack plays per pass. XXAR does not re-time segments whose tracks have subtracks, so check the cues by hand after a replacement.</source>
-            <translation>周回ごとに1つのサブトラックが再生されます。XXARはサブトラックを持つトラックを含むセグメントのタイミングを再調整しないため、差し替え後にキューを手動で確認してください。</translation>
+            <source>One subtrack plays per pass. After a replacement the Exit can move to the end of the new audio, while the other subtracks keep their length, so check the cues by hand.</source>
+            <translation>周回ごとに1つのサブトラックが再生されます。差し替え後、イグジットが新しいオーディオの終端に移動することがありますが、他のサブトラックの長さは変わらないため、キューを手動で確認してください。</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_model.py" line="871" />

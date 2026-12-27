@@ -6070,7 +6070,7 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_model.py" line="848" />
-            <source>One subtrack plays per pass. XXAR does not re-time segments whose tracks have subtracks, so check the cues by hand after a replacement.</source>
+            <source>One subtrack plays per pass. After a replacement the Exit can move to the end of the new audio, while the other subtracks keep their length, so check the cues by hand.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>

@@ -6170,8 +6170,8 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_model.py" line="848" />
-            <source>One subtrack plays per pass. XXAR does not re-time segments whose tracks have subtracks, so check the cues by hand after a replacement.</source>
-            <translation>Suena una subpista por pasada. XXAR no reajusta los tiempos de los segmentos cuyas pistas tienen subpistas, así que revisa los cues a mano después de un reemplazo.</translation>
+            <source>One subtrack plays per pass. After a replacement the Exit can move to the end of the new audio, while the other subtracks keep their length, so check the cues by hand.</source>
+            <translation>Suena una subpista por pasada. Tras un reemplazo, la Salida puede pasar al final del audio nuevo, mientras que las demás subpistas conservan su duración, así que revisa los cues a mano.</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_model.py" line="871" />
