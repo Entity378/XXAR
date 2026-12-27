@@ -1,7 +1,7 @@
 from PyQt6.QtCore import Q_ARG, QMetaObject, QObject, Qt
 
 from src.games.game_registry import DEFAULT_GAME_ID, build_audio_paths
-from src.settings.config_manager import get_game_sound_database_file
+from src.settings.config_manager import get_game_sound_database_file, load_settings
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.subprocess_utils import open_folder
@@ -161,7 +161,8 @@ class AudioBrowserConnector:
         )
 
         browser_bridge.loadFromSettings()
-        browser_bridge.checkForNewTagDatabase()
+        if load_settings().get("auto_check_updates", True):
+            browser_bridge.checkForNewTagDatabase()
         logger.info("Audio browser page connected")
 
     def _on_new_tag_database_available(self, count):
