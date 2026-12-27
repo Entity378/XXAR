@@ -4,84 +4,84 @@
     <context>
         <name>Application</name>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="56" />
+            <location filename="../pages/AudioBrowserPage.qml" line="55" />
             <source>Select a game audio directory to start</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="57" />
+            <location filename="../pages/AudioBrowserPage.qml" line="56" />
             <source>Not playing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="195" />
+            <location filename="../pages/AudioBrowserPage.qml" line="193" />
             <source>Open Game Folder</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="320" />
+            <location filename="../pages/AudioBrowserPage.qml" line="319" />
             <source>Search by ID, name, or tag</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="328" />
+            <location filename="../pages/AudioBrowserPage.qml" line="327" />
             <source>Search</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="333" />
+            <location filename="../pages/AudioBrowserPage.qml" line="332" />
             <source>Clear</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="61" />
-            <location filename="../pages/AudioBrowserPage.qml" line="342" />
+            <location filename="../pages/AudioBrowserPage.qml" line="341" />
             <source>Find Matching Sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="354" />
+            <location filename="../pages/AudioBrowserPage.qml" line="353" />
             <source>Options</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="400" />
+            <location filename="../pages/AudioBrowserPage.qml" line="399" />
             <source>Merge Streaming PCK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="409" />
+            <location filename="../pages/AudioBrowserPage.qml" line="408" />
             <source>Hide all non soundbank language PCK's</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="418" />
+            <location filename="../pages/AudioBrowserPage.qml" line="417" />
             <source>Hide BNK files with no audio</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="427" />
+            <location filename="../pages/AudioBrowserPage.qml" line="426" />
             <source>Normalize Audio on Replace</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="442" />
+            <location filename="../pages/AudioBrowserPage.qml" line="441" />
             <location filename="../pages/AudioConversionPage.qml" line="90" />
             <source>Target:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="488" />
+            <location filename="../pages/AudioBrowserPage.qml" line="487" />
             <source>Downloading...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="489" />
+            <location filename="../pages/AudioBrowserPage.qml" line="488" />
             <source>Download Official Tags</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="580" />
+            <location filename="../pages/AudioBrowserPage.qml" line="579" />
             <source>Tags help you identify and search
 for audio files. The official tag
 database provides community names
@@ -89,202 +89,202 @@ and labels for game audio.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="591" />
+            <location filename="../pages/AudioBrowserPage.qml" line="590" />
             <source>Want to contribute?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="620" />
+            <location filename="../pages/AudioBrowserPage.qml" line="619" />
             <source>Open Tag Database Folder</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="664" />
+            <location filename="../pages/AudioBrowserPage.qml" line="663" />
             <source>File</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="673" />
+            <location filename="../pages/AudioBrowserPage.qml" line="672" />
             <source>ID</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="756" />
+            <location filename="../pages/AudioBrowserPage.qml" line="755" />
             <location filename="../pages/HircChangesOverlay.qml" line="110" />
             <source>Type</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="798" />
+            <location filename="../pages/AudioBrowserPage.qml" line="797" />
             <source>No audio files loaded.
 Select a game directory to browse.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1005" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1003" />
             <location filename="../pages/HircEditorPage.qml" line="210" />
             <source>Import %1 for Editing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1014" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1012" />
             <source>The imported mod takes the place of this draft, and its changes can't come back.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1022" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1020" />
             <location filename="../pages/HircEditorPage.qml" line="215" />
             <source>Show Changes (%1)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1022" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1020" />
             <location filename="../pages/HircEditorPage.qml" line="215" />
             <source>Show Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1027" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1025" />
             <location filename="../pages/HircEditorPage.qml" line="219" />
             <location filename="../pages/HircExportOverlay.qml" line="12" />
             <source>Export as Mod Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1032" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1030" />
             <location filename="../pages/HircEditorPage.qml" line="229" />
             <source>Reset All Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1079" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1077" />
             <source>Pause</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1088" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1086" />
             <location filename="../pages/HircTimelineView.qml" line="353" />
             <source>Stop</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1125" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1123" />
             <source>Volume:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1310" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1309" />
             <source>Hash: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1411" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1413" />
             <source>%1 s</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1745" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1747" />
             <source>BNK: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2087" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2089" />
             <source>1 replacement</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2099" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2101" />
             <source>Search by name, ID or file</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2127" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2129" />
             <source>Status</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2192" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2194" />
             <source>Play the original</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2202" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2204" />
             <source>Untagged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2233" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2235" />
             <source>Play the replacement</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2341" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2343" />
             <source>game timing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2395" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2464" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2397" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2466" />
             <source>Only for sounds a music track plays</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2472" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2474" />
             <source>In game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2472" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2474" />
             <source>Staged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2490" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2492" />
             <source>Modified %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2522" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2524" />
             <source>Show it in the Browser</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2531" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2533" />
             <source>Remove from the stage</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2542" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2544" />
             <source>No replacement matches.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2542" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2544" />
             <source>The changes you applied are still in the game.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2560" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2562" />
             <source>1 in game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2560" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2562" />
             <source>%1 in game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2561" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2563" />
             <source>1 staged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2561" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2563" />
             <source>%1 staged</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2740" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2742" />
             <source>Hash: </source>
             <translation type="unfinished"></translation>
         </message>
@@ -293,208 +293,208 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ModInfoDialog.qml" line="208" />
             <location filename="../dialogs/ModInfoDialog.qml" line="365" />
             <location filename="../dialogs/ModInfoDialog.qml" line="366" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1310" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2476" />
-            <location filename="../pages/GameBananaPage.qml" line="527" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1309" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2478" />
+            <location filename="../pages/GameBananaPage.qml" line="532" />
             <location filename="../pages/ModManagerPage.qml" line="578" />
             <location filename="../pages/ModManagerPage.qml" line="580" />
             <source>Unknown</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2080" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2082" />
             <location filename="../pages/HircChangesOverlay.qml" line="68" />
             <source>Current Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1432" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1434" />
             <source>Search Results for '%1' (%2 found)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1608" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1610" />
             <source>Replace with Custom Audio...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1617" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1619" />
             <source>Tag This Sound...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1627" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1629" />
             <source>Mute Audio</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1070" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1641" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1068" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1643" />
             <source>Play</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1651" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1653" />
             <source>Export as WAV...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1665" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1667" />
             <source>Copy ID</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1694" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1696" />
             <source>Search Results</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1777" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1779" />
             <source>No results found.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../dialogs/DiscordDialog.qml" line="61" />
             <location filename="../dialogs/ModInfoDialog.qml" line="305" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1790" />
-            <location filename="../pages/AudioBrowserPage.qml" line="1986" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2596" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1792" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1988" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2598" />
             <location filename="../pages/HircChangesOverlay.qml" line="281" />
             <source>Close</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1817" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1819" />
             <source>Match Results (%1 found)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1831" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1833" />
             <source>Score</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1839" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2122" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1841" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2124" />
             <source>Sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1847" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1849" />
             <source>File ID</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1855" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1857" />
             <source>PCK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1973" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1975" />
             <source>No matches found.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2123" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2125" />
             <source>Replaced By</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2125" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2127" />
             <source>Loop</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2126" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2128" />
             <source>Vol (dB)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2128" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2130" />
             <location filename="../pages/HircChangesOverlay.qml" line="113" />
             <source>Actions</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2005" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2007" />
             <source>Automatic</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="690" />
+            <location filename="../pages/AudioBrowserPage.qml" line="689" />
             <source>Size</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2006" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2008" />
             <source>Manual</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2481" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2483" />
             <source>Just now</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2483" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2485" />
             <source>%1m ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2485" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2487" />
             <source>%1h ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2487" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2489" />
             <source>%1d ago</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2572" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2574" />
             <location filename="../pages/HircChangesOverlay.qml" line="260" />
             <location filename="../pages/ModManagerPage.qml" line="532" />
             <source>Remove from Game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2585" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2587" />
             <location filename="../pages/HircChangesOverlay.qml" line="272" />
             <source>Apply Changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2624" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2626" />
             <source>Tag Sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2633" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2635" />
             <source>Name:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2662" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2664" />
             <source>e.g., Astra Ultimate Voice</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2669" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2671" />
             <source>Tags (comma-separated):</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2698" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2700" />
             <source>e.g., astra, ultimate, voice</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2705" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2707" />
             <source>Notes:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2732" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2734" />
             <source>Additional notes...</source>
             <translation type="unfinished"></translation>
         </message>
@@ -503,13 +503,13 @@ Select a game directory to browse.</source>
             <location filename="../components/UiConfirmDialog.qml" line="30" />
             <location filename="../dialogs/ConflictDialog.qml" line="409" />
             <location filename="../dialogs/GameBananaModDialog.qml" line="933" />
-            <location filename="../dialogs/ImportWizard.qml" line="706" />
+            <location filename="../dialogs/ImportWizard.qml" line="710" />
             <location filename="../dialogs/MessageDialog.qml" line="13" />
             <location filename="../dialogs/ModConflictDialog.qml" line="358" />
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="223" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2757" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3020" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3118" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2759" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3022" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3120" />
             <location filename="../pages/HircAddWemOverlay.qml" line="163" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/SettingsPage.qml" line="69" />
@@ -517,72 +517,72 @@ Select a game directory to browse.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2768" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2770" />
             <location filename="../pages/SettingsPage.qml" line="1351" />
             <source>Save</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2819" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2821" />
             <source>Mod Package Metadata</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2828" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2830" />
             <source>Name*:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="410" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2857" />
+            <location filename="../dialogs/ImportWizard.qml" line="414" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2859" />
             <source>My Awesome Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2864" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2866" />
             <source>Author*:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="453" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2893" />
+            <location filename="../dialogs/ImportWizard.qml" line="457" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2895" />
             <source>Your Name</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="468" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2900" />
+            <location filename="../dialogs/ImportWizard.qml" line="472" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2902" />
             <location filename="../pages/SettingsPage.qml" line="1406" />
             <source>Version:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="503" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2927" />
+            <location filename="../dialogs/ImportWizard.qml" line="507" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2929" />
             <source>Description:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2956" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2958" />
             <source>Describe what your mod does...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="545" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2963" />
+            <location filename="../dialogs/ImportWizard.qml" line="549" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2965" />
             <source>Thumbnail:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2997" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2999" />
             <source>Optional: Select thumbnail image</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="239" />
-            <location filename="../dialogs/ImportWizard.qml" line="575" />
+            <location filename="../dialogs/ImportWizard.qml" line="243" />
+            <location filename="../dialogs/ImportWizard.qml" line="579" />
             <location filename="../dialogs/WelcomeDialog.qml" line="392" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3005" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3007" />
             <location filename="../pages/AudioConversionPage.qml" line="243" />
             <location filename="../pages/SettingsPage.qml" line="569" />
             <location filename="../pages/SettingsPage.qml" line="801" />
@@ -590,79 +590,79 @@ Select a game directory to browse.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3030" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3032" />
             <location filename="../pages/HircExportOverlay.qml" line="78" />
             <source>Create Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3078" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3080" />
             <source>Official Tag Database</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3088" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3090" />
             <source>Downloaded %1 tag entries.
 
 How would you like to apply them?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3088" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3090" />
             <source>Downloaded %1 tag entry.
 
 How would you like to apply it?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3099" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3101" />
             <source>Merge adds new entries and updates existing ones.
 Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3134" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3136" />
             <source>Replace</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3150" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3152" />
             <source>Merge</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3209" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3211" />
             <source>New Official Tags Available!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3219" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3221" />
             <source>%1 tag entries are available for download.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3219" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3221" />
             <source>%1 tag entry is available for download.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3230" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3232" />
             <source>You can always download them later from the Options menu on this page.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3243" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3245" />
             <location filename="../pages/SettingsPage.qml" line="72" />
             <source>Don't show this again</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3263" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3265" />
             <source>Dismiss</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3282" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3284" />
             <source>Download Now</source>
             <translation type="unfinished"></translation>
         </message>
@@ -802,7 +802,7 @@ Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioConversionPage.qml" line="358" />
+            <location filename="../pages/AudioConversionPage.qml" line="359" />
             <source>Conversion log will appear here...</source>
             <translation type="unfinished"></translation>
         </message>
@@ -974,181 +974,181 @@ Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="53" />
+            <location filename="../dialogs/ImportWizard.qml" line="57" />
             <source>Import Existing Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="64" />
+            <location filename="../dialogs/ImportWizard.qml" line="68" />
             <source>Convert PCK or WEM files to %1 mod package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="103" />
+            <location filename="../dialogs/ImportWizard.qml" line="107" />
             <source>Step 1: Select Import Mode</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="111" />
+            <location filename="../dialogs/ImportWizard.qml" line="115" />
             <source>What type of mod files do you have?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="123" />
+            <location filename="../dialogs/ImportWizard.qml" line="127" />
             <source>Single PCK file (modded game archive)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="129" />
+            <location filename="../dialogs/ImportWizard.qml" line="133" />
             <source>Folder containing PCK files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="135" />
+            <location filename="../dialogs/ImportWizard.qml" line="139" />
             <source>Single WEM file (audio replacement)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="141" />
+            <location filename="../dialogs/ImportWizard.qml" line="145" />
             <source>Folder containing WEM files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="161" />
+            <location filename="../dialogs/ImportWizard.qml" line="165" />
             <location filename="../pages/SettingsPage.qml" line="277" />
             <location filename="../pages/SettingsPage.qml" line="420" />
             <source>Warning</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="169" />
+            <location filename="../dialogs/ImportWizard.qml" line="173" />
             <source>PCK files must match the current game version. Using PCK files from a different game version will cause issues. If you don't know what you're doing, use the WEM file option.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="188" />
+            <location filename="../dialogs/ImportWizard.qml" line="192" />
             <source>Step 2: Select Files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="200" />
+            <location filename="../dialogs/ImportWizard.qml" line="204" />
             <source>Folder:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="221" />
+            <location filename="../dialogs/ImportWizard.qml" line="225" />
             <source>No folder selected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="200" />
+            <location filename="../dialogs/ImportWizard.qml" line="204" />
             <source>Files:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="223" />
-            <location filename="../dialogs/ImportWizard.qml" line="288" />
+            <location filename="../dialogs/ImportWizard.qml" line="227" />
+            <location filename="../dialogs/ImportWizard.qml" line="292" />
             <source>No files selected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="225" />
+            <location filename="../dialogs/ImportWizard.qml" line="229" />
             <source>%1 file selected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="226" />
+            <location filename="../dialogs/ImportWizard.qml" line="230" />
             <source>%1 files selected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="256" />
+            <location filename="../dialogs/ImportWizard.qml" line="260" />
             <source>Selected files:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="304" />
+            <location filename="../dialogs/ImportWizard.qml" line="308" />
             <source>Step 3: Review Detected Files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="312" />
+            <location filename="../dialogs/ImportWizard.qml" line="316" />
             <source>The following files will be included in the mod:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="352" />
+            <location filename="../dialogs/ImportWizard.qml" line="356" />
             <source>Step 4: Mod Information</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="360" />
+            <location filename="../dialogs/ImportWizard.qml" line="364" />
             <source>Enter information about this mod:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="382" />
+            <location filename="../dialogs/ImportWizard.qml" line="386" />
             <source>Name:*</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="425" />
+            <location filename="../dialogs/ImportWizard.qml" line="429" />
             <source>Author:*</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="530" />
+            <location filename="../dialogs/ImportWizard.qml" line="534" />
             <source>Describe what this mod does...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="563" />
+            <location filename="../dialogs/ImportWizard.qml" line="567" />
             <source>Optional - Browse for image</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="588" />
+            <location filename="../dialogs/ImportWizard.qml" line="592" />
             <source>* Required fields</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="603" />
+            <location filename="../dialogs/ImportWizard.qml" line="607" />
             <source>Importing Mod...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="667" />
+            <location filename="../dialogs/ImportWizard.qml" line="671" />
             <location filename="../dialogs/WelcomeDialog.qml" line="628" />
             <source>&lt; Back</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="682" />
+            <location filename="../dialogs/ImportWizard.qml" line="686" />
             <source>Next &gt;</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="695" />
+            <location filename="../dialogs/ImportWizard.qml" line="699" />
             <source>Create Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="757" />
+            <location filename="../dialogs/ImportWizard.qml" line="761" />
             <source>Files to be included in the mod:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="761" />
+            <location filename="../dialogs/ImportWizard.qml" line="765" />
             <source>Total: %1 files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="761" />
+            <location filename="../dialogs/ImportWizard.qml" line="765" />
             <source>Total: %1 file</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/ImportWizard.qml" line="813" />
+            <location filename="../dialogs/ImportWizard.qml" line="817" />
             <source>Starting...</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1344,7 +1344,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/GameBananaModDialog.qml" line="98" />
-            <location filename="../pages/GameBananaPage.qml" line="480" />
+            <location filename="../pages/GameBananaPage.qml" line="485" />
             <source>%1 Native</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1440,7 +1440,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/GameBananaModDialog.qml" line="600" />
-            <location filename="../pages/GameBananaPage.qml" line="500" />
+            <location filename="../pages/GameBananaPage.qml" line="505" />
             <source>Installed</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1482,7 +1482,7 @@ Replace completely replaces your local database.</source>
         </message>
         <message>
             <location filename="../dialogs/ModInfoDialog.qml" line="225" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2087" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2089" />
             <source>%1 replacements</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1517,66 +1517,66 @@ Replace completely replaces your local database.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="213" />
+            <location filename="../pages/GameBananaPage.qml" line="217" />
             <source>Search mods...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="468" />
+            <location filename="../pages/AudioBrowserPage.qml" line="467" />
             <location filename="../pages/AudioConversionPage.qml" line="122" />
-            <location filename="../pages/GameBananaPage.qml" line="230" />
+            <location filename="../pages/GameBananaPage.qml" line="234" />
             <location filename="../pages/ModManagerPage.qml" line="32" />
             <source>Default</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="226" />
+            <location filename="../pages/GameBananaPage.qml" line="230" />
             <location filename="../pages/ModManagerPage.qml" line="104" />
             <source>Sort: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="230" />
+            <location filename="../pages/GameBananaPage.qml" line="234" />
             <source>Most Downloaded</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="230" />
+            <location filename="../pages/GameBananaPage.qml" line="234" />
             <source>Most Liked</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="230" />
+            <location filename="../pages/GameBananaPage.qml" line="234" />
             <source>Newest</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="340" />
+            <location filename="../pages/GameBananaPage.qml" line="345" />
             <source>Loading mods...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="354" />
+            <location filename="../pages/GameBananaPage.qml" line="359" />
             <source>No mods found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="362" />
+            <location filename="../pages/GameBananaPage.qml" line="367" />
             <source>Try refreshing or check your connection</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="516" />
+            <location filename="../pages/GameBananaPage.qml" line="521" />
             <source>Unknown Mod</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="527" />
+            <location filename="../pages/GameBananaPage.qml" line="532" />
             <source>by %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="570" />
+            <location filename="../pages/GameBananaPage.qml" line="575" />
             <source>Mod</source>
             <translation type="unfinished"></translation>
         </message>
@@ -1699,7 +1699,7 @@ Click 'Install %1 Mod' to get started.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/GameBananaPage.qml" line="244" />
+            <location filename="../pages/GameBananaPage.qml" line="249" />
             <location filename="../pages/HircMusicList.qml" line="70" />
             <location filename="../pages/ModManagerPage.qml" line="169" />
             <source>Refresh</source>
@@ -1717,7 +1717,7 @@ Click 'Install %1 Mod' to get started.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2007" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2009" />
             <location filename="../pages/ModManagerPage.qml" line="315" />
             <location filename="../pages/ModManagerPage.qml" line="458" />
             <source>Disabled</source>
@@ -2368,48 +2368,48 @@ I only speak English and Italian.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="444" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="446" />
             <source>incoming call</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="444" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="446" />
             <source>new message</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="477" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="479" />
             <source>Answer</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="477" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="479" />
             <source>Open</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="562" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="564" />
             <source>%1 Expert - Chief of Hollow Special Operations Section 6</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="685" />
-            <location filename="../dialogs/TutorialOverlay.qml" line="692" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="687" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="694" />
             <source>Got it!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="688" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="690" />
             <source>Next</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="690" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="692" />
             <source>Next Page</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../dialogs/TutorialOverlay.qml" line="703" />
+            <location filename="../dialogs/TutorialOverlay.qml" line="705" />
             <source>Skip tutorial</source>
             <translation type="unfinished"></translation>
         </message>
@@ -3030,8 +3030,8 @@ own %1 mod packages</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="727" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2124" />
+            <location filename="../pages/AudioBrowserPage.qml" line="726" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2126" />
             <location filename="../pages/HircTimelineFields.qml" line="85" />
             <source>Duration</source>
             <translation type="unfinished"></translation>
@@ -3868,7 +3868,7 @@ Hold Alt to skip snapping.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="1013" />
+            <location filename="../pages/AudioBrowserPage.qml" line="1011" />
             <location filename="../pages/HircEditorPage.qml" line="278" />
             <source>Replace the draft?</source>
             <translation type="unfinished"></translation>
@@ -3919,7 +3919,7 @@ Hold Alt to skip snapping.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="175" />
+            <location filename="../../../audio/converter.py" line="178" />
             <source>FFmpeg not found.
 
 Please install ffmpeg:
@@ -3929,6 +3929,11 @@ Please install ffmpeg:
         </message>
         <message>
             <location filename="../../../audio/converter.py" line="139" />
+            <source>%1 could not be decoded. The file may be damaged.</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../../../audio/converter.py" line="142" />
             <source>
 === Failed to convert %1 ===
 WEM files require vgmstream-cli for conversion.
@@ -3938,7 +3943,7 @@ Please install the audio tools from the Settings page.
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="143" />
+            <location filename="../../../audio/converter.py" line="146" />
             <source>
 === Failed to convert %1 ===
 WEM files use a custom Wwise audio format that requires vgmstream-cli.
@@ -3953,14 +3958,14 @@ FFmpeg cannot decode this WEM file format.
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="172" />
+            <location filename="../../../audio/converter.py" line="175" />
             <source>FFmpeg not found.
 
 Please install the audio tools from the Settings page.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="227" />
+            <location filename="../../../audio/converter.py" line="230" />
             <source>Failed to convert %1 to .wem: %2</source>
             <translation type="unfinished"></translation>
         </message>
@@ -3981,17 +3986,17 @@ Please install vgmstream-cli and ffmpeg:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/converter.py" line="212" />
+            <location filename="../../../audio/converter.py" line="215" />
             <source>FFmpeg failed to convert %1: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/player.py" line="222" />
+            <location filename="../../../audio/player.py" line="223" />
             <source>ffplay not found. Please install the audio tools from the Settings page.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../audio/player.py" line="192" />
+            <location filename="../../../audio/player.py" line="193" />
             <source>WAV conversion failed: %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -4073,22 +4078,22 @@ Please install vgmstream-cli and ffmpeg:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="63" />
+            <location filename="../../../games/game_registry.py" line="64" />
             <source>English</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="64" />
+            <location filename="../../../games/game_registry.py" line="65" />
             <source>Japanese</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="66" />
+            <location filename="../../../games/game_registry.py" line="67" />
             <source>Korean</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../../games/game_registry.py" line="67" />
+            <location filename="../../../games/game_registry.py" line="68" />
             <source>Chinese</source>
             <translation type="unfinished"></translation>
         </message>
@@ -4187,22 +4192,22 @@ Try one of the following:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="626" />
+            <location filename="../../application.py" line="627" />
             <source>WEM Files (%1);;All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="627" />
+            <location filename="../../application.py" line="628" />
             <source>Select WEM File</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="644" />
+            <location filename="../../application.py" line="645" />
             <source>Select Input Directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="652" />
+            <location filename="../../application.py" line="653" />
             <source>Select Output Directory</source>
             <translation type="unfinished"></translation>
         </message>
@@ -4212,33 +4217,43 @@ Try one of the following:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="629" />
+            <location filename="../../application.py" line="630" />
             <source>Audio Files (%1);;All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="630" />
+            <location filename="../../application.py" line="631" />
             <source>Select Audio File</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="632" />
+            <location filename="../../application.py" line="633" />
             <source>WAV Files (%1);;All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../application.py" line="633" />
+            <location filename="../../application.py" line="634" />
             <source>Select WAV File</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="469" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="472" />
             <source>No game directory configured. Set it in Settings.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="837" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="840" />
             <source>Indexing %1...</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="1238" />
+            <source>Playing: %1.wem</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="1259" />
+            <source>Playing: %1.wem (from BNK %2)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -4247,797 +4262,787 @@ Try one of the following:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1299" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1284" />
+            <source>Playing: %1</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="1305" />
             <source>playing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1300" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1306" />
             <source>paused</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1301" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1307" />
             <source>stopped</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1303" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1309" />
             <source>Playback: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1322" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1330" />
             <source>Playback Error</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1646" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1654" />
             <source>Navigated to file %1 in %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1651" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1659" />
             <source>Ready</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1678" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1686" />
             <source>Select Custom Audio</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1689" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1697" />
             <source>Converting audio...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1690" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1698" />
             <source>Processing your custom audio...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1725" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1733" />
             <source>Export as WAV</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1980" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1988" />
             <source>%1 %2%</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2083" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2091" />
             <source>Select Thumbnail Image</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2102" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2110" />
             <source>Save Mod Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2374" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2382" />
             <source>Match cancelled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2379" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2387" />
             <source>Select Audio Recording</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2773" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2781" />
             <source>No matches found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2792" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2800" />
             <source>Match Error</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2806" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2814" />
             <source>Select %1 Mod to Import for Editing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3593" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3601" />
             <source>Downloading official tag database...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3620" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3628" />
             <source>Tag database download failed: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="173" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="174" />
             <source>Staging replacement...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="182" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="183" />
             <source>Replacement staged: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="557" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="560" />
             <source>Could not find a supported *_Data folder. Supported folders: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="756" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="759" />
             <source>No PCK files found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="806" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="809" />
             <source>Found 1 PCK file - building index...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="808" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="811" />
             <source>Found %1 PCK files - building index...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1232" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1235" />
             <source>Loading audio...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1237" />
-            <source>Playing: %1.wem</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1239" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1242" />
             <source>Playing %1.wem</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1258" />
-            <source>Playing: %1.wem (from BNK %2)</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1261" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1262" />
             <source>Playing %1.wem from BNK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1416" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1424" />
             <source>Loop point mode updated for %1 (%2).</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1457" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1465" />
             <source>Invalid loop duration format. Use mm:ss.SSS.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1472" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1480" />
             <source>Loop point manual duration updated for %1 (%2).</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1521" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1529" />
             <source>Volume updated to %3 dB for %1 (%2).</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1531" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1539" />
             <source>Index still building... Please wait</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1595" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1603" />
             <source>No files found matching '%1'</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1600" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1608" />
             <source>Cannot navigate to file %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1674" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1682" />
             <source>Error</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1674" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1682" />
             <source>Could not find item data</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1710" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1718" />
             <source>Error: Failed to stage replacement</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1713" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1721" />
             <source>Failed to stage replacement:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1726" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1734" />
             <source>WAV Files (%1)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1734" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1742" />
             <source>Exporting audio...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1744" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1752" />
             <source>Exported to %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1762" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1770" />
             <source>Creating silent audio replacement...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1785" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1793" />
             <source>Converting silent audio to WEM...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1802" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1810" />
             <source>Audio muted: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1913" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1921" />
             <source>Showing 1 replacement</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1915" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1923" />
             <source>Showing %1 replacements</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1954" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1962" />
             <source>%1 kHz · %2 · %3</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1976" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1984" />
             <source>Warning: %1 not found, skipping</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2075" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2083" />
             <source>No audio replacements found. Replace some audio files first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2084" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2092" />
             <source>Images (%1);;All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2094" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2102" />
             <source>No audio replacements found.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2103" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2111" />
             <source>%1 Mod Packages (*%2);;All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2178" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2186" />
             <source>Replacement audio file not found: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2187" />
-            <source>Playing: %1</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2189" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2197" />
             <source>Playing replacement audio</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2228" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2236" />
             <source>Cannot navigate: no game directory selected</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2266" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2274" />
             <source>Could not find PCK file: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2347" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2355" />
             <source>No tagging context available</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2358" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2366" />
             <source>Tagged sound: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2392" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2400" />
             <source>Please select a game directory first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2396" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2404" />
             <source>The file index is still building. Please wait.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2400" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2408" />
             <source>A match is already in progress</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2505" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2513" />
             <source>Scanning 1 PCK file for sounds...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2507" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2515" />
             <source>Scanning %1 PCK files for sounds...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2646" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2654" />
             <source>Matching against 1 sound...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2648" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2656" />
             <source>Matching against %1 sounds...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2768" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2776" />
             <source>Found 1 match -- best score: %1%</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2770" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2778" />
             <source>Found %1 matches -- best score: %2%</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3408" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3416" />
             <source>Indexing... %1/%2 PCK file</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3410" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3418" />
             <source>Indexing... %1/%2 PCK files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3425" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3433" />
             <source>Index ready - 1 unique file ID</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3427" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3435" />
             <source>Index ready - %1 unique file IDs</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3625" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3633" />
             <source>No downloaded database available</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="160" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="161" />
             <source>Converting %1 to WEM...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="222" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="223" />
             <source>Downloaded file is not valid JSON</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="229" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="230" />
             <source>Network error: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="231" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="232" />
             <source>Download failed: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="982" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="985" />
             <source>Loaded 1 file from %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="984" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="987" />
             <source>Loaded %1 files from %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="988" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="991" />
             <source>Error loading %1: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1211" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1214" />
             <source>Error loading BNK %1: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1247" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1250" />
             <source>Extracting BNK from PCK...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1286" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1287" />
             <source>Preview Error</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1590" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1598" />
             <source>Found 1 match for '%1'</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1592" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1600" />
             <source>Found %1 matches for '%2'</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1747" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1755" />
             <source>Export failed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1748" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1756" />
             <source>Export Error</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1806" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1814" />
             <source>Error: Failed to mute audio</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1807" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1815" />
             <source>Failed to mute audio:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1849" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1857" />
             <source>WEM (in BNK)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1871" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1879" />
             <source>WEM %1 · %2 › bnk %3</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1873" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1881" />
             <source>WEM %1 · %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1947" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1955" />
             <source>mono</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2002" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2010" />
             <source>No Directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2008" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2016" />
             <source>No changes to apply.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2035" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2043" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2064" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2072" />
             <source>Changes removed from the game.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2130" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2138" />
             <source>Creating mod package...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2143" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2151" />
             <source>Mod package created: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2161" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2169" />
             <source>Removed replacement for file %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2170" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2178" />
             <source>Could not find replacement for file %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2173" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2181" />
             <source>Failed to remove change: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2298" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2306" />
             <source>All changes reset</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2342" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2350" />
             <source>Failed to load sound info:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2369" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2377" />
             <source>Failed to save tag:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2425" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2433" />
             <source>%1 and %2 not found. Install audio tools from Settings first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2427" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2435" />
             <source>%1 not found. Install audio tools from Settings first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2443" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2451" />
             <source>Analyzing recording...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2622" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2630" />
             <source>Indexed 1 new sound (%1 skipped)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2624" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2632" />
             <source>Indexed %1 new sounds (%2 skipped)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2827" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2835" />
             <source>Importing %1 mod for editing...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3611" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3619" />
             <source>Official tag database downloaded (1 entry)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3613" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3621" />
             <source>Official tag database downloaded (%1 entries)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3615" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3623" />
             <source>Failed to read downloaded database: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3632" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3640" />
             <source>Merged tag database -- 1 entry imported</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3647" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3655" />
             <source>Failed to apply tag database: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="225" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="226" />
             <source>Official tag database not found on GitHub</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="227" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="228" />
             <source>HTTP error: %1 %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1333" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1341" />
             <source>Merge mode enabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1333" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1341" />
             <source>Merge mode disabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1344" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1352" />
             <source>Hide useless PCK enabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1344" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1352" />
             <source>Hide useless PCK disabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1356" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1364" />
             <source>Hide empty BNK enabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1356" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1364" />
             <source>Hide empty BNK disabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1819" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1827" />
             <source>A staged WEM is missing on disk: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1949" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1957" />
             <source>stereo</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1951" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1959" />
             <source>%1 channels</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2028" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2036" />
             <source>Applying 1 change...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2030" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2038" />
             <source>Applying %1 changes...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2037" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2045" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2049" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2057" />
             <source>Failed to apply changes</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2050" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2058" />
             <source>Failed to apply changes:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2066" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2074" />
             <source>Failed to remove changes from the game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2067" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2075" />
             <source>Failed to remove changes from the game:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2145" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2153" />
             <source>Failed to create mod package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2146" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2154" />
             <source>Failed to create mod package:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2166" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2174" />
             <source>All changes have been removed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2300" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2308" />
             <source>Failed to reset: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2451" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2459" />
             <source>Failed to process the selected audio file.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2474" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2482" />
             <source>No audio directory loaded.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2615" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2623" />
             <source>No audio files found in the current directory.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2738" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2746" />
             <source>Matching failed: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2836" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2844" />
             <source>Wrong mod type</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2837" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2845" />
             <source>This mod contains HIRC edits.
 Import it from the HIRC Editor instead.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2960" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2968" />
             <source>Failed to import %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2963" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2971" />
             <source>Failed to import %1 mod for editing:
 
 %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3634" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3642" />
             <source>Merged tag database -- %1 entries imported</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1550" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1558" />
             <source>File %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2039" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2047" />
             <source>Successfully applied 1 change!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2041" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2049" />
             <source>Successfully applied %1 changes!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2942" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2950" />
             <source>Mod Imported for Editing</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2943" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2951" />
             <source>Successfully imported:
 
 Name: %1
@@ -5050,22 +5055,22 @@ You can view them in 'Show Changes', add more replacements, or export as a new m
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3636" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3644" />
             <source>Replaced tag database -- 1 entry imported</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3638" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3646" />
             <source>Replaced tag database -- %1 entries imported</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2937" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2945" />
             <source>Imported '%1' - 1 replacement loaded. You can now view, edit, or add more replacements.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2939" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2947" />
             <source>Imported '%1' - %2 replacements loaded. You can now view, edit, or add more replacements.</source>
             <translation type="unfinished"></translation>
         </message>
@@ -5075,59 +5080,59 @@ You can view them in 'Show Changes', add more replacements, or export as a new m
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="136" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="137" />
             <source>Input: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="137" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="138" />
             <source>Output: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="138" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="139" />
             <source>Mode: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="139" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="140" />
             <source>Normalize: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="140" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="141" />
             <source>Starting conversion...
 </source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="124" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="125" />
             <source>Please select an input file or directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="128" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="129" />
             <source>Input path does not exist:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="132" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="133" />
             <source>Busy</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="132" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="133" />
             <source>A conversion is already in progress.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="157" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="158" />
             <source>Conversion Complete</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="159" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="160" />
             <source>Conversion Error</source>
             <translation type="unfinished"></translation>
         </message>
@@ -5138,12 +5143,12 @@ You can view them in 'Show Changes', add more replacements, or export as a new m
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="139" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="140" />
             <source>On (%1 LUFS)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_conversion_bridge.py" line="139" />
+            <location filename="../../bridges/audio_conversion_bridge.py" line="140" />
             <source>Off</source>
             <translation type="unfinished"></translation>
         </message>
@@ -5173,93 +5178,93 @@ You can view them in 'Show Changes', add more replacements, or export as a new m
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1227" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1230" />
             <source>Failed to Load Mods</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1297" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1300" />
             <source>Failed to Load Mod Details</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1303" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1306" />
             <source>Download in Progress</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1303" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1306" />
             <source>Please wait for the current download to complete</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1322" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1325" />
             <source>Save Mod File</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1323" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1326" />
             <source>All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1346" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1349" />
             <source>Download Failed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1390" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1393" />
             <source>Install Failed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="331" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="332" />
             <source>HTTP Error %1: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="333" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="334" />
             <source>Network Error: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="949" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="950" />
             <source>Unsupported archive format: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="974" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="975" />
             <source>No %1 files found in the downloaded archive</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="997" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="998" />
             <source>A newer version of this mod is already installed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1283" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1286" />
             <source>Received empty response from GameBanana</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1012" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1013" />
             <source>Updated: %1 v%2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1014" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1015" />
             <source>Installed: %1 v%2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="932" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="933" />
             <source>Cannot extract .rar files: UnRAR not found.
 Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/gamebanana_bridge.py" line="1059" />
+            <location filename="../../bridges/gamebanana_bridge.py" line="1060" />
             <source>the connection closed before the end of the file</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8254,237 +8259,237 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="57" />
+            <location filename="../../bridges/import_wizard_worker.py" line="58" />
             <source>Title screen</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="504" />
+            <location filename="../../bridges/import_wizard_worker.py" line="508" />
             <source>Creating %1 package...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="540" />
+            <location filename="../../bridges/import_wizard_worker.py" line="544" />
             <source>Created %1 package: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="543" />
+            <location filename="../../bridges/import_wizard_worker.py" line="547" />
             <source>Installing mod...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="126" />
+            <location filename="../../bridges/import_wizard_worker.py" line="127" />
             <source>Extracting audio from PCK files...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="179" />
+            <location filename="../../bridges/import_wizard_worker.py" line="180" />
             <source>Scanning matching game PCKs (%1) to locate %2 extracted WEM file(s)...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="502" />
+            <location filename="../../bridges/import_wizard_worker.py" line="506" />
             <source>No sound of the game would change. A PCK file must keep its original name, and a WEM file must be named after its sound ID.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="547" />
+            <location filename="../../bridges/import_wizard_worker.py" line="551" />
             <source>A newer version of '%1' is already installed.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="565" />
+            <location filename="../../bridges/import_wizard_worker.py" line="569" />
             <source>The mod replaces 1 sound</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="567" />
+            <location filename="../../bridges/import_wizard_worker.py" line="571" />
             <source>The mod replaces %1 sounds</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="569" />
+            <location filename="../../bridges/import_wizard_worker.py" line="573" />
             <source>1 file changes no sound of the game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="175" />
+            <location filename="../../bridges/import_wizard_worker.py" line="176" />
             <source>Game audio directory not set. Please set it in Settings first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="192" />
+            <location filename="../../bridges/import_wizard_worker.py" line="193" />
             <source>Warning: No matching game PCKs found for %1.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="251" />
+            <location filename="../../bridges/import_wizard_worker.py" line="252" />
             <source>Found 1 modified WEM file (%1 identical, skipped)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="253" />
+            <location filename="../../bridges/import_wizard_worker.py" line="254" />
             <source>Found %1 modified WEM files (%2 identical, skipped)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="255" />
+            <location filename="../../bridges/import_wizard_worker.py" line="256" />
             <source>Warning: 1 BNK and 1 WEM could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="322" />
+            <location filename="../../bridges/import_wizard_worker.py" line="326" />
             <source>Processing WEM files...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="571" />
+            <location filename="../../bridges/import_wizard_worker.py" line="575" />
             <source>%1 files change no sound of the game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="164" />
+            <location filename="../../bridges/import_wizard_worker.py" line="165" />
             <source>Found 1 audio file in %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="166" />
+            <location filename="../../bridges/import_wizard_worker.py" line="167" />
             <source>Found %1 audio files in %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="257" />
+            <location filename="../../bridges/import_wizard_worker.py" line="258" />
             <source>Warning: 1 BNK and %1 WEMs could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="311" />
+            <location filename="../../bridges/import_wizard_worker.py" line="312" />
             <source>  %1: 1 file</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="313" />
+            <location filename="../../bridges/import_wizard_worker.py" line="314" />
             <source>  %1: %2 files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="340" />
+            <location filename="../../bridges/import_wizard_worker.py" line="344" />
             <source>Looking for 1 WEM file in game PCKs...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="342" />
+            <location filename="../../bridges/import_wizard_worker.py" line="346" />
             <source>Looking for %1 WEM files in game PCKs...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="405" />
+            <location filename="../../bridges/import_wizard_worker.py" line="409" />
             <source>Found 1 file ID in 1 PCK file</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="484" />
+            <location filename="../../bridges/import_wizard_worker.py" line="488" />
             <source>Processed 1 WEM file into 1 PCK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="525" />
+            <location filename="../../bridges/import_wizard_worker.py" line="529" />
             <source>Warning: Could not process thumbnail: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="203" />
+            <location filename="../../bridges/import_wizard_worker.py" line="204" />
             <source>Scanning %1 (%2/%3)...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="259" />
+            <location filename="../../bridges/import_wizard_worker.py" line="260" />
             <source>Warning: %1 BNKs and 1 WEM could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="407" />
+            <location filename="../../bridges/import_wizard_worker.py" line="411" />
             <source>Found 1 file ID in %1 PCK files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="430" />
+            <location filename="../../bridges/import_wizard_worker.py" line="434" />
             <source> in BNK %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="432" />
+            <location filename="../../bridges/import_wizard_worker.py" line="436" />
             <source>File %1 -&gt; %2%3%4 (lang %5)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="454" />
+            <location filename="../../bridges/import_wizard_worker.py" line="458" />
             <source>Warning: File ID %1 not found in any game PCK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="486" />
+            <location filename="../../bridges/import_wizard_worker.py" line="490" />
             <source>Processed 1 WEM file into %1 PCKs</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="160" />
+            <location filename="../../bridges/import_wizard_worker.py" line="161" />
             <source>Warning: Could not parse BNK %1: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="246" />
+            <location filename="../../bridges/import_wizard_worker.py" line="247" />
             <source>Warning: Could not scan %1: %2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="261" />
+            <location filename="../../bridges/import_wizard_worker.py" line="262" />
             <source>Warning: %1 BNKs and %2 WEMs could not be parsed during scan and were skipped — some mod replacements may be missing their game-side target.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="395" />
+            <location filename="../../bridges/import_wizard_worker.py" line="399" />
             <source>  %1 (%2): %3 standalone + %4 BNK-embedded</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="409" />
+            <location filename="../../bridges/import_wizard_worker.py" line="413" />
             <source>Found %1 file IDs in 1 PCK file</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="411" />
+            <location filename="../../bridges/import_wizard_worker.py" line="415" />
             <source>Found %1 file IDs in %2 PCK files</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="488" />
+            <location filename="../../bridges/import_wizard_worker.py" line="492" />
             <source>Processed %1 WEM files into 1 PCK</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="490" />
+            <location filename="../../bridges/import_wizard_worker.py" line="494" />
             <source>Processed %1 WEM files into %2 PCKs</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="229" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="230" />
             <source>Starting Windows audio tools setup...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="495" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="496" />
             <source>Mods directory not found: %1. Connect its drive or choose another one in Settings.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="216" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="217" />
             <source>Platform Not Supported</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="217" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="218" />
             <source>Automated audio tools installation is for Windows only.
 
 On Linux, install via package manager:
@@ -8492,59 +8497,59 @@ On Linux, install via package manager:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="240" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="241" />
             <source>Audio tools setup complete</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="242" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="243" />
             <source>Audio Tools Setup Complete</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="243" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="244" />
             <source>FFmpeg and vgmstream have been successfully downloaded and installed.
 
 You can now convert audio files for modding.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="301" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="302" />
             <source>All mods enabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="314" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="315" />
             <source>All mods disabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="329" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="330" />
             <source>Missing Directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="330" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="331" />
             <source>Game audio directory not set. Please configure it in settings first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="336" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="337" />
             <source>Persistent audio directory not set. Please configure it in settings first.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="443" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="444" />
             <source>Mod removed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="474" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="475" />
             <source>Failed to remove some mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="774" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="775" />
             <source>Export Mod as %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8561,62 +8566,62 @@ You can now convert audio files for modding.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="288" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="289" />
             <source>Mod enabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="288" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="289" />
             <source>Mod disabled</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="292" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="293" />
             <source>Failed to toggle mod: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="305" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="306" />
             <source>Failed to enable all mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="318" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="319" />
             <source>Failed to disable all mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="346" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="347" />
             <source>Clearing mods from game...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="350" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="351" />
             <source>Mods cleared (still enabled in the manager)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="351" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="352" />
             <source>Mods removed from the game</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="397" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="398" />
             <source>Installation Skipped</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="409" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="410" />
             <source>Updated: %1 to v%2</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="412" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="413" />
             <source>Mod Updated Successfully</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="413" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="414" />
             <source>Updated to latest version:
 
 Name: %1
@@ -8626,12 +8631,12 @@ Enable the mod and click 'Apply Mods' to use it.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="421" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="422" />
             <source>Mod Installed Successfully</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="422" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="423" />
             <source>Successfully installed:
 
 Name: %1
@@ -8641,82 +8646,82 @@ Enable the mod and click 'Apply Mods' to use it.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="430" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="431" />
             <source>Invalid Mod Package</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="433" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="434" />
             <source>Failed to install mod: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="448" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="449" />
             <source>Failed to remove mod: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="468" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="469" />
             <source>1 mod removed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="470" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="471" />
             <source>%1 mods removed</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="608" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="609" />
             <source>Applying mods...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="614" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="615" />
             <source>Failed to apply mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="643" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="644" />
             <source>Mods applied successfully!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="765" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="766" />
             <source>Mod not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="789" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="790" />
             <source>Mod files not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="794" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="795" />
             <source>Mod metadata not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="809" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="810" />
             <source>Mod audio files not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="868" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="869" />
             <source>Failed to export mod: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="354" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="355" />
             <source>Failed to clear mods: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="842" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="843" />
             <source>Exporting %1...</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="857" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="858" />
             <source>Mod exported to %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8821,47 +8826,47 @@ Open containing folder?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="66" />
+            <location filename="../../connectors/mod_manager_connector.py" line="67" />
             <source>Select %1 Mod Packages</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="96" />
+            <location filename="../../connectors/mod_manager_connector.py" line="97" />
             <source>Remove Mod?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="97" />
+            <location filename="../../connectors/mod_manager_connector.py" line="98" />
             <source>Are you sure you want to remove this mod? This cannot be undone.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="99" />
+            <location filename="../../connectors/mod_manager_connector.py" line="100" />
             <source>Remove %1 Mods?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="100" />
+            <location filename="../../connectors/mod_manager_connector.py" line="101" />
             <source>Are you sure you want to remove %1 mods? This cannot be undone.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="67" />
+            <location filename="../../connectors/mod_manager_connector.py" line="68" />
             <source>%1 Mod Packages (*%2);;ZIP Files (*.zip);;All Files (*)</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="84" />
+            <location filename="../../connectors/mod_manager_connector.py" line="85" />
             <source>Import wizard component not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="157" />
+            <location filename="../../connectors/mod_manager_connector.py" line="158" />
             <source>Opened: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/mod_manager_connector.py" line="161" />
+            <location filename="../../connectors/mod_manager_connector.py" line="162" />
             <source>Could not open folder: %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8871,50 +8876,50 @@ Open containing folder?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="470" />
+            <location filename="../../connectors/settings_connector.py" line="472" />
             <source>Select %1 Folder</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="485" />
+            <location filename="../../connectors/settings_connector.py" line="487" />
             <source>Select Mods Directory</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="521" />
+            <location filename="../../connectors/settings_connector.py" line="523" />
             <source>Found game directory:
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="531" />
+            <location filename="../../connectors/settings_connector.py" line="533" />
             <source>Not Found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="531" />
+            <location filename="../../connectors/settings_connector.py" line="533" />
             <source>Could not auto-detect game directory.
 
 Please select the %1 folder manually using the Browse button.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="794" />
+            <location filename="../../connectors/settings_connector.py" line="796" />
             <source>Found game directory!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="427" />
+            <location filename="../../connectors/settings_connector.py" line="429" />
             <source>UI scale saved. Restart to apply.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="586" />
+            <location filename="../../connectors/settings_connector.py" line="588" />
             <source>Settings have been saved successfully!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="707" />
+            <location filename="../../connectors/settings_connector.py" line="709" />
             <source>Welcome setup complete! Settings have been saved.</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8929,36 +8934,36 @@ Please select the %1 folder manually using the Browse button.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="475" />
+            <location filename="../../connectors/settings_connector.py" line="477" />
             <source>Please select the %1 folder.
 
 This folder should contain 'StreamingAssets' and other game data folders.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="552" />
+            <location filename="../../connectors/settings_connector.py" line="554" />
             <source>%1 already keeps its mods in this folder. Choose another one.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="576" />
+            <location filename="../../connectors/settings_connector.py" line="578" />
             <source>The selected folder does not match the chosen game (%1). Pick the '%2' folder or switch to a different game tab.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="610" />
+            <location filename="../../connectors/settings_connector.py" line="612" />
             <source>Failed to save settings:
 
 %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="711" />
+            <location filename="../../connectors/settings_connector.py" line="713" />
             <source>Error saving settings: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="144" />
+            <location filename="../../connectors/update_connector.py" line="145" />
             <source>GitHub token saved</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8968,7 +8973,7 @@ This folder should contain 'StreamingAssets' and other game data folders.</sourc
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="140" />
+            <location filename="../../connectors/update_connector.py" line="141" />
             <source>Update error: %1</source>
             <translation type="unfinished"></translation>
         </message>
@@ -8985,12 +8990,12 @@ Download the new .flatpak bundle from:</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="193" />
+            <location filename="../../connectors/update_connector.py" line="194" />
             <source>Update Successful!</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../connectors/update_connector.py" line="193" />
+            <location filename="../../connectors/update_connector.py" line="194" />
             <source>XXAR has been updated to version %1.</source>
             <translation type="unfinished"></translation>
         </message>

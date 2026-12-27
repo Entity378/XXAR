@@ -134,6 +134,9 @@ class AudioConverter:
             except subprocess.CalledProcessError:
                 pass
 
+        if self.vgmstream_path:
+            raise RuntimeError(
+                localized("%1 could not be decoded. The file may be damaged.", wem_file.name))
         if IS_WINDOWS:
             raise RuntimeError(
                 localized("\n=== Failed to convert %1 ===\nWEM files require vgmstream-cli for conversion.\n\nPlease install the audio tools from the Settings page.\n", wem_file.name)
