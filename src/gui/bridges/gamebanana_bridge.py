@@ -924,8 +924,8 @@ def _open_archive(path):
         unrar_path = _find_bundled_unrar()
         if unrar_path:
             rarfile.UNRAR_TOOL = unrar_path
-            rarfile.tool_setup(force=True)
         try:
+            rarfile.tool_setup(force=True)
             rar_file = rarfile.RarFile(path, "r")
         except Exception as e:
             if "RarCannotExec" in type(e).__name__ or "Cannot find working tool" in str(e):
