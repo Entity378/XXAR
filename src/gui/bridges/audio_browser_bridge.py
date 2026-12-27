@@ -409,32 +409,6 @@ class AudioBrowserBridge(QObject):
         self._streaming_streamed_wem_index = None
         self._streaming_streamed_index_key = None
 
-    def _repoint_language_folders_to_streaming(self):
-        # After promotion a folder first seen in Persistent exists in StreamingAssets too; retarget its tab to the clean copy.
-        # Returns True when at least one tab was repointed.
-        if not self.game_data_dir or not self.language_folders:
-            return False
-        streaming_root, persistent_root = self._audio_roots()
-        repointed = False
-        for info in self.language_folders.values():
-            try:
-                relative_path = info["path"].relative_to(persistent_root)
-            except (KeyError, ValueError):
-                continue
-            candidate = streaming_root / relative_path
-            pck_count = len(list(candidate.glob("*.pck"))) if candidate.is_dir() else 0
-            if pck_count:
-                info["path"] = candidate
-                info["pck_count"] = pck_count
-                repointed = True
-        if repointed:
-            self._invalidate_caches()
-        return repointed
-
-    def _reload_language_tab_if_repointed(self):
-        if self._repoint_language_folders_to_streaming() and self.current_language_folder in self.language_folders:
-            self._load_pck_files(self.language_folders[self.current_language_folder]["path"])
-
     def _pristine_read_path(self, pck_path):
         # Protected overrides (Patch.pck/Hotfix.pck) get their modded banks nulled in the live file on apply.
         # Read the pristine source instead: the state-dir backup when valid, else the live file.
@@ -1997,7 +1971,6 @@ class AudioBrowserBridge(QObject):
         logger.exception("Game write failed")
 
     def _after_game_write(self):
-        self._reload_language_tab_if_repointed()
         self._emit_changes_count()
         self._refresh_changes_in_game()
 

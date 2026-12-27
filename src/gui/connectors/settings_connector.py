@@ -19,8 +19,9 @@ from src.games.game_registry import (
     stored_audio_dirs,
 )
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import game_lock_holder
+from src.gui.bridges.base_worker import game_lock_holder, game_write_state
 from src.gui.file_dialogs import FileDialogs
+from src.mods.persistent_originals import originals_moved
 from src.settings.config_manager import (
     get_custom_mod_library_root,
     get_custom_mod_library_settings_key,
@@ -135,6 +136,14 @@ class SettingsConnector:
                 QMetaObject.invokeMethod(self.hirc_editor_bridge, "refresh", Qt.ConnectionType.QueuedConnection)
         except Exception as e:
             logger.error(f"Background game switch error: {e}")
+
+    def _reload_moved_originals(self):
+        if game_write_state().busy or not originals_moved.is_set():
+            return
+        originals_moved.clear()
+        self.audio_browser_bridge.loadFromSettings()
+        if self.root.property("hircEditorTabShown"):
+            self.hirc_editor_bridge.refresh()
 
     def on_select_game(self, game_id):
         current = load_settings().get("selected_game", DEFAULT_GAME_ID)
@@ -284,6 +293,7 @@ class SettingsConnector:
             self.on_auto_check_updates_toggled
         )
         self.root.selectGameRequested.connect(self.on_select_game)
+        game_write_state().busyChanged.connect(self._reload_moved_originals)
 
         self.mod_manager_bridge.modCreationModeChanged.connect(
             self.on_mod_creation_mode_changed

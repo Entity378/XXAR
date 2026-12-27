@@ -2,6 +2,7 @@ import hashlib
 import json
 import os
 import shutil
+import threading
 from pathlib import Path
 
 from src.games.game_registry import get_game
@@ -15,6 +16,8 @@ from src.system.logger import get_logger
 from src.wwise.pck_indexer import PCKIndexer
 
 logger = get_logger(__name__)
+
+originals_moved = threading.Event()
 
 _INDEX_FILE = "originals_index.json"
 _MANIFEST_GLOB = "*pkg_version"
@@ -281,6 +284,7 @@ def _promote(pck, s_path, relative_path, cache, stats, keep, status_callback):
         logger.error(f"Failed to move the .hash files of {relative_path}: {e}")
     cache.move(f"persistent/{relative_path}", f"streaming/{relative_path}")
     stats[outcome] += 1
+    originals_moved.set()
     logger.info(f"Moved the original {relative_path} into StreamingAssets")
     if status_callback:
         status_callback(localized("Secured original: %1", relative_path))
