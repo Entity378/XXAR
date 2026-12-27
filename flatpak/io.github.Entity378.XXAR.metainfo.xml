@@ -50,6 +50,16 @@
   </requires>
 
   <releases>
+    <release version="1.2.2" date="2026-12-27">
+      <description>
+        <p>Fixes for the problems found right after 1.2.1.</p>
+        <ul>
+          <li>After an apply that brings in the files of a game update, the browser and the HIRC editor read the game again, so new sounds show and the editor's audio plays</li>
+          <li>What plays in the browser or in the HIRC editor stops when you leave its page, and another segment opens even while a playlist plays</li>
+          <li>A transition rule in the HIRC editor shows and sets where it jumps to: the start of the playlist, one of its items, the last played segment or the next one</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.1" date="2026-12-27">
       <description>
         <p>Music mods that work together, progress during an apply and many fixes.</p>
