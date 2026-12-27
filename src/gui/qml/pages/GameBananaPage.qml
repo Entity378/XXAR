@@ -148,6 +148,8 @@ Item {
     }
 
     function setModSupport(modId, supported) {
+        if (!supported)
+            return
         var newList = modsList.slice()
         for (var i = 0; i < newList.length; i++) {
             if (newList[i].id === modId) {
