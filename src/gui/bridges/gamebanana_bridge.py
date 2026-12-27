@@ -1,6 +1,7 @@
 import json
 import queue
 import re
+import shutil
 import tempfile
 import threading
 import time
@@ -1102,6 +1103,8 @@ class GameBananaBridge(QObject):
         self._total_sound_mods = 0
         self._active_game_id = DEFAULT_GAME_ID
         self._active_gamebanana_game_id = get_game(DEFAULT_GAME_ID).gamebanana_game_id
+        for folder in ("gamebanana_downloads", "gamebanana_install"):
+            shutil.rmtree(get_temp_dir() / folder, ignore_errors=True)
 
     def _cancel_fetch_pipeline(self):
         # Cooperative cancel; the workers drop their results via is_cancelled() instead of being terminated.
