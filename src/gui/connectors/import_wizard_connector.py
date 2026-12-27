@@ -32,11 +32,11 @@ class ImportWizardConnector:
         logger.info(f"Browsing for files, mode: {mode}")
 
         if mode == "pck_file":
-            filter_str = "PCK Files (*.pck);;All Files (*)"
-            title = "Select PCK File(s)"
+            filter_str = localized("PCK Files (%1);;All Files (*)", "*.pck")
+            title = localized("Select PCK File(s)")
         else:
-            filter_str = "WEM Files (*.wem);;All Files (*)"
-            title = "Select WEM File(s)"
+            filter_str = localized("WEM Files (%1);;All Files (*)", "*.wem")
+            title = localized("Select WEM File(s)")
 
         files = FileDialogs.get_open_files(
             title, filter_str=filter_str, remember_key="import_wem_files"

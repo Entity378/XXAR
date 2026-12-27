@@ -8796,6 +8796,21 @@ Open containing folder?</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
+            <location filename="../../connectors/import_wizard_connector.py" line="35" />
+            <source>PCK Files (%1);;All Files (*)</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../../connectors/import_wizard_connector.py" line="36" />
+            <source>Select PCK File(s)</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
+            <location filename="../../connectors/import_wizard_connector.py" line="39" />
+            <source>Select WEM File(s)</source>
+            <translation type="unfinished"></translation>
+        </message>
+        <message>
             <location filename="../../connectors/import_wizard_connector.py" line="63" />
             <source>Select Folder</source>
             <translation type="unfinished"></translation>

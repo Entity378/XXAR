@@ -8918,6 +8918,21 @@ Open containing folder?</source>
 ¿Abrir la carpeta que lo contiene?</translation>
         </message>
         <message>
+            <location filename="../../connectors/import_wizard_connector.py" line="35" />
+            <source>PCK Files (%1);;All Files (*)</source>
+            <translation>Archivos PCK (%1);;Todos los archivos (*)</translation>
+        </message>
+        <message>
+            <location filename="../../connectors/import_wizard_connector.py" line="36" />
+            <source>Select PCK File(s)</source>
+            <translation>Seleccionar archivos PCK</translation>
+        </message>
+        <message>
+            <location filename="../../connectors/import_wizard_connector.py" line="39" />
+            <source>Select WEM File(s)</source>
+            <translation>Seleccionar archivos WEM</translation>
+        </message>
+        <message>
             <location filename="../../connectors/import_wizard_connector.py" line="63" />
             <source>Select Folder</source>
             <translation>Seleccionar carpeta</translation>
