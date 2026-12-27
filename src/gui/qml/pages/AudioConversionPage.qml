@@ -335,6 +335,7 @@ Item {
                 radius: Theme.radiusMedium
 
                 ScrollView {
+                    id: logView
                     anchors.fill: parent
                     anchors.margins: Theme.spacingSmall
                     clip: true
@@ -387,5 +388,6 @@ Item {
         } else {
             logText += "\n" + message
         }
+        logView.ScrollBar.vertical.position = 1 - logView.ScrollBar.vertical.size
     }
 }

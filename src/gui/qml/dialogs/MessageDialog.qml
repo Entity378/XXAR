@@ -78,7 +78,7 @@ UiOverlayDialog {
                 font.family: Theme.fontFamily
                 font.pixelSize: 16
                 width: parent.width
-                wrapMode: Text.WordWrap
+                wrapMode: Text.Wrap
                 horizontalAlignment: Text.AlignHCenter
                 lineHeight: 1.4
             }
