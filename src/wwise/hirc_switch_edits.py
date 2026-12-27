@@ -395,6 +395,10 @@ def _settled_table(table: dict, path_edits: list) -> dict:
         removed_group_ids = [group_id for group_id in edit.get("remove_groups", []) if group_id not in used_later]
         edit = dict(edit, remove_groups=removed_group_ids)
         table = with_switch_edit(table, edit, game_group_ids)
+    # A path of the game that lost a group can take the place of a path an earlier edit set, so the edits' paths go on again.
+    for edit in path_edits:
+        own_paths = {"set_paths": edit.get("set_paths", []), "remove_paths": edit.get("remove_paths", [])}
+        table = with_switch_edit(table, own_paths, game_group_ids)
     return table
 
 
