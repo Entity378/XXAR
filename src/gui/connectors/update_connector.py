@@ -133,6 +133,7 @@ class UpdateConnector:
         if self.settings_page:
             self.settings_page.setProperty("isCheckingUpdates", False)
             self.settings_page.setProperty("isDownloadingUpdate", False)
+            self.settings_page.setProperty("updateDownloaded", False)
         if self.update_dialog and self.update_dialog.property("visible"):
             self.update_dialog.setProperty("isDownloading", False)
             QMetaObject.invokeMethod(self.update_dialog, "hide", Qt.ConnectionType.QueuedConnection)

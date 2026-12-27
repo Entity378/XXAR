@@ -189,7 +189,7 @@ class CheckUpdateWorker(BaseWorker):
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 self.errorOccurred.emit(localized("No releases found (repo may be private - set a GitHub token in Settings)"))
-            elif e.code == 401 or e.code == 403:
+            elif e.code in (401, 403) and self.github_token:
                 self.errorOccurred.emit(localized("GitHub API authentication failed - check your token"))
             else:
                 self.errorOccurred.emit(localized("GitHub API error: %1 %2", e.code, e.reason))
