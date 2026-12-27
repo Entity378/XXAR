@@ -262,6 +262,7 @@ class Application(
         self.app = QApplication(sys.argv)
         self.app.setApplicationName(APP_NAME)
         self.app.setApplicationVersion(QCoreApplication.applicationVersion())
+        self.app.setDesktopFileName("io.github.Entity378.XXAR")
 
         instance_name = (get_data_dir() / "xxar.instance").as_posix()
         if IS_WINDOWS:
