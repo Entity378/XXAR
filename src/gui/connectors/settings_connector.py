@@ -237,7 +237,9 @@ class SettingsConnector:
             return game_id
         if settings is None:
             settings = load_settings()
-        saved_dir = self._get_saved_game_data_dir(settings, game_id) or ""
+        saved_dir = self._get_saved_game_data_dir(settings, game_id)
+        if not is_valid_game_data_dir(saved_dir):
+            saved_dir = ""
         game = get_game(game_id)
         self.settings_page.setProperty("gameDataFolderName", game.data_dir_name)
         self.settings_page.setProperty("targetGameId", game_id)

@@ -1,3 +1,4 @@
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -178,11 +179,11 @@ def normalize_game_data_dir(path) -> Path:
 
 def is_valid_game_data_dir(path) -> bool:
     candidate = Path(path)
-    if not candidate.exists():
+    if not os.path.isdir(candidate):
         return False
     if _game_with_data_dir(candidate.name) is None:
         return False
-    return (candidate / "StreamingAssets").exists()
+    return os.path.isdir(candidate / "StreamingAssets")
 
 
 def detect_game_id_from_path(path, default: str | None = DEFAULT_GAME_ID):
