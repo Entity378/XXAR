@@ -1,5 +1,6 @@
 import json
 import shutil
+import string
 import tempfile
 import zipfile
 from datetime import datetime
@@ -317,7 +318,10 @@ class ImportWizardWorker(BaseWorker):
                 files = {}
                 for wem_path in self.data["files"]:
                     file_id = Path(wem_path).stem
-                    files[wem_path] = file_id if len(file_id) != 16 else str(int(file_id, 16))
+                    is_hex = all(letter in string.hexdigits for letter in file_id)
+                    if is_hex and len(file_id) == 16:
+                        file_id = str(int(file_id, 16))
+                    files[wem_path] = file_id
 
                 self.progress.emit(localized("Processing WEM files..."))
                 self.progressPercent.emit(5)
