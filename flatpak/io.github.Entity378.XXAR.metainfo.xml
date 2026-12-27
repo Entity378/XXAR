@@ -50,6 +50,23 @@
   </requires>
 
   <releases>
+    <release version="1.2.1" date="2026-12-27">
+      <description>
+        <p>Music mods that work together, progress during an apply and many fixes.</p>
+        <ul>
+          <li>Mods that change the same music no longer overwrite each other: their changes are merged, and what can't be merged shows in the conflict window</li>
+          <li>What you change yourself in the browser or the HIRC editor always wins over the mods, and XXAR tells you when it does</li>
+          <li>The Apply button shows the progress, and applying to Genshin Impact is a few seconds faster</li>
+          <li>Each conflict has a lock that keeps its choice when Randomize is pressed</li>
+          <li>Linux: converting audio and finding a matching sound work again, and after an update the new version opens</li>
+          <li>Normalizing raises or lowers the whole file at once, so a song keeps its quiet and loud parts</li>
+          <li>GameBanana: mods are sorted as chosen, and a mod is installed in the game its download started in</li>
+          <li>Making a mod from existing files tells how many sounds it replaces, and from a PCK takes only the sounds its author changed</li>
+          <li>The setup and Settings stay on the game you chose, and XXAR fits on low screens</li>
+          <li>New icons, and new stickers in the message windows</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.0" date="2026-12-20">
       <description>
         <p>A new HIRC editor, audio conversion without Wwise and a simpler Mod Manager.</p>
