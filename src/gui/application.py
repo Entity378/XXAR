@@ -164,8 +164,7 @@ class AutoDetectWorker(BaseWorker):
             ]
             for heroic_root in heroic_prefix_roots:
                 if heroic_root.is_dir():
-                    for wine_prefix in heroic_root.rglob("pfx"):
-                        drive_c = wine_prefix / "drive_c"
+                    for drive_c in heroic_root.rglob("drive_c"):
                         if drive_c.is_dir():
                             drive_c_candidates.append(drive_c)
 
