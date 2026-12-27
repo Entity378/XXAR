@@ -12,11 +12,11 @@ XXAR makes network requests only in the situations listed below. All of them are
 |---|---|---|
 | At startup in packaged builds, unless disabled, and whenever "Check for Updates" is used in Settings | `api.github.com` | Reads the latest release metadata to compare version numbers |
 | When the user accepts an available update | `github.com` | Downloads the installer for the new version |
-| When the audio browser loads sound names | `raw.githubusercontent.com` | Fetches the community sound-name database published in this repository |
+| At startup, unless disabled, and when the official tags are downloaded in the audio browser | `raw.githubusercontent.com` | Looks for changes in the community sound-name database published in this repository, or downloads it |
 | When the user opens the GameBanana page in the app | `gamebanana.com`, `api.gamebanana.com`, `img.youtube.com` | Lists mods, downloads a mod the user selected, and loads preview images |
 | When the user starts the tool setup from the application | `github.com` | Downloads FFmpeg and vgmstream into the local tools directory |
 
-Only the update check runs without an explicit user action, once per launch in packaged builds. It can be turned off with **Settings → Updates → Check Automatically at Startup**; the choice is stored as `auto_check_updates` in `settings.json`. Every other request in the table is the direct result of the user opening a page or pressing a button. Running XXAR from source performs no update check at all.
+Only the update check, in packaged builds, and the check for new sound names run without an explicit user action, once per launch. Both can be turned off with **Settings → Updates → Check Automatically at Startup**; the choice is stored as `auto_check_updates` in `settings.json`. Every other request in the table is the direct result of the user opening a page or pressing a button. Running XXAR from source performs no update check, only the one for new sound names.
 
 With the automatic check disabled, XXAR works fully offline once the audio tools are installed, except for the features that are by definition online (manual update check, GameBanana browsing, sound-name database).
 
