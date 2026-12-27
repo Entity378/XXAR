@@ -59,6 +59,8 @@ Item {
     property bool _hasLoaded: false
 
     onVisibleChanged: {
+        if (visible)
+            _refreshInstallState()
         if (visible && !_hasLoaded) {
             _hasLoaded = true
             currentPage = 1
