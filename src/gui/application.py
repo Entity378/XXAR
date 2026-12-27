@@ -107,7 +107,8 @@ class AutoDetectWorker(BaseWorker):
 
             for base_path in search_paths:
                 game_data_dir = base_path / data_dir
-                if game_data_dir.exists() and (game_data_dir / "StreamingAssets").exists():
+                # Unlike Path.exists, isdir takes a drive locked by BitLocker as one without the game.
+                if os.path.isdir(game_data_dir / "StreamingAssets"):
                     self.found.emit(str(game_data_dir))
                     return
         else:
