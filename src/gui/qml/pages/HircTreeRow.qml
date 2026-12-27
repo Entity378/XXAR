@@ -9,7 +9,6 @@ Rectangle {
     property var item: ({})
     property var rsOptions: []
     property string dropSide: ""
-    property bool playing: false
     property real wasWidth: 0
     property bool stacked: false
     signal picked()
@@ -115,7 +114,7 @@ Rectangle {
                         Layout.fillWidth: true
                         Layout.maximumWidth: implicitWidth
                         text: row.item.label || ""
-                        color: row.item.missing ? Theme.warning : row.playing ? Theme.textAccent : Theme.text
+                        color: row.item.missing ? Theme.warning : Theme.text
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
                         elide: Text.ElideRight

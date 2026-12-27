@@ -324,6 +324,7 @@ ColumnLayout {
         }
     }
     onActiveChanged: if (active && (fitPending || fitted)) Qt.callLater(fitSegment)
+    onVisibleChanged: if (!visible) hircEditorBackend.stopPlayback()
 
     spacing: 10
 

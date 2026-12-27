@@ -796,6 +796,7 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot("QVariant")
     def selectItem(self, item_id):
+        self.stopPlayback()
         session = self._session
         session.item_id = int(plain(item_id))
         found = session.node(session.item_id)
@@ -1615,10 +1616,6 @@ class HircEditorBridge(QObject):
     @pyqtProperty("QVariant", notify=playbackChanged)
     def playSegmentId(self):
         return self._play_state.get("segment_id")
-
-    @pyqtProperty("QVariant", notify=playbackChanged)
-    def playItemId(self):
-        return self._play_state.get("item_id")
 
     @pyqtProperty(float, notify=playbackChanged)
     def playPosition(self):

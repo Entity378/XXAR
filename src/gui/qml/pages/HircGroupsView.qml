@@ -154,7 +154,6 @@ RowLayout {
                         stacked: view.narrow
                         rsOptions: view.options.rs
                         dropSide: view.dropTargetId === modelData.id ? view.dropPosition : ""
-                        playing: hircEditorBackend.playing && hircEditorBackend.playItemId === modelData.id
                         onPicked: hircEditorBackend.selectItem(modelData.id)
                         onMenuRequested: function(anchor) {
                             var itemId = modelData.id

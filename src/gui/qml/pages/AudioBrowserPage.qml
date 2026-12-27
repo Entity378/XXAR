@@ -78,6 +78,7 @@ Item {
         tagDatabaseOverlay.visible = false
         tagDatabaseDownloading = false
     }
+    onVisibleChanged: if (!visible && isPlaying) stopRequested()
     property bool tagDatabaseDownloading: false
     property int tagDatabaseEntryCount: 0
     property bool tagDatabaseNoticeVisible: false

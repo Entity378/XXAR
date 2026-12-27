@@ -22,7 +22,6 @@ ApplicationWindow {
     property bool modCreationEnabled: false
     property bool hircEditorTabEnabled: false
     readonly property bool hircEditorTabShown: modCreationEnabled && hircEditorTabEnabled
-    onHircEditorTabShownChanged: if (!hircEditorTabShown) hircEditorBackend.stopPlayback()
     property bool horizontalGameSwapEnabled: false
     property bool gameSwitchInProgress: false
     readonly property bool gameSwapBlocked: audioBrowserPage.changesDialogOpen || gameSwitchInProgress
