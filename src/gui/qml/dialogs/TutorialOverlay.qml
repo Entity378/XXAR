@@ -136,6 +136,8 @@ Item {
     }
 
     function advance() {
+        if (updateTimer.running)
+            return
         var sections = getVisibleSections()
         var sec = sections[currentSection]
 
