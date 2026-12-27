@@ -232,6 +232,7 @@ Item {
                     objectName: "tutorialGameBananaSort"
                     height: Theme.buttonHeight
                     model: [qsTranslate("Application", "Default"), qsTranslate("Application", "Most Downloaded"), qsTranslate("Application", "Most Liked"), qsTranslate("Application", "Newest")]
+                    onModelChanged: currentIndex = sortIndex
 
                     onActivated: {
                         sortIndex = index
