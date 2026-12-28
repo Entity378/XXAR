@@ -14,10 +14,12 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
+import json
 import os
 import sys
 from pathlib import Path
 
+from src.games.app_config import APP_VERSION, CONFIG_DIR_NAME
 from src.system.bundle_paths import get_base_path
 from src.system.subprocess_utils import IS_FLATPAK, IS_LINUX, IS_WINDOWS
 
@@ -32,8 +34,6 @@ os.environ.setdefault("QT_QUICK_CONTROLS_STYLE", "Basic")
 
 
 def _load_ui_scale():
-    import json
-    from pathlib import Path
     try:
         if IS_WINDOWS:
             appdata = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
@@ -59,7 +59,6 @@ _load_ui_scale()
 def _redirect_qml_disk_cache():
     # Qt's QStandardPaths::CacheLocation already resolves to data_dir/cache, where the qtpipelinecache lives.
     # Putting the QML bytecode cache in cache/qml keeps one cache/ root.
-    from src.games.app_config import CONFIG_DIR_NAME
     if IS_FLATPAK:
         base = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share")) / CONFIG_DIR_NAME
     elif IS_WINDOWS:
@@ -72,8 +71,6 @@ def _redirect_qml_disk_cache():
 _redirect_qml_disk_cache()
 
 os.environ["QT_LOGGING_RULES"] = "*.debug=false;qt.gui.icc=false;qt.text.font.db=false;qt.network.ssl=false"
-
-from src.games.app_config import APP_VERSION
 
 __version__ = APP_VERSION
 

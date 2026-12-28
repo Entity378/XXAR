@@ -11,6 +11,7 @@ from PyQt6.QtCore import (
     pyqtSlot,
 )
 
+import setup_windows_audio_tools
 import src.games.app_config as app_config
 from src.games.game_registry import (
     DEFAULT_GAME_ID,
@@ -50,7 +51,6 @@ class SetupAudioToolsWorker(BaseWorker):
 
     def work(self):
         try:
-            import setup_windows_audio_tools
             success = setup_windows_audio_tools.run_setup_from_gui(self.progress.emit, self.is_cancelled)
 
             if success:
