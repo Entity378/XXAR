@@ -5,7 +5,6 @@ import os
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from src.games.audio_browser_handler import AudioBrowserHandler
 from src.games.game_registry import get_game
 from src.mods.applied_changes import (
     BROWSER,
@@ -19,6 +18,7 @@ from src.mods.applied_changes import (
     save_applied_changes,
     store_applied_wems,
 )
+from src.mods.audio_browser_handler import AudioBrowserHandler
 from src.mods.hirc_conflicts import hirc_conflicts, separate_state_groups, settled_patches
 from src.mods.hirc_mod_apply import apply_hirc_patches, named_patch_bnks
 from src.mods.legacy_mods import upgrade_legacy_game_state

@@ -35,7 +35,6 @@ from src.audio.playback_cache import PlaybackCache
 from src.audio.player import AudioPlayer
 from src.audio.sound_tags import SoundTags
 from src.games.app_config import APP_NAME
-from src.games.audio_browser_handler import AudioBrowserHandler
 from src.games.game_registry import (
     DEFAULT_GAME_ID,
     detect_game_id_from_path,
@@ -50,6 +49,7 @@ from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegist
 from src.gui.file_dialogs import FileDialogs
 from src.mods import patch_backup
 from src.mods.applied_changes import BROWSER, changes_in_game, has_changes, load_applied_changes, page_changes
+from src.mods.audio_browser_handler import AudioBrowserHandler
 from src.mods.browser_draft import BrowserDraft
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.mod_relinker import relink_browser_draft

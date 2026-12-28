@@ -4082,85 +4082,6 @@ Instala vgmstream-cli y ffmpeg:
             <translation>Error en la conversión a WAV: %1</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="34" />
-            <source>SFX/Music</source>
-            <translation>SFX/Música</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="36" />
-            <source>Title Screen</source>
-            <translation>Pantalla de título</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="72" />
-            <source>Invalid Directory</source>
-            <translation>Directorio no válido</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="73" />
-            <source>Could not find audio folder at:
-%1</source>
-            <translation>No se pudo encontrar la carpeta de audio en:
-%1</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="78" />
-            <source>No Audio Files</source>
-            <translation>No hay archivos de audio</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="79" />
-            <source>No PCK files found in:
-%1</source>
-            <translation>No hay archivos PCK en:
-%1</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="422" />
-            <source>Could not locate Persistent AudioAssets folder.</source>
-            <translation>No se encontró la carpeta AudioAssets de Persistent.</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="678" />
-            <source>Loop point Manual mode ignored for 1 track with invalid manual duration.</source>
-            <translation>Se ignoró el modo Manual del punto de bucle en 1 pista con una duración manual no válida.</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="471" />
-            <source>%1 HIRC patched in 1 bank file for 1 track ID.</source>
-            <translation>HIRC de %1 parcheado en 1 archivo de banco para 1 ID de pista.</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="680" />
-            <source>Loop point Manual mode ignored for %1 tracks with invalid manual duration.</source>
-            <translation>Se ignoró el modo Manual del punto de bucle en %1 pistas con una duración manual no válida.</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="686" />
-            <source>Could not determine duration for 1 track: %1</source>
-            <translation>No se pudo determinar la duración de 1 pista: %1</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="688" />
-            <source>Could not determine duration for %1 tracks: %2</source>
-            <translation>No se pudo determinar la duración de %1 pistas: %2</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="473" />
-            <source>%1 HIRC patched in 1 bank file for %2 track IDs.</source>
-            <translation>HIRC de %1 parcheado en 1 archivo de banco para %2 ID de pista.</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="475" />
-            <source>%1 HIRC patched in %2 bank files for 1 track ID.</source>
-            <translation>HIRC de %1 parcheado en %2 archivos de banco para 1 ID de pista.</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="477" />
-            <source>%1 HIRC patched in %2 bank files for %3 track IDs.</source>
-            <translation>HIRC de %1 parcheado en %2 archivos de banco para %3 ID de pista.</translation>
-        </message>
-        <message>
             <location filename="../../../games/game_registry.py" line="64" />
             <source>English</source>
             <translation>Inglés</translation>
@@ -4299,47 +4220,47 @@ Prueba una de estas opciones:
 * Repara los archivos del juego en el launcher</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="627" />
+            <location filename="../../application.py" line="510" />
             <source>WEM Files (%1);;All Files (*)</source>
             <translation>Archivos WEM (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="628" />
+            <location filename="../../application.py" line="511" />
             <source>Select WEM File</source>
             <translation>Seleccionar archivo WEM</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="645" />
+            <location filename="../../application.py" line="528" />
             <source>Select Input Directory</source>
             <translation>Seleccionar directorio de entrada</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="653" />
+            <location filename="../../application.py" line="536" />
             <source>Select Output Directory</source>
             <translation>Seleccionar directorio de salida</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="237" />
+            <location filename="../../application.py" line="120" />
             <source>Something went wrong; the details are in the log.</source>
             <translation>Algo salió mal; los detalles están en el registro.</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="630" />
+            <location filename="../../application.py" line="513" />
             <source>Audio Files (%1);;All Files (*)</source>
             <translation>Archivos de audio (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="631" />
+            <location filename="../../application.py" line="514" />
             <source>Select Audio File</source>
             <translation>Seleccionar archivo de audio</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="633" />
+            <location filename="../../application.py" line="516" />
             <source>WAV Files (%1);;All Files (*)</source>
             <translation>Archivos WAV (%1);;Todos los archivos (*)</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="634" />
+            <location filename="../../application.py" line="517" />
             <source>Select WAV File</source>
             <translation>Seleccionar archivo WAV</translation>
         </message>
@@ -4487,6 +4408,11 @@ Prueba una de estas opciones:
             <location filename="../../bridges/audio_browser_bridge.py" line="184" />
             <source>Replacement staged: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation>Reemplazo preparado: %1 (ID: %2) - Haz clic en 'Aplicar cambios' para activar</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="536" />
+            <source>Invalid Directory</source>
+            <translation>Directorio no válido</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="537" />
@@ -9062,17 +8988,17 @@ Open containing folder?</source>
             <translation>No se pudo abrir la carpeta: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="170" />
+            <location filename="../../connectors/settings_connector.py" line="171" />
             <source>Active game: %1</source>
             <translation>Juego activo: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="482" />
+            <location filename="../../connectors/settings_connector.py" line="483" />
             <source>Select %1 Folder</source>
             <translation>Seleccionar carpeta %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="497" />
+            <location filename="../../connectors/settings_connector.py" line="498" />
             <source>Select Mods Directory</source>
             <translation>Seleccionar directorio de mods</translation>
         </message>
@@ -9098,12 +9024,12 @@ Please select the %1 folder manually using the Browse button.</source>
 Por favor, selecciona la carpeta %1 manualmente con el botón Examinar.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="806" />
+            <location filename="../../connectors/settings_connector.py" line="805" />
             <source>Found game directory!</source>
             <translation>¡Directorio del juego encontrado!</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="439" />
+            <location filename="../../connectors/settings_connector.py" line="440" />
             <source>UI scale saved. Restart to apply.</source>
             <translation>Escala de interfaz guardada. Reinicia para aplicarla.</translation>
         </message>
@@ -9118,17 +9044,17 @@ Por favor, selecciona la carpeta %1 manualmente con el botón Examinar.</transla
             <translation>¡Asistente de bienvenida completado! La configuración se ha guardado.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="172" />
+            <location filename="../../connectors/settings_connector.py" line="173" />
             <source>No folder configured for this game yet. Set it in Settings.</source>
             <translation>Aún no hay una carpeta configurada para este juego. Defínela en Configuración.</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="177" />
+            <location filename="../../connectors/settings_connector.py" line="178" />
             <source>Failed to swap game: %1</source>
             <translation>Error al cambiar de juego: %1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="487" />
+            <location filename="../../connectors/settings_connector.py" line="488" />
             <source>Please select the %1 folder.
 
 This folder should contain 'StreamingAssets' and other game data folders.</source>
@@ -9216,6 +9142,80 @@ This version cannot install it automatically. Download the new installer from:</
             <translation>¡Hay una nueva versión de XXAR disponible!
 
 Tu versión actual no puede instalarla automáticamente. Descarga el nuevo instalador desde:</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="34" />
+            <source>SFX/Music</source>
+            <translation>SFX/Música</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="36" />
+            <source>Title Screen</source>
+            <translation>Pantalla de título</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="73" />
+            <source>Could not find audio folder at:
+%1</source>
+            <translation>No se pudo encontrar la carpeta de audio en:
+%1</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="78" />
+            <source>No Audio Files</source>
+            <translation>No hay archivos de audio</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="79" />
+            <source>No PCK files found in:
+%1</source>
+            <translation>No hay archivos PCK en:
+%1</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="422" />
+            <source>Could not locate Persistent AudioAssets folder.</source>
+            <translation>No se encontró la carpeta AudioAssets de Persistent.</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="678" />
+            <source>Loop point Manual mode ignored for 1 track with invalid manual duration.</source>
+            <translation>Se ignoró el modo Manual del punto de bucle en 1 pista con una duración manual no válida.</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="471" />
+            <source>%1 HIRC patched in 1 bank file for 1 track ID.</source>
+            <translation>HIRC de %1 parcheado en 1 archivo de banco para 1 ID de pista.</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="680" />
+            <source>Loop point Manual mode ignored for %1 tracks with invalid manual duration.</source>
+            <translation>Se ignoró el modo Manual del punto de bucle en %1 pistas con una duración manual no válida.</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="686" />
+            <source>Could not determine duration for 1 track: %1</source>
+            <translation>No se pudo determinar la duración de 1 pista: %1</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="688" />
+            <source>Could not determine duration for %1 tracks: %2</source>
+            <translation>No se pudo determinar la duración de %1 pistas: %2</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="473" />
+            <source>%1 HIRC patched in 1 bank file for %2 track IDs.</source>
+            <translation>HIRC de %1 parcheado en 1 archivo de banco para %2 ID de pista.</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="475" />
+            <source>%1 HIRC patched in %2 bank files for 1 track ID.</source>
+            <translation>HIRC de %1 parcheado en %2 archivos de banco para 1 ID de pista.</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="477" />
+            <source>%1 HIRC patched in %2 bank files for %3 track IDs.</source>
+            <translation>HIRC de %1 parcheado en %2 archivos de banco para %3 ID de pista.</translation>
         </message>
         <message>
             <location filename="../../../mods/game_rebuild.py" line="226" />

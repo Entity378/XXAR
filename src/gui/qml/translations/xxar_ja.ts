@@ -4082,85 +4082,6 @@ vgmstream-cliとffmpegをインストールしてください：
             <translation>WAVへの変換に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="34" />
-            <source>SFX/Music</source>
-            <translation>効果音/BGM</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="36" />
-            <source>Title Screen</source>
-            <translation>タイトル画面</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="72" />
-            <source>Invalid Directory</source>
-            <translation>無効なフォルダー</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="73" />
-            <source>Could not find audio folder at:
-%1</source>
-            <translation>次の場所にオーディオフォルダーが見つかりません：
-%1</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="78" />
-            <source>No Audio Files</source>
-            <translation>オーディオファイルがありません</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="79" />
-            <source>No PCK files found in:
-%1</source>
-            <translation>次の場所にPCKファイルが見つかりません：
-%1</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="422" />
-            <source>Could not locate Persistent AudioAssets folder.</source>
-            <translation>Persistent側のAudioAssetsフォルダーが見つかりません。</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="678" />
-            <source>Loop point Manual mode ignored for 1 track with invalid manual duration.</source>
-            <translation>1 個のトラックは手動ループ長が無効なため、ループポイントの手動モードを無視しました。</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="471" />
-            <source>%1 HIRC patched in 1 bank file for 1 track ID.</source>
-            <translation>%1：1 個のバンクファイルで、1 個のトラックIDにHIRCパッチを適用しました。</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="680" />
-            <source>Loop point Manual mode ignored for %1 tracks with invalid manual duration.</source>
-            <translation>%1 個のトラックは手動ループ長が無効なため、ループポイントの手動モードを無視しました。</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="686" />
-            <source>Could not determine duration for 1 track: %1</source>
-            <translation>1 個のトラックの長さを特定できませんでした：%1</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="688" />
-            <source>Could not determine duration for %1 tracks: %2</source>
-            <translation>%1 個のトラックの長さを特定できませんでした：%2</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="473" />
-            <source>%1 HIRC patched in 1 bank file for %2 track IDs.</source>
-            <translation>%1：1 個のバンクファイルで、%2 個のトラックIDにHIRCパッチを適用しました。</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="475" />
-            <source>%1 HIRC patched in %2 bank files for 1 track ID.</source>
-            <translation>%1：%2 個のバンクファイルで、1 個のトラックIDにHIRCパッチを適用しました。</translation>
-        </message>
-        <message>
-            <location filename="../../../games/audio_browser_handler.py" line="477" />
-            <source>%1 HIRC patched in %2 bank files for %3 track IDs.</source>
-            <translation>%1：%2 個のバンクファイルで、%3 個のトラックIDにHIRCパッチを適用しました。</translation>
-        </message>
-        <message>
             <location filename="../../../games/game_registry.py" line="64" />
             <source>English</source>
             <translation>英語</translation>
@@ -4299,47 +4220,47 @@ Try one of the following:
 * ランチャーでゲームファイルを修復する</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="627" />
+            <location filename="../../application.py" line="510" />
             <source>WEM Files (%1);;All Files (*)</source>
             <translation>WEMファイル (%1);;すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="628" />
+            <location filename="../../application.py" line="511" />
             <source>Select WEM File</source>
             <translation>WEMファイルを選択</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="645" />
+            <location filename="../../application.py" line="528" />
             <source>Select Input Directory</source>
             <translation>入力フォルダーを選択</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="653" />
+            <location filename="../../application.py" line="536" />
             <source>Select Output Directory</source>
             <translation>出力フォルダーを選択</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="237" />
+            <location filename="../../application.py" line="120" />
             <source>Something went wrong; the details are in the log.</source>
             <translation>問題が発生しました。詳細はログを確認してください。</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="630" />
+            <location filename="../../application.py" line="513" />
             <source>Audio Files (%1);;All Files (*)</source>
             <translation>オーディオファイル (%1);;すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="631" />
+            <location filename="../../application.py" line="514" />
             <source>Select Audio File</source>
             <translation>オーディオファイルを選択</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="633" />
+            <location filename="../../application.py" line="516" />
             <source>WAV Files (%1);;All Files (*)</source>
             <translation>WAVファイル (%1);;すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../application.py" line="634" />
+            <location filename="../../application.py" line="517" />
             <source>Select WAV File</source>
             <translation>WAVファイルを選択</translation>
         </message>
@@ -4487,6 +4408,11 @@ Try one of the following:
             <location filename="../../bridges/audio_browser_bridge.py" line="184" />
             <source>Replacement staged: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation>差し替えを登録しました：%1（ID: %2）。「変更を適用」をクリックすると反映されます。</translation>
+        </message>
+        <message>
+            <location filename="../../bridges/audio_browser_bridge.py" line="536" />
+            <source>Invalid Directory</source>
+            <translation>無効なフォルダー</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="537" />
@@ -9062,17 +8988,17 @@ Open containing folder?</source>
             <translation>フォルダーを開けませんでした：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="170" />
+            <location filename="../../connectors/settings_connector.py" line="171" />
             <source>Active game: %1</source>
             <translation>現在のゲーム：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="482" />
+            <location filename="../../connectors/settings_connector.py" line="483" />
             <source>Select %1 Folder</source>
             <translation>%1 フォルダーを選択</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="497" />
+            <location filename="../../connectors/settings_connector.py" line="498" />
             <source>Select Mods Directory</source>
             <translation>MODフォルダーを選択</translation>
         </message>
@@ -9098,12 +9024,12 @@ Please select the %1 folder manually using the Browse button.</source>
 「参照」ボタンを使って %1 フォルダーを手動で選択してください。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="806" />
+            <location filename="../../connectors/settings_connector.py" line="805" />
             <source>Found game directory!</source>
             <translation>ゲームフォルダーが見つかりました！</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="439" />
+            <location filename="../../connectors/settings_connector.py" line="440" />
             <source>UI scale saved. Restart to apply.</source>
             <translation>UIスケールを保存しました。再起動すると反映されます。</translation>
         </message>
@@ -9118,17 +9044,17 @@ Please select the %1 folder manually using the Browse button.</source>
             <translation>初期設定が完了しました！設定を保存しました。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="172" />
+            <location filename="../../connectors/settings_connector.py" line="173" />
             <source>No folder configured for this game yet. Set it in Settings.</source>
             <translation>このゲームのフォルダーはまだ設定されていません。「設定」で指定してください。</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="177" />
+            <location filename="../../connectors/settings_connector.py" line="178" />
             <source>Failed to swap game: %1</source>
             <translation>ゲームの切り替えに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../connectors/settings_connector.py" line="487" />
+            <location filename="../../connectors/settings_connector.py" line="488" />
             <source>Please select the %1 folder.
 
 This folder should contain 'StreamingAssets' and other game data folders.</source>
@@ -9216,6 +9142,80 @@ This version cannot install it automatically. Download the new installer from:</
             <translation>XXARの新しいバージョンが利用可能です！
 
 現在のバージョンからは自動でインストールできません。新しいインストーラーを以下からダウンロードしてください：</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="34" />
+            <source>SFX/Music</source>
+            <translation>効果音/BGM</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="36" />
+            <source>Title Screen</source>
+            <translation>タイトル画面</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="73" />
+            <source>Could not find audio folder at:
+%1</source>
+            <translation>次の場所にオーディオフォルダーが見つかりません：
+%1</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="78" />
+            <source>No Audio Files</source>
+            <translation>オーディオファイルがありません</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="79" />
+            <source>No PCK files found in:
+%1</source>
+            <translation>次の場所にPCKファイルが見つかりません：
+%1</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="422" />
+            <source>Could not locate Persistent AudioAssets folder.</source>
+            <translation>Persistent側のAudioAssetsフォルダーが見つかりません。</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="678" />
+            <source>Loop point Manual mode ignored for 1 track with invalid manual duration.</source>
+            <translation>1 個のトラックは手動ループ長が無効なため、ループポイントの手動モードを無視しました。</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="471" />
+            <source>%1 HIRC patched in 1 bank file for 1 track ID.</source>
+            <translation>%1：1 個のバンクファイルで、1 個のトラックIDにHIRCパッチを適用しました。</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="680" />
+            <source>Loop point Manual mode ignored for %1 tracks with invalid manual duration.</source>
+            <translation>%1 個のトラックは手動ループ長が無効なため、ループポイントの手動モードを無視しました。</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="686" />
+            <source>Could not determine duration for 1 track: %1</source>
+            <translation>1 個のトラックの長さを特定できませんでした：%1</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="688" />
+            <source>Could not determine duration for %1 tracks: %2</source>
+            <translation>%1 個のトラックの長さを特定できませんでした：%2</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="473" />
+            <source>%1 HIRC patched in 1 bank file for %2 track IDs.</source>
+            <translation>%1：1 個のバンクファイルで、%2 個のトラックIDにHIRCパッチを適用しました。</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="475" />
+            <source>%1 HIRC patched in %2 bank files for 1 track ID.</source>
+            <translation>%1：%2 個のバンクファイルで、1 個のトラックIDにHIRCパッチを適用しました。</translation>
+        </message>
+        <message>
+            <location filename="../../../mods/audio_browser_handler.py" line="477" />
+            <source>%1 HIRC patched in %2 bank files for %3 track IDs.</source>
+            <translation>%1：%2 個のバンクファイルで、%3 個のトラックIDにHIRCパッチを適用しました。</translation>
         </message>
         <message>
             <location filename="../../../mods/game_rebuild.py" line="226" />
