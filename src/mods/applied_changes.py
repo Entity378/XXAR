@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 
 from src.mods.game_audio_lists import xxh64_tag
+from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
 from src.settings.config_manager import get_game_state_dir
 from src.system.atomic_files import replaced_when_written, when_free
 from src.system.logger import get_logger
@@ -59,6 +60,12 @@ def load_applied_changes(game_id) -> dict:
         applied[page] = page_changes()
         applied[page].update(stored.get(page) or {})
     return applied
+
+
+def changes_in_game(game_id, page) -> bool:
+    if load_written_overlays(game_id) and not overlays_left_in_game(game_id):
+        return False
+    return has_changes(load_applied_changes(game_id)[page])
 
 
 def save_applied_changes(game_id, applied: dict):

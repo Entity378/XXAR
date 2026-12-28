@@ -9,7 +9,7 @@ from src.games.game_registry import get_game
 from src.mods.game_audio_lists import current_originals, register_in_streaming_list, same_version, streaming_entries, xxh64_tag
 from src.mods.override_pck_patcher import restore_override_pck_backups
 from src.mods.replacement_keys import replacement_wem_id
-from src.settings.config_manager import get_game_state_dir
+from src.settings.config_manager import get_game_audio_dirs, get_game_state_dir
 from src.system.filesystem_errors import exists_or_raise
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -307,6 +307,18 @@ def load_written_overlays(game_id):
         return set(json.loads(written_overlays_path(game_id).read_text(encoding="utf-8")))
     except Exception:
         return set()
+
+
+def overlays_left_in_game(game_id):
+    _, persistent_root = get_game_audio_dirs(game_id)
+    overlays_left = set()
+    if persistent_root is None:
+        return overlays_left
+    for relative_path in load_written_overlays(game_id):
+        overlay = persistent_root / relative_path
+        if os.path.isfile(overlay) and not _sidecars_for_pck(overlay.parent, overlay.name):
+            overlays_left.add(relative_path)
+    return overlays_left
 
 
 def _save_written_overlays(game_id, overlay_rels):

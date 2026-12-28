@@ -40,7 +40,7 @@ from src.gui.bridges.hirc_playback import AudioOutputWorker, PlaybackEngine
 from src.gui.bridges.hirc_state_triggers import STATE_EDITS_KEY, STATE_TARGETS, StateTriggers
 from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.gui.file_dialogs import FileDialogs
-from src.mods.applied_changes import HIRC_EDITOR, has_changes, hirc_patch_groups, load_applied_changes, page_changes
+from src.mods.applied_changes import HIRC_EDITOR, changes_in_game, has_changes, hirc_patch_groups, load_applied_changes, page_changes
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.legacy_mods import mark_first_editor_adds
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
@@ -240,6 +240,7 @@ class HircEditorBridge(QObject):
         self._decode_stop = threading.Event()
         self.mediaReady.connect(self._on_media_ready)
         self.writeStatusReported.connect(self.set_status)
+        game_write_state().busyChanged.connect(self._refresh_changes_in_game)
         # The engine asks for audio from the output thread, so the request crosses to this thread through a signal.
         self._engine = PlaybackEngine(MEDIA.get_pcm, self.pcmWanted.emit)
         self.pcmWanted.connect(lambda wem_id: self.request_decode([wem_id], want_pcm=True))
@@ -1277,7 +1278,7 @@ class HircEditorBridge(QObject):
     def resetAll(self):
         # Like the Browser's Reset, it also takes the draft's applied changes out of the game.
         # That write runs first, so a failed one leaves the draft as it was.
-        if not self._changes_in_game:
+        if not has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR]):
             self.after_edit(self._session.reset_all())
             return
         self._put_changes_in_game([], {}, localized("Removing the changes from the game…"), lambda summary: localized("All changes reset"),
@@ -1380,7 +1381,7 @@ class HircEditorBridge(QObject):
         return bool(missing)
 
     def _refresh_changes_in_game(self):
-        self._changes_in_game = has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR])
+        self._changes_in_game = changes_in_game(self._session.game_id, HIRC_EDITOR)
         self.changesInGameChanged.emit()
 
     def _put_changes_in_game(self, media_adds: list, hirc_patches: dict, start_text: str, result_text, failure_text: str, on_success=None):

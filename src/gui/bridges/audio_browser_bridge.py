@@ -49,13 +49,14 @@ from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing
 from src.gui.file_dialogs import FileDialogs
 from src.mods import patch_backup
-from src.mods.applied_changes import BROWSER, has_changes, load_applied_changes, page_changes
+from src.mods.applied_changes import BROWSER, changes_in_game, has_changes, load_applied_changes, page_changes
 from src.mods.browser_draft import BrowserDraft
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.mod_relinker import relink_browser_draft
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
 from src.mods.patch_backup import BACKUP_SUFFIX
 from src.mods.patch_target_resolver import find_patch_pck_sources, soundbank_bnk_ids_by_folder
+from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
 from src.mods.replacement_keys import replacement_wem_id
 from src.settings.config_manager import (
     get_config_dir,
@@ -382,6 +383,7 @@ class AudioBrowserBridge(QObject):
         self.audio_player.position_changed.connect(self._on_position_changed)
         self.audio_player.duration_changed.connect(self._on_duration_changed)
         self.audio_player.error_occurred.connect(self._on_playback_error)
+        game_write_state().busyChanged.connect(self._refresh_changes_in_game)
         self._set_active_game_databases(self.game_id)
 
     def _refuse_if_writing(self):
@@ -503,6 +505,7 @@ class AudioBrowserBridge(QObject):
                 self._show_game_without_folder(selected_game)
 
             self._emit_changes_count()
+            self._refresh_changes_in_game()
 
         except Exception as e:
             logger.error(f"Error loading settings: {e}")
@@ -1808,7 +1811,7 @@ class AudioBrowserBridge(QObject):
         self.changesCountUpdated.emit(count)
 
     def changes_in_game(self):
-        return has_changes(load_applied_changes(self._active_database_game_id)[BROWSER])
+        return changes_in_game(self._active_database_game_id, BROWSER)
 
     def _refresh_changes_in_game(self):
         self.changesInGameUpdated.emit(self.changes_in_game())
@@ -1823,6 +1826,8 @@ class AudioBrowserBridge(QObject):
         changes = []
         info_rows = []
         applied_replacements = load_applied_changes(self._active_database_game_id)[BROWSER]["replacements"]
+        written_overlays = load_written_overlays(self._active_database_game_id)
+        every_overlay_left = overlays_left_in_game(self._active_database_game_id) == written_overlays
         for pck_key, files in replacements.items():
             for replacement_key, replacement in files.items():
                 display_file_id = str(replacement_wem_id(replacement_key, replacement))
@@ -1854,7 +1859,7 @@ class AudioBrowserBridge(QObject):
                 else:
                     location = localized("WEM %1 · %2", display_file_id, pck_label)
                 applied_entry = applied_replacements.get(pck_key, {}).get(replacement_key)
-                in_game = applied_entry is not None and all(applied_entry.get(field) == replacement.get(field) for field in IN_GAME_FIELDS)
+                in_game = every_overlay_left and applied_entry is not None and all(applied_entry.get(field) == replacement.get(field) for field in IN_GAME_FIELDS)
                 row_key = f"{pck_key}|{replacement_key}"
                 change_entry = {
                     "rowKey": row_key,

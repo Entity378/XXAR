@@ -1,5 +1,4 @@
 import json
-import os
 import shutil
 from pathlib import Path
 from urllib.parse import urlparse
@@ -29,7 +28,7 @@ from src.mods.package_manager import (
     ModPackageManager,
     count_replacements,
 )
-from src.mods.persistent_originals import load_written_overlays
+from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
 from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.settings.config_manager import (
     get_settings_file,
@@ -502,7 +501,7 @@ class ModManagerBridge(QObject):
         applied_uuids = load_applied_mod_uuids(self.active_game_id)
         # An update or a repair of the game deletes the pcks XXAR wrote, all of them or only some.
         written_overlays = load_written_overlays(self.active_game_id)
-        overlays_left = [name for name in written_overlays if os.path.isfile(Path(self.persistent_dir, name))]
+        overlays_left = overlays_left_in_game(self.active_game_id)
         if written_overlays and not overlays_left:
             applied_uuids = set()
         # A mod removed after the Apply still counts, since the game plays it until the next one.
@@ -513,8 +512,12 @@ class ModManagerBridge(QObject):
         self.gameStateUpdated.emit(len(applied_uuids), mod_count, len(uuids_to_apply))
 
     def _on_game_write_busy_changed(self):
-        if self._refresh_pending and not game_write_state().busy:
+        if game_write_state().busy:
+            return
+        if self._refresh_pending:
             self.refreshMods()
+        else:
+            self._refresh_game_state()
 
     @pyqtSlot(str)
     def saveConflictPreferences(self, preferences_json):
