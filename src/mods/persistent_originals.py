@@ -459,7 +459,7 @@ def promote_originals(game_id, streaming_root: Path, persistent_root: Path, modd
 
 
 def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, modded_keys, status_callback=None, progress_callback=None):
-    # Sweep misplaced copies -> promote -> wipe overlay where the fallback exists -> restore protected backups.
+    # Sweep misplaced copies -> promote -> wipe overlay where the fallback exists -> restore protected backups -> drop what the game no longer has.
     streaming_root = Path(streaming_root)
     result = {"promoted": 0, "updated": 0, "kept_mod": 0, "orphan": 0, "conflict": 0, "registered": 0,
               "deleted": 0, "kept": 0, "sidecars_moved": 0, "override_restored": 0}
@@ -502,5 +502,27 @@ def cleanup_persistent_overlay(game_id, streaming_root, persistent_root: Path, m
         result["override_restored"] = restore_override_pck_backups(persistent_root, get_game(game_id))
     except Exception as e:
         logger.error(f"Failed to restore override backups: {e}")
+
+    listed_md5_by_path = {}
+    for list_path in persistent_root.glob("AudioV_*.bytes"):
+        if list_path.stem != f"AudioV_{_md5(list_path)}":
+            continue
+        for line in list_path.read_text(encoding="utf-8").splitlines():
+            entry = json.loads(line)
+            listed_md5_by_path[entry["Path"]] = entry["Md5"]
+    same_version = all(listed_md5_by_path.get(path) == original_md5 for path, (original_md5, _) in manifest.items())
+    if manifest and same_version:
+        listed_folders = {Path(path).parent for path in listed_md5_by_path}
+        for folder in listed_folders:
+            for pck_name in scan_sidecars(streaming_root / folder):
+                outdated_pck = streaming_root / folder / pck_name
+                relative_path = outdated_pck.relative_to(streaming_root).as_posix()
+                if relative_path in listed_md5_by_path:
+                    continue
+                outdated_pck.unlink(missing_ok=True)
+                for sidecar in _sidecars_for_pck(outdated_pck.parent, pck_name):
+                    sidecar.unlink()
+                originals_moved.set()
+                logger.info(f"Removed {relative_path}, which the game no longer has")
 
     return result
