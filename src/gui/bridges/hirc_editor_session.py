@@ -640,7 +640,7 @@ class EditorSession:
             start, end = clip_span(clip)
             source = bnk.cur["sources"].get(clip["src"])
             view.update({"clip_index": clip_index, "clip": dict(clip, span_a=start, span_b=end),
-                         "src_name": bnk.known_source_name(clip["src"]) if source else localized("not found")})
+                         "src_name": bnk.known_source_name(clip["src"]) if source or not clip["src"] else localized("not found")})
         return view
 
     def node(self, item_id: int):
@@ -1243,7 +1243,7 @@ class EditorSession:
 
     def selected_clip_index(self, track_id: int):
         track = self.bnk().track(track_id)
-        if self.clip_ref and self.clip_ref[0] == track_id and self.clip_ref[1] < len(track["clips"]):
+        if self.clip_ref and self.clip_ref[0] == track_id and self.clip_ref[1] < len(track["clips"]) and track["clips"][self.clip_ref[1]]["src"]:
             return self.clip_ref[1]
         return None
 

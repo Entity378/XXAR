@@ -428,6 +428,9 @@ def music_sources(model: dict) -> dict:
     sources = {}
     for track in model["tracks"].values():
         for clip in track["clips"]:
+            # A clip can have no WEM and only post an event.
+            if not clip["src"]:
+                continue
             source = sources.setdefault(clip["src"], {"name": "", "ms": 0.0, "pck": ""})
             source["ms"] = max(source["ms"], clip["src_dur"])
         for source_id in track["src_list"]:
@@ -616,6 +619,8 @@ class BNKDraft:
             if track is None:
                 continue
             for clip_index, clip in enumerate(track["clips"]):
+                if not clip["src"]:
+                    continue
                 start, end = clip_span(clip)
                 refs.append({"tid": track_id, "ci": clip_index, "clip": clip, "a": start, "b": end})
         return refs
@@ -852,7 +857,7 @@ class BNKDraft:
                     track = self.cur["tracks"].get(track_id)
                     if track is None or sub_count(track) != 1:
                         continue
-                    spans = sorted((clip_span(clip) for clip in track["clips"]), key=lambda span: span[0])
+                    spans = sorted((clip_span(clip) for clip in track["clips"] if clip["src"]), key=lambda span: span[0])
                     overlap = max((previous[1] - following[0] for previous, following in zip(spans, spans[1:])), default=0)
                     if overlap > 0:
                         add("warn", segment_id, 0, localized("Clips overlap on track %1", track_id),
@@ -871,7 +876,7 @@ class BNKDraft:
                     if segment_id not in segments_by_source[clip["src"]]:
                         segments_by_source[clip["src"]].append(segment_id)
         for source_id, users in segments_by_source.items():
-            if len(users) > 1:
+            if source_id and len(users) > 1:
                 add("info", users[0], 0, localized("WEM %1 is used by %2 segments", source_id, len(users)),
                     localized("One song split into %1 parts (often intro ×1, then loop ×∞). If you replace the parts with different songs the order stays: the second plays only after the first ends.",
                               len(users)))
@@ -900,6 +905,8 @@ class BNKDraft:
                     return localized("Track %1", track_id)
 
                 for clip_index, clip in enumerate(track["clips"]):
+                    if not clip["src"]:
+                        continue
                     wem = self.cur["sources"].get(clip["src"])
                     at = clip_span(clip)[0]
                     if wem is None or wem.get("unknown"):

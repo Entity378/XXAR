@@ -736,7 +736,7 @@ def patch_source_ids(patches: list) -> set:
     for patch in patches:
         fields = patch.get("fields") or {}
         source_ids.update(fields.get("src_list") or [])
-        source_ids.update(clip["src"] for clip in fields.get("clips") or [])
+        source_ids.update(clip["src"] for clip in fields.get("clips") or [] if clip["src"])
         if "wem" in fields:
             source_ids.add(fields["wem"])
     return source_ids

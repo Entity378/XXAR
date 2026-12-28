@@ -17,6 +17,7 @@ Rectangle {
     readonly property var fields: hircEditorBackend.timelineFields
     readonly property var options: hircEditorBackend.options
     readonly property var clip: fields.clip || {}
+    readonly property bool eventClip: !clip.src && !!clip.event_id
     readonly property string cueTip: qsTranslate("Application", "Named markers. They count only for transition rules that use cues: Exit source at Next cue or Next custom cue, Sync to Random cue or Random custom cue, or a Cue filter with their name.")
     signal sourcePickerRequested(Item anchor, var target)
 
@@ -348,13 +349,14 @@ Rectangle {
                             anchors.leftMargin: 9
                             anchors.rightMargin: 2
                             spacing: 6
-                            Text { text: String(box.clip.src || ""); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                            Text { text: box.eventClip ? qsTranslate("Application", "Event %1").arg(String(box.clip.event_id)) : String(box.clip.src || ""); color: Theme.text; font.family: Theme.fontFamily; font.pixelSize: 13 }
                             Text { Layout.fillWidth: true; text: box.fields.src_name || ""; color: Theme.textMuted; font.family: Theme.fontFamily; font.pixelSize: 13; elide: Text.ElideRight }
-                            UiSvgIcon { Layout.preferredWidth: 20; Layout.preferredHeight: 20; name: "drop-down"; color: Theme.textFaint }
+                            UiSvgIcon { visible: !box.eventClip; Layout.preferredWidth: 20; Layout.preferredHeight: 20; name: "drop-down"; color: Theme.textFaint }
                         }
                         UiMouseArea {
                             id: sourceMouse
                             anchors.fill: parent
+                            enabled: !box.eventClip
                             hoverEnabled: true
                             dimParentWhileLocked: false
                             cursorShape: Qt.PointingHandCursor
@@ -362,15 +364,16 @@ Rectangle {
                         }
                     }
                 }
-                PropField { label: qsTranslate("Application", "Source length"); ReadOnly { text: hircEditorBackend.formatTime(box.clip.src_dur || 0) } }
+                PropField { visible: !box.eventClip; label: qsTranslate("Application", "Source length"); ReadOnly { text: hircEditorBackend.formatTime(box.clip.src_dur || 0) } }
                 PropField {
+                    visible: !box.eventClip
                     label: qsTranslate("Application", "Heard")
                     tip: qsTranslate("Application", "Where the clip is heard in the segment: from Play at + Begin trim to Play at + Source length + End trim.")
                     ReadOnly { text: hircEditorBackend.formatTime(box.clip.span_a || 0) + " → " + hircEditorBackend.formatTime(box.clip.span_b || 0) }
                 }
                 PropField { label: qsTranslate("Application", "Play at"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.play_at || 0); onCommitted: function(text) { hircEditorBackend.setClipField("play_at", text) } } }
-                PropField { label: qsTranslate("Application", "Begin trim"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.begin_trim || 0); onCommitted: function(text) { hircEditorBackend.setClipField("begin_trim", text) } } }
-                PropField { label: qsTranslate("Application", "End trim"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.end_trim || 0); onCommitted: function(text) { hircEditorBackend.setClipField("end_trim", text) } } }
+                PropField { visible: !box.eventClip; label: qsTranslate("Application", "Begin trim"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.begin_trim || 0); onCommitted: function(text) { hircEditorBackend.setClipField("begin_trim", text) } } }
+                PropField { visible: !box.eventClip; label: qsTranslate("Application", "End trim"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.end_trim || 0); onCommitted: function(text) { hircEditorBackend.setClipField("end_trim", text) } } }
             }
             UiFieldGrid {
                 Layout.fillWidth: true
@@ -379,10 +382,12 @@ Rectangle {
                 rowSpacing: 10
                 visible: box.fields.has_clip === true && box.advanced("clip")
                 PropField {
+                    visible: !box.eventClip
                     label: qsTranslate("Application", "Fade in (ms)"); tip: qsTranslate("Application", "Also set by dragging the white handle at the start of the clip.")
                     UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round((box.clip.fade_in || 0) * 1000) / 1000); onCommitted: function(text) { hircEditorBackend.setClipField("fade_in", text) } }
                 }
                 PropField {
+                    visible: !box.eventClip
                     label: qsTranslate("Application", "Fade-in curve")
                     UiSelectBox { width: parent.width; boxHeight: 31; fontSize: 13; options: box.options.curves; value: box.clip.curve_in; onPicked: function(value) { hircEditorBackend.setClipField("curve_in", value) } }
                 }
@@ -397,14 +402,17 @@ Rectangle {
                     }
                 }
                 PropField {
+                    visible: !box.eventClip
                     label: qsTranslate("Application", "Fade out (ms)"); tip: qsTranslate("Application", "Also set by dragging the white handle at the end of the clip.")
                     UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(Math.round((box.clip.fade_out || 0) * 1000) / 1000); onCommitted: function(text) { hircEditorBackend.setClipField("fade_out", text) } }
                 }
                 PropField {
+                    visible: !box.eventClip
                     label: qsTranslate("Application", "Fade-out curve")
                     UiSelectBox { width: parent.width; boxHeight: 31; fontSize: 13; options: box.options.curves; value: box.clip.curve_out; onPicked: function(value) { hircEditorBackend.setClipField("curve_out", value) } }
                 }
                 PropField {
+                    visible: !box.eventClip
                     label: qsTranslate("Application", "Source id")
                     tip: qsTranslate("Application", "Changes only the id in this clip: the source length and the track's source list stay as they are.")
                     UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; numeric: true; value: String(box.clip.src || ""); onCommitted: function(text) { hircEditorBackend.setClipSourceOnly(text) } }
