@@ -314,8 +314,32 @@ Rectangle {
                         UiLabeledField {
                             visible: card.rule.trans_seg !== 0
                             Layout.fillWidth: true
+                            label: qsTranslate("Application", "Transition fade-in offset (ms)")
+                            UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.trans_fade_in_offset); onCommitted: function(text) { card.set("trans_fade_in_offset", text) } }
+                        }
+                        UiLabeledField {
+                            visible: card.rule.trans_seg !== 0
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Transition fade-in curve")
+                            UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.options.curves; value: card.rule.trans_curve_in; onPicked: function(value) { card.set("trans_curve_in", value) } }
+                        }
+                        UiLabeledField {
+                            visible: card.rule.trans_seg !== 0
+                            Layout.fillWidth: true
                             label: qsTranslate("Application", "Transition fade-out (ms)")
                             UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.trans_fade_out); onCommitted: function(text) { card.set("trans_fade_out", text) } }
+                        }
+                        UiLabeledField {
+                            visible: card.rule.trans_seg !== 0
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Transition fade-out offset (ms)")
+                            UiTextBox { width: parent.width; color: Theme.window; numeric: true; value: String(card.rule.trans_fade_out_offset); onCommitted: function(text) { card.set("trans_fade_out_offset", text) } }
+                        }
+                        UiLabeledField {
+                            visible: card.rule.trans_seg !== 0
+                            Layout.fillWidth: true
+                            label: qsTranslate("Application", "Transition fade-out curve")
+                            UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.options.curves; value: card.rule.trans_curve_out; onPicked: function(value) { card.set("trans_curve_out", value) } }
                         }
                         UiLabeledField {
                             visible: card.rule.trans_seg !== 0

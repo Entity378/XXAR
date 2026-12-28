@@ -98,7 +98,9 @@ def rule_field_labels() -> dict:
             "destination_cue_filter": localized("Destination cue filter"),
             "curve_in": localized("Fade-in curve"), "fade_in_offset": localized("Fade-in offset (ms)"), "pre_entry": localized("Play pre-entry"),
             "jump_type": localized("Jump to"), "jump_to": localized("Item"), "trans_seg": localized("Transition segment"), "trans_fade_in": localized("Transition fade-in (ms)"),
-            "trans_fade_out": localized("Transition fade-out (ms)"), "trans_pre_entry": localized("Transition pickup"),
+            "trans_fade_in_offset": localized("Transition fade-in offset (ms)"), "trans_curve_in": localized("Transition fade-in curve"),
+            "trans_fade_out": localized("Transition fade-out (ms)"), "trans_fade_out_offset": localized("Transition fade-out offset (ms)"),
+            "trans_curve_out": localized("Transition fade-out curve"), "trans_pre_entry": localized("Transition pickup"),
             "trans_post_exit": localized("Transition tail")}
 
 

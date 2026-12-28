@@ -525,7 +525,9 @@ class EditorSession:
                 "destination_cue_filter": bnk.cue_filter_text(rule["destination_cue_filter"]),
                 "fade_in_offset": rule["fade_in_offset"],
                 "curve_in": rule["curve_in"], "trans_seg": rule["trans_seg"], "trans_fade_in": rule["trans_fade_in"],
-                "trans_fade_out": rule["trans_fade_out"], "trans_pre_entry": rule["trans_pre_entry"],
+                "trans_fade_in_offset": rule["trans_fade_in_offset"], "trans_curve_in": rule["trans_curve_in"],
+                "trans_fade_out": rule["trans_fade_out"], "trans_fade_out_offset": rule["trans_fade_out_offset"],
+                "trans_curve_out": rule["trans_curve_out"], "trans_pre_entry": rule["trans_pre_entry"],
                 "trans_post_exit": rule["trans_post_exit"], "in_use": localized("set: %1", ", ".join(in_use)) if in_use else "",
                 "can_up": index > 1, "can_down": 0 < index < count - 1, "can_delete": index > 0,
             })
