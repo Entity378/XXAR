@@ -7,6 +7,7 @@ from pathlib import Path
 from src.games.game_registry import get_game
 from src.mods.hirc_music_index import load_music_track_pcks
 from src.mods.patch_target_resolver import override_music_wem_ids_by_bnk
+from src.mods.persistent_originals import scan_sidecars
 from src.mods.replacement_keys import replacement_wem_id
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized, translatable
@@ -131,6 +132,15 @@ class AudioBrowserHandler:
                 if not include_all_subdirs and subfolder.name not in known_dirs:
                     continue
                 if subfolder.name in b.language_folders:
+                    folder_info = b.language_folders[subfolder.name]
+                    streaming_md5_by_pck_name = scan_sidecars(folder_info["path"])
+                    pck_path_by_name = {pck.name: pck for pck in folder_info["path"].glob("*.pck")}
+                    for pck_name, original_md5 in scan_sidecars(subfolder).items():
+                        pck_path = subfolder / pck_name
+                        if original_md5 != streaming_md5_by_pck_name.get(pck_name) and pck_path.is_file():
+                            pck_path_by_name[pck_name] = pck_path
+                    folder_info["pck_files"] = sorted(pck_path_by_name.values(), key=lambda p: _natural_sort_key(p.name))
+                    folder_info["pck_count"] = len(pck_path_by_name)
                     continue
                 pck_files = list(subfolder.glob("*.pck"))
                 if not pck_files:

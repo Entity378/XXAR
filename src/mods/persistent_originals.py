@@ -49,7 +49,7 @@ def parse_hash_sidecar(name):
     return (f"{pck_stem}.pck", md5_part)
 
 
-def _scan_sidecars(folder):
+def scan_sidecars(folder):
     # {pck_name: original_md5} from the *.hash sidecars in a single folder.
     out = {}
     try:
@@ -365,7 +365,7 @@ def _ground_truth(manifest, sidecar_cache, pck, relative_path):
         return entry
     folder = pck.parent
     if folder not in sidecar_cache:
-        sidecar_cache[folder] = _scan_sidecars(folder)
+        sidecar_cache[folder] = scan_sidecars(folder)
     md5_val = sidecar_cache[folder].get(pck.name)
     if md5_val:
         return (md5_val, -1)

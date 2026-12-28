@@ -2220,7 +2220,7 @@ class AudioBrowserBridge(QObject):
                 self.navigateToSearchResult(file_id, "wem_embedded", target["pck_path"], str(target.get("bnk_id", "")))
                 return
 
-        pck_path = None
+        pck_path = self._resolve_pck_path(pck_key)
         for loaded_path in self._pck_loaded:
             if Path(loaded_path).name == pck_key:
                 pck_path = loaded_path
@@ -3419,6 +3419,11 @@ class AudioBrowserBridge(QObject):
         for loaded_path in self._pck_loaded:
             if Path(loaded_path).match(pck_key):
                 return loaded_path
+
+        for folder in self.language_folders.values():
+            for pck_file in folder.get("pck_files", []):
+                if _staging_pck_key({"pck_path": pck_file}, self._audio_root) == pck_key:
+                    return str(pck_file)
 
         if self.game_data_dir:
             game = self._active_game()
