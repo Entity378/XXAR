@@ -10,10 +10,10 @@ from PyQt6.QtMultimedia import QAudioFormat, QAudioSink, QMediaDevices
 
 from src.gui.bridges.base_worker import BaseWorker
 from src.gui.bridges.hirc_audio_media import OUTPUT_RATE
-from src.gui.bridges.hirc_editor_model import PLAIN_RULE, PlaylistWalker, curve_values, rule_for, sub_count
+from src.gui.bridges.hirc_editor_model import PLAIN_RULE, SILENT_GAIN, PlaylistWalker, curve_values, rule_for, sub_count
 from src.system.logger import get_logger
 from src.wwise.hirc_objects import TRACK_TYPE_RANDOM_STEP, TRACK_TYPE_SEQUENCE_STEP, TRACK_TYPE_SWITCH
-from src.wwise.hirc_music_bnk import clip_span, tree_leaves
+from src.wwise.hirc_music_bnk import VOLUME_AUTOMATION, clip_span, tree_leaves
 
 logger = get_logger(__name__)
 
@@ -22,7 +22,6 @@ UNFETCHED = object()
 GAME_PICK = -1
 MAX_SKIPPED_LEAVES = 1000
 MAX_WALK_STEPS = 10000
-VOLUME_AUTOMATION = 0
 PASS_HISTORY_LENGTH = 8
 
 
@@ -554,7 +553,7 @@ class PlaybackEngine:
                 if end > start and inside.any():
                     values[inside] = start_value + (end_value - start_value) * curve_values(curve, (seconds[inside] - start) / (end - start))
             values[seconds >= volume_curve[-1][0]] = volume_curve[-1][1]
-            gain *= 10 ** (values / 20)
+            gain *= np.where(values <= 0, np.maximum(1 + values, 0), 1 / np.maximum(1 - values, SILENT_GAIN))
         if envelope is not None:
             gain *= envelope[offset:offset + count]
         mix[offset:offset + count] += samples * gain[:, None].astype(np.float32)

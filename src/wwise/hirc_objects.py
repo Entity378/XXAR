@@ -27,6 +27,7 @@ TRACK_TYPE_SWITCH = 3
 ENTRY_CUE_ID = 0x0298DF12
 EXIT_CUE_ID = 0x5BBBD648
 VOLUME_PROP_ID = 0x00
+CURVE_SCALING_DB = 2
 
 # Property values are a float or an int depending on the property: ids, enums and times in ms are ints, the rest floats.
 NODE_ID_PROPS = {0x1E, 0x38, 0x39, 0x46}

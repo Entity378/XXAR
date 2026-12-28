@@ -48,6 +48,7 @@ from src.gui.bridges.hirc_editor_model import (
     switch_mode_names,
     sync_to_names,
     track_type_names,
+    typed_curve_volume,
 )
 from src.gui.bridges.hirc_music_cards import column, field, table
 from src.gui.bridges.hirc_music_library import load_bnk_draft, read_bnk_bytes
@@ -64,6 +65,7 @@ from src.wwise.hirc_music_bnk import (
     MAX_LOOP_COUNT,
     RS_TYPE_CONTINUOUS_RANDOM,
     RS_TYPE_LEAF,
+    VOLUME_AUTOMATION,
     clip_span,
     fnv1_hash,
     iter_hirc_objects,
@@ -1919,7 +1921,10 @@ class EditorSession:
         else:
             # A point is written as two 32-bit floats and the curve shape.
             index = {"from": 0, "to": 1, "interpolation": 2}[column_key]
-            number = number_in_range(value, -F32_MAX, F32_MAX)
+            if automation_type == VOLUME_AUTOMATION and column_key == "to":
+                number = typed_curve_volume(value)
+            else:
+                number = number_in_range(value, -F32_MAX, F32_MAX)
             points[row][index] = int(number) if index == 2 else number
         points.sort(key=lambda point: point[0])
 

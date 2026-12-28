@@ -2,11 +2,13 @@
 
 import re
 
-from src.gui.bridges.hirc_editor_model import clamp, curve_names, exit_at_names, round_half_up, number_text
+from src.gui.bridges.hirc_editor_model import clamp, curve_names, curve_volume_db, exit_at_names, round_half_up, number_text
 from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.system.localization import localized, translatable
+from src.wwise.hirc_music_bnk import VOLUME_AUTOMATION
 from src.wwise.hirc_node_props import field_value, props_holder
 from src.wwise.hirc_objects import (
+    CURVE_SCALING_DB,
     HIRC_TYPE_MUSIC_RANSEQ,
     HIRC_TYPE_MUSIC_SEGMENT,
     HIRC_TYPE_MUSIC_SWITCH,
@@ -355,11 +357,14 @@ def automation_card(context: CardContext) -> dict:
                 continue
             present.add(entry["type"])
             old_points = old_by_type.get(entry["type"], [])
-            rows = [{"cells": {"from": number_text(point[0]), "to": number_text(point[1]), "interpolation": point[2]},
-                     "edited": index >= len(old_points) or list(point) != list(old_points[index])} for index, point in enumerate(entry["points"])]
+            shown_values = [curve_volume_db(point[1]) if entry["type"] == VOLUME_AUTOMATION else point[1] for point in entry["points"]]
+            rows = [{"cells": {"from": number_text(point[0]), "to": number_text(shown_value), "interpolation": point[2]},
+                     "edited": index >= len(old_points) or list(point) != list(old_points[index])}
+                    for index, (point, shown_value) in enumerate(zip(entry["points"], shown_values))]
             title = localized("Clip %1 · %2", clip_index + 1, names[entry["type"]])
             tables.append(table(title, f"auto|{context.key}|{context.object_id}|{clip_index}|{entry['type']}", columns, rows, add=localized("Add a point")))
-            charts.append(chart(title, "dB" if entry["type"] == 0 else "", [{"x": point[0], "y": point[1]} for point in entry["points"]], localized("seconds")))
+            charts.append(chart(title, "dB" if entry["type"] == VOLUME_AUTOMATION else "",
+                                [{"x": point[0], "y": point[1], "value": shown_value} for point, shown_value in zip(entry["points"], shown_values)], localized("seconds")))
         missing = [{"text": names[automation_type], "value": automation_type} for automation_type in AUTOMATION_TYPES if automation_type not in present]
         if missing:
             fields.append(field(localized("Add a curve to clip %1", clip_index + 1), "select", f"autoadd|{context.key}|{context.object_id}|{clip_index}", -1, None,
@@ -409,14 +414,19 @@ def rtpc_card(context: CardContext) -> dict:
             path = f"{node_path}.rtpcs.{rtpc_index}"
             fields.append(context.path_field(localized("%1 drives", source), "select", f"{path}.param_id", object_id=node_id, options=parameter_options))
             game_points = context.objects.game_value(context.key, node_id, f"{path}.points") or []
-            rows = [{"cells": {"from": number_text(point["from"]), "to": number_text(point["to"]), "interpolation": point["interpolation"]},
-                     "edited": index >= len(game_points) or point != game_points[index]} for index, point in enumerate(rtpc["points"])]
-            columns = [column("from", localized("Parameter value"), "number"), column("to", driven, "number"),
+            in_db = rtpc["scaling"] == CURVE_SCALING_DB
+            shown_values = [curve_volume_db(point["to"]) if in_db else point["to"] for point in rtpc["points"]]
+            rows = [{"cells": {"from": number_text(point["from"]), "to": number_text(shown_value), "interpolation": point["interpolation"]},
+                     "edited": index >= len(game_points) or point != game_points[index]}
+                    for index, (point, shown_value) in enumerate(zip(rtpc["points"], shown_values))]
+            columns = [column("from", localized("Parameter value"), "number"), column("to", driven + (" (dB)" if in_db else ""), "number"),
                        column("interpolation", localized("Curve to the next point"), "select", option_list(curve_names()))]
-            tables.append(table(title, context.target("list", f"{path}.points", object_id=node_id), columns, rows, add=localized("Add a point")))
+            tables.append(table(title, context.target("volumelist" if in_db else "list", f"{path}.points", object_id=node_id), columns, rows,
+                                add=localized("Add a point")))
             # The chart writes the parameter under its horizontal axis, so its title names only what the curve drives.
             chart_title = driven + (" · " + context.origin(node_id) if node_id != context.object_id else "")
-            charts.append(chart(chart_title, "", [{"x": point["from"], "y": point["to"]} for point in rtpc["points"]], source))
+            charts.append(chart(chart_title, "dB" if in_db else "",
+                                [{"x": point["from"], "y": point["to"], "value": shown_value} for point, shown_value in zip(rtpc["points"], shown_values)], source))
     if not tables:
         return None
     return card("rtpc", localized("Game parameters"), localized("Values the game sets while it plays, like the music volume of the settings or a "

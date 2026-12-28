@@ -38,6 +38,8 @@ RS_SHORT = ["SEQ", "STEP", "RAND", "PICK"]
 MAX_WEM_ID = 0xFFFFFFFF
 F32_MAX = 3.4028234663852886e38
 UNDO_DEPTH = 100
+# Wwise's volumes end at -200 dB, which is this gain.
+SILENT_GAIN = 1e-10
 RULE_DEFAULTS = {
     "from_ids": [ANY_OBJECT_ID], "to_ids": [ANY_OBJECT_ID], "exit_at": 7, "cue_filter": 0, "fade_out": 0, "curve_out": CURVE_LINEAR,
     "fade_out_offset": 0, "post_exit": True, "sync_to": 0, "fade_in": 0, "curve_in": CURVE_LINEAR, "fade_in_offset": 0,
@@ -228,6 +230,20 @@ def typed_time(value) -> float:
         text = str(value or "").strip()
         raise ValueError(localized("%1 is not a time.", text) if text else localized("Type a time."))
     return ms
+
+
+def curve_volume_db(value: float) -> float:
+    # Wwise keeps a point of a volume curve as its gain less 1, and above 0 dB as 1 less the inverse of its gain.
+    if value <= 0:
+        return round(20 * math.log10(max(1 + value, SILENT_GAIN)), 2)
+    return round(-20 * math.log10(max(1 - value, SILENT_GAIN)), 2)
+
+
+def typed_curve_volume(value) -> float:
+    volume_db = number_in_range(value, -200, 200)
+    if volume_db <= 0:
+        return 10 ** (volume_db / 20) - 1
+    return 1 - 10 ** (-volume_db / 20)
 
 
 def parse_wem_id(text):

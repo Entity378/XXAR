@@ -11,6 +11,7 @@ from src.gui.bridges.hirc_editor_model import (
     number_text,
     parse_number,
     same_as_game,
+    typed_curve_volume,
     bnk_label,
     patch_groups,
     split_bnk_key,
@@ -349,7 +350,9 @@ class MusicObjects:
             return prop_id >= 0 and self.set_prop(key, object_id, prop_id, prop_typed(prop_id, 0.0))
         if kind == "path":
             return self.edit_path(bnk, key, object_id, rest[0], value)
-        if kind in ("list", "values"):
+        if kind == "volumelist" and column == "to":
+            value = typed_curve_volume(value)
+        if kind in ("list", "values", "volumelist"):
             return self.edit_list(bnk, key, object_id, rest[0], value, row, column, action)
         if kind == "states":
             group = props_holder(self.current_fields(bnk, object_id))["states"]["state_groups"][int(rest[0])]

@@ -14,7 +14,7 @@ Item {
     readonly property real maxX: Math.max(highest("x"), minX + 1)
     readonly property real minY: lowest("y")
     readonly property real maxY: highest("y")
-    readonly property real spanY: Math.max(maxY - minY, 1)
+    readonly property real spanY: maxY > minY ? maxY - minY : 1
 
     implicitHeight: 150
 
@@ -78,7 +78,7 @@ Item {
         y: plot.y - 2
         width: plot.x - 6
         horizontalAlignment: Text.AlignRight
-        text: chart.valueText(chart.maxY)
+        text: chart.valueText(chart.highest("value"))
         color: Theme.textMuted
         font.family: Theme.fontFamily
         font.pixelSize: 10
@@ -88,7 +88,7 @@ Item {
         y: plot.y + plot.height - 12
         width: plot.x - 6
         horizontalAlignment: Text.AlignRight
-        text: chart.valueText(chart.minY)
+        text: chart.valueText(chart.lowest("value"))
         color: Theme.textMuted
         font.family: Theme.fontFamily
         font.pixelSize: 10
