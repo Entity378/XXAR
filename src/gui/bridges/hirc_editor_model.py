@@ -634,7 +634,7 @@ class BNKDraft:
 
     def view_start(self, segment: dict) -> float:
         # The view covers each whole source, trimmed parts included, so it starts before 0 when a fPlayAt is negative.
-        start = min([0.0] + [ref["clip"]["play_at"] for ref in self.clip_refs(segment)])
+        start = min([0.0] + [min(ref["a"], ref["clip"]["play_at"]) for ref in self.clip_refs(segment)])
         return math.floor((start - 300) / 1000) * 1000.0 if start < 0 else 0.0
 
     def view_end(self, segment: dict) -> float:

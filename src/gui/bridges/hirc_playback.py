@@ -531,14 +531,14 @@ class PlaybackEngine:
                 self.request_pcm(clip["src"])
             return
         source_first = round(first - segment_pass.origin_frame - clip["play_at"] * FRAMES_PER_MS)
-        source_last = source_first + (last - first)
-        available_first, available_last = max(source_first, 0), min(source_last, len(audio.frames))
-        if available_last <= available_first:
-            return
-        samples = audio.frames[available_first:available_last].astype(np.float32) / 32768.0
-        offset = first - int(block_start) + (available_first - source_first)
-        count = available_last - available_first
-        positions_ms = (np.arange(count, dtype=np.float64) + first + (available_first - source_first) - segment_pass.origin_frame) / FRAMES_PER_MS
+        count = last - first
+        offset = first - int(block_start)
+        # A clip longer than its WEM plays it again from the start.
+        source_frames = np.arange(source_first, source_first + count) % round(clip["src_dur"] * FRAMES_PER_MS)
+        decoded = source_frames < len(audio.frames)
+        samples = np.zeros((count, 2), dtype=np.float32)
+        samples[decoded] = audio.frames[source_frames[decoded]] / 32768.0
+        positions_ms = (np.arange(count, dtype=np.float64) + first - segment_pass.origin_frame) / FRAMES_PER_MS
         gain = np.full(count, level, dtype=np.float64)
         if clip["fade_in"] > 0:
             gain *= curve_values(clip["curve_in"], (positions_ms - heard_start) / clip["fade_in"])

@@ -222,73 +222,73 @@ Select a game directory to browse.</source>
             <translation>差し替えオーディオを再生</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2344" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2345" />
             <source>game timing</source>
             <translation>ゲームのループ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2398" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2467" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2399" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2468" />
             <source>Only for sounds a music track plays</source>
             <translation>音楽トラックで再生されるサウンドのみ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2475" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2476" />
             <source>In game</source>
             <translation>ゲーム内</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2475" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2476" />
             <source>Staged</source>
             <translation>登録済み</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2493" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2494" />
             <source>Modified %1</source>
             <translation>更新：%1</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2525" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2526" />
             <source>Show it in the Browser</source>
             <translation>ブラウザーで表示</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2534" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2535" />
             <source>Remove from the stage</source>
             <translation>登録を取り消す</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2545" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2546" />
             <source>No replacement matches.</source>
             <translation>一致する差し替えはありません。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2545" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2546" />
             <source>The changes you applied are still in the game.</source>
             <translation>適用した変更は、まだゲームに残っています。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2563" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2564" />
             <source>1 in game</source>
             <translation>ゲーム内 1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2563" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2564" />
             <source>%1 in game</source>
             <translation>ゲーム内 %1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2564" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2565" />
             <source>1 staged</source>
             <translation>登録済み 1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2564" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2565" />
             <source>%1 staged</source>
             <translation>登録済み %1 件</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2743" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2744" />
             <source>Hash: </source>
             <translation>ハッシュ： </translation>
         </message>
@@ -298,7 +298,7 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ModInfoDialog.qml" line="365" />
             <location filename="../dialogs/ModInfoDialog.qml" line="366" />
             <location filename="../pages/AudioBrowserPage.qml" line="1310" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2479" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2480" />
             <location filename="../pages/GameBananaPage.qml" line="532" />
             <location filename="../pages/ModManagerPage.qml" line="578" />
             <location filename="../pages/ModManagerPage.qml" line="580" />
@@ -362,7 +362,7 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ModInfoDialog.qml" line="305" />
             <location filename="../pages/AudioBrowserPage.qml" line="1793" />
             <location filename="../pages/AudioBrowserPage.qml" line="1989" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2599" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2600" />
             <location filename="../pages/HircChangesOverlay.qml" line="281" />
             <source>Close</source>
             <translation>閉じる</translation>
@@ -435,70 +435,70 @@ Select a game directory to browse.</source>
             <translation>手動</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2484" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2485" />
             <source>Just now</source>
             <translation>たった今</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2486" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2487" />
             <source>%1m ago</source>
             <translation>%1分前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2488" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2489" />
             <source>%1h ago</source>
             <translation>%1時間前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2490" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2491" />
             <source>%1d ago</source>
             <translation>%1日前</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2575" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2576" />
             <location filename="../pages/HircChangesOverlay.qml" line="260" />
             <location filename="../pages/ModManagerPage.qml" line="532" />
             <source>Remove from Game</source>
             <translation>ゲームから除去</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2588" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2589" />
             <location filename="../pages/HircChangesOverlay.qml" line="272" />
             <source>Apply Changes</source>
             <translation>変更を適用</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2627" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2628" />
             <source>Tag Sound</source>
             <translation>サウンドにタグ付け</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2636" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2637" />
             <source>Name:</source>
             <translation>名前：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2665" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2666" />
             <source>e.g., Astra Ultimate Voice</source>
             <translation>例：Astra Ultimate Voice</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2672" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2673" />
             <source>Tags (comma-separated):</source>
             <translation>タグ（カンマ区切り）：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2701" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2702" />
             <source>e.g., astra, ultimate, voice</source>
             <translation>例：astra, ultimate, voice</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2708" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2709" />
             <source>Notes:</source>
             <translation>メモ：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2735" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2736" />
             <source>Additional notes...</source>
             <translation>補足メモ...</translation>
         </message>
@@ -511,9 +511,9 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/MessageDialog.qml" line="13" />
             <location filename="../dialogs/ModConflictDialog.qml" line="358" />
             <location filename="../pages/AudioBrowserMatchDialog.qml" line="223" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2760" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3023" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3121" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2761" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3024" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3122" />
             <location filename="../pages/HircAddWemOverlay.qml" line="163" />
             <location filename="../pages/HircExportOverlay.qml" line="70" />
             <location filename="../pages/SettingsPage.qml" line="69" />
@@ -521,64 +521,64 @@ Select a game directory to browse.</source>
             <translation>キャンセル</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2771" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2772" />
             <location filename="../pages/SettingsPage.qml" line="1351" />
             <source>Save</source>
             <translation>保存</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2822" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2823" />
             <source>Mod Package Metadata</source>
             <translation>MODパッケージのメタデータ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2831" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2832" />
             <source>Name*:</source>
             <translation>名前*：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="414" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2860" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2861" />
             <source>My Awesome Mod</source>
             <translation>例：最高のMOD</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2867" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2868" />
             <source>Author*:</source>
             <translation>作者*：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="457" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2896" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2897" />
             <source>Your Name</source>
             <translation>あなたの名前</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="472" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2903" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2904" />
             <location filename="../pages/SettingsPage.qml" line="1406" />
             <source>Version:</source>
             <translation>バージョン：</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="507" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2930" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2931" />
             <source>Description:</source>
             <translation>説明：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="2959" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2960" />
             <source>Describe what your mod does...</source>
             <translation>MODの内容を説明してください...</translation>
         </message>
         <message>
             <location filename="../dialogs/ImportWizard.qml" line="549" />
-            <location filename="../pages/AudioBrowserPage.qml" line="2966" />
+            <location filename="../pages/AudioBrowserPage.qml" line="2967" />
             <source>Thumbnail:</source>
             <translation>サムネイル：</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3000" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3001" />
             <source>Optional: Select thumbnail image</source>
             <translation>サムネイル画像を選択（任意）</translation>
         </message>
@@ -586,7 +586,7 @@ Select a game directory to browse.</source>
             <location filename="../dialogs/ImportWizard.qml" line="243" />
             <location filename="../dialogs/ImportWizard.qml" line="579" />
             <location filename="../dialogs/WelcomeDialog.qml" line="392" />
-            <location filename="../pages/AudioBrowserPage.qml" line="3008" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3009" />
             <location filename="../pages/AudioConversionPage.qml" line="243" />
             <location filename="../pages/SettingsPage.qml" line="569" />
             <location filename="../pages/SettingsPage.qml" line="801" />
@@ -594,18 +594,18 @@ Select a game directory to browse.</source>
             <translation>参照</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3033" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3034" />
             <location filename="../pages/HircExportOverlay.qml" line="78" />
             <source>Create Package</source>
             <translation>パッケージを作成</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3081" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3082" />
             <source>Official Tag Database</source>
             <translation>公式タグデータベース</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3091" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3092" />
             <source>Downloaded %1 tag entries.
 
 How would you like to apply them?</source>
@@ -614,7 +614,7 @@ How would you like to apply them?</source>
 どのように適用しますか？</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3091" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3092" />
             <source>Downloaded %1 tag entry.
 
 How would you like to apply it?</source>
@@ -623,55 +623,55 @@ How would you like to apply it?</source>
 どのように適用しますか？</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3102" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3103" />
             <source>Merge adds new entries and updates existing ones.
 Replace completely replaces your local database.</source>
             <translation>「マージ」は新しいエントリーを追加し、既存のエントリーを更新します。
 「置き換え」はローカルのデータベースを完全に置き換えます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3137" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3138" />
             <source>Replace</source>
             <translation>置き換え</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3153" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3154" />
             <source>Merge</source>
             <translation>マージ</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3212" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3213" />
             <source>New Official Tags Available!</source>
             <translation>新しい公式タグが利用可能です</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3222" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3223" />
             <source>%1 tag entries are available for download.</source>
             <translation>%1 件のタグをダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3222" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3223" />
             <source>%1 tag entry is available for download.</source>
             <translation>%1 件のタグをダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3233" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3234" />
             <source>You can always download them later from the Options menu on this page.</source>
             <translation>このページの「オプション」メニューから、後でいつでもダウンロードできます。</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3246" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3247" />
             <location filename="../pages/SettingsPage.qml" line="72" />
             <source>Don't show this again</source>
             <translation>今後表示しない</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3266" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3267" />
             <source>Dismiss</source>
             <translation>閉じる</translation>
         </message>
         <message>
-            <location filename="../pages/AudioBrowserPage.qml" line="3285" />
+            <location filename="../pages/AudioBrowserPage.qml" line="3286" />
             <source>Download Now</source>
             <translation>今すぐダウンロード</translation>
         </message>
@@ -2580,7 +2580,7 @@ own %1 mod packages</source>
         </message>
         <message>
             <location filename="../components/UiDisclosure.qml" line="35" />
-            <location filename="../pages/HircTimelineFields.qml" line="467" />
+            <location filename="../pages/HircTimelineFields.qml" line="475" />
             <source>Advanced</source>
             <translation>詳細設定</translation>
         </message>
@@ -2628,7 +2628,7 @@ own %1 mod packages</source>
         </message>
         <message>
             <location filename="../pages/HircAddWemOverlay.qml" line="101" />
-            <location filename="../pages/HircTimelineFields.qml" line="275" />
+            <location filename="../pages/HircTimelineFields.qml" line="276" />
             <source>WEM id</source>
             <translation>WEM ID</translation>
         </message>
@@ -2870,7 +2870,7 @@ own %1 mod packages</source>
         </message>
         <message>
             <location filename="../pages/HircRuleCard.qml" line="287" />
-            <location filename="../pages/HircTimelineFields.qml" line="45" />
+            <location filename="../pages/HircTimelineFields.qml" line="46" />
             <location filename="../pages/HircTimelineView.qml" line="368" />
             <source>Segment</source>
             <translation>セグメント</translation>
@@ -3022,285 +3022,291 @@ own %1 mod packages</source>
             <translation>すべて</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="20" />
+            <location filename="../pages/HircTimelineFields.qml" line="21" />
             <source>Named markers. They count only for transition rules that use cues: Exit source at Next cue or Next custom cue, Sync to Random cue or Random custom cue, or a Cue filter with their name.</source>
             <translation>名前付きのマーカーです。キューを使うトランジションルールでのみ意味を持ちます。具体的には、「ソースの終了タイミング」が「次のキュー」か「次のカスタムキュー」の場合、「同期先」が「ランダムなキュー」か「ランダムなカスタムキュー」の場合、または「キューフィルター」にその名前を指定した場合です。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="46" />
+            <location filename="../pages/HircTimelineFields.qml" line="47" />
             <source>Track</source>
             <translation>トラック</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="47" />
+            <location filename="../pages/HircTimelineFields.qml" line="48" />
             <source>Clip</source>
             <translation>クリップ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="67" />
+            <location filename="../pages/HircTimelineFields.qml" line="68" />
             <source>SEGMENT %1</source>
             <translation>セグメント %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="83" />
+            <location filename="../pages/HircTimelineFields.qml" line="84" />
             <source>Entry cue</source>
             <translation>エントリーキュー</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="84" />
+            <location filename="../pages/HircTimelineFields.qml" line="85" />
             <source>Exit cue</source>
             <translation>イグジットキュー</translation>
         </message>
         <message>
             <location filename="../pages/AudioBrowserPage.qml" line="727" />
             <location filename="../pages/AudioBrowserPage.qml" line="2127" />
-            <location filename="../pages/HircTimelineFields.qml" line="85" />
+            <location filename="../pages/HircTimelineFields.qml" line="86" />
             <source>Duration</source>
             <translation>長さ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="87" />
+            <location filename="../pages/HircTimelineFields.qml" line="88" />
             <source>Tempo (BPM)</source>
             <translation>テンポ（BPM）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="91" />
+            <location filename="../pages/HircTimelineFields.qml" line="92" />
             <source>Time signature</source>
             <translation>拍子</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="115" />
+            <location filename="../pages/HircTimelineFields.qml" line="116" />
             <source>Grid period (ms)</source>
             <translation>グリッド間隔（ms）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="115" />
-            <location filename="../pages/HircTimelineFields.qml" line="123" />
+            <location filename="../pages/HircTimelineFields.qml" line="116" />
+            <location filename="../pages/HircTimelineFields.qml" line="124" />
             <source>Only used by transitions that leave at Next grid.</source>
             <translation>「ソースの終了タイミング」が「次のグリッド」のトランジションでのみ使用されます。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="123" />
+            <location filename="../pages/HircTimelineFields.qml" line="124" />
             <source>Grid offset (ms)</source>
             <translation>グリッドオフセット（ms）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="127" />
+            <location filename="../pages/HircTimelineFields.qml" line="128" />
             <source>Meter</source>
             <translation>テンポ・拍子</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="128" />
+            <location filename="../pages/HircTimelineFields.qml" line="129" />
             <source>Own tempo</source>
             <translation>独自テンポ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="132" />
+            <location filename="../pages/HircTimelineFields.qml" line="133" />
             <source>Custom cues</source>
             <translation>カスタムキュー</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="145" />
+            <location filename="../pages/HircTimelineFields.qml" line="146" />
             <location filename="../pages/HircTimelineView.qml" line="85" />
             <location filename="../pages/HircTimelineView.qml" line="633" />
             <source>(unnamed)</source>
             <translation>（名前なし）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="174" />
+            <location filename="../pages/HircTimelineFields.qml" line="175" />
             <source>Remove this cue</source>
             <translation>このキューを削除</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="179" />
+            <location filename="../pages/HircTimelineFields.qml" line="180" />
             <source>None yet</source>
             <translation>まだありません</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="185" />
+            <location filename="../pages/HircTimelineFields.qml" line="186" />
             <source>+ Cue</source>
             <translation>+ キュー</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="189" />
+            <location filename="../pages/HircTimelineFields.qml" line="190" />
             <source>Add a custom cue at the cursor</source>
             <translation>カーソル位置にカスタムキューを追加</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="209" />
+            <location filename="../pages/HircTimelineFields.qml" line="210" />
             <source>TRACK %1</source>
             <translation>トラック %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="209" />
+            <location filename="../pages/HircTimelineFields.qml" line="210" />
             <source>NO TRACK</source>
             <translation>トラックなし</translation>
         </message>
         <message>
             <location filename="../dialogs/ConflictDialog.qml" line="90" />
-            <location filename="../pages/HircTimelineFields.qml" line="216" />
+            <location filename="../pages/HircTimelineFields.qml" line="217" />
             <location filename="../pages/HircTrackHead.qml" line="45" />
             <source>Track %1</source>
             <translation>トラック %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="225" />
+            <location filename="../pages/HircTimelineFields.qml" line="226" />
             <source>Volume (dB)</source>
             <translation>ボリューム（dB）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="227" />
+            <location filename="../pages/HircTimelineFields.qml" line="228" />
             <location filename="../pages/HircTrackHead.qml" line="156" />
             <source>none</source>
             <translation>なし</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="233" />
+            <location filename="../pages/HircTimelineFields.qml" line="234" />
             <source>Track type</source>
             <translation>トラックタイプ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="253" />
+            <location filename="../pages/HircTimelineFields.qml" line="254" />
             <source>Subtracks of this track</source>
             <translation>このトラックのサブトラック</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="265" />
+            <location filename="../pages/HircTimelineFields.qml" line="266" />
             <source>Source list</source>
             <translation>ソースリスト</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="266" />
+            <location filename="../pages/HircTimelineFields.qml" line="267" />
             <source>The WEMs the track loads. A clip plays only a WEM that is in this list; picking a source keeps the list in step.</source>
             <translation>トラックが読み込むWEMです。クリップはこのリストにあるWEMしか再生できません。ソースを選ぶと、リストもそれに合わせて更新されます。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="269" />
+            <location filename="../pages/HircTimelineFields.qml" line="270" />
             <source>Entry %1 of %2</source>
             <translation>%2 個中 %1 番目</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="294" />
+            <location filename="../pages/HircTimelineFields.qml" line="295" />
             <source>NO CLIP</source>
             <translation>クリップなし</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="320" />
+            <location filename="../pages/HircTimelineFields.qml" line="321" />
             <source>OF %1</source>
             <translation>/ %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="394" />
+            <location filename="../pages/HircTimelineFields.qml" line="399" />
             <source>%1 of %2</source>
             <translation>%1 / %2</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="294" />
+            <location filename="../pages/HircTimelineFields.qml" line="295" />
             <source>CLIP</source>
             <translation>クリップ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="320" />
+            <location filename="../pages/HircTimelineFields.qml" line="321" />
             <source>NONE ON THIS TRACK</source>
             <translation>このトラックにはなし</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="336" />
+            <location filename="../pages/HircTimelineFields.qml" line="337" />
             <source>Source</source>
             <translation>ソース</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="337" />
+            <location filename="../pages/HircTimelineFields.qml" line="338" />
             <source>Pick another WEM of the game or of this draft, type an id, or add a new one. Only the source changes: Replace audio… in the track menu also re-times the segment.</source>
             <translation>ゲームまたはこの下書きにある別のWEMを選ぶか、IDを入力するか、新しいWEMを追加します。変更されるのはソースだけです。トラックメニューの「オーディオを差し替え…」を使うと、セグメントのタイミングも調整されます。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="365" />
+            <location filename="../pages/HircTimelineFields.qml" line="367" />
             <source>Source length</source>
             <translation>ソースの長さ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="367" />
+            <location filename="../pages/HircTimelineFields.qml" line="370" />
             <source>Heard</source>
             <translation>再生範囲</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="368" />
+            <location filename="../pages/HircTimelineFields.qml" line="371" />
             <source>Where the clip is heard in the segment: from Play at + Begin trim to Play at + Source length + End trim.</source>
             <translation>セグメント内でクリップが聞こえる範囲です。「再生位置」＋「開始トリム」から「再生位置」＋「ソースの長さ」＋「終了トリム」までです。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="371" />
+            <location filename="../pages/HircTimelineFields.qml" line="374" />
             <source>Play at</source>
             <translation>再生位置</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="372" />
+            <location filename="../pages/HircTimelineFields.qml" line="375" />
             <location filename="../pages/HircTrackLane.qml" line="61" />
             <source>Begin trim</source>
             <translation>開始トリム</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="373" />
+            <location filename="../pages/HircTimelineFields.qml" line="375" />
+            <location filename="../pages/HircTimelineFields.qml" line="376" />
+            <source>Where the clip goes past the ends of its WEM, the WEM repeats: with a Begin trim below 0 or an End trim above 0.</source>
+            <translation>「開始トリム」が0未満、または「終了トリム」が0より大きいと、クリップがWEMの端を越えた部分でWEMが繰り返し再生されます。</translation>
+        </message>
+        <message>
+            <location filename="../pages/HircTimelineFields.qml" line="376" />
             <location filename="../pages/HircTrackLane.qml" line="65" />
             <source>End trim</source>
             <translation>終了トリム</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="382" />
+            <location filename="../pages/HircTimelineFields.qml" line="386" />
             <source>Fade in (ms)</source>
             <translation>フェードイン（ms）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="382" />
+            <location filename="../pages/HircTimelineFields.qml" line="386" />
             <source>Also set by dragging the white handle at the start of the clip.</source>
             <translation>クリップ先頭の白いハンドルをドラッグしても設定できます。</translation>
         </message>
         <message>
             <location filename="../pages/HircRuleCard.qml" line="279" />
-            <location filename="../pages/HircTimelineFields.qml" line="386" />
+            <location filename="../pages/HircTimelineFields.qml" line="391" />
             <source>Fade-in curve</source>
             <translation>フェードインカーブ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="390" />
+            <location filename="../pages/HircTimelineFields.qml" line="395" />
             <location filename="../pages/HircTimelineView.qml" line="866" />
             <source>Subtrack</source>
             <translation>サブトラック</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="391" />
+            <location filename="../pages/HircTimelineFields.qml" line="396" />
             <source>The subtrack this clip belongs to: each pass plays the clips of one subtrack. Add or remove subtracks from the track menu (…).</source>
             <translation>このクリップが属するサブトラックです。周回ごとに1つのサブトラックのクリップが再生されます。サブトラックの追加と削除はトラックメニュー（…）から行います。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="400" />
+            <location filename="../pages/HircTimelineFields.qml" line="406" />
             <source>Fade out (ms)</source>
             <translation>フェードアウト（ms）</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="400" />
+            <location filename="../pages/HircTimelineFields.qml" line="406" />
             <source>Also set by dragging the white handle at the end of the clip.</source>
             <translation>クリップ終端の白いハンドルをドラッグしても設定できます。</translation>
         </message>
         <message>
             <location filename="../pages/HircRuleCard.qml" line="255" />
-            <location filename="../pages/HircTimelineFields.qml" line="404" />
+            <location filename="../pages/HircTimelineFields.qml" line="411" />
             <source>Fade-out curve</source>
             <translation>フェードアウトカーブ</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="408" />
+            <location filename="../pages/HircTimelineFields.qml" line="416" />
             <source>Source id</source>
             <translation>ソースID</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="409" />
+            <location filename="../pages/HircTimelineFields.qml" line="417" />
             <source>Changes only the id in this clip: the source length and the track's source list stay as they are.</source>
             <translation>このクリップ内のIDだけを変更します。ソースの長さとトラックのソースリストはそのまま残ります。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="465" />
+            <location filename="../pages/HircTimelineFields.qml" line="473" />
             <source>Fields</source>
             <translation>基本</translation>
         </message>
@@ -3827,7 +3833,7 @@ Altキーを押しながら操作するとスナップしません。</translati
             <translation>フェードを変更しました。</translation>
         </message>
         <message>
-            <location filename="../pages/HircTrackLane.qml" line="256" />
+            <location filename="../pages/HircTrackLane.qml" line="257" />
             <source>subtrack %1</source>
             <translation>サブトラック %1</translation>
         </message>
@@ -3858,7 +3864,7 @@ Altキーを押しながら操作するとスナップしません。</translati
             <translation>セグメント %1</translation>
         </message>
         <message>
-            <location filename="../pages/HircTimelineFields.qml" line="67" />
+            <location filename="../pages/HircTimelineFields.qml" line="68" />
             <source>SEGMENT</source>
             <translation>セグメント</translation>
         </message>
@@ -3940,6 +3946,7 @@ Altキーを押しながら操作するとスナップしません。</translati
         </message>
         <message>
             <location filename="../dialogs/ConflictDialog.qml" line="94" />
+            <location filename="../pages/HircTimelineFields.qml" line="352" />
             <source>Event %1</source>
             <translation>イベント %1</translation>
         </message>
@@ -4053,81 +4060,81 @@ vgmstream-cliとffmpegをインストールしてください：
             <translation>WAVへの変換に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="33" />
+            <location filename="../../../games/audio_browser_handler.py" line="34" />
             <source>SFX/Music</source>
             <translation>効果音/BGM</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="35" />
+            <location filename="../../../games/audio_browser_handler.py" line="36" />
             <source>Title Screen</source>
             <translation>タイトル画面</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="71" />
+            <location filename="../../../games/audio_browser_handler.py" line="72" />
             <source>Invalid Directory</source>
             <translation>無効なフォルダー</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="72" />
+            <location filename="../../../games/audio_browser_handler.py" line="73" />
             <source>Could not find audio folder at:
 %1</source>
             <translation>次の場所にオーディオフォルダーが見つかりません：
 %1</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="77" />
+            <location filename="../../../games/audio_browser_handler.py" line="78" />
             <source>No Audio Files</source>
             <translation>オーディオファイルがありません</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="78" />
+            <location filename="../../../games/audio_browser_handler.py" line="79" />
             <source>No PCK files found in:
 %1</source>
             <translation>次の場所にPCKファイルが見つかりません：
 %1</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="412" />
+            <location filename="../../../games/audio_browser_handler.py" line="422" />
             <source>Could not locate Persistent AudioAssets folder.</source>
             <translation>Persistent側のAudioAssetsフォルダーが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="668" />
+            <location filename="../../../games/audio_browser_handler.py" line="678" />
             <source>Loop point Manual mode ignored for 1 track with invalid manual duration.</source>
             <translation>1 個のトラックは手動ループ長が無効なため、ループポイントの手動モードを無視しました。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="461" />
+            <location filename="../../../games/audio_browser_handler.py" line="471" />
             <source>%1 HIRC patched in 1 bank file for 1 track ID.</source>
             <translation>%1：1 個のバンクファイルで、1 個のトラックIDにHIRCパッチを適用しました。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="670" />
+            <location filename="../../../games/audio_browser_handler.py" line="680" />
             <source>Loop point Manual mode ignored for %1 tracks with invalid manual duration.</source>
             <translation>%1 個のトラックは手動ループ長が無効なため、ループポイントの手動モードを無視しました。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="676" />
+            <location filename="../../../games/audio_browser_handler.py" line="686" />
             <source>Could not determine duration for 1 track: %1</source>
             <translation>1 個のトラックの長さを特定できませんでした：%1</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="678" />
+            <location filename="../../../games/audio_browser_handler.py" line="688" />
             <source>Could not determine duration for %1 tracks: %2</source>
             <translation>%1 個のトラックの長さを特定できませんでした：%2</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="463" />
+            <location filename="../../../games/audio_browser_handler.py" line="473" />
             <source>%1 HIRC patched in 1 bank file for %2 track IDs.</source>
             <translation>%1：1 個のバンクファイルで、%2 個のトラックIDにHIRCパッチを適用しました。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="465" />
+            <location filename="../../../games/audio_browser_handler.py" line="475" />
             <source>%1 HIRC patched in %2 bank files for 1 track ID.</source>
             <translation>%1：%2 個のバンクファイルで、1 個のトラックIDにHIRCパッチを適用しました。</translation>
         </message>
         <message>
-            <location filename="../../../games/audio_browser_handler.py" line="467" />
+            <location filename="../../../games/audio_browser_handler.py" line="477" />
             <source>%1 HIRC patched in %2 bank files for %3 track IDs.</source>
             <translation>%1：%2 個のバンクファイルで、%3 個のトラックIDにHIRCパッチを適用しました。</translation>
         </message>
@@ -4315,788 +4322,788 @@ Try one of the following:
             <translation>WAVファイルを選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="446" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="448" />
             <source>No game directory configured. Set it in Settings.</source>
             <translation>ゲームフォルダーが設定されていません。「設定」で指定してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="814" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="817" />
             <source>Indexing %1...</source>
             <translation>%1 のインデックスを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1212" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1215" />
             <source>Playing: %1.wem</source>
             <translation>再生中：%1.wem</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1233" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1236" />
             <source>Playing: %1.wem (from BNK %2)</source>
             <translation>再生中：%1.wem（BNK %2 内）</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1253" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1256" />
             <source>Stopped</source>
             <translation>停止しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1258" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1261" />
             <source>Playing: %1</source>
             <translation>再生中：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1279" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1282" />
             <source>playing</source>
             <translation>再生中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1280" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1283" />
             <source>paused</source>
             <translation>一時停止中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1281" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1284" />
             <source>stopped</source>
             <translation>停止中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1283" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1286" />
             <source>Playback: %1</source>
             <translation>再生状態：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1304" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1307" />
             <source>Playback Error</source>
             <translation>再生エラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1628" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1631" />
             <source>Navigated to file %1 in %2</source>
             <translation>%2 内のファイル %1 に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1633" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1636" />
             <source>Ready</source>
             <translation>準備完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1660" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1663" />
             <source>Select Custom Audio</source>
             <translation>カスタムオーディオを選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1671" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1674" />
             <source>Converting audio...</source>
             <translation>オーディオを変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1672" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1675" />
             <source>Processing your custom audio...</source>
             <translation>カスタムオーディオを処理中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1707" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1710" />
             <source>Export as WAV</source>
             <translation>WAVとしてエクスポート</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1962" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1967" />
             <source>%1 %2%</source>
             <translation>%1 %2%</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2064" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2069" />
             <source>Select Thumbnail Image</source>
             <translation>サムネイル画像を選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2083" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2088" />
             <source>Save Mod Package</source>
             <translation>MODパッケージを保存</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2355" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2360" />
             <source>Match cancelled</source>
             <translation>照合をキャンセルしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2360" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2365" />
             <source>Select Audio Recording</source>
             <translation>録音ファイルを選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2754" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2759" />
             <source>No matches found</source>
             <translation>一致するものは見つかりませんでした。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2773" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2778" />
             <source>Match Error</source>
             <translation>照合エラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2787" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2792" />
             <source>Select %1 Mod to Import for Editing</source>
             <translation>編集用にインポートする %1 MODを選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3574" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3584" />
             <source>Downloading official tag database...</source>
             <translation>公式タグデータベースをダウンロード中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3601" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3611" />
             <source>Tag database download failed: %1</source>
             <translation>タグデータベースのダウンロードに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="174" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="175" />
             <source>Staging replacement...</source>
             <translation>差し替えを登録中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="183" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="184" />
             <source>Replacement staged: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation>差し替えを登録しました：%1（ID: %2）。「変更を適用」をクリックすると反映されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="534" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="537" />
             <source>Could not find a supported *_Data folder. Supported folders: %1</source>
             <translation>対応している*_Dataフォルダーが見つかりません。対応フォルダー：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="733" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="736" />
             <source>No PCK files found</source>
             <translation>PCKファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="783" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="786" />
             <source>Found 1 PCK file - building index...</source>
             <translation>1 個のPCKファイルが見つかりました。インデックスを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="785" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="788" />
             <source>Found %1 PCK files - building index...</source>
             <translation>%1 個のPCKファイルが見つかりました。インデックスを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1209" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1212" />
             <source>Loading audio...</source>
             <translation>オーディオを読み込み中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1216" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1219" />
             <source>Playing %1.wem</source>
             <translation>%1.wemを再生中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1236" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1239" />
             <source>Playing %1.wem from BNK</source>
             <translation>BNK内の %1.wemを再生中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1398" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1401" />
             <source>Loop point mode updated for %1 (%2).</source>
             <translation>%1（%2）のループポイントモードを更新しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1439" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1442" />
             <source>Invalid loop duration format. Use mm:ss.SSS.</source>
             <translation>ループの長さの形式が正しくありません。mm:ss.SSS形式で入力してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1454" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1457" />
             <source>Loop point manual duration updated for %1 (%2).</source>
             <translation>%1（%2）の手動ループ長を更新しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1503" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1506" />
             <source>Volume updated to %3 dB for %1 (%2).</source>
             <translation>%1（%2）のボリュームを %3 dBに更新しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1513" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1516" />
             <source>Index still building... Please wait</source>
             <translation>インデックスを作成中です。しばらくお待ちください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1577" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1580" />
             <source>No files found matching '%1'</source>
             <translation>「%1」に一致するファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1582" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1585" />
             <source>Cannot navigate to file %1</source>
             <translation>ファイル %1 に移動できません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1656" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1659" />
             <source>Error</source>
             <translation>エラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1656" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1659" />
             <source>Could not find item data</source>
             <translation>項目のデータが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1692" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1695" />
             <source>Error: Failed to stage replacement</source>
             <translation>エラー：差し替えの登録に失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1695" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1698" />
             <source>Failed to stage replacement:
 %1</source>
             <translation>差し替えの登録に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1708" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1711" />
             <source>WAV Files (%1)</source>
             <translation>WAVファイル (%1)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1716" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1719" />
             <source>Exporting audio...</source>
             <translation>オーディオをエクスポート中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1726" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1729" />
             <source>Exported to %1</source>
             <translation>%1 にエクスポートしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1744" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1747" />
             <source>Creating silent audio replacement...</source>
             <translation>無音の差し替えを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1767" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1770" />
             <source>Converting silent audio to WEM...</source>
             <translation>無音のオーディオをWEMに変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1784" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1787" />
             <source>Audio muted: %1 (ID: %2) - Click 'Apply Changes' to activate</source>
             <translation>オーディオをミュートしました：%1（ID: %2）。「変更を適用」をクリックすると反映されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1895" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1900" />
             <source>Showing 1 replacement</source>
             <translation>1 件の差し替えを表示中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1897" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1902" />
             <source>Showing %1 replacements</source>
             <translation>%1 件の差し替えを表示中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1936" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1941" />
             <source>%1 kHz · %2 · %3</source>
             <translation>%1 kHz · %2 · %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1958" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1963" />
             <source>Warning: %1 not found, skipping</source>
             <translation>警告：%1 が見つからないため、スキップします。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2056" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2061" />
             <source>No audio replacements found. Replace some audio files first.</source>
             <translation>オーディオの差し替えが見つかりません。先にオーディオファイルを差し替えてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2065" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2070" />
             <source>Images (%1);;All Files (*)</source>
             <translation>画像 (%1);;すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2075" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2080" />
             <source>No audio replacements found.</source>
             <translation>オーディオの差し替えが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2084" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2089" />
             <source>%1 Mod Packages (*%2);;All Files (*)</source>
             <translation>%1 MODパッケージ (*%2);;すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2159" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2164" />
             <source>Replacement audio file not found: %1</source>
             <translation>差し替えオーディオファイルが見つかりません：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2170" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2175" />
             <source>Playing replacement audio</source>
             <translation>差し替えオーディオを再生中</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2209" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2214" />
             <source>Cannot navigate: no game directory selected</source>
             <translation>移動できません：ゲームフォルダーが選択されていません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2247" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2252" />
             <source>Could not find PCK file: %1</source>
             <translation>PCKファイルが見つかりません：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2328" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2333" />
             <source>No tagging context available</source>
             <translation>タグ付けの対象がありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2339" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2344" />
             <source>Tagged sound: %1</source>
             <translation>サウンドにタグを付けました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2373" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2378" />
             <source>Please select a game directory first.</source>
             <translation>先にゲームフォルダーを選択してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2377" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2382" />
             <source>The file index is still building. Please wait.</source>
             <translation>ファイルインデックスを作成中です。しばらくお待ちください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2381" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2386" />
             <source>A match is already in progress</source>
             <translation>すでに照合を実行中です。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2486" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2491" />
             <source>Scanning 1 PCK file for sounds...</source>
             <translation>1 個のPCKファイルからサウンドをスキャン中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2488" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2493" />
             <source>Scanning %1 PCK files for sounds...</source>
             <translation>%1 個のPCKファイルからサウンドをスキャン中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2627" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2632" />
             <source>Matching against 1 sound...</source>
             <translation>1 個のサウンドと照合中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2629" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2634" />
             <source>Matching against %1 sounds...</source>
             <translation>%1 個のサウンドと照合中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2749" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2754" />
             <source>Found 1 match -- best score: %1%</source>
             <translation>1 件の一致が見つかりました（最高スコア：%1%）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2751" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2756" />
             <source>Found %1 matches -- best score: %2%</source>
             <translation>%1 件の一致が見つかりました（最高スコア：%2%）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3389" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3394" />
             <source>Indexing... %1/%2 PCK file</source>
             <translation>インデックスを作成中... PCKファイル %1/%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3391" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3396" />
             <source>Indexing... %1/%2 PCK files</source>
             <translation>インデックスを作成中... PCKファイル %1/%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3406" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3411" />
             <source>Index ready - 1 unique file ID</source>
             <translation>インデックス作成完了：固有のファイルID 1 件</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3408" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3413" />
             <source>Index ready - %1 unique file IDs</source>
             <translation>インデックス作成完了：固有のファイルID %1 件</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3606" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3616" />
             <source>No downloaded database available</source>
             <translation>ダウンロード済みのデータベースがありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="161" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="162" />
             <source>Converting %1 to WEM...</source>
             <translation>%1 をWEMに変換中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="223" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="224" />
             <source>Downloaded file is not valid JSON</source>
             <translation>ダウンロードしたファイルは有効なJSONではありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="230" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="231" />
             <source>Network error: %1</source>
             <translation>ネットワークエラー：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="232" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="233" />
             <source>Download failed: %1</source>
             <translation>ダウンロードに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="959" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="962" />
             <source>Loaded 1 file from %1</source>
             <translation>%1 から 1 個のファイルを読み込みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="961" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="964" />
             <source>Loaded %1 files from %2</source>
             <translation>%2 から %1 個のファイルを読み込みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="965" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="968" />
             <source>Error loading %1: %2</source>
             <translation>%1 の読み込みエラー：%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1188" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1191" />
             <source>Error loading BNK %1: %2</source>
             <translation>BNK %1 の読み込みエラー：%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1224" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1227" />
             <source>Extracting BNK from PCK...</source>
             <translation>PCKからBNKを抽出中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1261" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1264" />
             <source>Preview Error</source>
             <translation>プレビューエラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1572" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1575" />
             <source>Found 1 match for '%1'</source>
             <translation>「%1」に一致する結果が 1 件見つかりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1574" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1577" />
             <source>Found %1 matches for '%2'</source>
             <translation>「%2」に一致する結果が %1 件見つかりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1729" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1732" />
             <source>Export failed</source>
             <translation>エクスポートに失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1730" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1733" />
             <source>Export Error</source>
             <translation>エクスポートエラー</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1788" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1791" />
             <source>Error: Failed to mute audio</source>
             <translation>エラー：オーディオのミュートに失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1789" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1792" />
             <source>Failed to mute audio:
 %1</source>
             <translation>オーディオのミュートに失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1831" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1836" />
             <source>WEM (in BNK)</source>
             <translation>WEM（BNK内）</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1853" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1858" />
             <source>WEM %1 · %2 › bnk %3</source>
             <translation>WEM %1 · %2 › bnk %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1855" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1860" />
             <source>WEM %1 · %2</source>
             <translation>WEM %1 · %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1929" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1934" />
             <source>mono</source>
             <translation>モノラル</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1983" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1988" />
             <source>No Directory</source>
             <translation>フォルダー未選択</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1989" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1994" />
             <source>No changes to apply.</source>
             <translation>適用する変更がありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2016" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2021" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation>適用しました（警告あり）：1 個のPCKをスキップしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2045" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2050" />
             <source>Changes removed from the game.</source>
             <translation>ゲームから変更を除去しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2111" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2116" />
             <source>Creating mod package...</source>
             <translation>MODパッケージを作成中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2124" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2129" />
             <source>Mod package created: %1</source>
             <translation>MODパッケージを作成しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2142" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2147" />
             <source>Removed replacement for file %1</source>
             <translation>ファイル %1 の差し替えを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2151" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2156" />
             <source>Could not find replacement for file %1</source>
             <translation>ファイル %1 の差し替えが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2154" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2159" />
             <source>Failed to remove change: %1</source>
             <translation>変更の削除に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2279" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2284" />
             <source>All changes reset</source>
             <translation>すべての変更をリセットしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2323" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2328" />
             <source>Failed to load sound info:
 %1</source>
             <translation>サウンド情報の読み込みに失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2350" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2355" />
             <source>Failed to save tag:
 %1</source>
             <translation>タグの保存に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2406" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2411" />
             <source>%1 and %2 not found. Install audio tools from Settings first.</source>
             <translation>%1 と %2 が見つかりません。先に「設定」からオーディオツールをインストールしてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2408" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2413" />
             <source>%1 not found. Install audio tools from Settings first.</source>
             <translation>%1 が見つかりません。先に「設定」からオーディオツールをインストールしてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2424" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2429" />
             <source>Analyzing recording...</source>
             <translation>録音を解析中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2603" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2608" />
             <source>Indexed 1 new sound (%1 skipped)</source>
             <translation>新しいサウンド 1 個をインデックス化しました（%1 個をスキップ）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2605" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2610" />
             <source>Indexed %1 new sounds (%2 skipped)</source>
             <translation>新しいサウンド %1 個をインデックス化しました（%2 個をスキップ）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2808" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2813" />
             <source>Importing %1 mod for editing...</source>
             <translation>編集用に %1 MODをインポート中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3592" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3602" />
             <source>Official tag database downloaded (1 entry)</source>
             <translation>公式タグデータベースをダウンロードしました（1 件）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3594" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3604" />
             <source>Official tag database downloaded (%1 entries)</source>
             <translation>公式タグデータベースをダウンロードしました（%1 件）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3596" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3606" />
             <source>Failed to read downloaded database: %1</source>
             <translation>ダウンロードしたデータベースを読み込めませんでした：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3613" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3623" />
             <source>Merged tag database -- 1 entry imported</source>
             <translation>タグデータベースをマージしました（1 件のエントリーをインポート）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3628" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3638" />
             <source>Failed to apply tag database: %1</source>
             <translation>タグデータベースの適用に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="226" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="227" />
             <source>Official tag database not found on GitHub</source>
             <translation>GitHubに公式タグデータベースが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="228" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="229" />
             <source>HTTP error: %1 %2</source>
             <translation>HTTPエラー：%1 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1315" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1318" />
             <source>Merge mode enabled</source>
             <translation>マージモード：有効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1315" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1318" />
             <source>Merge mode disabled</source>
             <translation>マージモード：無効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1326" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1329" />
             <source>Hide useless PCK enabled</source>
             <translation>不要なPCKを非表示：有効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1326" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1329" />
             <source>Hide useless PCK disabled</source>
             <translation>不要なPCKを非表示：無効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1338" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1341" />
             <source>Hide empty BNK enabled</source>
             <translation>空のBNKを非表示：有効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1338" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1341" />
             <source>Hide empty BNK disabled</source>
             <translation>空のBNKを非表示：無効</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1801" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1804" />
             <source>A staged WEM is missing on disk: %1</source>
             <translation>登録済みのWEMがディスク上にありません：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1931" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1936" />
             <source>stereo</source>
             <translation>ステレオ</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1933" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1938" />
             <source>%1 channels</source>
             <translation>%1 チャンネル</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2009" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2014" />
             <source>Applying 1 change...</source>
             <translation>1 件の変更を適用中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2011" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2016" />
             <source>Applying %1 changes...</source>
             <translation>%1 件の変更を適用中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2018" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2023" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation>適用しました（警告あり）：%1 個のPCKをスキップしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2030" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2035" />
             <source>Failed to apply changes</source>
             <translation>変更の適用に失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2031" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2036" />
             <source>Failed to apply changes:
 %1</source>
             <translation>変更の適用に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2047" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2052" />
             <source>Failed to remove changes from the game</source>
             <translation>ゲームから変更を除去できませんでした</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2048" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2053" />
             <source>Failed to remove changes from the game:
 %1</source>
             <translation>ゲームから変更を除去できませんでした：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2126" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2131" />
             <source>Failed to create mod package</source>
             <translation>MODパッケージの作成に失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2127" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2132" />
             <source>Failed to create mod package:
 %1</source>
             <translation>MODパッケージの作成に失敗しました：
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2147" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2152" />
             <source>All changes have been removed</source>
             <translation>すべての変更を削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2281" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2286" />
             <source>Failed to reset: %1</source>
             <translation>リセットに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2432" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2437" />
             <source>Failed to process the selected audio file.</source>
             <translation>選択したオーディオファイルを処理できませんでした。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2455" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2460" />
             <source>No audio directory loaded.</source>
             <translation>オーディオフォルダーが読み込まれていません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2596" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2601" />
             <source>No audio files found in the current directory.</source>
             <translation>現在のフォルダーにオーディオファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2719" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2724" />
             <source>Matching failed: %1</source>
             <translation>照合に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2817" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2822" />
             <source>Wrong mod type</source>
             <translation>MODの種類が正しくありません</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2818" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2823" />
             <source>This mod contains HIRC edits.
 Import it from the HIRC Editor instead.</source>
             <translation>このMODにはHIRCの編集が含まれています。
 「HIRCエディター」からインポートしてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2941" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2946" />
             <source>Failed to import %1</source>
             <translation>%1 MODのインポートに失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2944" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2949" />
             <source>Failed to import %1 mod for editing:
 
 %2</source>
@@ -5105,32 +5112,32 @@ Import it from the HIRC Editor instead.</source>
 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3615" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3625" />
             <source>Merged tag database -- %1 entries imported</source>
             <translation>タグデータベースをマージしました（%1 件のエントリーをインポート）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1532" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="1535" />
             <source>File %1</source>
             <translation>ファイル %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2020" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2025" />
             <source>Successfully applied 1 change!</source>
             <translation>1 件の変更を適用しました！</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2022" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2027" />
             <source>Successfully applied %1 changes!</source>
             <translation>%1 件の変更を適用しました！</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2923" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2928" />
             <source>Mod Imported for Editing</source>
             <translation>編集用にMODをインポートしました</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2924" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2929" />
             <source>Successfully imported:
 
 Name: %1
@@ -5151,22 +5158,22 @@ You can view them in 'Show Changes', add more replacements, or export as a new m
 「変更を表示」で確認したり、差し替えを追加したり、新しいMODパッケージとしてエクスポートしたりできます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3617" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3627" />
             <source>Replaced tag database -- 1 entry imported</source>
             <translation>タグデータベースを置き換えました（1 件のエントリーをインポート）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="3619" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="3629" />
             <source>Replaced tag database -- %1 entries imported</source>
             <translation>タグデータベースを置き換えました（%1 件のエントリーをインポート）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2918" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2923" />
             <source>Imported '%1' - 1 replacement loaded. You can now view, edit, or add more replacements.</source>
             <translation>「%1」をインポートしました。1 件の差し替えを読み込みました。差し替えの表示や編集、追加ができます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2920" />
+            <location filename="../../bridges/audio_browser_bridge.py" line="2925" />
             <source>Imported '%1' - %2 replacements loaded. You can now view, edit, or add more replacements.</source>
             <translation>「%1」をインポートしました。%2 件の差し替えを読み込みました。差し替えの表示や編集、追加ができます。</translation>
         </message>
@@ -5369,167 +5376,167 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <translation>ファイルをすべて受信する前に接続が切れました</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="359" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="360" />
             <source>Scanning the game's music banks…</source>
             <translation>ゲームの音楽バンクをスキャン中…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1090" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1091" />
             <source>%1 could not be converted to WEM: %2</source>
             <translation>%1 をWEMに変換できませんでした：%2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1175" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1176" />
             <source>Change reverted.</source>
             <translation>変更を元に戻しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="422" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="423" />
             <source>Loaded 1 playlist in 1 bank.</source>
             <translation>1 個のバンクから 1 個のプレイリストを読み込みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="435" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="436" />
             <source>The music scan failed: %1</source>
             <translation>音楽のスキャンに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="881" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="882" />
             <source>Reverted to the game's values.</source>
             <translation>ゲームの値に戻しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="979" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="980" />
             <source>Replace audio</source>
             <translation>オーディオを差し替え</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1283" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1284" />
             <source>Removing the changes from the game…</source>
             <translation>ゲームから変更を除去中…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1284" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1285" />
             <source>Reset failed; nothing in the draft was lost. See the log for details.</source>
             <translation>リセットに失敗しました。下書きの内容は失われていません。詳細はログを確認してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1474" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1475" />
             <source>Applying the draft to the game…</source>
             <translation>下書きをゲームに適用中…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1475" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1476" />
             <source>Apply failed; nothing in the draft was lost. See the log for details.</source>
             <translation>適用に失敗しました。下書きの内容は失われていません。詳細はログを確認してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1480" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1481" />
             <source>Remove from Game failed; nothing in the draft was lost. See the log for details.</source>
             <translation>ゲームからの除去に失敗しました。下書きの内容は失われていません。詳細はログを確認してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1532" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1533" />
             <source>Import Mod for Editing</source>
             <translation>編集用にMODをインポート</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1646" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1647" />
             <source>&lt;b&gt;Paused.&lt;/b&gt; Press Play to go on.</source>
             <translation>&lt;b&gt;一時停止中です。&lt;/b&gt;再生ボタンを押すと再開します。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1648" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1649" />
             <source>&lt;b&gt;Stopped.&lt;/b&gt;</source>
             <translation>&lt;b&gt;停止中です。&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1651" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1652" />
             <source> · pre-entry</source>
             <translation> · プリエントリー</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1668" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1669" />
             <source> · next pass already sounding (pre-entry)</source>
             <translation> · 次の周回がすでに再生中（プリエントリー）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1670" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1671" />
             <source> · previous pass still sounding (post-exit)</source>
             <translation> · 前の周回がまだ再生中（ポストイグジット）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1672" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1673" />
             <source> · loading audio…</source>
             <translation> · オーディオを読み込み中…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1820" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1821" />
             <source>There is no audio device to play this on.</source>
             <translation>再生に使えるオーディオデバイスがありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="424" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="425" />
             <source>Loaded 1 playlist in %1 banks.</source>
             <translation>%1 個のバンクから 1 個のプレイリストを読み込みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="571" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="572" />
             <source>WEM %1 could not be decoded, so it plays as silence; the log has the reason.</source>
             <translation>WEM %1 をデコードできなかったため、無音で再生されます。理由はログにあります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="705" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="706" />
             <source>States and triggers changed.</source>
             <translation>ステートとトリガーを変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="979" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="980" />
             <source>Audio files (%1);;All files (*)</source>
             <translation>オーディオファイル (%1);;すべてのファイル (*)</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1087" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1088" />
             <source>Converting %1 to WEM…</source>
             <translation>%1 をWEMに変換中…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1392" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1393" />
             <source>The game's audio folders are not set. Set the game folder in Settings.</source>
             <translation>ゲームのオーディオフォルダーが設定されていません。「設定」でゲームフォルダーを指定してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1546" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1547" />
             <source>This is an audio-replacement mod, not a HIRC edit: import it from the Browser.</source>
             <translation>これはHIRC編集ではなく、オーディオ差し替えMODです。「ブラウザー」からインポートしてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1653" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1654" />
             <source> · post-exit</source>
             <translation> · ポストイグジット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1657" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1658" />
             <source>&lt;b&gt;Playing the loop seam&lt;/b&gt;</source>
             <translation>&lt;b&gt;ループのつなぎ目を再生中&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1659" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1660" />
             <source>&lt;b&gt;Playing&lt;/b&gt;</source>
             <translation>&lt;b&gt;再生中&lt;/b&gt;</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1661" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1662" />
             <source>transition segment %1</source>
             <translation>トランジションセグメント %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1663" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1664" />
             <source>segment %1</source>
             <translation>セグメント %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1665" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1666" />
             <source>pass %1</source>
             <translation>%1 周目</translation>
         </message>
@@ -5539,2577 +5546,2577 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <translation>変換したWEMをデコードできませんでした。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="426" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="427" />
             <source>Loaded %1 playlists in 1 bank.</source>
             <translation>1 個のバンクから %1 個のプレイリストを読み込みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="428" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="429" />
             <source>Loaded %1 playlists in %2 banks.</source>
             <translation>%2 個のバンクから %1 個のプレイリストを読み込みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="464" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="465" />
             <source>The draft could not be saved: %1</source>
             <translation>下書きを保存できませんでした：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="708" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="709" />
             <source>%1 changed.</source>
             <translation>%1 を変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="990" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="991" />
             <source>Replaced with %1</source>
             <translation>%1 に差し替えました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1060" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1061" />
             <source>Added %1 as WEM %2</source>
             <translation>%1 をWEM %2 として追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1076" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1077" />
             <source>Added %1 as new music of switch %2</source>
             <translation>%1 をスイッチ %2 の新規ミュージックとして追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1429" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1430" />
             <source>Nothing staged to apply.</source>
             <translation>適用する変更がありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1451" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1452" />
             <source>1 bank rewritten.</source>
             <translation>1 個のバンクを書き換えました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1455" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1456" />
             <source>1 WEM added.</source>
             <translation>1 個のWEMを追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1459" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1460" />
             <source>1 pck could not be written: %1. The log has the reason.</source>
             <translation>1 個のpckを書き込めませんでした：%1。理由はログにあります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1463" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1464" />
             <source>1 bank of the draft is not in the game right now.</source>
             <translation>下書きのバンクのうち 1 個は、現在ゲームにありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1467" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1468" />
             <source>1 trigger was left out, since no bank has its event.</source>
             <translation>イベントを持つバンクがないため、トリガー 1 個を除外しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1523" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1524" />
             <source>Export failed. See the log for details.</source>
             <translation>エクスポートに失敗しました。詳細はログを確認してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1543" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1544" />
             <source>Not a valid mod package: %1</source>
             <translation>有効なMODパッケージではありません：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1748" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1749" />
             <source>This playlist has nothing to play.</source>
             <translation>このプレイリストには再生できるものがありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="631" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="632" />
             <source>Object %1 is not in this bank.</source>
             <translation>オブジェクト %1 はこのバンクにありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="696" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="697" />
             <source>That value can't be set here.</source>
             <translation>その値はここには設定できません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1443" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1444" />
             <source>Applied in part.</source>
             <translation>一部のみ適用しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1443" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1444" />
             <source>Apply failed.</source>
             <translation>適用に失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1445" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1446" />
             <source>Applied to the game.</source>
             <translation>ゲームに適用しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1453" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1454" />
             <source>%1 banks rewritten.</source>
             <translation>%1 個のバンクを書き換えました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1457" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1458" />
             <source>%1 WEMs added.</source>
             <translation>%1 個のWEMを追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1461" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1462" />
             <source>%1 pcks could not be written: %2. The log has the reason.</source>
             <translation>%1 個のpckを書き込めませんでした：%2。理由はログにあります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1465" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1466" />
             <source>%1 banks of the draft are not in the game right now.</source>
             <translation>下書きのバンクのうち %1 個は、現在ゲームにありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1469" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1470" />
             <source>%1 triggers were left out, since no bank has their events.</source>
             <translation>イベントを持つバンクがないため、トリガー %1 個を除外しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1586" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1587" />
             <source>Import failed. See the log for details.</source>
             <translation>インポートに失敗しました。詳細はログを確認してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1599" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1600" />
             <source>Imported '%1' for editing, with 1 change.</source>
             <translation>「%1」を編集用にインポートしました（変更 1 件）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1601" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1602" />
             <source>Imported '%1' for editing, with %2 changes.</source>
             <translation>「%1」を編集用にインポートしました（変更 %2 件）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1447" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1448" />
             <source>Nothing was applied.</source>
             <translation>何も適用されませんでした。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1449" />
+            <location filename="../../bridges/hirc_editor_bridge.py" line="1450" />
             <source>The game already had every change of the draft.</source>
             <translation>下書きの変更はすべて、すでにゲームに入っています。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="56" />
+            <location filename="../../bridges/hirc_editor_model.py" line="58" />
             <source>Sequence continuous</source>
             <translation>シーケンス（連続）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="56" />
+            <location filename="../../bridges/hirc_editor_model.py" line="58" />
             <source>Sequence step</source>
             <translation>シーケンス（ステップ）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="56" />
+            <location filename="../../bridges/hirc_editor_model.py" line="58" />
             <source>Random continuous</source>
             <translation>ランダム（連続）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="56" />
+            <location filename="../../bridges/hirc_editor_model.py" line="58" />
             <source>Random step</source>
             <translation>ランダム（ステップ）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="60" />
+            <location filename="../../bridges/hirc_editor_model.py" line="62" />
             <source>Immediate</source>
             <translation>即時</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="60" />
+            <location filename="../../bridges/hirc_editor_model.py" line="62" />
             <source>Next grid</source>
             <translation>次のグリッド</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="60" />
+            <location filename="../../bridges/hirc_editor_model.py" line="62" />
             <source>Next bar</source>
             <translation>次の小節</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="60" />
+            <location filename="../../bridges/hirc_editor_model.py" line="62" />
             <source>Next beat</source>
             <translation>次の拍</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="60" />
+            <location filename="../../bridges/hirc_editor_model.py" line="62" />
             <source>Next cue</source>
             <translation>次のキュー</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="60" />
+            <location filename="../../bridges/hirc_editor_model.py" line="62" />
             <source>Next custom cue</source>
             <translation>次のカスタムキュー</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="65" />
+            <location filename="../../bridges/hirc_editor_model.py" line="67" />
             <source>Same time as playing segment</source>
             <translation>再生中のセグメントと同じ位置</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="65" />
+            <location filename="../../bridges/hirc_editor_model.py" line="67" />
             <source>Random cue</source>
             <translation>ランダムなキュー</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="65" />
+            <location filename="../../bridges/hirc_editor_model.py" line="67" />
             <source>Random custom cue</source>
             <translation>ランダムなカスタムキュー</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="65" />
+            <location filename="../../bridges/hirc_editor_model.py" line="67" />
             <source>Last exit position</source>
             <translation>前回のイグジット位置</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="69" />
+            <location filename="../../bridges/hirc_editor_model.py" line="71" />
             <source>Start of playlist</source>
             <translation>プレイリストの先頭</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="69" />
+            <location filename="../../bridges/hirc_editor_model.py" line="71" />
             <source>Specific item</source>
             <translation>特定のアイテム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="69" />
+            <location filename="../../bridges/hirc_editor_model.py" line="71" />
             <source>Last played segment</source>
             <translation>最後に再生したセグメント</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="69" />
+            <location filename="../../bridges/hirc_editor_model.py" line="71" />
             <source>Next segment</source>
             <translation>次のセグメント</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="73" />
+            <location filename="../../bridges/hirc_editor_model.py" line="75" />
             <source>Logarithmic (base 3)</source>
             <translation>対数（底3）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="73" />
+            <location filename="../../bridges/hirc_editor_model.py" line="75" />
             <source>Sine</source>
             <translation>サイン</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="73" />
+            <location filename="../../bridges/hirc_editor_model.py" line="75" />
             <source>Logarithmic (base 1.41)</source>
             <translation>対数（底1.41）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="73" />
+            <location filename="../../bridges/hirc_editor_model.py" line="75" />
             <source>Inverted S-curve</source>
             <translation>逆Sカーブ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="73" />
+            <location filename="../../bridges/hirc_editor_model.py" line="75" />
             <source>Linear</source>
             <translation>リニア</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="74" />
+            <location filename="../../bridges/hirc_editor_model.py" line="76" />
             <source>S-curve</source>
             <translation>Sカーブ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="74" />
+            <location filename="../../bridges/hirc_editor_model.py" line="76" />
             <source>Exponential (base 1.41)</source>
             <translation>指数（底1.41）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="74" />
+            <location filename="../../bridges/hirc_editor_model.py" line="76" />
             <source>Reciprocal sine</source>
             <translation>逆サイン</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="74" />
+            <location filename="../../bridges/hirc_editor_model.py" line="76" />
             <source>Exponential (base 3)</source>
             <translation>指数（底3）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="74" />
+            <location filename="../../bridges/hirc_editor_model.py" line="76" />
             <source>Constant</source>
             <translation>一定</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="78" />
+            <location filename="../../bridges/hirc_editor_model.py" line="80" />
             <source>Normal</source>
             <translation>通常</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="78" />
+            <location filename="../../bridges/hirc_editor_model.py" line="80" />
             <source>Switch</source>
             <translation>スイッチ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="82" />
+            <location filename="../../bridges/hirc_editor_model.py" line="84" />
             <source>Best match</source>
             <translation>ベストマッチ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="82" />
+            <location filename="../../bridges/hirc_editor_model.py" line="84" />
             <source>Weighted</source>
             <translation>重み付け</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="86" />
+            <location filename="../../bridges/hirc_editor_model.py" line="88" />
             <source>cue filter</source>
             <translation>キューフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="86" />
+            <location filename="../../bridges/hirc_editor_model.py" line="88" />
             <source>fade-out offset</source>
             <translation>フェードアウトオフセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="86" />
+            <location filename="../../bridges/hirc_editor_model.py" line="88" />
             <source>fade-out curve</source>
             <translation>フェードアウトカーブ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="87" />
+            <location filename="../../bridges/hirc_editor_model.py" line="89" />
             <source>jump to</source>
             <translation>ジャンプ先</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="87" />
+            <location filename="../../bridges/hirc_editor_model.py" line="89" />
             <source>fade-in offset</source>
             <translation>フェードインオフセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="87" />
+            <location filename="../../bridges/hirc_editor_model.py" line="89" />
             <source>fade-in curve</source>
             <translation>フェードインカーブ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="88" />
+            <location filename="../../bridges/hirc_editor_model.py" line="90" />
             <source>transition segment</source>
             <translation>トランジションセグメント</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="153" />
+            <location filename="../../bridges/hirc_editor_model.py" line="155" />
             <source>%1 is out of range: this field takes %2 to %3.</source>
             <translation>%1 は範囲外です。この項目の範囲は %2 ～ %3 です。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="245" />
+            <location filename="../../bridges/hirc_editor_model.py" line="261" />
             <source>on</source>
             <translation>オン</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="245" />
+            <location filename="../../bridges/hirc_editor_model.py" line="261" />
             <source>off</source>
             <translation>オフ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="250" />
+            <location filename="../../bridges/hirc_editor_model.py" line="266" />
             <source>Curve %1</source>
             <translation>カーブ %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="324" />
+            <location filename="../../bridges/hirc_editor_model.py" line="340" />
             <source>Any</source>
             <translation>任意</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="584" />
+            <location filename="../../bridges/hirc_editor_model.py" line="603" />
             <source>%1 · segment %2</source>
             <translation>%1 · セグメント %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="587" />
+            <location filename="../../bridges/hirc_editor_model.py" line="606" />
             <source>Group %1</source>
             <translation>グループ %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="921" />
+            <location filename="../../bridges/hirc_editor_model.py" line="944" />
             <source>TRACK</source>
             <translation>トラック</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="921" />
+            <location filename="../../bridges/hirc_editor_model.py" line="944" />
             <source>PLAYLIST</source>
             <translation>プレイリスト</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="921" />
+            <location filename="../../bridges/hirc_editor_model.py" line="944" />
             <source>SWITCH</source>
             <translation>スイッチ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="141" />
+            <location filename="../../bridges/hirc_editor_model.py" line="143" />
             <source>%1 is not a number.</source>
             <translation>「%1」は数値ではありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="141" />
+            <location filename="../../bridges/hirc_editor_model.py" line="143" />
             <source>Type a number.</source>
             <translation>数値を入力してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="229" />
+            <location filename="../../bridges/hirc_editor_model.py" line="231" />
             <source>Type a time.</source>
             <translation>時間を入力してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="938" />
+            <location filename="../../bridges/hirc_editor_model.py" line="961" />
             <source>%1 (%2), WEM %3 in %4</source>
             <translation>%1（%2）、%4 内の WEM %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="939" />
+            <location filename="../../bridges/hirc_editor_model.py" line="962" />
             <source>A child of switch %1</source>
             <translation>スイッチ %1 の子要素</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="765" />
+            <location filename="../../bridges/hirc_editor_model.py" line="786" />
             <source>Segment %1 is not in this bank</source>
             <translation>セグメント %1 はこのバンクにありません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="765" />
+            <location filename="../../bridges/hirc_editor_model.py" line="786" />
             <source>The playlist plays a segment that lives in another bank, so it cannot be shown here.</source>
             <translation>このプレイリストは別のバンクにあるセグメントを再生するため、ここには表示できません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="805" />
+            <location filename="../../bridges/hirc_editor_model.py" line="826" />
             <source> In a chain a replacement keeps this gap.</source>
             <translation>チェーン内では、差し替えてもこの隙間は残ります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="807" />
+            <location filename="../../bridges/hirc_editor_model.py" line="828" />
             <source> With a single clip a replacement keeps Exit where it is.</source>
             <translation>クリップが1つだけの場合、差し替えてもイグジットの位置は変わりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="808" />
+            <location filename="../../bridges/hirc_editor_model.py" line="829" />
             <source>%1 of silence before Exit</source>
             <translation>イグジット前の無音 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="815" />
+            <location filename="../../bridges/hirc_editor_model.py" line="836" />
             <source>Rule %1 has Play post-exit off, so it is cut at Exit.</source>
             <translation>ルール %1 で「ポストイグジットを再生」がオフのため、イグジットで切れます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="817" />
+            <location filename="../../bridges/hirc_editor_model.py" line="838" />
             <source>It rings over the next pass while Play post-exit is on.</source>
             <translation>「ポストイグジットを再生」がオンの間は、次の周回に重なって鳴ります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="826" />
+            <location filename="../../bridges/hirc_editor_model.py" line="847" />
             <source>Post-exit of %1 after Exit</source>
             <translation>イグジット後のポストイグジット %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="828" />
+            <location filename="../../bridges/hirc_editor_model.py" line="849" />
             <source>Chain of %1 clips</source>
             <translation>%1 個のクリップのチェーン</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="828" />
+            <location filename="../../bridges/hirc_editor_model.py" line="849" />
             <source>Replacing one moves the clips after it by its change in length, and Exit follows.</source>
             <translation>1つを差し替えると、その長さの変化分だけ後続のクリップが移動し、イグジットも追従します。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="859" />
+            <location filename="../../bridges/hirc_editor_model.py" line="880" />
             <source>WEM %1 is used by %2 segments</source>
             <translation>WEM %1 は %2 個のセグメントで使われています</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="860" />
+            <location filename="../../bridges/hirc_editor_model.py" line="881" />
             <source>One song split into %1 parts (often intro ×1, then loop ×∞). If you replace the parts with different songs the order stays: the second plays only after the first ends.</source>
             <translation>1曲が %1 個のパートに分かれています（多くはイントロ ×1、続いてループ ×∞）。パートを別々の曲に差し替えても順序はそのままで、2つ目は1つ目が終わってから再生されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="867" />
+            <location filename="../../bridges/hirc_editor_model.py" line="888" />
             <source>Group %1 is empty</source>
             <translation>グループ %1 が空です</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="867" />
+            <location filename="../../bridges/hirc_editor_model.py" line="888" />
             <source>It plays nothing; add a segment or remove it.</source>
             <translation>何も再生しません。セグメントを追加するか、このグループを削除してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="940" />
+            <location filename="../../bridges/hirc_editor_model.py" line="963" />
             <source>NEW MUSIC</source>
             <translation>新規ミュージック</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="948" />
+            <location filename="../../bridges/hirc_editor_model.py" line="971" />
             <source>Mode %1 → %2</source>
             <translation>モード %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="950" />
+            <location filename="../../bridges/hirc_editor_model.py" line="973" />
             <source>Keep playing on a change: %1 → %2</source>
             <translation>切り替え時も再生を続ける: %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="952" />
+            <location filename="../../bridges/hirc_editor_model.py" line="975" />
             <source>Groups %1 → %2</source>
             <translation>グループ数 %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="961" />
+            <location filename="../../bridges/hirc_editor_model.py" line="984" />
             <source>Paths %1 → %2</source>
             <translation>パス数 %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1049" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1072" />
             <source>Rule order changed</source>
             <translation>ルールの順序を変更</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1057" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1080" />
             <source>Entry %1 → %2</source>
             <translation>エントリー %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1059" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1082" />
             <source>Exit %1 → %2</source>
             <translation>イグジット %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1061" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1084" />
             <source>Tempo %1 %2/%3 → %4 %5/%6</source>
             <translation>テンポ %1 %2/%3 → %4 %5/%6</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1064" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1087" />
             <source>Duration %1 → %2</source>
             <translation>長さ %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1066" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1089" />
             <source>Grid %1 / %2 ms → %3 / %4 ms</source>
             <translation>グリッド %1 / %2 ms → %3 / %4 ms</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1069" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1092" />
             <source>Own tempo %1</source>
             <translation>独自テンポ %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1075" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1098" />
             <source>Custom cues: %1</source>
             <translation>カスタムキュー: %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1083" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1106" />
             <source>Track type %1 → %2</source>
             <translation>トラックの種類 %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1085" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1108" />
             <source>Source list %1 → %2</source>
             <translation>ソースリスト %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1089" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1112" />
             <source> (inserted on apply)</source>
             <translation>（適用時に挿入）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1093" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1116" />
             <source>Clip %1: </source>
             <translation>クリップ %1: </translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1118" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1141" />
             <source>Clips %1 → %2</source>
             <translation>クリップ数 %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1121" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1144" />
             <source>Subtracks %1 → %2</source>
             <translation>サブトラック数 %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="771" />
+            <location filename="../../bridges/hirc_editor_model.py" line="792" />
             <source>Lead-in of %1 ms trimmed off before 0</source>
             <translation>0より前のリードイン %1 msはトリム済み</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="772" />
+            <location filename="../../bridges/hirc_editor_model.py" line="793" />
             <source>WEM %1 plays at %2 with a begin trim of %3 ms, so it is heard from 0. A replacement starts at 0 too: XXAR moves it by the trim and clears the trims.</source>
             <translation>WEM %1 は再生位置が %2、開始トリムが %3 msのため、0から聞こえます。差し替えた場合も0から始まります。XXARがクリップをトリムの分だけ移動し、トリムをクリアするためです。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="782" />
+            <location filename="../../bridges/hirc_editor_model.py" line="803" />
             <source>Intro of %1 before Entry, played once</source>
             <translation>エントリー前のイントロ %1（1回のみ再生）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="783" />
+            <location filename="../../bridges/hirc_editor_model.py" line="804" />
             <source>At the start of the music rule %1 has Play pre-entry on, so the part before the Entry (%2) plays as an intro. When the segment loops into itself rule %3 has it off, so every later pass starts at the Entry. A replacement moves the Entry to the start of the new audio, so the intro would loop too: set the Entry again after replacing.</source>
             <translation>音楽の開始時はルール %1 で「プリエントリーを再生」がオンのため、エントリー（%2）より前の部分がイントロとして再生されます。セグメントが自身にループするときはルール %3 でオフになっているため、2周目以降はエントリーから始まります。差し替えるとエントリーが新しいオーディオの先頭に移動し、イントロもループしてしまうため、差し替え後にエントリーを設定し直してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="809" />
+            <location filename="../../bridges/hirc_editor_model.py" line="830" />
             <source>The audio ends at %1 and Exit is at %2: a gap at every loop.</source>
             <translation>オーディオは %1 で終わり、イグジットは %2 にあるため、ループのたびに隙間ができます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="822" />
+            <location filename="../../bridges/hirc_editor_model.py" line="843" />
             <source> The segment ends %1 after the Exit cue. When XXAR re-times this segment after a replacement it moves the Exit to the new end, so this post-exit goes away.</source>
             <translation>セグメントはイグジットキューの %1 後に終わります。差し替え後にXXARがこのセグメントのタイミングを再調整すると、イグジットが新しい終端に移動するため、このポストイグジットはなくなります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="825" />
+            <location filename="../../bridges/hirc_editor_model.py" line="846" />
             <source> The audio runs past the end of the segment (a loop with a tail), so a replacement keeps the end and the Exit.</source>
             <translation>オーディオがセグメントの終端を越えて続いている（テール付きのループ）ため、差し替えても終端とイグジットは変わりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="847" />
+            <location filename="../../bridges/hirc_editor_model.py" line="868" />
             <source>Track %1 has %2 subtracks (%3)</source>
             <translation>トラック %1 にはサブトラックが %2 個あります（%3）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="848" />
+            <location filename="../../bridges/hirc_editor_model.py" line="869" />
             <source>One subtrack plays per pass. After a replacement the Exit can move to the end of the new audio, while the other subtracks keep their length, so check the cues by hand.</source>
             <translation>周回ごとに1つのサブトラックが再生されます。差し替え後、イグジットが新しいオーディオの終端に移動することがありますが、他のサブトラックの長さは変わらないため、キューを手動で確認してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="871" />
+            <location filename="../../bridges/hirc_editor_model.py" line="892" />
             <source>Items after a forever loop never play</source>
             <translation>無限ループの後にあるアイテムは再生されません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="872" />
+            <location filename="../../bridges/hirc_editor_model.py" line="893" />
             <source>In group %1, item %2 loops forever, so the %3 after it are unreachable.</source>
             <translation>グループ %1 ではアイテム %2 が無限ループするため、その後にある %3 個のアイテムは再生されません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="883" />
+            <location filename="../../bridges/hirc_editor_model.py" line="904" />
             <source>Clip %1 of track %2</source>
             <translation>トラック %2 のクリップ %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="903" />
+            <location filename="../../bridges/hirc_editor_model.py" line="926" />
             <source>Track %1 has no clips</source>
             <translation>トラック %1 にクリップがありません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="903" />
+            <location filename="../../bridges/hirc_editor_model.py" line="926" />
             <source>It plays nothing in this segment.</source>
             <translation>このセグメントでは何も再生しません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="910" />
+            <location filename="../../bridges/hirc_editor_model.py" line="933" />
             <source>On the values of its group that pick it, the track plays nothing. Move a clip there.</source>
             <translation>このサブトラックを選ぶグループの値では、トラックは何も再生しません。クリップをここに移動してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="912" />
+            <location filename="../../bridges/hirc_editor_model.py" line="935" />
             <source>On the passes that pick it, the track plays nothing. Move a clip there or remove the subtrack from the track menu.</source>
             <translation>このサブトラックが選ばれた周回では、トラックは何も再生しません。クリップをここに移動するか、トラックメニューからサブトラックを削除してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="913" />
+            <location filename="../../bridges/hirc_editor_model.py" line="936" />
             <source>Subtrack %1 of track %2 has no clips</source>
             <translation>トラック %2 のサブトラック %1 にクリップがありません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="924" />
+            <location filename="../../bridges/hirc_editor_model.py" line="947" />
             <source>OBJECT</source>
             <translation>オブジェクト</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="925" />
+            <location filename="../../bridges/hirc_editor_model.py" line="948" />
             <source>The game's update took this object out of the bank, so its edit waits in the draft until it comes back.</source>
             <translation>ゲームのアップデートでこのオブジェクトがバンクからなくなったため、オブジェクトが戻るまで編集は下書きで保留されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="933" />
+            <location filename="../../bridges/hirc_editor_model.py" line="956" />
             <source>Not used by any clip yet</source>
             <translation>まだどのクリップでも使われていません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="934" />
+            <location filename="../../bridges/hirc_editor_model.py" line="957" />
             <source>ADD</source>
             <translation>追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="934" />
+            <location filename="../../bridges/hirc_editor_model.py" line="957" />
             <source>new WEM %1</source>
             <translation>新規WEM %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="966" />
+            <location filename="../../bridges/hirc_editor_model.py" line="989" />
             <source>Paths: %1 changed or added, %2 removed</source>
             <translation>パス: 変更・追加 %1 件、削除 %2 件</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="969" />
+            <location filename="../../bridges/hirc_editor_model.py" line="992" />
             <source>Transition rules %1 → %2</source>
             <translation>トランジションルール数 %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="971" />
+            <location filename="../../bridges/hirc_editor_model.py" line="994" />
             <source>Transition rules changed</source>
             <translation>トランジションルールを変更</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="982" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1005" />
             <source>Removed %1</source>
             <translation>%1 を削除</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="985" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1008" />
             <source>Added %1</source>
             <translation>%1 を追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="999" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1022" />
             <source>%1: avoid repeat %2 → %3</source>
             <translation>%1: 繰り返し回避 %2 → %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1001" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1024" />
             <source>%1: shuffle %2 → %3</source>
             <translation>%1: シャッフル %2 → %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1006" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1029" />
             <source>%1: use weight %2 → %3</source>
             <translation>%1: ウェイトを使用 %2 → %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1008" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1031" />
             <source>%1: moved to Group %2</source>
             <translation>%1: グループ %2 に移動</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1039" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1062" />
             <source>Added rule %1 (%2 → %3)</source>
             <translation>ルール %1 を追加（%2 → %3）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1046" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1069" />
             <source>Removed rule %1 (%2 → %3)</source>
             <translation>ルール %1 を削除（%2 → %3）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1090" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1113" />
             <source>Volume %1 → %2</source>
             <translation>ボリューム %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="775" />
+            <location filename="../../bridges/hirc_editor_model.py" line="796" />
             <source>%1 of audio before the segment start</source>
             <translation>セグメント開始前のオーディオ %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="776" />
+            <location filename="../../bridges/hirc_editor_model.py" line="797" />
             <source>WEM %1 is audible from %2: that part never plays. Move the clip or trim its start.</source>
             <translation>WEM %1 は %2 から鳴る位置にありますが、その部分は再生されません。クリップを移動するか、先頭をトリムしてください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="789" />
+            <location filename="../../bridges/hirc_editor_model.py" line="810" />
             <source>The first %1 never play</source>
             <translation>最初の %1 は再生されません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="790" />
+            <location filename="../../bridges/hirc_editor_model.py" line="811" />
             <source>Entry is at %1, after the audio starts, and rule %2 has Play pre-entry off: each pass starts at the Entry cue. XXAR's Entry follows the clip that plays there, so a replacement moves it to the new start.</source>
             <translation>エントリーがオーディオの開始より後の %1 にあり、ルール %2 で「プリエントリーを再生」がオフのため、各周回はエントリーキューから始まります。XXARではエントリーがその位置で再生されるクリップに追従するため、差し替えるとエントリーも新しい開始位置に移動します。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="832" />
+            <location filename="../../bridges/hirc_editor_model.py" line="853" />
             <source>Crossfade of %1 ms between WEM %2 and WEM %3</source>
             <translation>WEM %2 とWEM %3 の間のクロスフェード（%1 ms）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="833" />
+            <location filename="../../bridges/hirc_editor_model.py" line="854" />
             <source>Up to half of the shorter clip still counts as a chain.</source>
             <translation>短い方のクリップの半分までの重なりは、チェーンとして扱われます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="842" />
+            <location filename="../../bridges/hirc_editor_model.py" line="863" />
             <source>Clips overlap on track %1</source>
             <translation>トラック %1 でクリップが重なっています</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="843" />
+            <location filename="../../bridges/hirc_editor_model.py" line="864" />
             <source>They overlap by up to %1 ms and are not a chain XXAR re-times, so replacing one does not move the other.</source>
             <translation>最大 %1 ms 重なっていますが、XXARがタイミングを調整するチェーンではないため、一方を差し替えてももう一方は移動しません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="890" />
+            <location filename="../../bridges/hirc_editor_model.py" line="913" />
             <source>WEM %1 is not in the game or in this draft</source>
             <translation>WEM %1 はゲームにもこの下書きにもありません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="891" />
+            <location filename="../../bridges/hirc_editor_model.py" line="914" />
             <source>%1 plays it, so the game finds no media for it. Add it with Add WEM… or pick another source.</source>
             <translation>%1 がこのWEMを再生しますが、ゲームはそのメディアを見つけられません。「WEMを追加…」で追加するか、別のソースを選んでください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="901" />
+            <location filename="../../bridges/hirc_editor_model.py" line="924" />
             <source>Track %1 loads WEM %2, but no clip plays it</source>
             <translation>トラック %1 はWEM %2 を読み込みますが、このWEMを再生するクリップがありません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="901" />
+            <location filename="../../bridges/hirc_editor_model.py" line="924" />
             <source>That entry of its source list only costs memory.</source>
             <translation>ソースリストのこの項目はメモリを消費するだけです。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="956" />
+            <location filename="../../bridges/hirc_editor_model.py" line="979" />
             <source>Group %1: %2 → %3</source>
             <translation>グループ %1: %2 → %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="995" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1018" />
             <source>%1: chance %2% → %3%</source>
             <translation>%1: 確率 %2% → %3%</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="997" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1020" />
             <source>%1: weight %2 → %3</source>
             <translation>%1: ウェイト %2 → %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1012" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1035" />
             <source>%1: items reordered</source>
             <translation>%1: アイテムの順序を変更</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1043" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1066" />
             <source>Rule %1: %2 %3 → %4</source>
             <translation>ルール %1: %2 %3 → %4</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1085" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1108" />
             <source>empty</source>
             <translation>なし</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1095" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1118" />
             <source>added: WEM %1, subtrack %2</source>
             <translation>追加: WEM %1、サブトラック %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1098" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1121" />
             <source>source %1 → %2</source>
             <translation>ソース %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1100" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1123" />
             <source>play at %1 → %2</source>
             <translation>再生位置 %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1102" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1125" />
             <source>trims %1 / %2 → %3 / %4</source>
             <translation>トリム %1 / %2 → %3 / %4</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1104" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1127" />
             <source>source length %1 → %2</source>
             <translation>ソースの長さ %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1106" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1129" />
             <source>subtrack %1 → %2</source>
             <translation>サブトラック %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1112" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1135" />
             <source>fade in %1 → %2</source>
             <translation>フェードイン %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1114" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1137" />
             <source>fade out %1 → %2</source>
             <translation>フェードアウト %1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="1116" />
+            <location filename="../../bridges/hirc_editor_model.py" line="1139" />
             <source>volume and filter curves changed</source>
             <translation>ボリュームとフィルターのカーブを変更</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="893" />
+            <location filename="../../bridges/hirc_editor_model.py" line="916" />
             <source>Track %1 does not load WEM %2</source>
             <translation>トラック %1 はWEM %2 を読み込みません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="894" />
+            <location filename="../../bridges/hirc_editor_model.py" line="917" />
             <source>%1 plays it, but the track's source list (Advanced of the track) doesn't have it, so the game finds no media for this clip. Add the id to the list or pick a listed WEM.</source>
             <translation>%1 がこのWEMを再生しますが、トラックのソースリスト（トラックの「詳細設定」）に含まれていないため、ゲームはこのクリップのメディアを見つけられません。IDをリストに追加するか、リストにあるWEMを選んでください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="958" />
+            <location filename="../../bridges/hirc_editor_model.py" line="981" />
             <source>Group %1: kind changed</source>
             <translation>グループ %1: 種類を変更</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="797" />
+            <location filename="../../bridges/hirc_editor_model.py" line="818" />
             <source>Pre-entry of %1, muted by the fade-in</source>
             <translation>プリエントリー %1（フェードインで消音）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="798" />
+            <location filename="../../bridges/hirc_editor_model.py" line="819" />
             <source>Rule %1 fades the next pass in over %2 ms starting %3 ms before the Entry, so only that last part of the pre-entry is heard at each loop. At the start of the music the segment plays from 0, so the part before the Entry works as an intro.</source>
             <translation>ルール %1 は次の周回をエントリーの %3 ms前から %2 msかけてフェードインさせるため、ループのたびにプリエントリーの最後の部分だけが聞こえます。音楽の開始時はセグメントが0から再生されるため、エントリーより前の部分はイントロとして機能します。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="801" />
+            <location filename="../../bridges/hirc_editor_model.py" line="822" />
             <source>Pickup of %1 before Entry</source>
             <translation>エントリー前のアウフタクト %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="801" />
+            <location filename="../../bridges/hirc_editor_model.py" line="822" />
             <source>Pre-entry is on, so the pickup plays over the end of the previous pass.</source>
             <translation>プリエントリーがオンのため、アウフタクトは前の周回の終わりに重なって再生されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="897" />
+            <location filename="../../bridges/hirc_editor_model.py" line="920" />
             <source>Source length %1, but WEM %2 lasts %3</source>
             <translation>ソースの長さは %1 ですが、WEM %2 の長さは %3 です</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_model.py" line="898" />
+            <location filename="../../bridges/hirc_editor_model.py" line="921" />
             <source>%1 kept the length of its old source when only its id changed. Pick the source again to take the WEM's length.</source>
             <translation>%1 はIDだけが変わったため、以前のソースの長さのままになっています。WEMの長さを反映するには、ソースを選び直してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="101" />
+            <location filename="../../bridges/hirc_editor_session.py" line="103" />
             <source>Grid period</source>
             <translation>グリッド周期</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="102" />
+            <location filename="../../bridges/hirc_editor_session.py" line="104" />
             <source>Grid offset</source>
             <translation>グリッドオフセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1235" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1237" />
             <source>Subtrack %1 added to track %2 with WEM %3%4.</source>
             <translation>サブトラック %1 をWEM %3 でトラック %2 に追加しました%4。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1391" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1393" />
             <source>Draft cleared.</source>
             <translation>下書きをクリアしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1529" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1531" />
             <source>Staged %1 as WEM %2 on track %3 (%4).</source>
             <translation>%1 をWEM %2 としてトラック %3 に配置しました（%4）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="267" />
+            <location filename="../../bridges/hirc_editor_session.py" line="269" />
             <source>Undone.</source>
             <translation>元に戻しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="270" />
+            <location filename="../../bridges/hirc_editor_session.py" line="272" />
             <source>Redone.</source>
             <translation>やり直しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="385" />
+            <location filename="../../bridges/hirc_editor_session.py" line="387" />
             <source>1 child</source>
             <translation>子要素 1 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="622" />
+            <location filename="../../bridges/hirc_editor_session.py" line="624" />
             <source>A track can hold alternative versions of itself, its subtracks: add one from the track menu (…). With Random step or Sequence step each pass plays one of them.</source>
             <translation>トラックは、サブトラックと呼ばれる別バージョンを持つことができます。トラックメニュー（…）から追加してください。「ランダム（ステップ）」または「シーケンス（ステップ）」では、周回ごとにそのうち1つが再生されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="676" />
+            <location filename="../../bridges/hirc_editor_session.py" line="678" />
             <source>Group set to %1.</source>
             <translation>グループを「%1」に設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="696" />
+            <location filename="../../bridges/hirc_editor_session.py" line="698" />
             <source>Chance changed.</source>
             <translation>確率を変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="703" />
+            <location filename="../../bridges/hirc_editor_session.py" line="705" />
             <source>Avoid-repeat count changed.</source>
             <translation>繰り返し回避の回数を変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="792" />
+            <location filename="../../bridges/hirc_editor_session.py" line="794" />
             <source>Added segment %1.</source>
             <translation>セグメント %1 を追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="804" />
+            <location filename="../../bridges/hirc_editor_session.py" line="806" />
             <source>Added an empty group.</source>
             <translation>空のグループを追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="843" />
+            <location filename="../../bridges/hirc_editor_session.py" line="845" />
             <source>Item %1: %2 set.</source>
             <translation>アイテム %1：%2 を設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="919" />
+            <location filename="../../bridges/hirc_editor_session.py" line="921" />
             <source>Rule %1: %2 changed.</source>
             <translation>ルール %1：%2 を変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="943" />
+            <location filename="../../bridges/hirc_editor_session.py" line="945" />
             <source>Rule added.</source>
             <translation>ルールを追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1003" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1005" />
             <source>%1 set.</source>
             <translation>%1を設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1041" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1043" />
             <source>Entry %1 and Exit %2 set from the selection.</source>
             <translation>選択範囲からエントリーを %1、イグジットを %2 に設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1061" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1063" />
             <source>Custom cue added at %1.</source>
             <translation>%1 にカスタムキューを追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1087" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1089" />
             <source>Cue %1 renamed to %2; a transition rule still filters on %1.</source>
             <translation>キュー「%1」の名前を「%2」に変更しました。トランジションルールはまだ「%1」でフィルターしています。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1089" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1091" />
             <source>Cue %1 renamed to %2.</source>
             <translation>キュー「%1」の名前を「%2」に変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1104" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1106" />
             <source>Cue %1 removed.</source>
             <translation>キュー「%1」を削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1117" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1119" />
             <source> (a Volume property is inserted on apply)</source>
             <translation>（適用時にボリュームプロパティを挿入）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1124" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1126" />
             <source>Track %1 volume %2%3.</source>
             <translation>トラック %1 のボリューム：%2%3。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1130" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1132" />
             <source>Track %1 is now %2.</source>
             <translation>トラック %1 を「%2」に変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1146" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1148" />
             <source>Track %1: source %2 set to WEM %3.</source>
             <translation>トラック %1：ソース %2 をWEM %3 に設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1193" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1195" />
             <source>Clip %1 of track %2 now plays WEM %3.</source>
             <translation>トラック %2 のクリップ %1 がWEM %3 を再生するようになりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1205" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1207" />
             <source>Clip %1 of track %2: source id %3.</source>
             <translation>トラック %2 のクリップ %1 のソースIDを %3 に設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1273" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1275" />
             <source>Subtrack %1 removed from track %2.</source>
             <translation>トラック %2 からサブトラック %1 を削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1304" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1306" />
             <source>Segment %1 is back to the game's audio, timing and cues; Undo brings the edits back.</source>
             <translation>セグメント %1 をゲームのオーディオ、タイミング、キューに戻しました。「元に戻す」で編集を復元できます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1310" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1312" />
             <source>Volume reset.</source>
             <translation>ボリュームをリセットしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1426" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1428" />
             <source>Free id.</source>
             <translation>使用可能なIDです。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1457" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1459" />
             <source>New music %1 added under switch %2.</source>
             <translation>新規ミュージック %1 をスイッチ %2 の下に追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1468" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1470" />
             <source>Added WEM %1 to %2.</source>
             <translation>WEM %1 を %2 に追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1509" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1511" />
             <source> The clips after it moved with the chain.</source>
             <translation>後続のクリップもチェーンに合わせて移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1511" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1513" />
             <source> Exit moves only when the segment ended with this clip.</source>
             <translation>イグジットが移動するのは、セグメントがこのクリップで終わっていた場合のみです。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1807" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1812" />
             <source>Keep playing on a change: %1.</source>
             <translation>切り替え時も再生を続ける：%1。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1821" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1826" />
             <source>Path removed.</source>
             <translation>パスを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1863" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1868" />
             <source>Group added; every path takes any of its values.</source>
             <translation>グループを追加しました。すべてのパスがこのグループのどの値にも当てはまります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1929" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1937" />
             <source>Curve of clip %1 changed.</source>
             <translation>クリップ %1 のカーブを変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1943" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1951" />
             <source>Curve added to clip %1.</source>
             <translation>クリップ %1 にカーブを追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="369" />
+            <location filename="../../bridges/hirc_editor_session.py" line="371" />
             <source>No music matches this search.</source>
             <translation>この検索に一致する音楽はありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="371" />
+            <location filename="../../bridges/hirc_editor_session.py" line="373" />
             <source>No music is edited yet.</source>
             <translation>まだ編集された音楽はありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="387" />
+            <location filename="../../bridges/hirc_editor_session.py" line="389" />
             <source>%1 children</source>
             <translation>子要素 %1 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="458" />
+            <location filename="../../bridges/hirc_editor_session.py" line="460" />
             <source>new</source>
             <translation>新規</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="590" />
+            <location filename="../../bridges/hirc_editor_session.py" line="592" />
             <source>No clips</source>
             <translation>クリップなし</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="624" />
+            <location filename="../../bridges/hirc_editor_session.py" line="626" />
             <source>Normal is meant for one subtrack, so this page plays only the first. Random step or Sequence step alternate them.</source>
             <translation>「通常」はサブトラックが1つの場合を想定しているため、このページでは最初のサブトラックのみ再生します。「ランダム（ステップ）」と「シーケンス（ステップ）」では、周回ごとにサブトラックが切り替わります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="654" />
+            <location filename="../../bridges/hirc_editor_session.py" line="656" />
             <source>Loop count %1.</source>
             <translation>ループ回数を %1 に設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="664" />
+            <location filename="../../bridges/hirc_editor_session.py" line="666" />
             <source>Plays once now.</source>
             <translation>1回再生に設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="664" />
+            <location filename="../../bridges/hirc_editor_session.py" line="666" />
             <source>Loops forever now.</source>
             <translation>無限ループに設定しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="709" />
+            <location filename="../../bridges/hirc_editor_session.py" line="711" />
             <source>Shuffle on.</source>
             <translation>シャッフルをオンにしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="709" />
+            <location filename="../../bridges/hirc_editor_session.py" line="711" />
             <source>Shuffle off.</source>
             <translation>シャッフルをオフにしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="720" />
+            <location filename="../../bridges/hirc_editor_session.py" line="722" />
             <source>Move up</source>
             <translation>上に移動</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="721" />
+            <location filename="../../bridges/hirc_editor_session.py" line="723" />
             <source>Move down</source>
             <translation>下に移動</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="722" />
+            <location filename="../../bridges/hirc_editor_session.py" line="724" />
             <source>Duplicate</source>
             <translation>複製</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="723" />
+            <location filename="../../bridges/hirc_editor_session.py" line="725" />
             <source>Wrap in a new group</source>
             <translation>新しいグループで囲む</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="728" />
+            <location filename="../../bridges/hirc_editor_session.py" line="730" />
             <source>Remove</source>
             <translation>削除</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="764" />
+            <location filename="../../bridges/hirc_editor_session.py" line="766" />
             <source>Moved up.</source>
             <translation>上に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="766" />
+            <location filename="../../bridges/hirc_editor_session.py" line="768" />
             <source>Moved down.</source>
             <translation>下に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="768" />
+            <location filename="../../bridges/hirc_editor_session.py" line="770" />
             <source>Duplicated.</source>
             <translation>複製しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="770" />
+            <location filename="../../bridges/hirc_editor_session.py" line="772" />
             <source>Wrapped in a new group.</source>
             <translation>新しいグループで囲みました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="772" />
+            <location filename="../../bridges/hirc_editor_session.py" line="774" />
             <source>Ungrouped.</source>
             <translation>グループを解除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="774" />
+            <location filename="../../bridges/hirc_editor_session.py" line="776" />
             <source>Removed.</source>
             <translation>削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="826" />
+            <location filename="../../bridges/hirc_editor_session.py" line="828" />
             <source>Moved into group %1.</source>
             <translation>グループ %1 に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="826" />
+            <location filename="../../bridges/hirc_editor_session.py" line="828" />
             <source>Moved.</source>
             <translation>移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="930" />
+            <location filename="../../bridges/hirc_editor_session.py" line="932" />
             <source>Rule removed.</source>
             <translation>ルールを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="932" />
+            <location filename="../../bridges/hirc_editor_session.py" line="934" />
             <source>Rule moved up.</source>
             <translation>ルールを上に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="934" />
+            <location filename="../../bridges/hirc_editor_session.py" line="936" />
             <source>Rule moved down.</source>
             <translation>ルールを下に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="985" />
+            <location filename="../../bridges/hirc_editor_session.py" line="987" />
             <source>Tempo of segment %1 changed.</source>
             <translation>セグメント %1 のテンポを変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1020" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1022" />
             <source>Custom cue %1 moved to %2.</source>
             <translation>カスタムキュー「%1」を %2 に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1026" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1028" />
             <source>Entry moved to %1.</source>
             <translation>エントリーを %1 に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1028" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1030" />
             <source>Exit moved to %1.</source>
             <translation>イグジットを %1 に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1080" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1082" />
             <source>Another cue of this segment is called %1.</source>
             <translation>このセグメントには「%1」という名前のキューがすでにあります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1236" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1238" />
             <source>; the track is now Random step</source>
             <translation>。トラックの種類が「ランダム（ステップ）」になりました</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1289" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1291" />
             <source>Replace audio…</source>
             <translation>オーディオを差し替え…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1291" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1293" />
             <source>Add subtrack…</source>
             <translation>サブトラックを追加…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1292" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1294" />
             <source>Remove subtrack %1</source>
             <translation>サブトラック %1 を削除</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1293" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1295" />
             <source>Restore the segment</source>
             <translation>セグメントをゲームの状態に戻す</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1294" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1296" />
             <source>Reset volume</source>
             <translation>ボリュームをリセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1303" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1305" />
             <source>Original audio restored.</source>
             <translation>元のオーディオに戻しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1415" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1417" />
             <source>A WEM id is a whole number from 0 to 4294967295.</source>
             <translation>WEM IDは0から4294967295までの整数です。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1420" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1422" />
             <source>WEM %1 is already in the game files (%2). Pick another id.</source>
             <translation>WEM %1 はすでにゲームファイルに含まれています（%2）。別のIDを選んでください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1422" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1424" />
             <source>WEM %1 is already in the game files. Pick another id.</source>
             <translation>WEM %1 はすでにゲームファイルに含まれています。別のIDを選んでください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1425" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1427" />
             <source>WEM %1 is used by this draft, or by an add Undo can bring back. Pick another id.</source>
             <translation>WEM %1 は、この下書きか、「元に戻す」で復元できる追加操作で使われています。別のIDを選んでください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1470" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1472" />
             <source>Added WEM %1 to %2 in a new subtrack of track %3.</source>
             <translation>WEM %1 を %2 に追加し、トラック %3 の新しいサブトラックに配置しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1472" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1474" />
             <source>Added WEM %1 to %2; clip %3 of track %4 plays it.</source>
             <translation>WEM %1 を %2 に追加しました。トラック %4 のクリップ %3 で再生されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1726" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1731" />
             <source>Switch group</source>
             <translation>スイッチグループ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1726" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1731" />
             <source>State group</source>
             <translation>ステートグループ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1747" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1752" />
             <source>Plays</source>
             <translation>再生するもの</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1772" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1777" />
             <source>Picks the path by</source>
             <translation>パスの選択方法</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1774" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1779" />
             <source>Keep playing on a change</source>
             <translation>切り替え時も再生を続ける</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1787" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1792" />
             <source>Groups that pick the path</source>
             <translation>パスを決めるグループ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1801" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1806" />
             <source>The switch now picks by weight.</source>
             <translation>スイッチは重み付けでパスを選ぶようになりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1803" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1808" />
             <source>The switch now picks the best match.</source>
             <translation>スイッチはベストマッチでパスを選ぶようになりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1814" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1819" />
             <source>This switch's decision tree has an unusual shape, so it stays as the game has it.</source>
             <translation>このスイッチのディシジョンツリーは特殊な形をしているため、ゲームのままになります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1829" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1834" />
             <source>Path added.</source>
             <translation>パスを追加しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1849" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1854" />
             <source>Path %1 changed.</source>
             <translation>パス %1 を変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1851" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1856" />
             <source>Another path has the same values.</source>
             <translation>同じ値のパスがすでにあります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1875" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1880" />
             <source>Group removed.</source>
             <translation>グループを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="340" />
+            <location filename="../../bridges/hirc_editor_session.py" line="342" />
             <source>%1 switch</source>
             <translation>スイッチ %1 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="342" />
+            <location filename="../../bridges/hirc_editor_session.py" line="344" />
             <source>%1 switches</source>
             <translation>スイッチ %1 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="389" />
+            <location filename="../../bridges/hirc_editor_session.py" line="391" />
             <source>%1 of its %2 child</source>
             <translation>%2 個の子要素のうち %1 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="391" />
+            <location filename="../../bridges/hirc_editor_session.py" line="393" />
             <source>%1 of its %2 children</source>
             <translation>%2 個の子要素のうち %1 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="472" />
+            <location filename="../../bridges/hirc_editor_session.py" line="474" />
             <source>was %1</source>
             <translation>変更前：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="481" />
+            <location filename="../../bridges/hirc_editor_session.py" line="483" />
             <source>%1 item</source>
             <translation>%1 項目</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="483" />
+            <location filename="../../bridges/hirc_editor_session.py" line="485" />
             <source>%1 items</source>
             <translation>%1 項目</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="626" />
+            <location filename="../../bridges/hirc_editor_session.py" line="628" />
             <source>A game state picks one of the %1 subtracks. Replace every one of them, or the original still plays on some passes.</source>
             <translation>ゲームの状態によって %1 個のサブトラックから1つが選ばれます。すべて差し替えないと、一部の周回では元のオーディオが再生されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="628" />
+            <location filename="../../bridges/hirc_editor_session.py" line="630" />
             <source>Each pass picks one of the %1 subtracks. Replace every one of them, or the original still plays on some passes.</source>
             <translation>周回ごとに %1 個のサブトラックから1つが選ばれます。すべて差し替えないと、一部の周回では元のオーディオが再生されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="632" />
+            <location filename="../../bridges/hirc_editor_session.py" line="634" />
             <source>Source list edited</source>
             <translation>ソースリスト編集済み</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="718" />
+            <location filename="../../bridges/hirc_editor_session.py" line="720" />
             <source>The root group can't be moved or removed</source>
             <translation>ルートグループは移動・削除できません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="725" />
+            <location filename="../../bridges/hirc_editor_session.py" line="727" />
             <source>Ungroup (keep its items)</source>
             <translation>グループ解除（アイテムは残す）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="966" />
+            <location filename="../../bridges/hirc_editor_session.py" line="968" />
             <source>Own tempo on.</source>
             <translation>独自テンポをオンにしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="966" />
+            <location filename="../../bridges/hirc_editor_session.py" line="968" />
             <source>Own tempo off.</source>
             <translation>独自テンポをオフにしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="987" />
+            <location filename="../../bridges/hirc_editor_session.py" line="989" />
             <source>Time signature changed.</source>
             <translation>拍子を変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1297" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1299" />
             <source>Subtracks follow the group</source>
             <translation>サブトラックはグループの値に従います</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1363" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1365" />
             <source>BANK</source>
             <translation>バンク</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1604" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1606" />
             <source>Use this id</source>
             <translation>このIDを使用</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1604" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1606" />
             <source>not in this bank or draft</source>
             <translation>バンクにも下書きにもない</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1608" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1610" />
             <source>Added in this draft</source>
             <translation>この下書きで追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1611" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1613" />
             <source>In this bank</source>
             <translation>このバンク内</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1724" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1726" />
             <source>nothing</source>
             <translation>なし</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1749" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1754" />
             <source>Probability</source>
             <translation>確率</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1880" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1885" />
             <source>Group %1 moved to place %2.</source>
             <translation>グループ %1 を %2 番目に移動しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="345" />
+            <location filename="../../bridges/hirc_editor_session.py" line="347" />
             <source>1 more copy</source>
             <translation>ほかにコピー 1 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="347" />
+            <location filename="../../bridges/hirc_editor_session.py" line="349" />
             <source>%1 more copies</source>
             <translation>ほかにコピー %1 個</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="365" />
+            <location filename="../../bridges/hirc_editor_session.py" line="367" />
             <source>No music here matches this filter.</source>
             <translation>このフィルターに一致する音楽はありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="469" />
+            <location filename="../../bridges/hirc_editor_session.py" line="471" />
             <source>options</source>
             <translation>別のオプション</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="471" />
+            <location filename="../../bridges/hirc_editor_session.py" line="473" />
             <source>moved</source>
             <translation>別の場所</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="523" />
+            <location filename="../../bridges/hirc_editor_session.py" line="525" />
             <source>set: %1</source>
             <translation>設定済み：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="641" />
+            <location filename="../../bridges/hirc_editor_session.py" line="643" />
             <source>not found</source>
             <translation>見つかりません</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1364" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1366" />
             <source>The game has no such bank right now, so its edits wait in the draft until it comes back.</source>
             <translation>現在ゲームにこのバンクがないため、バンクが戻るまで編集は下書きで保留されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1745" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1750" />
             <source>Switch group %1</source>
             <translation>スイッチグループ %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1781" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1786" />
             <source>Name</source>
             <translation>名前</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1784" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1789" />
             <source>Add a path</source>
             <translation>パスを追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1788" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1793" />
             <source>Kind</source>
             <translation>種類</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1788" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1793" />
             <source>Group</source>
             <translation>グループ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1789" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1794" />
             <source>Add a group</source>
             <translation>グループを追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1824" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1829" />
             <source>A switch without groups plays one object: add a group first.</source>
             <translation>グループのないスイッチは1つのオブジェクトしか再生しません。先にグループを追加してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1888" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1893" />
             <source>Group %1 changed.</source>
             <translation>グループ %1 を変更しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="489" />
+            <location filename="../../bridges/hirc_editor_session.py" line="491" />
             <source>seg %1</source>
             <translation>セグメント %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="511" />
+            <location filename="../../bridges/hirc_editor_session.py" line="513" />
             <source>item %1</source>
             <translation>アイテム %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1886" />
+            <location filename="../../bridges/hirc_editor_session.py" line="1891" />
             <source>This switch already has group %1.</source>
             <translation>このスイッチにはすでにグループ %1 があります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="42" />
+            <location filename="../../bridges/hirc_music_cards.py" line="44" />
             <source>Volume</source>
             <translation>ボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="42" />
+            <location filename="../../bridges/hirc_music_cards.py" line="44" />
             <source>LFE</source>
             <translation>LFE</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="42" />
+            <location filename="../../bridges/hirc_music_cards.py" line="44" />
             <source>Pitch</source>
             <translation>ピッチ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="42" />
+            <location filename="../../bridges/hirc_music_cards.py" line="44" />
             <source>Low-pass filter</source>
             <translation>ローパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="43" />
+            <location filename="../../bridges/hirc_music_cards.py" line="45" />
             <source>High-pass filter</source>
             <translation>ハイパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="43" />
+            <location filename="../../bridges/hirc_music_cards.py" line="45" />
             <source>Bus volume</source>
             <translation>バスボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="43" />
+            <location filename="../../bridges/hirc_music_cards.py" line="45" />
             <source>Initial delay</source>
             <translation>初期ディレイ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="43" />
+            <location filename="../../bridges/hirc_music_cards.py" line="45" />
             <source>Make-up gain</source>
             <translation>メイクアップゲイン</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="44" />
+            <location filename="../../bridges/hirc_music_cards.py" line="46" />
             <source>MIDI transposition</source>
             <translation>MIDIトランスポーズ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="44" />
+            <location filename="../../bridges/hirc_music_cards.py" line="46" />
             <source>MIDI velocity offset</source>
             <translation>MIDIベロシティオフセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="44" />
+            <location filename="../../bridges/hirc_music_cards.py" line="46" />
             <source>Playback speed</source>
             <translation>再生速度</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="45" />
+            <location filename="../../bridges/hirc_music_cards.py" line="47" />
             <source>Mute ratio</source>
             <translation>ミュート率</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="45" />
+            <location filename="../../bridges/hirc_music_cards.py" line="47" />
             <source>Play mechanism special transitions</source>
             <translation>再生メカニズムの特殊トランジション</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="45" />
+            <location filename="../../bridges/hirc_music_cards.py" line="47" />
             <source>Playback limit</source>
             <translation>同時再生数の上限</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="46" />
+            <location filename="../../bridges/hirc_music_cards.py" line="48" />
             <source>Priority</source>
             <translation>優先度</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="46" />
+            <location filename="../../bridges/hirc_music_cards.py" line="48" />
             <source>2D pan left-right</source>
             <translation>2Dパン（左右）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="46" />
+            <location filename="../../bridges/hirc_music_cards.py" line="48" />
             <source>2D pan front-back</source>
             <translation>2Dパン（前後）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="46" />
+            <location filename="../../bridges/hirc_music_cards.py" line="48" />
             <source>3D pan X</source>
             <translation>3DパンX</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="47" />
+            <location filename="../../bridges/hirc_music_cards.py" line="49" />
             <source>3D pan Y</source>
             <translation>3DパンY</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="47" />
+            <location filename="../../bridges/hirc_music_cards.py" line="49" />
             <source>3D pan Z</source>
             <translation>3DパンZ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="47" />
+            <location filename="../../bridges/hirc_music_cards.py" line="49" />
             <source>3D spatialization blend</source>
             <translation>3Dスペーシャライゼーションのブレンド</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="47" />
+            <location filename="../../bridges/hirc_music_cards.py" line="49" />
             <source>Center %</source>
             <translation>センター（%）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="48" />
+            <location filename="../../bridges/hirc_music_cards.py" line="50" />
             <source>Cone attenuation on</source>
             <translation>コーンアッテネーション有効</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="48" />
+            <location filename="../../bridges/hirc_music_cards.py" line="50" />
             <source>Cone attenuation</source>
             <translation>コーンアッテネーション</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="48" />
+            <location filename="../../bridges/hirc_music_cards.py" line="50" />
             <source>Cone low-pass filter</source>
             <translation>コーンのローパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="49" />
+            <location filename="../../bridges/hirc_music_cards.py" line="51" />
             <source>Cone high-pass filter</source>
             <translation>コーンのハイパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="49" />
+            <location filename="../../bridges/hirc_music_cards.py" line="51" />
             <source>Bypass effect 1</source>
             <translation>エフェクト1をバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="49" />
+            <location filename="../../bridges/hirc_music_cards.py" line="51" />
             <source>Bypass effect 2</source>
             <translation>エフェクト2をバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="50" />
+            <location filename="../../bridges/hirc_music_cards.py" line="52" />
             <source>Bypass effect 3</source>
             <translation>エフェクト3をバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="50" />
+            <location filename="../../bridges/hirc_music_cards.py" line="52" />
             <source>Bypass effect 4</source>
             <translation>エフェクト4をバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="50" />
+            <location filename="../../bridges/hirc_music_cards.py" line="52" />
             <source>Bypass all effects</source>
             <translation>すべてのエフェクトをバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="51" />
+            <location filename="../../bridges/hirc_music_cards.py" line="53" />
             <source>HDR threshold</source>
             <translation>HDRスレッショルド</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="51" />
+            <location filename="../../bridges/hirc_music_cards.py" line="53" />
             <source>HDR release time</source>
             <translation>HDRリリースタイム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="51" />
+            <location filename="../../bridges/hirc_music_cards.py" line="53" />
             <source>HDR ratio</source>
             <translation>HDRレシオ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="51" />
+            <location filename="../../bridges/hirc_music_cards.py" line="53" />
             <source>HDR active range</source>
             <translation>HDRアクティブレンジ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="52" />
+            <location filename="../../bridges/hirc_music_cards.py" line="54" />
             <source>Game-defined aux send volume</source>
             <translation>ゲーム定義Auxセンドのボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="52" />
+            <location filename="../../bridges/hirc_music_cards.py" line="54" />
             <source>User aux send 1 volume</source>
             <translation>ユーザー定義Auxセンド1のボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="52" />
+            <location filename="../../bridges/hirc_music_cards.py" line="54" />
             <source>User aux send 2 volume</source>
             <translation>ユーザー定義Auxセンド2のボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="53" />
+            <location filename="../../bridges/hirc_music_cards.py" line="55" />
             <source>User aux send 3 volume</source>
             <translation>ユーザー定義Auxセンド3のボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="53" />
+            <location filename="../../bridges/hirc_music_cards.py" line="55" />
             <source>User aux send 4 volume</source>
             <translation>ユーザー定義Auxセンド4のボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="53" />
+            <location filename="../../bridges/hirc_music_cards.py" line="55" />
             <source>Output bus volume</source>
             <translation>出力バスのボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="54" />
+            <location filename="../../bridges/hirc_music_cards.py" line="56" />
             <source>Output bus high-pass filter</source>
             <translation>出力バスのハイパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="54" />
+            <location filename="../../bridges/hirc_music_cards.py" line="56" />
             <source>Output bus low-pass filter</source>
             <translation>出力バスのローパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="54" />
+            <location filename="../../bridges/hirc_music_cards.py" line="56" />
             <source>Attenuation on</source>
             <translation>アッテネーション有効</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="55" />
+            <location filename="../../bridges/hirc_music_cards.py" line="57" />
             <source>Reflections volume</source>
             <translation>反射のボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="55" />
+            <location filename="../../bridges/hirc_music_cards.py" line="57" />
             <source>User aux send 1 low-pass filter</source>
             <translation>ユーザー定義Auxセンド1のローパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="56" />
+            <location filename="../../bridges/hirc_music_cards.py" line="58" />
             <source>User aux send 2 low-pass filter</source>
             <translation>ユーザー定義Auxセンド2のローパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="56" />
+            <location filename="../../bridges/hirc_music_cards.py" line="58" />
             <source>User aux send 3 low-pass filter</source>
             <translation>ユーザー定義Auxセンド3のローパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="57" />
+            <location filename="../../bridges/hirc_music_cards.py" line="59" />
             <source>User aux send 4 low-pass filter</source>
             <translation>ユーザー定義Auxセンド4のローパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="57" />
+            <location filename="../../bridges/hirc_music_cards.py" line="59" />
             <source>User aux send 1 high-pass filter</source>
             <translation>ユーザー定義Auxセンド1のハイパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="58" />
+            <location filename="../../bridges/hirc_music_cards.py" line="60" />
             <source>User aux send 2 high-pass filter</source>
             <translation>ユーザー定義Auxセンド2のハイパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="58" />
+            <location filename="../../bridges/hirc_music_cards.py" line="60" />
             <source>User aux send 3 high-pass filter</source>
             <translation>ユーザー定義Auxセンド3のハイパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="59" />
+            <location filename="../../bridges/hirc_music_cards.py" line="61" />
             <source>User aux send 4 high-pass filter</source>
             <translation>ユーザー定義Auxセンド4のハイパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="59" />
+            <location filename="../../bridges/hirc_music_cards.py" line="61" />
             <source>Game-defined aux send low-pass filter</source>
             <translation>ゲーム定義Auxセンドのローパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="60" />
+            <location filename="../../bridges/hirc_music_cards.py" line="62" />
             <source>Game-defined aux send high-pass filter</source>
             <translation>ゲーム定義Auxセンドのハイパスフィルター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="60" />
+            <location filename="../../bridges/hirc_music_cards.py" line="62" />
             <source>2D pan up-down</source>
             <translation>2Dパン（上下）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="60" />
+            <location filename="../../bridges/hirc_music_cards.py" line="62" />
             <source>Bypass all metadata</source>
             <translation>すべてのメタデータをバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="69" />
+            <location filename="../../bridges/hirc_music_cards.py" line="71" />
             <source>Resume</source>
             <translation>再開</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="70" />
+            <location filename="../../bridges/hirc_music_cards.py" line="72" />
             <source>Play and continue</source>
             <translation>再生して継続</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="70" />
+            <location filename="../../bridges/hirc_music_cards.py" line="72" />
             <source>Unmute</source>
             <translation>ミュート解除</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="70" />
+            <location filename="../../bridges/hirc_music_cards.py" line="72" />
             <source>Set state</source>
             <translation>ステートを設定</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="71" />
+            <location filename="../../bridges/hirc_music_cards.py" line="73" />
             <source>Set switch</source>
             <translation>スイッチを設定</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="71" />
+            <location filename="../../bridges/hirc_music_cards.py" line="73" />
             <source>Trigger</source>
             <translation>トリガー</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="71" />
+            <location filename="../../bridges/hirc_music_cards.py" line="73" />
             <source>Seek</source>
             <translation>シーク</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="71" />
+            <location filename="../../bridges/hirc_music_cards.py" line="73" />
             <source>Play event</source>
             <translation>イベントを再生</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="72" />
+            <location filename="../../bridges/hirc_music_cards.py" line="74" />
             <source>Reset playlist</source>
             <translation>プレイリストをリセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="441" />
+            <location filename="../../bridges/hirc_music_cards.py" line="453" />
             <source>from the containers above this bank</source>
             <translation>このバンクの外にある上位コンテナから</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="79" />
+            <location filename="../../bridges/hirc_music_cards.py" line="81" />
             <source>Effect parameter %1</source>
             <translation>エフェクトパラメーター %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="81" />
+            <location filename="../../bridges/hirc_music_cards.py" line="83" />
             <source>Tempo</source>
             <translation>テンポ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="81" />
+            <location filename="../../bridges/hirc_music_cards.py" line="83" />
             <source>Beats per bar</source>
             <translation>1小節の拍数</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="82" />
+            <location filename="../../bridges/hirc_music_cards.py" line="84" />
             <source>Beat value</source>
             <translation>1拍の音符</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="83" />
+            <location filename="../../bridges/hirc_music_cards.py" line="85" />
             <source>Stingers</source>
             <translation>スティンガー</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="83" />
+            <location filename="../../bridges/hirc_music_cards.py" line="85" />
             <source>Look-ahead</source>
             <translation>先読み</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="83" />
+            <location filename="../../bridges/hirc_music_cards.py" line="85" />
             <source>Output bus</source>
             <translation>出力バス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="84" />
+            <location filename="../../bridges/hirc_music_cards.py" line="86" />
             <source>User aux buses</source>
             <translation>ユーザー定義Auxバス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="84" />
+            <location filename="../../bridges/hirc_music_cards.py" line="86" />
             <source>Own game-defined aux sends</source>
             <translation>独自のゲーム定義Auxセンド</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="85" />
+            <location filename="../../bridges/hirc_music_cards.py" line="87" />
             <source>Use game-defined aux sends</source>
             <translation>ゲーム定義Auxセンドを使用</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="85" />
+            <location filename="../../bridges/hirc_music_cards.py" line="87" />
             <source>Own user-defined aux sends</source>
             <translation>独自のユーザー定義Auxセンド</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="86" />
+            <location filename="../../bridges/hirc_music_cards.py" line="88" />
             <source>Reflections aux bus</source>
             <translation>反射用Auxバス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="86" />
+            <location filename="../../bridges/hirc_music_cards.py" line="88" />
             <source>Own effects</source>
             <translation>独自のエフェクト</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="86" />
+            <location filename="../../bridges/hirc_music_cards.py" line="88" />
             <source>Effect bypass</source>
             <translation>エフェクトのバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="87" />
+            <location filename="../../bridges/hirc_music_cards.py" line="89" />
             <source>Chosen by</source>
             <translation>選択の基準</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="87" />
+            <location filename="../../bridges/hirc_music_cards.py" line="89" />
             <source>Default value</source>
             <translation>デフォルト値</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="88" />
+            <location filename="../../bridges/hirc_music_cards.py" line="90" />
             <source>Values of the subtracks</source>
             <translation>サブトラックの値</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="88" />
+            <location filename="../../bridges/hirc_music_cards.py" line="90" />
             <source>Fade-out</source>
             <translation>フェードアウト</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="89" />
+            <location filename="../../bridges/hirc_music_cards.py" line="91" />
             <source>Fade-out offset</source>
             <translation>フェードアウトオフセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="90" />
+            <location filename="../../bridges/hirc_music_cards.py" line="92" />
             <source>Change at</source>
             <translation>切り替えタイミング</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="91" />
+            <location filename="../../bridges/hirc_music_cards.py" line="93" />
             <source>Fade-in</source>
             <translation>フェードイン</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="92" />
+            <location filename="../../bridges/hirc_music_cards.py" line="94" />
             <source>Fade-in offset</source>
             <translation>フェードインオフセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="93" />
+            <location filename="../../bridges/hirc_music_cards.py" line="95" />
             <source>Past the limit, stop the</source>
             <translation>上限超過時に停止するもの</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="93" />
+            <location filename="../../bridges/hirc_music_cards.py" line="95" />
             <source>Ignore the parent's limit</source>
             <translation>親の上限を無視</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="94" />
+            <location filename="../../bridges/hirc_music_cards.py" line="96" />
             <source>Own virtual voice setting</source>
             <translation>独自のバーチャルボイス設定</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="94" />
+            <location filename="../../bridges/hirc_music_cards.py" line="96" />
             <source>When too quiet</source>
             <translation>音量が小さすぎるとき</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="95" />
+            <location filename="../../bridges/hirc_music_cards.py" line="97" />
             <source>When it comes back</source>
             <translation>復帰したとき</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="95" />
+            <location filename="../../bridges/hirc_music_cards.py" line="97" />
             <source>Own priority</source>
             <translation>独自の優先度</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="96" />
+            <location filename="../../bridges/hirc_music_cards.py" line="98" />
             <source>Curve points</source>
             <translation>カーブのポイント</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="96" />
+            <location filename="../../bridges/hirc_music_cards.py" line="98" />
             <source>Driven property</source>
             <translation>制御するプロパティ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="108" />
+            <location filename="../../bridges/hirc_music_cards.py" line="110" />
             <source>parameter %1</source>
             <translation>パラメーター %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="114" />
+            <location filename="../../bridges/hirc_music_cards.py" line="116" />
             <source>Priority offset at max distance</source>
             <translation>最大距離での優先度オフセット</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="116" />
+            <location filename="../../bridges/hirc_music_cards.py" line="118" />
             <source>Attenuation</source>
             <translation>アッテネーション</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="118" />
+            <location filename="../../bridges/hirc_music_cards.py" line="120" />
             <source>User aux send %1 volume</source>
             <translation>ユーザー定義Auxセンド %1 のボリューム</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="131" />
+            <location filename="../../bridges/hirc_music_cards.py" line="133" />
             <source>Action %1</source>
             <translation>アクション %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="216" />
+            <location filename="../../bridges/hirc_music_cards.py" line="218" />
             <source>from %1</source>
             <translation>%1 から</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="266" />
+            <location filename="../../bridges/hirc_music_cards.py" line="268" />
             <source>Volumes and filters add up along the music hierarchy; an empty field leaves the property to the containers above and Wwise's default.</source>
             <translation>ボリュームとフィルターは音楽の階層に沿って加算されます。空欄にすると、そのプロパティは上位のコンテナとWwiseのデフォルト値に従います。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="281" />
+            <location filename="../../bridges/hirc_music_cards.py" line="283" />
             <source>A segment without its own tempo takes the one of the nearest container above it that has one; changing a value turns Own tempo on.</source>
             <translation>独自テンポのないセグメントは、テンポを持つ最も近い上位コンテナのテンポを使います。値を変えると「独自テンポ」がオンになります。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="302" />
+            <location filename="../../bridges/hirc_music_cards.py" line="306" />
             <source>A stinger plays a short segment over the music when the game posts its trigger, at the next point of the kind chosen.</source>
             <translation>スティンガーは、ゲームがトリガーをポストしたときに、選んだ種類の次のポイントで短いセグメントを音楽に重ねて再生します。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="326" />
+            <location filename="../../bridges/hirc_music_cards.py" line="330" />
             <source>Value that plays each subtrack</source>
             <translation>各サブトラックを再生する値</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="329" />
+            <location filename="../../bridges/hirc_music_cards.py" line="333" />
             <source>Switch track</source>
             <translation>スイッチトラック</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="329" />
+            <location filename="../../bridges/hirc_music_cards.py" line="333" />
             <source>The value of the group picks which subtrack plays; a change cross-fades with the times below, at the point chosen.</source>
             <translation>グループの値で再生するサブトラックが決まります。切り替え時は、選んだポイントで下記の時間のクロスフェードを行います。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="334" />
+            <location filename="../../bridges/hirc_music_cards.py" line="338" />
             <source>Streaming</source>
             <translation>ストリーミング</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="334" />
+            <location filename="../../bridges/hirc_music_cards.py" line="338" />
             <source>How long before a streamed clip plays the game starts reading it.</source>
             <translation>ストリーミング再生するクリップを、再生のどれだけ前からゲームが読み込み始めるかです。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="365" />
+            <location filename="../../bridges/hirc_music_cards.py" line="372" />
             <source>Clip curves</source>
             <translation>クリップのカーブ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="365" />
+            <location filename="../../bridges/hirc_music_cards.py" line="372" />
             <source>Volume and filter curves over each clip, in seconds from where the clip is heard; the fades are edited on the timeline.</source>
             <translation>各クリップのボリュームとフィルターのカーブです。時間はクリップが聞こえ始める位置からの秒数です。フェードはタイムラインで編集します。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="392" />
+            <location filename="../../bridges/hirc_music_cards.py" line="399" />
             <source>States</source>
             <translation>ステート</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="392" />
+            <location filename="../../bridges/hirc_music_cards.py" line="399" />
             <source>While the game is in a state, the music takes the values of its row; an empty cell leaves that property alone.</source>
             <translation>ゲームがいずれかのステートにある間、音楽はそのステートの行の値になります。空欄のセルのプロパティは変わりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="420" />
+            <location filename="../../bridges/hirc_music_cards.py" line="432" />
             <source>Game parameters</source>
             <translation>ゲームパラメーター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="420" />
+            <location filename="../../bridges/hirc_music_cards.py" line="432" />
             <source>Values the game sets while it plays, like the music volume of the settings or a fight's intensity, each through a curve.</source>
             <translation>設定の音楽ボリュームや戦闘の激しさなど、プレイ中にゲームが設定する値です。それぞれカーブを通して反映されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="458" />
+            <location filename="../../bridges/hirc_music_cards.py" line="470" />
             <source>Output and sends</source>
             <translation>出力とセンド</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="458" />
+            <location filename="../../bridges/hirc_music_cards.py" line="470" />
             <source>The bus the music plays through, then the buses above it up to the master; 0 takes the bus of the container above.</source>
             <translation>音楽が通るバスと、その上からマスターまでのバスです。0 にすると上位コンテナのバスを使います。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="495" />
+            <location filename="../../bridges/hirc_music_cards.py" line="507" />
             <source>Effects</source>
             <translation>エフェクト</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="495" />
+            <location filename="../../bridges/hirc_music_cards.py" line="507" />
             <source>The effects run in slot order on everything below the node that sets them; a share set is shared with every other object that uses it.</source>
             <translation>エフェクトはスロット順に、設定したノードより下のすべてに適用されます。シェアセットは、それを使う他のすべてのオブジェクトと共有されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="504" />
+            <location filename="../../bridges/hirc_music_cards.py" line="516" />
             <source>Direct speaker assignment</source>
             <translation>ダイレクトスピーカーアサイン</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="504" />
+            <location filename="../../bridges/hirc_music_cards.py" line="516" />
             <source>Balance-fade-height</source>
             <translation>バランス・フェード・ハイト</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="504" />
+            <location filename="../../bridges/hirc_music_cards.py" line="516" />
             <source>Steering</source>
             <translation>ステアリング</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="512" />
+            <location filename="../../bridges/hirc_music_cards.py" line="524" />
             <source>3D positioning</source>
             <translation>3Dポジショニング</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="512" />
+            <location filename="../../bridges/hirc_music_cards.py" line="524" />
             <source>Music plays in 2D unless a node of the hierarchy turns 3D on.</source>
             <translation>階層内のどのノードでも3Dがオンになっていなければ、音楽は2Dで再生されます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="517" />
+            <location filename="../../bridges/hirc_music_cards.py" line="529" />
             <source>keeps playing</source>
             <translation>再生を続ける</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="517" />
+            <location filename="../../bridges/hirc_music_cards.py" line="529" />
             <source>stops</source>
             <translation>停止する</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="517" />
+            <location filename="../../bridges/hirc_music_cards.py" line="529" />
             <source>becomes virtual</source>
             <translation>バーチャルになる</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="517" />
+            <location filename="../../bridges/hirc_music_cards.py" line="529" />
             <source>stops if one-shot, else virtual</source>
             <translation>ワンショットなら停止し、それ以外はバーチャルになる</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="518" />
+            <location filename="../../bridges/hirc_music_cards.py" line="530" />
             <source>plays from the beginning</source>
             <translation>最初から再生する</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="518" />
+            <location filename="../../bridges/hirc_music_cards.py" line="530" />
             <source>plays from the elapsed time</source>
             <translation>経過時間から再生する</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="518" />
+            <location filename="../../bridges/hirc_music_cards.py" line="530" />
             <source>resumes</source>
             <translation>再開する</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="531" />
+            <location filename="../../bridges/hirc_music_cards.py" line="543" />
             <source>Playback limit and priority</source>
             <translation>同時再生数の上限と優先度</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="547" />
+            <location filename="../../bridges/hirc_music_cards.py" line="559" />
             <source>Started by</source>
             <translation>開始元</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="547" />
+            <location filename="../../bridges/hirc_music_cards.py" line="559" />
             <source>The events whose actions act on this object or on a container above it.</source>
             <translation>このオブジェクト、または上位のコンテナに作用するアクションを持つイベントです。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="119" />
+            <location filename="../../bridges/hirc_music_cards.py" line="121" />
             <source>property %1</source>
             <translation>プロパティ %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="140" />
+            <location filename="../../bridges/hirc_music_cards.py" line="142" />
             <source>game: %1</source>
             <translation>ゲームの値：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="246" />
+            <location filename="../../bridges/hirc_music_cards.py" line="248" />
             <source>%1 %2</source>
             <translation>%1（%2）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="249" />
+            <location filename="../../bridges/hirc_music_cards.py" line="251" />
             <source>%1 · in the end %2</source>
             <translation>%1 · 最終値 %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="296" />
+            <location filename="../../bridges/hirc_music_cards.py" line="300" />
             <source>Starts at</source>
             <translation>開始位置</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="298" />
+            <location filename="../../bridges/hirc_music_cards.py" line="302" />
             <source>Not again for (ms)</source>
             <translation>再発動しない時間（ms）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="328" />
+            <location filename="../../bridges/hirc_music_cards.py" line="332" />
             <source>Add a value</source>
             <translation>値を追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="344" />
+            <location filename="../../bridges/hirc_music_cards.py" line="348" />
             <source>Time (s)</source>
             <translation>時間（s）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="344" />
+            <location filename="../../bridges/hirc_music_cards.py" line="348" />
             <source>Value</source>
             <translation>値</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="345" />
+            <location filename="../../bridges/hirc_music_cards.py" line="349" />
             <source>Curve to the next point</source>
             <translation>次のポイントまでのカーブ</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="358" />
+            <location filename="../../bridges/hirc_music_cards.py" line="364" />
             <source>Clip %1 · %2</source>
             <translation>クリップ %1 · %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="445" />
+            <location filename="../../bridges/hirc_music_cards.py" line="457" />
             <source>%1 · %2</source>
             <translation>%1 · %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="472" />
+            <location filename="../../bridges/hirc_music_cards.py" line="484" />
             <source>share set %1</source>
             <translation>シェアセット %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="474" />
+            <location filename="../../bridges/hirc_music_cards.py" line="486" />
             <source>custom effect %1</source>
             <translation>カスタムエフェクト %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="478" />
+            <location filename="../../bridges/hirc_music_cards.py" line="490" />
             <source>%1, not in this bank</source>
             <translation>%1（このバンクにはありません）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="505" />
+            <location filename="../../bridges/hirc_music_cards.py" line="517" />
             <source>Speaker panning</source>
             <translation>スピーカーパンニング</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="509" />
+            <location filename="../../bridges/hirc_music_cards.py" line="521" />
             <source>Position</source>
             <translation>位置</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="509" />
+            <location filename="../../bridges/hirc_music_cards.py" line="521" />
             <source>Position and orientation</source>
             <translation>位置と向き</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="537" />
+            <location filename="../../bridges/hirc_music_cards.py" line="549" />
             <source>No event of StreamingAssets acts on it or on a container above it.</source>
             <translation>StreamingAssetsには、このオブジェクトや上位のコンテナに作用するイベントがありません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="260" />
+            <location filename="../../bridges/hirc_music_cards.py" line="262" />
             <source>game: not set</source>
             <translation>ゲームの値：未設定</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="264" />
+            <location filename="../../bridges/hirc_music_cards.py" line="266" />
             <source>Add a property</source>
             <translation>プロパティを追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="324" />
+            <location filename="../../bridges/hirc_music_cards.py" line="328" />
             <source>Subtrack %1</source>
             <translation>サブトラック %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="335" />
+            <location filename="../../bridges/hirc_music_cards.py" line="339" />
             <source>Look-ahead (ms)</source>
             <translation>先読み（ms）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="404" />
+            <location filename="../../bridges/hirc_music_cards.py" line="411" />
             <source>Game parameter %1</source>
             <translation>ゲームパラメーター %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="406" />
+            <location filename="../../bridges/hirc_music_cards.py" line="413" />
             <source>%1 → %2</source>
             <translation>%1 → %2</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="455" />
+            <location filename="../../bridges/hirc_music_cards.py" line="467" />
             <source>User aux bus %1</source>
             <translation>ユーザー定義Auxバス %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="479" />
+            <location filename="../../bridges/hirc_music_cards.py" line="491" />
             <source>Slot %1</source>
             <translation>スロット %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="481" />
+            <location filename="../../bridges/hirc_music_cards.py" line="493" />
             <source>Bypass slot %1</source>
             <translation>スロット %1 をバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="493" />
+            <location filename="../../bridges/hirc_music_cards.py" line="505" />
             <source>Bypass all</source>
             <translation>すべてバイパス</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="507" />
+            <location filename="../../bridges/hirc_music_cards.py" line="519" />
             <source>3D</source>
             <translation>3D</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="507" />
+            <location filename="../../bridges/hirc_music_cards.py" line="519" />
             <source>off: plays in 2D</source>
             <translation>オフ：2Dで再生</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="510" />
+            <location filename="../../bridges/hirc_music_cards.py" line="522" />
             <source>3D spatialization</source>
             <translation>3Dスペーシャライゼーション</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="520" />
+            <location filename="../../bridges/hirc_music_cards.py" line="532" />
             <source>0 = none</source>
             <translation>0 = 上限なし</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="546" />
+            <location filename="../../bridges/hirc_music_cards.py" line="558" />
             <source>and %1 more</source>
             <translation>ほか %1 件</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="360" />
+            <location filename="../../bridges/hirc_music_cards.py" line="367" />
             <source>seconds</source>
             <translation>秒</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="363" />
+            <location filename="../../bridges/hirc_music_cards.py" line="370" />
             <source>Add a curve to clip %1</source>
             <translation>クリップ %1 にカーブを追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="377" />
+            <location filename="../../bridges/hirc_music_cards.py" line="384" />
             <source>State</source>
             <translation>ステート</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="408" />
+            <location filename="../../bridges/hirc_music_cards.py" line="415" />
             <source>%1 drives</source>
             <translation>%1 が制御する対象</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="412" />
+            <location filename="../../bridges/hirc_music_cards.py" line="422" />
             <source>Parameter value</source>
             <translation>パラメーター値</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="304" />
+            <location filename="../../bridges/hirc_music_cards.py" line="308" />
             <source>Add a stinger</source>
             <translation>スティンガーを追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="359" />
+            <location filename="../../bridges/hirc_music_cards.py" line="365" />
             <source>Add a point</source>
             <translation>ポイントを追加</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="403" />
+            <location filename="../../bridges/hirc_music_cards.py" line="410" />
             <source>MIDI parameter %1</source>
             <translation>MIDIパラメーター %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="404" />
+            <location filename="../../bridges/hirc_music_cards.py" line="411" />
             <source>Modulator %1</source>
             <translation>モジュレーター %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="489" />
+            <location filename="../../bridges/hirc_music_cards.py" line="501" />
             <source>%1 · parameters</source>
             <translation>%1 · パラメーター</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="522" />
+            <location filename="../../bridges/hirc_music_cards.py" line="534" />
             <source>oldest</source>
             <translation>最も古いもの</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="522" />
+            <location filename="../../bridges/hirc_music_cards.py" line="534" />
             <source>newest</source>
             <translation>最も新しいもの</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="265" />
+            <location filename="../../bridges/hirc_music_cards.py" line="267" />
             <source>Choose…</source>
             <translation>選択…</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_cards.py" line="490" />
+            <location filename="../../bridges/hirc_music_cards.py" line="502" />
             <source>Parameter</source>
             <translation>パラメーター</translation>
         </message>
@@ -8144,37 +8151,37 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <translation>PCKをスキャン中：%1/%2、音楽を含むバンク：%3 個...</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_objects.py" line="489" />
+            <location filename="../../bridges/hirc_music_objects.py" line="492" />
             <source>STATE</source>
             <translation>ステート</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_objects.py" line="490" />
+            <location filename="../../bridges/hirc_music_objects.py" line="493" />
             <source>EFFECT</source>
             <translation>エフェクト</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_objects.py" line="513" />
+            <location filename="../../bridges/hirc_music_objects.py" line="516" />
             <source>%1: %2 → %3</source>
             <translation>%1: %2 → %3</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_objects.py" line="515" />
+            <location filename="../../bridges/hirc_music_objects.py" line="518" />
             <source>%1 removed (was %2)</source>
             <translation>%1 を削除（元は %2）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_objects.py" line="501" />
+            <location filename="../../bridges/hirc_music_objects.py" line="504" />
             <source>%1 banks in 1 pck</source>
             <translation>%1 個のバンク（1 個のpck）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_objects.py" line="503" />
+            <location filename="../../bridges/hirc_music_objects.py" line="506" />
             <source>%1 banks in %2 pcks</source>
             <translation>%1 個のバンク（%2 個のpck）</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_music_objects.py" line="526" />
+            <location filename="../../bridges/hirc_music_objects.py" line="529" />
             <source>%1 changed</source>
             <translation>%1 を変更</translation>
         </message>
@@ -8374,7 +8381,7 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <translation>%1 を %2 に設定</translation>
         </message>
         <message>
-            <location filename="../../bridges/hirc_timeline_items.py" line="167" />
+            <location filename="../../bridges/hirc_timeline_items.py" line="183" />
             <source>trimmed %1</source>
             <translation>トリム %1</translation>
         </message>
@@ -8594,22 +8601,22 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <translation>%1 個のWEMファイルを %2 個のPCKにまとめました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="230" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="229" />
             <source>Starting Windows audio tools setup...</source>
             <translation>Windowsオーディオツールのセットアップを開始中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="496" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="495" />
             <source>Mods directory not found: %1. Connect its drive or choose another one in Settings.</source>
             <translation>MODフォルダーが見つかりません：%1。ドライブを接続するか、「設定」で別のフォルダーを選んでください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="217" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="216" />
             <source>Platform Not Supported</source>
             <translation>サポートされていないプラットフォーム</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="218" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="217" />
             <source>Automated audio tools installation is for Windows only.
 
 On Linux, install via package manager:
@@ -8620,17 +8627,17 @@ Linuxでは、パッケージマネージャーからインストールしてく
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="241" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="240" />
             <source>Audio tools setup complete</source>
             <translation>オーディオツールのセットアップが完了しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="243" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="242" />
             <source>Audio Tools Setup Complete</source>
             <translation>オーディオツールのセットアップ完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="244" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="243" />
             <source>FFmpeg and vgmstream have been successfully downloaded and installed.
 
 You can now convert audio files for modding.</source>
@@ -8639,52 +8646,52 @@ You can now convert audio files for modding.</source>
 MOD制作用にオーディオファイルを変換できるようになりました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="302" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="301" />
             <source>All mods enabled</source>
             <translation>すべてのMODを有効にしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="315" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="314" />
             <source>All mods disabled</source>
             <translation>すべてのMODを無効にしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="330" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="329" />
             <source>Missing Directory</source>
             <translation>フォルダー未設定</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="331" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="330" />
             <source>Game audio directory not set. Please configure it in settings first.</source>
             <translation>ゲームのオーディオフォルダーが設定されていません。先に「設定」で指定してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="337" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="336" />
             <source>Persistent audio directory not set. Please configure it in settings first.</source>
             <translation>Persistentのオーディオフォルダーが設定されていません。先に「設定」で指定してください。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="444" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="443" />
             <source>Mod removed</source>
             <translation>MODを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="475" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="474" />
             <source>Failed to remove some mods: %1</source>
             <translation>一部のMODの削除に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="775" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="778" />
             <source>Export Mod as %1</source>
             <translation>MODを %1 形式でエクスポート</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="60" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="59" />
             <source>Audio tools setup failed.</source>
             <translation>オーディオツールのセットアップに失敗しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="64" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="63" />
             <source>Audio tools setup failed (see the log for details):
 
 %1</source>
@@ -8693,62 +8700,62 @@ MOD制作用にオーディオファイルを変換できるようになりま�
 %1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="289" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="288" />
             <source>Mod enabled</source>
             <translation>MODを有効にしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="289" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="288" />
             <source>Mod disabled</source>
             <translation>MODを無効にしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="293" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="292" />
             <source>Failed to toggle mod: %1</source>
             <translation>MODの有効・無効の切り替えに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="306" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="305" />
             <source>Failed to enable all mods: %1</source>
             <translation>すべてのMODの有効化に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="319" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="318" />
             <source>Failed to disable all mods: %1</source>
             <translation>すべてのMODの無効化に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="347" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="346" />
             <source>Clearing mods from game...</source>
             <translation>ゲームからMODを除去中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="351" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="350" />
             <source>Mods cleared (still enabled in the manager)</source>
             <translation>ゲームからMODを除去しました（MODマネージャーでは有効のままです）。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="352" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="351" />
             <source>Mods removed from the game</source>
             <translation>ゲームからMODを除去しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="398" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="397" />
             <source>Installation Skipped</source>
             <translation>インストールをスキップしました</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="410" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="409" />
             <source>Updated: %1 to v%2</source>
             <translation>%1 を v%2 にアップデートしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="413" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="412" />
             <source>Mod Updated Successfully</source>
             <translation>MODのアップデート完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="414" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="413" />
             <source>Updated to latest version:
 
 Name: %1
@@ -8763,12 +8770,12 @@ Enable the mod and click 'Apply Mods' to use it.</source>
 MODを有効にして「MODを適用」をクリックすると使用できます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="422" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="421" />
             <source>Mod Installed Successfully</source>
             <translation>MODのインストール完了</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="423" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="422" />
             <source>Successfully installed:
 
 Name: %1
@@ -8783,82 +8790,82 @@ Enable the mod and click 'Apply Mods' to use it.</source>
 MODを有効にして「MODを適用」をクリックすると使用できます。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="431" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="430" />
             <source>Invalid Mod Package</source>
             <translation>無効なMODパッケージ</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="434" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="433" />
             <source>Failed to install mod: %1</source>
             <translation>MODのインストールに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="449" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="448" />
             <source>Failed to remove mod: %1</source>
             <translation>MODの削除に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="469" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="468" />
             <source>1 mod removed</source>
             <translation>1 個のMODを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="471" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="470" />
             <source>%1 mods removed</source>
             <translation>%1 個のMODを削除しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="609" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="612" />
             <source>Applying mods...</source>
             <translation>MODを適用中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="615" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="618" />
             <source>Failed to apply mods: %1</source>
             <translation>MODの適用に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="644" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="647" />
             <source>Mods applied successfully!</source>
             <translation>MODを適用しました！</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="766" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="769" />
             <source>Mod not found</source>
             <translation>MODが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="790" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="793" />
             <source>Mod files not found</source>
             <translation>MODファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="795" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="798" />
             <source>Mod metadata not found</source>
             <translation>MODのメタデータが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="810" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="813" />
             <source>Mod audio files not found</source>
             <translation>MODのオーディオファイルが見つかりません。</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="869" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="872" />
             <source>Failed to export mod: %1</source>
             <translation>MODのエクスポートに失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="355" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="354" />
             <source>Failed to clear mods: %1</source>
             <translation>MODの除去に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="843" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="846" />
             <source>Exporting %1...</source>
             <translation>%1 をエクスポート中...</translation>
         </message>
         <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="858" />
+            <location filename="../../bridges/mod_manager_bridge.py" line="861" />
             <source>Mod exported to %1</source>
             <translation>MODを %1 にエクスポートしました。</translation>
         </message>
@@ -9184,77 +9191,77 @@ This version cannot install it automatically. Download the new installer from:</
 現在のバージョンからは自動でインストールできません。新しいインストーラーを以下からダウンロードしてください：</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="223" />
+            <location filename="../../../mods/game_rebuild.py" line="226" />
             <source>Your changes are used instead of the mods' on: %1.</source>
             <translation>次の項目では、MODよりも自分の変更が優先されます：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="54" />
+            <location filename="../../../mods/game_rebuild.py" line="57" />
             <source>%1 file</source>
             <translation>ファイル %1 個</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="54" />
+            <location filename="../../../mods/game_rebuild.py" line="57" />
             <source>%1 files</source>
             <translation>ファイル %1 個</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="100" />
+            <location filename="../../../mods/game_rebuild.py" line="103" />
             <source>Game audio directory not found: %1</source>
             <translation>ゲームのオーディオフォルダーが見つかりません：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="238" />
+            <location filename="../../../mods/game_rebuild.py" line="241" />
             <source>Cleaning up old PCK files...</source>
             <translation>古いPCKファイルをクリーンアップ中...</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="425" />
+            <location filename="../../../mods/game_rebuild.py" line="444" />
             <source>Applied %1 of 1 PCK; %2 skipped (original audio missing)</source>
             <translation>1 個中 %1 個のPCKを適用しました。%2 個はスキップしました（元のオーディオがありません）</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="304" />
+            <location filename="../../../mods/game_rebuild.py" line="318" />
             <source>Reallocated 1 colliding WEM id to a free id</source>
             <translation>競合する 1 個のWEM IDを空きIDに再割り当てしました</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="324" />
+            <location filename="../../../mods/game_rebuild.py" line="338" />
             <source>Failed to process %1: %2</source>
             <translation>%1 の処理に失敗しました：%2</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="335" />
+            <location filename="../../../mods/game_rebuild.py" line="354" />
             <source>Failed to run loop point post-processing: %1</source>
             <translation>ループポイントの後処理に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="365" />
+            <location filename="../../../mods/game_rebuild.py" line="384" />
             <source>Processing %1...</source>
             <translation>%1 を処理中...</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="427" />
+            <location filename="../../../mods/game_rebuild.py" line="446" />
             <source>Applied %1 of %2 PCKs; %3 skipped (original audio missing)</source>
             <translation>%2 個中 %1 個のPCKを適用しました。%3 個はスキップしました（元のオーディオがありません）</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="306" />
+            <location filename="../../../mods/game_rebuild.py" line="320" />
             <source>Reallocated %1 colliding WEM ids to free ids</source>
             <translation>競合する %1 個のWEM IDを空きIDに再割り当てしました</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="401" />
+            <location filename="../../../mods/game_rebuild.py" line="420" />
             <source>Failed to apply HIRC track patches: %1</source>
             <translation>HIRCトラックパッチの適用に失敗しました：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="429" />
+            <location filename="../../../mods/game_rebuild.py" line="448" />
             <source>Applied 1 PCK successfully</source>
             <translation>1 個のPCKを適用しました</translation>
         </message>
         <message>
-            <location filename="../../../mods/game_rebuild.py" line="431" />
+            <location filename="../../../mods/game_rebuild.py" line="450" />
             <source>Applied %1 PCKs successfully</source>
             <translation>%1 個のPCKを適用しました</translation>
         </message>
@@ -9309,12 +9316,12 @@ This version cannot install it automatically. Download the new installer from:</
             <translation>有効なZIPファイルではありません：%1</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="648" />
+            <location filename="../../../mods/package_manager.py" line="649" />
             <source>Resolving mod conflicts...</source>
             <translation>MODの競合を解決中...</translation>
         </message>
         <message>
-            <location filename="../../../mods/package_manager.py" line="654" />
+            <location filename="../../../mods/package_manager.py" line="655" />
             <source>No mods enabled - cleaning up...</source>
             <translation>有効にしたMODがありません。クリーンアップ中...</translation>
         </message>

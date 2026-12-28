@@ -57,11 +57,11 @@ Item {
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "Clip starts") + "</b> " + qsTranslate("Application", "at %1 · fPlayAt %2").arg(hircEditorBackend.formatTime(audibleStart)).arg(hircEditorBackend.formatTime(clip.play_at))
         } else if (dragKind === "trim-l") {
             var trimmedStart = timelineView.snap(ms, free, clipOwner)
-            clip.begin_trim = timelineView.clamp(trimmedStart - start.play_at, 0, start.src_dur + start.end_trim - 100)
+            clip.begin_trim = timelineView.clamp(trimmedStart - start.play_at, Math.min(0, start.begin_trim), start.src_dur + start.end_trim - 100)
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "Begin trim") + "</b> " + hircEditorBackend.formatTime(clip.begin_trim)
         } else if (dragKind === "trim-r") {
             var trimmedEnd = timelineView.snap(ms, free, clipOwner)
-            clip.end_trim = timelineView.clamp(trimmedEnd - start.play_at - start.src_dur, -(start.src_dur - start.begin_trim - 100), 0)
+            clip.end_trim = timelineView.clamp(trimmedEnd - start.play_at - start.src_dur, -(start.src_dur - start.begin_trim - 100), Math.max(0, start.end_trim))
             timelineView.statusOverride = "<b>" + qsTranslate("Application", "End trim") + "</b> " + hircEditorBackend.formatTime(clip.end_trim)
         } else {
             var spanStart = start.play_at + start.begin_trim
@@ -158,10 +158,11 @@ Item {
             id: overlay
             readonly property int clipIndex: index
             readonly property var clip: lane.dragIndex === index && lane.dragClip ? lane.dragClip : modelData
-            readonly property real clipLeft: lane.timelineView.posX(clip.play_at)
-            readonly property real clipRight: clipLeft + Math.max(4, lane.timelineView.msToX(clip.src_dur))
-            readonly property real audibleLeft: clipLeft + lane.timelineView.msToX(clip.begin_trim)
-            readonly property real audibleRight: clipLeft + lane.timelineView.msToX(clip.src_dur + clip.end_trim)
+            readonly property real wemLeft: lane.timelineView.posX(clip.play_at)
+            readonly property real audibleLeft: wemLeft + lane.timelineView.msToX(clip.begin_trim)
+            readonly property real audibleRight: wemLeft + lane.timelineView.msToX(clip.src_dur + clip.end_trim)
+            readonly property real clipLeft: Math.min(wemLeft, audibleLeft)
+            readonly property real clipRight: Math.max(wemLeft + Math.max(4, lane.timelineView.msToX(clip.src_dur)), audibleRight)
             readonly property real shownAudibleLeft: lane.timelineView.clampToView(audibleLeft)
             readonly property real shownAudibleRight: lane.timelineView.clampToView(audibleRight)
             x: lane.timelineView.clampToView(clipLeft)

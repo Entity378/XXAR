@@ -111,8 +111,12 @@ class WaveformLane(QQuickPaintedItem):
         row_height = (height - 12) / max(1, self._subCount)
         scale = self._pixelsPerSecond / 1000
         for clip in self._clips:
-            clip_left = (clip["play_at"] - self._viewStartMs) * scale
-            clip_right = clip_left + max(4.0, clip["src_dur"] * scale)
+            wem_left = (clip["play_at"] - self._viewStartMs) * scale
+            wem_width = clip["src_dur"] * scale
+            audible_left = wem_left + clip["begin_trim"] * scale
+            audible_right = wem_left + wem_width + clip["end_trim"] * scale
+            clip_left = min(wem_left, audible_left)
+            clip_right = max(wem_left + max(4.0, wem_width), audible_right)
             if clip_right < 0 or clip_left > width:
                 continue
             shown_left = max(clip_left, -VIEW_MARGIN)
@@ -127,10 +131,22 @@ class WaveformLane(QQuickPaintedItem):
             painter.fillRect(box, theme_color(self._colors, "waveBox"))
             wave_top = box.top() + CLIP_BAR_HEIGHT
             wave_height = box.height() - CLIP_BAR_HEIGHT
-            audible_left = clip_left + clip["begin_trim"] * scale
-            audible_right = clip_left + (clip["src_dur"] + clip["end_trim"]) * scale
             if wave_height >= 2:
-                self.paint_wave(painter, clip, clip_left, box, wave_top, wave_height, width)
+                # A clip longer than its WEM plays it again from the start, so the waveform is drawn once a pass.
+                first_pass = last_pass = 0
+                if wem_width >= 1:
+                    first_pass = math.floor((max(clip_left, 0) - wem_left) / wem_width)
+                    last_pass = math.floor((min(clip_right, width) - wem_left) / wem_width)
+                for wem_pass in range(first_pass, last_pass + 1):
+                    pass_left = wem_left + wem_pass * wem_width
+                    pass_box = box.intersected(QRectF(pass_left, box.top(), max(4.0, wem_width), box.height()))
+                    if pass_box.width() < 1:
+                        continue
+                    passed_ms = wem_pass * clip["src_dur"]
+                    pass_clip = dict(clip, begin_trim=clip["begin_trim"] - passed_ms, end_trim=clip["end_trim"] - passed_ms)
+                    self.paint_wave(painter, pass_clip, pass_left, pass_box, wave_top, wave_height, width)
+                    if pass_left - clip_left >= 1:
+                        painter.fillRect(QRectF(pass_left, wave_top, 1, wave_height), theme_color(self._colors, "waveBorder"))
                 if clip["fade_in"] > 0:
                     self.paint_fade(painter, audible_left, audible_left + clip["fade_in"] * scale, clip["curve_in"], True, wave_top, wave_height, width)
                 if clip["fade_out"] > 0:

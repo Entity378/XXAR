@@ -372,8 +372,8 @@ Rectangle {
                     ReadOnly { text: hircEditorBackend.formatTime(box.clip.span_a || 0) + " → " + hircEditorBackend.formatTime(box.clip.span_b || 0) }
                 }
                 PropField { label: qsTranslate("Application", "Play at"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.play_at || 0); onCommitted: function(text) { hircEditorBackend.setClipField("play_at", text) } } }
-                PropField { visible: !box.eventClip; label: qsTranslate("Application", "Begin trim"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.begin_trim || 0); onCommitted: function(text) { hircEditorBackend.setClipField("begin_trim", text) } } }
-                PropField { visible: !box.eventClip; label: qsTranslate("Application", "End trim"); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.end_trim || 0); onCommitted: function(text) { hircEditorBackend.setClipField("end_trim", text) } } }
+                PropField { visible: !box.eventClip; label: qsTranslate("Application", "Begin trim"); tip: qsTranslate("Application", "Where the clip goes past the ends of its WEM, the WEM repeats: with a Begin trim below 0 or an End trim above 0."); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.begin_trim || 0); onCommitted: function(text) { hircEditorBackend.setClipField("begin_trim", text) } } }
+                PropField { visible: !box.eventClip; label: qsTranslate("Application", "End trim"); tip: qsTranslate("Application", "Where the clip goes past the ends of its WEM, the WEM repeats: with a Begin trim below 0 or an End trim above 0."); UiTextBox { width: parent.width; boxHeight: 31; fontSize: 13; value: hircEditorBackend.formatTime(box.clip.end_trim || 0); onCommitted: function(text) { hircEditorBackend.setClipField("end_trim", text) } } }
             }
             UiFieldGrid {
                 Layout.fillWidth: true

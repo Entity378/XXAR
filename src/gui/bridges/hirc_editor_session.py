@@ -1324,9 +1324,9 @@ class EditorSession:
             start, end = clip_span(clip)
             length = end - start
             if key == "begin_trim":
-                clip["begin_trim"] = float(clamp(round_time(value), 0, clip["src_dur"] + clip["end_trim"] - 100))
+                clip["begin_trim"] = float(min(round_time(value), clip["src_dur"] + clip["end_trim"] - 100))
             elif key == "end_trim":
-                clip["end_trim"] = float(clamp(round_time(value), -(clip["src_dur"] - clip["begin_trim"] - 100), 0))
+                clip["end_trim"] = float(max(round_time(value), -(clip["src_dur"] - clip["begin_trim"] - 100)))
             elif key == "fade_in":
                 clip["fade_in"] = float(clamp(round_time(value), 0, length - clip["fade_out"]))
             elif key == "fade_out":
