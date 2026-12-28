@@ -6,6 +6,8 @@ from src.gui.bridges.hirc_editor_model import (
     METER_RANGES,
     change_rev,
     check_fields_fit,
+    clamp,
+    curve_volume_db,
     round_half_up,
     number_in_range,
     number_text,
@@ -16,13 +18,23 @@ from src.gui.bridges.hirc_editor_model import (
     patch_groups,
     split_bnk_key,
 )
-from src.gui.bridges.hirc_music_cards import MUSIC_NODE_PATHS, NODE_PATHS, parameter_name, path_label, prop_label, prop_typed
+from src.gui.bridges.hirc_music_cards import (
+    MUSIC_NODE_PATHS,
+    NODE_PATHS,
+    RTPC_VOLUMES,
+    RTPC_VOLUMES_134,
+    parameter_name,
+    path_label,
+    prop_label,
+    prop_typed,
+)
 from src.gui.bridges.hirc_music_library import read_bnk_bytes
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
 from src.wwise.hirc_codec import HircLayoutError
 from src.wwise.hirc_node_props import apply_edit_to_fields, field_value, props_holder
 from src.wwise.hirc_objects import (
+    CURVE_SCALING_DB,
     HIRC_TYPE_MUSIC_RANSEQ,
     HIRC_TYPE_MUSIC_SEGMENT,
     HIRC_TYPE_MUSIC_SWITCH,
@@ -53,6 +65,12 @@ def typed_like(game_value, value):
     if isinstance(game_value, float):
         return float(value)
     return value
+
+
+def rescaled_points(points: list, scaling: int) -> list:
+    if scaling == CURVE_SCALING_DB:
+        return [dict(point, to=typed_curve_volume(clamp(point["to"], -200, 200))) for point in points]
+    return [dict(point, to=curve_volume_db(point["to"])) for point in points]
 
 
 class ObjectBNK:
@@ -418,6 +436,8 @@ class MusicObjects:
             changed = self.store_edit(key, object_id, set_values, removed, field_values)
             if ".meter." in rest[0]:
                 changed = self.settle_meter_override(bnk, key, object_id, rest[0]) or changed
+            if rest[0].endswith(".param_id"):
+                changed = self.settle_curve_scaling(bnk, key, object_id, rest[0]) or changed
             return changed
         # A user aux bus and an effect bypass are a part of a value they share with others, so only that part takes the game's value.
         node = props_holder(self.object_bnk(key).fields(object_id))
@@ -441,6 +461,8 @@ class MusicObjects:
         changed = self.set_path(key, object_id, path, new_value)
         if ".meter." in path:
             changed = self.settle_meter_override(bnk, key, object_id, path) or changed
+        if path.endswith(".param_id"):
+            changed = self.settle_curve_scaling(bnk, key, object_id, path) or changed
         return changed
 
     def settle_meter_override(self, bnk, key: str, object_id: int, meter_path: str) -> bool:
@@ -456,6 +478,24 @@ class MusicObjects:
             field_values.pop(override_path)
             return self.store_edit(key, object_id, set_values, removed, field_values)
         return False
+
+    def settle_curve_scaling(self, bnk, key: str, object_id: int, param_path: str) -> bool:
+        # Wwise keeps the curve of a volume in a scale of its own, so the scaling follows what the curve drives and the points keep the values they show.
+        rtpc_path = param_path.removesuffix(".param_id")
+        rtpc, game = field_value(self.current_fields(bnk, object_id), rtpc_path), self.game_value(key, object_id, rtpc_path)
+        volumes = RTPC_VOLUMES_134 if self.object_bnk(key).version <= 134 else RTPC_VOLUMES
+        if rtpc["param_id"] == game["param_id"]:
+            scaling = game["scaling"]
+        else:
+            scaling = CURVE_SCALING_DB if rtpc["param_id"] in volumes else 0
+        if scaling == rtpc["scaling"]:
+            return False
+        points = rescaled_points(rtpc["points"], scaling)
+        # The page shows a volume rounded, so points no one edited go back to the game's own.
+        if scaling == game["scaling"] and rtpc["points"] == rescaled_points(game["points"], rtpc["scaling"]):
+            points = game["points"]
+        self.set_path(key, object_id, f"{rtpc_path}.scaling", scaling)
+        return self.set_path(key, object_id, f"{rtpc_path}.points", points)
 
     def edit_list(self, bnk, key: str, object_id: int, path: str, value, row: int, column: str, action: str) -> bool:
         items = copy.deepcopy(field_value(self.current_fields(bnk, object_id), path)) or []
@@ -535,7 +575,7 @@ class MusicObjects:
                                number_text(prop["value"])) for prop in edit["set"]]
             lines += [localized("%1 removed (was %2)", label(prop_id), number_text(game.get(prop_id))) for prop_id in edit["remove"]]
             for path, value in edit["fields"].items():
-                if path.endswith("aux.bits.has_aux"):
+                if path.endswith(("aux.bits.has_aux", ".scaling")):
                     continue
                 old = self.game_value(edit["key"], object_id, path) if object_bnk else None
                 if path.endswith(("meter_override", "override_parent")) or "bits." in path:

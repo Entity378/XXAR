@@ -68,6 +68,8 @@ RTPC_PARAMETERS_134.update({
     0x33: translatable("User aux send 1 high-pass filter"), 0x34: translatable("User aux send 2 high-pass filter"),
     0x35: translatable("User aux send 3 high-pass filter"), 0x36: translatable("User aux send 4 high-pass filter"),
     0x37: translatable("Game-defined aux send low-pass filter"), 0x38: translatable("Game-defined aux send high-pass filter")})
+RTPC_VOLUMES = {0x00, 0x01, 0x05, 0x07, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2F}
+RTPC_VOLUMES_134 = RTPC_VOLUMES - {0x2F}
 ACTION_KINDS = {0x01: translatable("Stop"), 0x02: translatable("Pause"), 0x03: translatable("Resume"), 0x04: translatable("Play"),
                 0x05: translatable("Play and continue"), 0x06: translatable("Mute"), 0x07: translatable("Unmute"), 0x12: translatable("Set state"),
                 0x19: translatable("Set switch"), 0x1D: translatable("Trigger"), 0x1E: translatable("Seek"), 0x21: translatable("Play event"),
