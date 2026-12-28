@@ -19,6 +19,7 @@ from src.games.game_registry import (
     stored_audio_dirs,
 )
 from src.gui import alert_dialogs
+from src.gui.bridges.auto_detect_worker import AutoDetectWorker
 from src.gui.bridges.base_worker import game_lock_holder, game_write_state
 from src.gui.file_dialogs import FileDialogs
 from src.mods.persistent_originals import originals_moved
@@ -515,7 +516,6 @@ class SettingsConnector:
         )
         game = get_game(game_id)
 
-        from src.gui.application import AutoDetectWorker
         worker = AutoDetectWorker(
             install_dir_name=game.install_dir_name,
             data_dir_name=game.data_dir_name,
@@ -784,7 +784,6 @@ class SettingsConnector:
             )
         game = get_game(game_id)
 
-        from src.gui.application import AutoDetectWorker
         worker = AutoDetectWorker(
             install_dir_name=game.install_dir_name,
             data_dir_name=game.data_dir_name,
