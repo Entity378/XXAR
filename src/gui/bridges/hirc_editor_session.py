@@ -688,13 +688,7 @@ class EditorSession:
         found = self.node(item_id)
         if found is None or found["node"]["kind"] != "g":
             return False
-        node = found["node"]
-
-        def change(bnk):
-            node["rs"] = rs_type
-            node["avoid"] = min(node["avoid"], max(0, len(node["kids"]) - 1))
-
-        return self.edit(localized("Group set to %1.", rs_names()[rs_type]), change)
+        return self.edit(localized("Group set to %1.", rs_names()[rs_type]), lambda bnk: found["node"].__setitem__("rs", rs_type))
 
     def set_chance(self, item_id: int, value) -> bool:
         found = self.node(item_id)
