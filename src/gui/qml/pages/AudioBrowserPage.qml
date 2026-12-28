@@ -2315,6 +2315,7 @@ Item {
                                         current: model.loopPointMode
                                         items: changesOverlay.loopModes
                                         onPicked: function(mode) {
+                                            forceActiveFocus()
                                             if (mode === model.loopPointMode)
                                                 return
                                             changesModel.setProperty(changeRow.rowIndex, "loopPointMode", mode)
@@ -2322,10 +2323,10 @@ Item {
                                             changesOverlay.markStaged(changeRow.rowIndex)
                                             if (mode !== "manual")
                                                 return
-                                            var suggestedMicros = Math.max(1000, Math.round((model.loopPointSuggestedMs || model.loopPointManualMs || 0) * 1000))
-                                            changesModel.setProperty(changeRow.rowIndex, "loopPointManualMs", suggestedMicros / 1000)
-                                            rowLoopManualSpin.value = suggestedMicros
-                                            changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(suggestedMicros))
+                                            var manualMicros = Math.max(1000, Math.round((model.loopPointManualMs || model.loopPointSuggestedMs || 0) * 1000))
+                                            changesModel.setProperty(changeRow.rowIndex, "loopPointManualMs", manualMicros / 1000)
+                                            rowLoopManualSpin.value = manualMicros
+                                            changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(manualMicros))
                                         }
                                     }
 
