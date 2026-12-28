@@ -1137,7 +1137,7 @@ class EditorSession:
         track = self.bnk().track(track_id)
         if track is None:
             return False
-        volume = None if value is None else clamp(float(value), -96, 24)
+        volume = None if value is None else clamp(float(value), -200, 24)
         original = (self.bnk().orig["tracks"].get(track_id) or track)["vol"]
         # The game's own volume typed back is the game's value, even when its 32-bit float reads a little off.
         if volume is not None and same_as_game(original, volume):
