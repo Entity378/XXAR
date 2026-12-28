@@ -260,6 +260,11 @@ Rectangle {
                         title: qsTranslate("Application", "Entering")
                         UiLabeledField {
                             Layout.fillWidth: true
+                            label: qsTranslate("Application", "Cue filter")
+                            UiTextBox { width: parent.width; color: Theme.window; value: card.rule.destination_cue_filter || ""; placeholder: qsTranslate("Application", "any cue"); onCommitted: function(text) { card.set("destination_cue_filter", text) } }
+                        }
+                        UiLabeledField {
+                            Layout.fillWidth: true
                             label: qsTranslate("Application", "Jump to")
                             UiSelectBox { width: parent.width; boxColor: Theme.window; options: card.options.jump_types; value: card.rule.jump_type; onPicked: function(value) { card.set("jump_type", value) } }
                         }

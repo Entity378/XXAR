@@ -519,6 +519,7 @@ class EditorSession:
                 "sync_to": rule["sync_to"], "fade_in": rule["fade_in"], "pre_entry": rule["pre_entry"],
                 "cue_filter": bnk.cue_filter_text(rule["cue_filter"]), "fade_out_offset": rule["fade_out_offset"],
                 "curve_out": rule["curve_out"], "jump_type": rule["jump_type"], "jump_to": rule["jump_to"], "jump_items": jump_items,
+                "destination_cue_filter": bnk.cue_filter_text(rule["destination_cue_filter"]),
                 "fade_in_offset": rule["fade_in_offset"],
                 "curve_in": rule["curve_in"], "trans_seg": rule["trans_seg"], "trans_fade_in": rule["trans_fade_in"],
                 "trans_fade_out": rule["trans_fade_out"], "trans_pre_entry": rule["trans_pre_entry"],
@@ -897,7 +898,7 @@ class EditorSession:
         if key in ("from", "to"):
             field = "from_ids" if key == "from" else "to_ids"
             new_value = [ANY_OBJECT_ID] if value == "any" else [int(value)]
-        elif key == "cue_filter":
+        elif key in ("cue_filter", "destination_cue_filter"):
             new_value = parse_name_or_id(value)[0]
             field = key
         elif key in ("post_exit", "pre_entry", "trans_pre_entry", "trans_post_exit"):
@@ -916,7 +917,13 @@ class EditorSession:
             if field == "trans_seg":
                 rule["has_transition"] = bool(new_value)
             if field == "to_ids":
-                rule["jump_to"] = 0
+                originals = bnk.orig["switches"] if self.page == "switch" else bnk.orig["playlists"]
+                game_rules = originals.get(container["id"], {}).get("rules", [])
+                game_rule = next((entry for entry in game_rules if entry["id"] == rule_id), None)
+                if game_rule and game_rule["to_ids"] == new_value:
+                    rule["jump_to"] = game_rule["jump_to"]
+                else:
+                    rule["jump_to"] = 0
 
         return self.edit(localized("Rule %1: %2 changed.", rule_id, rule_field_labels().get(field, key)), change)
 

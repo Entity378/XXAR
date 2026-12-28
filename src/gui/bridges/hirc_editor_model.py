@@ -86,6 +86,7 @@ def switch_mode_names() -> list:
 
 def rare_rule_field_labels() -> dict:
     return {"cue_filter": localized("cue filter"), "fade_out_offset": localized("fade-out offset"), "curve_out": localized("fade-out curve"),
+            "destination_cue_filter": localized("destination cue filter"),
             "jump_type": localized("jump to"), "fade_in_offset": localized("fade-in offset"), "curve_in": localized("fade-in curve"),
             "trans_seg": localized("transition segment")}
 
@@ -94,6 +95,7 @@ def rule_field_labels() -> dict:
     return {"from_ids": localized("from"), "to_ids": localized("to"), "exit_at": localized("Exit source at"), "cue_filter": localized("Cue filter"),
             "fade_out": localized("Fade-out (ms)"), "curve_out": localized("Fade-out curve"), "fade_out_offset": localized("Fade-out offset (ms)"),
             "post_exit": localized("Play post-exit"), "sync_to": localized("Sync to"), "fade_in": localized("Fade-in (ms)"),
+            "destination_cue_filter": localized("Destination cue filter"),
             "curve_in": localized("Fade-in curve"), "fade_in_offset": localized("Fade-in offset (ms)"), "pre_entry": localized("Play pre-entry"),
             "jump_type": localized("Jump to"), "jump_to": localized("Item"), "trans_seg": localized("Transition segment"), "trans_fade_in": localized("Transition fade-in (ms)"),
             "trans_fade_out": localized("Transition fade-out (ms)"), "trans_pre_entry": localized("Transition pickup"),
