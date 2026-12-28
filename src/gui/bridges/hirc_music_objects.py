@@ -16,7 +16,7 @@ from src.gui.bridges.hirc_editor_model import (
     patch_groups,
     split_bnk_key,
 )
-from src.gui.bridges.hirc_music_cards import NODE_PATHS, parameter_name, path_label, prop_label, prop_typed
+from src.gui.bridges.hirc_music_cards import MUSIC_NODE_PATHS, NODE_PATHS, parameter_name, path_label, prop_label, prop_typed
 from src.gui.bridges.hirc_music_library import read_bnk_bytes
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
@@ -40,6 +40,8 @@ logger = get_logger(__name__)
 WRITTEN_BY_DRAFT = (HIRC_TYPE_MUSIC_SEGMENT, HIRC_TYPE_MUSIC_TRACK, HIRC_TYPE_MUSIC_RANSEQ)
 METER_FIELD_RANGES = {"meter.tempo": METER_RANGES["tempo"], "meter.time_signature_beat_count": METER_RANGES["sig_n"],
                       "meter.grid_period": METER_RANGES["grid_period"], "meter.grid_offset": METER_RANGES["grid_offset"]}
+METER_FIELD_NAMES = {"grid_period": "grid_period", "grid_offset": "grid_offset", "tempo": "tempo", "sig_n": "time_signature_beat_count",
+                     "sig_d": "time_signature_beat_value"}
 
 
 def typed_like(game_value, value):
@@ -156,6 +158,22 @@ class MusicObjects:
         if object_id in self.edits:
             apply_edit_to_fields(fields, self.edits[object_id])
         return fields
+
+    def inherited_meter(self, key: str, object_id: int):
+        # The tempo of the nearest container above that has its own, or of the top one when none has.
+        meter = None
+        object_bnk = self.object_bnk(key)
+        fields = object_bnk.fields(object_id) if object_bnk else None
+        while fields:
+            container_id = props_holder(fields)["direct_parent_id"]
+            fields = self.plain_fields(key, container_id) if container_id in self.edits else object_bnk.fields(container_id)
+            if not fields or object_bnk.type_of(container_id) not in MUSIC_NODE_PATHS:
+                break
+            music_node = field_value(fields, MUSIC_NODE_PATHS[object_bnk.type_of(container_id)])
+            meter = {name: music_node["meter"][field] for name, field in METER_FIELD_NAMES.items()}
+            if music_node["meter_override"]:
+                break
+        return meter
 
     def edit_parts(self, object_id: int):
         edit = self.edits.get(object_id) or {}

@@ -63,6 +63,7 @@ from src.wwise.hirc_music_bnk import (
     CURVE_LINEAR,
     JUMP_TO_ITEM,
     MAX_LOOP_COUNT,
+    METER_KEYS,
     RS_TYPE_CONTINUOUS_RANDOM,
     RS_TYPE_LEAF,
     VOLUME_AUTOMATION,
@@ -156,6 +157,7 @@ class EditorSession:
         self.cue_index = {}
         self.source_index = {}
         self.loops_before_infinite = {}
+        self.meters_before_inherited = {}
         self.open_bnks = set()
         self.closed_switches = set()
         self.query = ""
@@ -572,6 +574,12 @@ class EditorSession:
             "seg_name": bnk.seg_label(self.segment_id) if self.segment_id is not None else "",
         }
 
+    def segment_meter(self, segment: dict) -> dict:
+        objects = self.history_parts.get("objects")
+        if segment["meter_override"] or objects is None:
+            return segment
+        return objects.inherited_meter(self.bnk_key, segment["id"]) or segment
+
     def segment_view(self) -> dict:
         bnk, segment = self.bnk(), self.segment()
         if bnk is None or segment is None:
@@ -600,11 +608,12 @@ class EditorSession:
                 "id": track_id, "type": track["type"], "type_name": track_type_names()[track["type"]], "nsub": sub_count(track),
                 "vol": track["vol"], "clips": clips, "src_label": src_label, "takes_audio": track_takes_audio(track),
             })
+        meter = self.segment_meter(segment)
         return {
             "key": bnk.key, "id": segment["id"], "label": bnk.seg_label(segment["id"]), "label_is_id": bnk.seg_label_is_id(segment["id"]),
             "color": bnk.seg_color(segment["id"]), "entry": segment["entry"], "exit": segment["exit"], "dur": segment["dur"],
-            "tempo": segment["tempo"], "sig_n": segment["sig_n"], "sig_d": segment["sig_d"], "grid_period": segment["grid_period"],
-            "grid_offset": segment["grid_offset"], "meter_override": segment["meter_override"], "beat_ms": beat_ms(segment), "bar_ms": bar_ms(segment),
+            "tempo": meter["tempo"], "sig_n": meter["sig_n"], "sig_d": meter["sig_d"], "grid_period": meter["grid_period"],
+            "grid_offset": meter["grid_offset"], "meter_override": segment["meter_override"], "beat_ms": beat_ms(meter), "bar_ms": bar_ms(meter),
             "cues": [{"index": index, "name": cue["name"], "ms": cue["ms"]} for index, cue in enumerate(segment["cues"])],
             "view_start": bnk.view_start(segment), "view_end": bnk.view_end(segment), "tracks": tracks,
         }
@@ -981,7 +990,19 @@ class EditorSession:
         if segment is None:
             return False
         if key == "meter_override":
-            return self.edit(localized("Own tempo on.") if value else localized("Own tempo off."), lambda bnk: segment.__setitem__("meter_override", bool(value)))
+            original = self.bnk().orig["segments"].get(segment["id"], segment)
+            if value:
+                game_meter = original if original["meter_override"] else self.segment_meter(segment)
+                meter = self.meters_before_inherited.get(segment["id"], game_meter)
+            else:
+                self.meters_before_inherited[segment["id"]] = dict(segment)
+                meter = original
+
+            def change_meter(bnk):
+                segment.update({name: meter[name] for name in METER_KEYS})
+                segment["meter_override"] = bool(value)
+
+            return self.edit(localized("Own tempo on.") if value else localized("Own tempo off."), change_meter)
         if key in ("tempo", "sig_n", "sig_d", "grid_period", "grid_offset"):
             limits = METER_RANGES.get(key)
             number = float(number_in_range(value, *limits) if limits else parse_number(value))
@@ -989,7 +1010,7 @@ class EditorSession:
             def change(bnk):
                 # A segment that follows its parent's tempo gets its own meter as soon as one of its values changes.
                 if not segment["meter_override"]:
-                    segment["meter_override"] = True
+                    segment.update(self.segment_meter(segment), meter_override=True)
                 if key in ("sig_n", "sig_d"):
                     segment[key] = round_half_up(number)
                 elif key == "grid_offset":
