@@ -10,6 +10,7 @@ from src.games.game_registry import get_game
 from src.mods.applied_changes import (
     BROWSER,
     HIRC_EDITOR,
+    HIRC_PATCH_KEYS,
     MOD_MANAGER,
     PAGES,
     hirc_patch_groups,
@@ -26,10 +27,12 @@ from src.mods.original_id_index import allocate_free_ids, build_override_id_inde
 from src.mods.override_pck_patcher import patch_override_pcks
 from src.mods.patch_target_resolver import (
     add_streamed_duplicates,
+    build_duplicate_index,
     canonicalize_pck_keys,
     host_override_patch_groups,
     install_whole_patch_bnks,
     override_music_track_bnks,
+    pcks_with_copy,
     resolve_and_extract,
     sound_key,
     streamed_wem_pcks,
@@ -261,6 +264,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     copies_by_sound = {}
     contested_counts = Counter()
     streamed_index = streamed_wem_pcks(streaming_root, game)
+    duplicate_index = build_duplicate_index(streaming_root, game)
     for page in PAGES:
         page_replacements = copy.deepcopy(applied[page]["replacements"])
         try:
@@ -270,7 +274,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         page_copies_by_sound = {}
         for pck_name, entries in page_replacements.items():
             for key, replacement in entries.items():
-                sound = sound_key(pck_name, key, replacement, streamed_index)
+                sound = sound_key(pck_name, key, replacement, streamed_index, duplicate_index)
                 page_copies_by_sound.setdefault(sound, []).append((pck_name, key, replacement))
         if page == BROWSER:
             contested_sounds = page_copies_by_sound.keys() & copies_by_sound.keys()
@@ -282,6 +286,16 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             replacements.setdefault(pck_name, {})[key] = replacement
     # The pages settle their music as mods do in the conflict dialog, and the last of them, the user's editor, comes first.
     changes_by_page = copy.deepcopy(applied)
+    for page in PAGES:
+        for key in HIRC_PATCH_KEYS:
+            groups = changes_by_page[page][key]
+            copies = []
+            for group in groups:
+                for pck_name in pcks_with_copy(duplicate_index, group["pck_name"], group["bnk_id"], None):
+                    group_copy = dict(copy.deepcopy(group), pck_name=pck_name)
+                    if group_copy not in groups and group_copy not in copies:
+                        copies.append(group_copy)
+            changes_by_page[page][key] = copies + groups
     separate_state_groups(changes_by_page[MOD_MANAGER], changes_by_page[HIRC_EDITOR])
     pages_patches = [(page, changes_by_page[page]) for page in PAGES]
     for conflict in hirc_conflicts(pages_patches, streaming_root, persistent_root):
@@ -328,6 +342,11 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             logger.info(f"Mirrored {mirrored} bank patch(es) into their streamed duplicate pck")
     except Exception as e:
         logger.warning(f"Streamed-duplicate mirroring failed: {e}")
+    for pck_name in list(replacements):
+        for key, replacement in list(replacements[pck_name].items()):
+            wem_id = replacement_wem_id(key, replacement)
+            for copy_pck in pcks_with_copy(duplicate_index, pck_name, replacement.get("bnk_id"), wem_id):
+                replacements.setdefault(copy_pck, {}).setdefault(key, replacement)
     try:
         track_handler = AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=progress.show_message)
         duration_ms_by_track, volume_db_by_track = track_handler.track_patch_targets(replacements, streaming_root, persistent_root)

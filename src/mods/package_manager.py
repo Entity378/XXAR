@@ -17,7 +17,7 @@ from src.mods.game_rebuild import apply_page_changes
 from src.mods.hirc_conflicts import hirc_conflicts, move_state_groups, own_state_group_ids, ranked_by_preference, settled_patches
 from src.mods.legacy_mods import convert_first_editor_mod
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_metadata
-from src.mods.patch_target_resolver import sound_key, streamed_wem_pcks
+from src.mods.patch_target_resolver import build_duplicate_index, sound_key, streamed_wem_pcks
 from src.mods.persistent_originals import canonical_pck_key
 from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import (
@@ -489,6 +489,7 @@ class ModPackageManager:
         copies_by_sound = {}
         game = get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
         streamed_index = streamed_wem_pcks(Path(game_audio_dir), game)
+        duplicate_index = build_duplicate_index(Path(game_audio_dir), game)
 
         def canonical_key(pck_name, entries=None):
             # Mods spell one pck in several ways (relative to Full/ before 1.1.5, by its file alone), so each spelling goes to the file it names, as in the rebuild.
@@ -558,7 +559,7 @@ class ModPackageManager:
                     if replacement.get("is_add"):
                         entry["is_add"] = True
 
-                    sound = sound_key(canonical_name, conflict_key, entry, streamed_index)
+                    sound = sound_key(canonical_name, conflict_key, entry, streamed_index, duplicate_index)
                     copies_by_mod = copies_by_sound.setdefault(sound, {})
                     copies_by_mod.setdefault(mod_name, []).append((pck_name, conflict_key, entry))
 

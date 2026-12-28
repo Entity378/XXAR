@@ -214,16 +214,43 @@ def streamed_copies_for_pck(streamed_copies, pck_name):
     return copies_in_folder or streamed_copies
 
 
-def sound_key(pck_name, key, replacement, streamed_index):
+def build_duplicate_index(streaming_root: Path, game):
+    first_pcks, duplicate_index = {}, {}
+    for pck_file in sorted(streaming_root.rglob("*.pck")):
+        if game.is_protected_pck(pck_file.name):
+            continue
+        try:
+            index = PCKIndexer(str(pck_file)).build_index()
+        except Exception as e:
+            logger.warning(f"Could not index {pck_file.name}: {e}")
+            continue
+        pck_name = pck_file.relative_to(streaming_root).as_posix()
+        folder = Path(pck_name).parent.as_posix()
+        copies = [(folder, "bnk", bnk["id"]) for bnk in index["bnks"]]
+        copies += [(folder, "wem", wem["id"]) for wem in index["sounds"] + index["externals"]]
+        for wem_or_bnk in copies:
+            first_pck = first_pcks.setdefault(wem_or_bnk, pck_name)
+            if first_pck != pck_name:
+                duplicate_index.setdefault(wem_or_bnk, [first_pck]).append(pck_name)
+    return duplicate_index
+
+
+def pcks_with_copy(duplicate_index, pck_name, bnk_id, wem_id):
+    folder = Path(pck_name).parent.as_posix()
+    wem_or_bnk = (folder, "wem", wem_id) if bnk_id is None else (folder, "bnk", bnk_id)
+    return duplicate_index.get(wem_or_bnk, [pck_name])
+
+
+def sound_key(pck_name, key, replacement, streamed_index, duplicate_index):
     # A bank can hold the start of a sound a Streamed pck holds whole, and then both copies go by the streamed one.
-    if replacement.get("bnk_id") is None:
-        return pck_name, key
+    bnk_id = replacement.get("bnk_id")
     wem_id = replacement_wem_id(key, replacement)
     streamed_copies = streamed_index.get(wem_id)
-    if not streamed_copies:
-        return pck_name, key
-    streamed_pck, _ = streamed_copies_for_pck(streamed_copies, pck_name)[0]
-    return streamed_pck, str(wem_id)
+    if bnk_id is not None and streamed_copies:
+        pck_name, _ = streamed_copies_for_pck(streamed_copies, pck_name)[0]
+        bnk_id, key = None, str(wem_id)
+    first_pck = pcks_with_copy(duplicate_index, pck_name, bnk_id, wem_id)[0]
+    return first_pck, key
 
 
 def add_streamed_duplicates(resolved, streaming_root, game, streamed_index=None):
