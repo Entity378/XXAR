@@ -291,6 +291,8 @@ def stingers_card(context: CardContext) -> dict:
     if len(segments) <= MAX_SELECT_OPTIONS:
         segment_options = [{"text": localized("nothing"), "value": 0}]
         segment_options += [{"text": f"{context.draft.seg_label(segment_id)} · {segment_id}", "value": segment_id} for segment_id in segments]
+        played_ids = dict.fromkeys(stinger["segment_id"] for stinger in game + stingers)
+        segment_options += [{"text": context.draft.seg_label(segment_id), "value": segment_id} for segment_id in played_ids if segment_id and segment_id not in segments]
     columns = [column("trigger_id", localized("Trigger"), "number"),
                column("segment_id", localized("Plays"), "select" if segment_options else "number", segment_options or [], 220),
                column("sync_play_at", localized("Starts at"), "select", option_list(exit_at_names())),

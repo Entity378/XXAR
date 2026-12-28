@@ -1723,6 +1723,9 @@ class EditorSession:
             children.append({"id": child_id, "label": self.child_label(bnk, child_id), "kind": kind})
         target_options = [{"text": localized("nothing"), "value": 0}] + [{"text": self.labelled_id(child["label"], child["id"]), "value": child["id"]}
                                                                         for child in children]
+        for target_id in dict.fromkeys(path["target"] for path in original["paths"] + switch["paths"]):
+            if target_id and target_id not in switch["children"]:
+                target_options.append({"text": self.labelled_id(self.child_label(bnk, target_id), target_id), "value": target_id})
         group_kinds = [{"text": localized("Switch group"), "value": GROUP_TYPE_SWITCH}, {"text": localized("State group"), "value": GROUP_TYPE_STATE}]
         states = self.history_parts.get(STATE_EDITS_KEY)
         own_groups = []
