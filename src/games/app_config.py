@@ -26,17 +26,18 @@ MOD_FILE_EXT = _active_game.mod_file_ext
 
 
 def switch_active_game(game_id: str):
-    import src.games.app_config as _self
+    global _active_game, GAME_ID, GAME_NAME, GAME_SHORT, GAME_DATA_FOLDER, GAMEBANANA_GAME_ID
+    global APP_FULL_NAME, APP_SHORT_NAME, MOD_FILE_EXT
 
     game = get_game(game_id)
-    _self._active_game = game
+    _active_game = game
 
-    _self.GAME_ID = game.id
-    _self.GAME_NAME = game.display_name
-    _self.GAME_SHORT = game.short_label
-    _self.GAME_DATA_FOLDER = game.data_dir_name
-    _self.GAMEBANANA_GAME_ID = game.gamebanana_game_id
+    GAME_ID = game.id
+    GAME_NAME = game.display_name
+    GAME_SHORT = game.short_label
+    GAME_DATA_FOLDER = game.data_dir_name
+    GAMEBANANA_GAME_ID = game.gamebanana_game_id
 
-    _self.APP_FULL_NAME = game.app_full_name
-    _self.APP_SHORT_NAME = game.app_short_name
-    _self.MOD_FILE_EXT = game.mod_file_ext
+    APP_FULL_NAME = game.app_full_name
+    APP_SHORT_NAME = game.app_short_name
+    MOD_FILE_EXT = game.mod_file_ext
