@@ -50,6 +50,21 @@
   </requires>
 
   <releases>
+    <release version="1.2.3" date="2026-12-28">
+      <description>
+        <p>Fixes for the game updates of Honkai Star Rail and for values the HIRC editor hid or lost.</p>
+        <ul>
+          <li>Honkai Star Rail: after a game update the browser shows the new voice lines at once, and mods on files the update removed are heard again after the next apply</li>
+          <li>A sound or a piece of music the game keeps in more than one file is changed in all of them</li>
+          <li>When the game deletes the files XXAR wrote, the changes no longer show as in the game and the Mod Manager asks for a new apply</li>
+          <li>The HIRC editor shows, takes and plays volume curves in decibels, and a curve sent to another property takes the scale of that property</li>
+          <li>The HIRC editor draws and plays clips that repeat their audio, shows clips that only start an event and lets cues share a name, as the games do</li>
+          <li>The HIRC editor shows the music of other banks that a path or a stinger plays, the cue filter of a rule's destination and the fades of its transition segment</li>
+          <li>A segment in the HIRC editor shows the tempo it follows, and a loop count or a tempo turned off and on again comes back</li>
+          <li>The loop point set by hand in the browser stays when you try another mode, and so does the order of the Mod Manager when you change language</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.2" date="2026-12-27">
       <description>
         <p>Fixes for the problems found right after 1.2.1.</p>
