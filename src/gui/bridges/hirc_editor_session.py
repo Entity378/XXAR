@@ -1077,9 +1077,6 @@ class EditorSession:
             return False
         index = self.selected_cue_index(segment)
         cue = segment["cues"][index]
-        # The game finds a cue by the hash of its name, whatever its case, so two cues of a segment can't share one.
-        if any(other["name"].lower() == name.lower() for position, other in enumerate(segment["cues"]) if position != index):
-            raise ValueError(localized("Another cue of this segment is called %1.", name))
         old_name = cue["name"] or localized("(unnamed)")
         old_id = fnv1_hash(cue["name"]) if cue["name"] else cue.get("id", 0)
         bnk = self.bnk()
