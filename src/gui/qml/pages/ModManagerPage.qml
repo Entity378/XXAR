@@ -104,13 +104,11 @@ Item {
                 displayText: qsTranslate("Application", "Sort: %1").arg(currentText)
                 allowDuringWrite: true
                 model: sortOptions
-                currentIndex: currentSortMode
+                onModelChanged: currentIndex = currentSortMode
 
-                onCurrentIndexChanged: {
-                    if (currentSortMode !== currentIndex) {
-                        currentSortMode = currentIndex
-                        applySorting()
-                    }
+                onActivated: function(index) {
+                    currentSortMode = index
+                    applySorting()
                 }
             }
 
