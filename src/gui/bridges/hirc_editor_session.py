@@ -155,6 +155,7 @@ class EditorSession:
         self.clip_ref = None
         self.cue_index = {}
         self.source_index = {}
+        self.loops_before_infinite = {}
         self.open_bnks = set()
         self.closed_switches = set()
         self.query = ""
@@ -664,7 +665,15 @@ class EditorSession:
         if found is None:
             return False
         node = found["node"]
-        return self.edit(localized("Plays once now.") if node["loop"] == 0 else localized("Loops forever now."), lambda bnk: node.__setitem__("loop", 1 if node["loop"] == 0 else 0))
+        if node["loop"] != 0:
+            self.loops_before_infinite[item_id] = node["loop"]
+            return self.edit(localized("Loops forever now."), lambda bnk: node.__setitem__("loop", 0))
+        game_playlist = self.bnk().orig_playlist(self.playlist_id)
+        game_item = find_item(game_playlist["tree"], item_id) if game_playlist else None
+        game_loop = game_item["node"]["loop"] if game_item else 0
+        loop = self.loops_before_infinite.get(item_id) or game_loop or 1
+        label = localized("Plays once now.") if loop == 1 else localized("Loop count %1.", loop_text(loop))
+        return self.edit(label, lambda bnk: node.__setitem__("loop", loop))
 
     def set_play_type(self, item_id: int, rs_type: int) -> bool:
         found = self.node(item_id)
