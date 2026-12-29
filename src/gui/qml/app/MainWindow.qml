@@ -982,7 +982,7 @@ ApplicationWindow {
                 NumberAnimation {
                     target: toastContainer
                     property: "anchors.topMargin"
-                    to: -80
+                    to: -toastContainer.height - 10
                     duration: 300
                     easing.type: Easing.InQuad
                 }
