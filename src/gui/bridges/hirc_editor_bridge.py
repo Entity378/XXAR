@@ -39,6 +39,7 @@ from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.gui.file_dialogs import FileDialogs
 from src.mods.applied_changes import HIRC_EDITOR, changes_in_game, has_changes, hirc_patch_groups, load_applied_changes, page_changes
 from src.mods.game_rebuild import apply_page_changes
+from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
 from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
@@ -53,6 +54,7 @@ from src.wwise.hirc_objects import (
     VOLUME_PROP_ID,
 )
 from src.wwise.hirc_music_bnk import default_switch_subtrack, tree_leaves
+from src.wwise.hirc_music_pieces import PIECE_KIND
 from src.wwise.hirc_switch_edits import ANY_KEY
 
 logger = get_logger(__name__)
@@ -1132,9 +1134,44 @@ class HircEditorBridge(QObject):
             row["can_show"] = self.can_show_change(row["rev"])
         return rows
 
+    @staticmethod
+    def draft_contents(state: dict) -> dict:
+        # The part of a draft each row of the Changes list stands for, by the row's rev.
+        row_kinds = {"segment": "seg", "track": "trk", "playlist": "pl", "switch": "sw", PIECE_KIND: "piece"}
+        parts_by_rev = {}
+        for bnk in state["bnks"]:
+            key = join_bnk_key(bnk["pck"], bnk["bnk"])
+            for patch in bnk["patches"]:
+                parts_by_rev[change_rev(key, row_kinds[patch["kind"]], patch["id"])] = patch
+            for source in bnk["added"]:
+                parts_by_rev[change_rev(key, "src", source["id"])] = source
+        for edit in state["objects"]:
+            parts_by_rev[change_rev("", "obj", edit["id"])] = edit
+        for index, group in enumerate(state["states"]["groups"]):
+            parts_by_rev[change_rev("", "stg", index)] = group
+        for index, trigger in enumerate(state["states"]["triggers"]):
+            parts_by_rev[change_rev("", "stt", index)] = trigger
+        return {rev: json.dumps(part, sort_keys=True) for rev, part in parts_by_rev.items()}
+
     @pyqtSlot(result="QVariant")
     def changeRows(self):
-        return self.change_rows()
+        rows = self.change_rows()
+        game_id = self._session.game_id
+        every_overlay_left = overlays_left_in_game(game_id) == load_written_overlays(game_id)
+        applied_draft = load_applied_changes(game_id)[HIRC_EDITOR].get("draft")
+        applied_contents = set()
+        if applied_draft and every_overlay_left:
+            applied_contents = set(self.draft_contents(applied_draft).values())
+        contents = self.draft_contents(self.editor_draft_state())
+        for row in rows:
+            revs = row["rev"].split("\n")
+            key, kind, number = split_change_rev(revs[0])
+            if kind == "piece":
+                # The three objects of a new piece have no row of their own.
+                piece = self._session.bnks[key].pieces()[number]
+                revs += [change_rev(key, "pl", number), change_rev(key, "seg", piece["segment"]), change_rev(key, "trk", piece["track"])]
+            row["in_game"] = all(contents.get(rev) in applied_contents for rev in revs)
+        return rows
 
     @pyqtSlot(str)
     def revertChange(self, rev):
@@ -1287,7 +1324,7 @@ class HircEditorBridge(QObject):
         if not has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR]):
             reset()
             return
-        self._put_changes_in_game([], {}, localized("Removing the changes from the game…"), lambda summary: localized("All changes reset"),
+        self._put_changes_in_game(page_changes(), localized("Removing the changes from the game…"), lambda summary: localized("All changes reset"),
                                   localized("Reset failed; nothing in the draft was lost. See the log for details."), on_success=reset)
 
     def set_status(self, text: str):
@@ -1380,7 +1417,7 @@ class HircEditorBridge(QObject):
         self._changes_in_game = changes_in_game(self._session.game_id, HIRC_EDITOR)
         self.changesInGameChanged.emit()
 
-    def _put_changes_in_game(self, media_adds: list, hirc_patches: dict, start_text: str, result_text, failure_text: str, on_success=None):
+    def _put_changes_in_game(self, changes: dict, start_text: str, result_text, failure_text: str, on_success=None):
         if self._refuse_if_writing():
             return
         game_id = self._session.game_id
@@ -1397,7 +1434,6 @@ class HircEditorBridge(QObject):
 
         def work():
             try:
-                changes = page_changes(replacements=self.added_wem_replacements(media_adds), **hirc_patches)
                 result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root, show_progress)
             except Exception as e:
                 result["dialog"] = alert_dialogs.write_failure(e)
@@ -1436,7 +1472,8 @@ class HircEditorBridge(QObject):
             else:
                 self.errorOccurred.emit("", localized("Nothing staged to apply."))
             return
-        if refuse_missing_wem(self.added_wem_replacements(media_adds), self.errorOccurred.emit):
+        replacements = self.added_wem_replacements(media_adds)
+        if refuse_missing_wem(replacements, self.errorOccurred.emit):
             return
         skipped_triggers = self._states.skipped_triggers()
         draft_bnks = {(group["pck_name"], int(group["bnk_id"])) for group in hirc_patch_groups(hirc_patches)}
@@ -1479,12 +1516,15 @@ class HircEditorBridge(QObject):
                 sentences.append(summary["own_changes_text"])
             return " ".join(sentences)
 
-        self._put_changes_in_game(media_adds, hirc_patches, localized("Applying the draft to the game…"), result_text,
+        changes = page_changes(replacements=replacements, **hirc_patches)
+        # The Changes list tells from it which of its rows are in the game.
+        changes["draft"] = self.editor_draft_state()
+        self._put_changes_in_game(changes, localized("Applying the draft to the game…"), result_text,
                                   localized("Apply failed; nothing in the draft was lost. See the log for details."))
 
     @pyqtSlot()
     def removeChangesFromGame(self):
-        self._put_changes_in_game([], {}, localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
+        self._put_changes_in_game(page_changes(), localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
                                   localized("Remove from Game failed; nothing in the draft was lost. See the log for details."))
 
     def read_mod_draft(self, metadata: dict, replacements: dict, package_dir) -> dict:

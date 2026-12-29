@@ -7,6 +7,8 @@ import "../components"
 UiDialogFrame {
     id: overlay
 
+    cardWidth: 1040
+
     property var rows: []
     property string searchText: ""
     readonly property int rowPadding: 14
@@ -18,9 +20,11 @@ UiDialogFrame {
         return Math.max(96, Math.ceil(widest) + 20)
     }
     readonly property int targetColumnWidth: 220
+    readonly property int statusColumnWidth: 92
     readonly property int actionsColumnWidth: 62
-    readonly property int changeColumnWidth: availableWidth - rowPadding * 2 - typeColumnWidth - targetColumnWidth - actionsColumnWidth - columnGap * 3
+    readonly property int changeColumnWidth: availableWidth - rowPadding * 2 - typeColumnWidth - targetColumnWidth - statusColumnWidth - actionsColumnWidth - columnGap * 4
     readonly property var shownRows: rows.filter(matches)
+    readonly property int inGameCount: rows.filter(function(row) { return row.in_game }).length
     signal showRequested(string tab)
 
     function refresh() {
@@ -110,6 +114,7 @@ UiDialogFrame {
                     { label: qsTranslate("Application", "Type"), columnWidth: overlay.typeColumnWidth, centered: true },
                     { label: qsTranslate("Application", "Target"), columnWidth: overlay.targetColumnWidth, centered: false },
                     { label: qsTranslate("Application", "Change"), columnWidth: overlay.changeColumnWidth, centered: false },
+                    { label: qsTranslate("Application", "Status"), columnWidth: overlay.statusColumnWidth, centered: true },
                     { label: qsTranslate("Application", "Actions"), columnWidth: overlay.actionsColumnWidth, centered: true }
                 ]
                 Text {
@@ -210,6 +215,25 @@ UiDialogFrame {
                 }
 
                 Item {
+                    width: overlay.statusColumnWidth
+                    height: parent.height
+                    Rectangle {
+                        anchors.centerIn: parent
+                        width: 84
+                        height: 28
+                        radius: height / 2
+                        color: modelData.in_game ? Theme.accentWash : Theme.inset
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.in_game ? qsTranslate("Application", "In game") : qsTranslate("Application", "Staged")
+                            color: modelData.in_game ? Theme.textAccent : Theme.textMuted
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                        }
+                    }
+                }
+
+                Item {
                     width: overlay.actionsColumnWidth
                     height: parent.height
                     Row {
@@ -255,6 +279,18 @@ UiDialogFrame {
     RowLayout {
         Layout.fillWidth: true
         spacing: 8
+        Text {
+            visible: overlay.rows.length > 0
+            text: {
+                var staged = overlay.rows.length - overlay.inGameCount
+                var inGameText = overlay.inGameCount === 1 ? qsTranslate("Application", "1 in game") : qsTranslate("Application", "%1 in game").arg(overlay.inGameCount)
+                var stagedText = staged === 1 ? qsTranslate("Application", "1 staged") : qsTranslate("Application", "%1 staged").arg(staged)
+                return inGameText + " · " + stagedText
+            }
+            color: Theme.textMuted
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSizeSmall
+        }
         Item { Layout.fillWidth: true }
         UiButton {
             text: qsTranslate("Application", "Remove from Game")
