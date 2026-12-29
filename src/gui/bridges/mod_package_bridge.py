@@ -52,6 +52,14 @@ class ModPackageBridge(QObject):
         self._browser.statusUpdate.emit(text)
         self._hirc_editor.writeStatusReported.emit(text)
 
+    @pyqtSlot(result=str)
+    def browseThumbnail(self):
+        return FileDialogs.get_open_file(
+            localized("Select Thumbnail Image"),
+            filter_str=localized("Images (%1);;All Files (*)", "*.png *.jpg *.jpeg *.bmp"),
+            remember_key="thumbnail",
+        ) or ""
+
     @pyqtSlot(str, str, str, str, str, bool, bool)
     def exportMod(self, name, author, version, description, thumbnail_path, with_browser_changes, with_hirc_changes):
         if refuse_if_writing(self.alertDialogRequested.emit):

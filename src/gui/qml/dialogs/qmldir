@@ -1,5 +1,6 @@
 ConflictDialog 1.0 ConflictDialog.qml
 DiscordDialog 1.0 DiscordDialog.qml
+ExportModDialog 1.0 ExportModDialog.qml
 GameBananaModDialog 1.0 GameBananaModDialog.qml
 ImportWizard 1.0 ImportWizard.qml
 MessageDialog 1.0 MessageDialog.qml

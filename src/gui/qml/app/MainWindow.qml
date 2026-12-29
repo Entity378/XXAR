@@ -107,6 +107,10 @@ ApplicationWindow {
         successDialog.visible = true
     }
 
+    function showExportDialog() {
+        exportModDialog.open()
+    }
+
     function importModForEditing() {
         if (hircEditorTabShown && hircEditorBackend.scanning) {
             showErrorToast(qsTranslate("Application", "The game's music is still loading. Try again in a moment."))
@@ -833,6 +837,11 @@ ApplicationWindow {
             id: modInfoDialog
             anchors.fill: parent
             z: 998
+        }
+
+        ExportModDialog {
+            id: exportModDialog
+            anchors.fill: parent
         }
 
         DiscordDialog {

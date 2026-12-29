@@ -288,7 +288,6 @@ class AudioBrowserBridge(QObject):
     tagDialogReady = pyqtSignal(object, arguments=["soundInfo"])
     tagUpdated = pyqtSignal(str, str, str, str, arguments=["itemId", "itemType", "pckPath", "tagText"])
     draftReset = pyqtSignal()
-    thumbnailPathSelected = pyqtSignal(str, arguments=["path"])
     changesCountUpdated = pyqtSignal(int, arguments=["count"])
     changesInGameUpdated = pyqtSignal(bool, arguments=["inGame"])
     normalizeAudioChanged = pyqtSignal(bool, arguments=["enabled"])
@@ -2072,16 +2071,6 @@ class AudioBrowserBridge(QObject):
                 self._report_write_failure(e, localized("Failed to remove changes from the game:\n%1", e))
 
         self._start_write("remove", FunctionWorker(work), on_done=self._after_game_write)
-
-    @pyqtSlot()
-    def browseThumbnail(self):
-        filename = FileDialogs.get_open_file(
-            localized("Select Thumbnail Image"),
-            filter_str=localized("Images (%1);;All Files (*)", "*.png *.jpg *.jpeg *.bmp"),
-            remember_key="thumbnail",
-        )
-        if filename:
-            self.thumbnailPathSelected.emit(filename)
 
     @pyqtSlot(str, str)
     def removeChange(self, pck_key, replacement_key):

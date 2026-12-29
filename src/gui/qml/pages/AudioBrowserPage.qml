@@ -71,7 +71,6 @@ Item {
         matchResultsOverlay.visible = false
         changesOverlay.visible = false
         tagOverlay.visible = false
-        metadataOverlay.visible = false
         tagDatabaseOverlay.visible = false
         tagDatabaseDownloading = false
     }
@@ -400,7 +399,7 @@ Item {
                             anchors.centerIn: parent
                             spacing: 8
 
-                        OptionCheck {
+                        UiOptionCheck {
                             text: qsTranslate("Application", "Merge Streaming PCK")
                             checked: mergeWemChecked
                             onToggledByUser: function(on) {
@@ -409,7 +408,7 @@ Item {
                             }
                         }
 
-                        OptionCheck {
+                        UiOptionCheck {
                             text: qsTranslate("Application", "Hide all non soundbank language PCK's")
                             checked: hideUselessPckChecked
                             onToggledByUser: function(on) {
@@ -418,7 +417,7 @@ Item {
                             }
                         }
 
-                        OptionCheck {
+                        UiOptionCheck {
                             text: qsTranslate("Application", "Hide BNK files with no audio")
                             checked: hideEmptyBnkChecked
                             onToggledByUser: function(on) {
@@ -427,7 +426,7 @@ Item {
                             }
                         }
 
-                        OptionCheck {
+                        UiOptionCheck {
                             text: qsTranslate("Application", "Normalize Audio on Replace")
                             checked: normalizeAudioChecked
                             allowDuringWrite: true
@@ -1038,7 +1037,7 @@ Item {
                             mainWindow.showErrorToast(qsTranslate("Application", "No audio replacements found. Replace some audio files first."))
                             return
                         }
-                        showMetadataDialog(modPackageBackend.modMetadata)
+                        mainWindow.showExportDialog()
                     }
                 }
                 UiButton {
@@ -1330,30 +1329,6 @@ Item {
         tagOverlay.visible = true
         tagOverlay.closing = false
         tagNameInput.forceActiveFocus()
-    }
-
-    function showMetadataDialog(metadata) {
-        if (metadata && Object.keys(metadata).length > 0) {
-            metadataNameInput.text = metadata.name || ""
-            metadataAuthorInput.text = metadata.author || ""
-            metadataVersionInput.text = metadata.version || "1.0.0"
-            metadataDescriptionInput.text = metadata.description || ""
-            metadataThumbnailPathInput.text = metadata.thumbnail || ""
-        } else {
-            metadataNameInput.text = ""
-            metadataAuthorInput.text = ""
-            metadataVersionInput.text = "1.0.0"
-            metadataDescriptionInput.text = ""
-            metadataThumbnailPathInput.text = ""
-        }
-
-        metadataOverlay.visible = true
-        metadataOverlay.closing = false
-        metadataNameInput.forceActiveFocus()
-    }
-
-    function setThumbnailPath(path) {
-        metadataThumbnailPathInput.text = path
     }
 
     function showChanges(changes) {
@@ -2828,267 +2803,6 @@ Item {
     }
 
     UiOverlayDialog {
-        id: metadataOverlay
-        cardWidth: Math.min(500, width - 60)
-        cardHeight: Math.min(mainWindow.hircChangesCount > 0 ? 570 : 550, height - 20)
-        cardRadius: Theme.radiusLarge
-        cardBorderColor: Theme.card
-        onDismissed: hide()
-        z: 2001
-
-        ColumnLayout {
-            anchors.fill: parent
-            anchors.margins: 20
-            spacing: 12
-
-            Text {
-                text: qsTranslate("Application", "Mod Package Metadata")
-                color: Theme.accent
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeNormal
-                font.bold: true
-                Layout.fillWidth: true
-            }
-
-            Text {
-                text: qsTranslate("Application", "Name*:")
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                height: Theme.buttonHeight
-                color: Theme.card
-                radius: Theme.radiusMedium
-
-                TextInput {
-                    id: metadataNameInput
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    verticalAlignment: Text.AlignVCenter
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
-                    selectByMouse: true
-                    clip: true
-
-                    Text {
-                        anchors.fill: parent
-                        verticalAlignment: Text.AlignVCenter
-                        color: Theme.textSecondary
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        text: qsTranslate("Application", "My Awesome Mod")
-                        visible: !metadataNameInput.text && !metadataNameInput.activeFocus
-                    }
-                }
-            }
-
-            Text {
-                text: qsTranslate("Application", "Author*:")
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                height: Theme.buttonHeight
-                color: Theme.card
-                radius: Theme.radiusMedium
-
-                TextInput {
-                    id: metadataAuthorInput
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    verticalAlignment: Text.AlignVCenter
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
-                    selectByMouse: true
-                    clip: true
-
-                    Text {
-                        anchors.fill: parent
-                        verticalAlignment: Text.AlignVCenter
-                        color: Theme.textSecondary
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        text: qsTranslate("Application", "Your Name")
-                        visible: !metadataAuthorInput.text && !metadataAuthorInput.activeFocus
-                    }
-                }
-            }
-
-            Text {
-                text: qsTranslate("Application", "Version:")
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                height: Theme.buttonHeight
-                color: Theme.card
-                radius: Theme.radiusMedium
-
-                TextInput {
-                    id: metadataVersionInput
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    verticalAlignment: Text.AlignVCenter
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
-                    text: "1.0.0"
-                    selectByMouse: true
-                    clip: true
-                }
-            }
-
-            Text {
-                text: qsTranslate("Application", "Description:")
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.preferredHeight: 100
-                Layout.maximumHeight: 100
-                color: Theme.card
-                radius: Theme.radiusMedium
-
-                TextEdit {
-                    id: metadataDescriptionInput
-                    anchors.fill: parent
-                    anchors.margins: 14
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
-                    wrapMode: TextEdit.Wrap
-                    selectByMouse: true
-                    clip: true
-
-                    Text {
-                        anchors.fill: parent
-                        color: Theme.textSecondary
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        text: qsTranslate("Application", "Describe what your mod does...")
-                        visible: !metadataDescriptionInput.text && !metadataDescriptionInput.activeFocus
-                    }
-                }
-            }
-
-            Text {
-                text: qsTranslate("Application", "Thumbnail:")
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeSmall
-            }
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 8
-
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: Theme.buttonHeight
-                    color: Theme.card
-                    radius: Theme.radiusMedium
-
-                    TextInput {
-                        id: metadataThumbnailPathInput
-                        anchors.fill: parent
-                        anchors.leftMargin: 14
-                        anchors.rightMargin: 14
-                        verticalAlignment: Text.AlignVCenter
-                        color: Theme.text
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeSmall
-                        readOnly: true
-                        selectByMouse: true
-                        clip: true
-
-                        Text {
-                            anchors.fill: parent
-                            verticalAlignment: Text.AlignVCenter
-                            color: Theme.textSecondary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            text: qsTranslate("Application", "Optional: Select thumbnail image")
-                            visible: !metadataThumbnailPathInput.text
-                        }
-                    }
-                }
-
-                UiButton {
-                    allowDuringWrite: true
-                    text: qsTranslate("Application", "Browse")
-                    onClicked: audioBrowserBackend.browseThumbnail()
-                }
-            }
-
-            OptionCheck {
-                id: hircChangesCheck
-                visible: mainWindow.hircChangesCount > 0
-                checked: true
-                allowDuringWrite: true
-                text: qsTranslate("Application", "Include the HIRC Editor's changes (%1)").arg(mainWindow.hircChangesCount)
-            }
-
-            Item {
-                visible: !hircChangesCheck.visible
-                Layout.fillHeight: true
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.spacingSmall
-
-                Item { Layout.fillWidth: true }
-
-                UiButton {
-                    allowDuringWrite: true
-                    text: qsTranslate("Application", "Cancel")
-                    buttonColor: Theme.accentDisabled
-                    hoverColor: Theme.accentDisabledHover
-                    pressedColor: Theme.accentDisabledPressed
-                    onClicked: {
-                        metadataOverlay.hide()
-                    }
-                }
-
-                UiButton {
-                    text: qsTranslate("Application", "Create Package")
-                    buttonColor: Theme.accent
-                    onClicked: {
-                        var name = metadataNameInput.text.trim()
-                        var author = metadataAuthorInput.text.trim()
-
-                        if (!name || !author) {
-                            return
-                        }
-
-                        var version = metadataVersionInput.text.trim() || "1.0.0"
-                        var description = metadataDescriptionInput.text.trim()
-                        var thumbnailPath = metadataThumbnailPathInput.text.trim()
-
-                        var withHircChanges = mainWindow.hircChangesCount > 0 && hircChangesCheck.checked
-                        modPackageBackend.exportMod(name, author, version, description, thumbnailPath, true, withHircChanges)
-
-                        metadataOverlay.hide()
-                    }
-                }
-            }
-        }
-    }
-
-    UiOverlayDialog {
         id: tagDatabaseOverlay
         cardWidth: Math.min(500, width - 40)
         cardHeight: tagDatabaseColumn.height + 60
@@ -3342,20 +3056,6 @@ Item {
     AudioBrowserMatchDialog {
         id: audioBrowserMatchDialog
         objectName: "audioBrowserMatchDialog"
-    }
-
-    // The Options popup's checks keep the large tick they always had: a filled 20 px box, 8 px from the label.
-    component OptionCheck: UiCheckLabel {
-        fontSize: Theme.fontSizeSmall
-        boxHeight: 20
-        spacing: 8
-        tick.size: 20
-        tick.radius: 4
-        tick.fill: Theme.card
-        tick.borderColor: Theme.textSecondary
-        tick.tickSize: 16
-        tick.fadeDuration: 100
-        tick.checkedBorderWidth: 1
     }
 
     // A row of the sounds' context menu: the window color, lighter under the mouse and the accent while pressed.

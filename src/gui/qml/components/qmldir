@@ -20,6 +20,7 @@ UiMenu 1.0 UiMenu.qml
 UiMenuItem 1.0 UiMenuItem.qml
 UiMenuPanel 1.0 UiMenuPanel.qml
 UiMouseArea 1.0 UiMouseArea.qml
+UiOptionCheck 1.0 UiOptionCheck.qml
 UiOverlayBackdropMouseArea 1.0 UiOverlayBackdropMouseArea.qml
 UiOverlayDialog 1.0 UiOverlayDialog.qml
 UiPageFrame 1.0 UiPageFrame.qml

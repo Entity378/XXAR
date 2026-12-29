@@ -91,7 +91,6 @@ class AudioBrowserConnector:
         browser_bridge.closeChangesDialog.connect(self._on_close_changes_dialog)
         browser_bridge.tagDialogReady.connect(self._on_audio_tag_dialog)
         browser_bridge.tagUpdated.connect(self._on_audio_tag_updated)
-        browser_bridge.thumbnailPathSelected.connect(self._on_audio_thumbnail_selected)
         browser_bridge.changesInGameUpdated.connect(
             lambda in_game: self.audio_page.setProperty("changesInGame", in_game)
         )
@@ -271,14 +270,6 @@ class AudioBrowserConnector:
                 Q_ARG("QVariant", item_type),
                 Q_ARG("QVariant", pck_path),
                 Q_ARG("QVariant", tag_text),
-            )
-
-    def _on_audio_thumbnail_selected(self, path):
-        if self.audio_page:
-            QMetaObject.invokeMethod(
-                self.audio_page, "setThumbnailPath",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", path),
             )
 
     def on_open_audio_folder(self, folder_type):

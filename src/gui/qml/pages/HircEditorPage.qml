@@ -211,7 +211,7 @@ Item {
                             mainWindow.showErrorToast(qsTranslate("Application", "Nothing staged to export."))
                             return
                         }
-                        exportOverlay.open()
+                        mainWindow.showExportDialog()
                     }
                 }
                 UiButton {
@@ -254,7 +254,6 @@ Item {
         id: changesOverlay
         onShowRequested: function(tab) { page.view = tab }
     }
-    HircExportOverlay { id: exportOverlay }
     UiConfirmDialog {
         id: resetOverlay
         title: qsTranslate("Application", "Reset all changes?")

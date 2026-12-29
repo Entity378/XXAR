@@ -1487,11 +1487,6 @@ class HircEditorBridge(QObject):
         self._put_changes_in_game([], {}, localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
                                   localized("Remove from Game failed; nothing in the draft was lost. See the log for details."))
 
-    @pyqtSlot(result=str)
-    def browseThumbnail(self):
-        return FileDialogs.get_open_file(localized("Select Thumbnail Image"), filter_str=localized("Images (%1);;All Files (*)", "*.png *.jpg *.jpeg *.bmp"),
-                                           remember_key="thumbnail") or ""
-
     def read_mod_draft(self, metadata: dict, replacements: dict, package_dir) -> dict:
         # On the import's worker: a mod's draft of the editor, with the WEMs it adds copied next to the draft's own.
         game_id = self._session.game_id

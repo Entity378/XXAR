@@ -6,7 +6,6 @@ HircAddWemOverlay 1.0 HircAddWemOverlay.qml
 HircChangesOverlay 1.0 HircChangesOverlay.qml
 HircEditorHeader 1.0 HircEditorHeader.qml
 HircEditorPage 1.0 HircEditorPage.qml
-HircExportOverlay 1.0 HircExportOverlay.qml
 HircFieldCard 1.0 HircFieldCard.qml
 HircFieldCell 1.0 HircFieldCell.qml
 HircFieldTable 1.0 HircFieldTable.qml
