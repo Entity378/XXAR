@@ -1021,7 +1021,7 @@ class HircEditorBridge(QObject):
             return
         track_id = int(plain(track_id))
         path = FileDialogs.get_open_file(localized("Replace audio"), filter_str=localized("Audio files (%1);;All files (*)", AUDIO_FILE_PATTERNS),
-                                          remember_key="hirc_editor_wem_add")
+                                          remember_key="custom_audio_replace")
         if not path:
             return
         session = self._session
@@ -1086,7 +1086,7 @@ class HircEditorBridge(QObject):
     @pyqtSlot(result=str)
     def browseAudioFile(self):
         return FileDialogs.get_open_file(localized("Add WEM"), filter_str=localized("Audio files (%1);;All files (*)", AUDIO_FILE_PATTERNS),
-                                           remember_key="hirc_editor_wem_add") or ""
+                                           remember_key="custom_audio_replace") or ""
 
     @pyqtSlot(str, str, str, "QVariant")
     def addWem(self, path, id_text, pck_name, target):
