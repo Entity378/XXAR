@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from src.games.game_registry import DEFAULT_GAME_ID
-from src.mods.replacement_keys import replacement_key
+from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.settings.config_manager import get_game_browser_changes_file
 from src.system.atomic_files import replaced_when_written
 from src.system.logger import get_logger
@@ -93,6 +93,32 @@ class BrowserDraft:
                 partial_draft.write_text(json.dumps(self.replacements, indent=2), encoding="utf-8")
         except Exception as e:
             logger.warning(f"Failed to save the Browser draft: {e}")
+
+    def load_mod(self, replacements, package_dir):
+        # The sounds a mod replaces take the place of the draft; the WEMs it adds are the HIRC editor's.
+        self.clear_all_replacements()
+        for pck_name, files in replacements.items():
+            for key, replacement in files.items():
+                if replacement.get("is_add"):
+                    continue
+                wem_path = Path(package_dir) / replacement["wem_file"]
+                if not wem_path.exists():
+                    logger.warning(f"WEM file not found: {replacement['wem_file']}")
+                    continue
+                draft_wem = self.new_wem_path(wem_path.stem)
+                shutil.copyfile(wem_path, draft_wem)
+                self.add_replacement(
+                    pck_name,
+                    replacement_wem_id(key, replacement),
+                    str(draft_wem),
+                    replacement.get("file_type", "wem"),
+                    replacement.get("lang_id", 0),
+                    replacement.get("bnk_id"),
+                    replacement.get("loop_point_mode", "disabled"),
+                    replacement.get("loop_point_manual_ms", 0),
+                    replacement.get("volume_enabled", False),
+                    replacement.get("volume_db", 0.0),
+                )
 
     def get_all_replacements(self):
         return self.replacements

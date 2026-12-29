@@ -10,7 +10,6 @@ import threading
 import urllib.error
 import urllib.request
 import wave
-import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -45,7 +44,7 @@ from src.games.game_registry import (
     stored_audio_dirs,
 )
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing, refuse_missing_wem
 from src.gui.file_dialogs import FileDialogs
 from src.mods import patch_backup
 from src.mods.applied_changes import BROWSER, changes_in_game, has_changes, load_applied_changes, page_changes
@@ -53,13 +52,11 @@ from src.mods.audio_browser_handler import AudioBrowserHandler
 from src.mods.browser_draft import BrowserDraft
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.mod_relinker import relink_browser_draft
-from src.mods.package_manager import ModPackageManager, is_hirc_mod
 from src.mods.patch_backup import BACKUP_SUFFIX
 from src.mods.patch_target_resolver import find_patch_pck_sources, soundbank_bnk_ids_by_folder
 from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
 from src.mods.replacement_keys import replacement_wem_id
 from src.settings.config_manager import (
-    get_config_dir,
     get_game_constellation_index_file,
     get_game_fingerprint_database_file,
     get_game_sound_database_file,
@@ -281,7 +278,6 @@ class AudioBrowserBridge(QObject):
     gameDirectoryReady = pyqtSignal(str, arguments=["path"])
     errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
     alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
-    successDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
     searchResultsReady = pyqtSignal(str, list, arguments=["query", "results"])
     navigateToItem = pyqtSignal(str, str, str, arguments=["fileId", "pckPath", "bnkId"])
     changesReady = pyqtSignal(list, arguments=["changes"])
@@ -289,7 +285,7 @@ class AudioBrowserBridge(QObject):
     closeChangesDialog = pyqtSignal()
     tagDialogReady = pyqtSignal(object, arguments=["soundInfo"])
     tagUpdated = pyqtSignal(str, str, str, str, arguments=["itemId", "itemType", "pckPath", "tagText"])
-    exportMetadataDialogReady = pyqtSignal(object, arguments=["metadata"])
+    draftReset = pyqtSignal()
     thumbnailPathSelected = pyqtSignal(str, arguments=["path"])
     changesCountUpdated = pyqtSignal(int, arguments=["count"])
     changesInGameUpdated = pyqtSignal(bool, arguments=["inGame"])
@@ -371,7 +367,6 @@ class AudioBrowserBridge(QObject):
         self._playback_duration = 0
         self._playing_text = ""
 
-        self._imported_mod_metadata = {}
         self._match_cancel = threading.Event()
         self._tag_database_temp_path = None
         self._tag_database_notify_dismissed = False
@@ -1797,18 +1792,13 @@ class AudioBrowserBridge(QObject):
         all_replacements = (draft or self.draft).get_all_replacements()
         return {pck_name: dict(files) for pck_name, files in list(all_replacements.items()) if files}
 
-    def _refuse_missing_wem(self, replacements):
-        for entries in replacements.values():
-            for replacement in entries.values():
-                if not Path(replacement["wem_path"]).exists():
-                    self.errorOccurred.emit("", localized("A staged WEM is missing on disk: %1", replacement["wem_path"]))
-                    return True
-        return False
+    @pyqtProperty(int, notify=changesCountUpdated)
+    def changesCount(self):
+        replacements = self._get_user_replacements()
+        return sum(len(files) for files in replacements.values())
 
     def _emit_changes_count(self):
-        replacements = self._get_user_replacements()
-        count = sum(len(files) for files in replacements.values())
-        self.changesCountUpdated.emit(count)
+        self.changesCountUpdated.emit(self.changesCount)
 
     def changes_in_game(self):
         return changes_in_game(self._active_database_game_id, BROWSER)
@@ -1995,7 +1985,7 @@ class AudioBrowserBridge(QObject):
                 )
             return
 
-        if self._refuse_if_writing() or self._refuse_missing_wem(replacements):
+        if self._refuse_if_writing() or refuse_missing_wem(replacements, self.errorOccurred.emit):
             return
         draft = self.draft
         game = self._active_game()
@@ -2055,15 +2045,6 @@ class AudioBrowserBridge(QObject):
         self._start_write("remove", FunctionWorker(work), on_done=self._after_game_write)
 
     @pyqtSlot()
-    def exportMod(self):
-        replacements = self._get_user_replacements()
-        if not replacements:
-            self.errorOccurred.emit("", localized("No audio replacements found. Replace some audio files first."))
-            return
-
-        self.exportMetadataDialogReady.emit(self._imported_mod_metadata.get(self.game_id, {}))
-
-    @pyqtSlot()
     def browseThumbnail(self):
         filename = FileDialogs.get_open_file(
             localized("Select Thumbnail Image"),
@@ -2072,66 +2053,6 @@ class AudioBrowserBridge(QObject):
         )
         if filename:
             self.thumbnailPathSelected.emit(filename)
-
-    @pyqtSlot(str, str, str, str, str)
-    def createModPackage(self, name, author, version, description, thumbnail_path):
-        replacements = self._get_user_replacements()
-        if not replacements:
-            self.errorOccurred.emit("", localized("No audio replacements found."))
-            return
-        if self._refuse_if_writing() or self._refuse_missing_wem(replacements):
-            return
-
-        default_name = f"{name.replace(' ', '_')}_v{version}{app_config.MOD_FILE_EXT}"
-
-        filename = FileDialogs.get_save_file(
-            localized("Save Mod Package"),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
-            remember_key="save_mod",
-            default_filename=default_name,
-        )
-        if not filename:
-            return
-
-        if not filename.lower().endswith(app_config.MOD_FILE_EXT.lower()):
-            filename += app_config.MOD_FILE_EXT
-
-        draft = self.draft
-        game_id = self.game_id
-        active_game = self._active_game()
-        game_data_dir = self.game_data_dir
-        audio_root = self._audio_root
-
-        def work():
-            # Relink targets (Patch-aware) so the exported package carries the fix for the current game version.
-            replacements = self._get_user_replacements(draft)
-            if game_data_dir:
-                try:
-                    streaming_base = Path(audio_root) if audio_root else Path(game_data_dir).joinpath(*active_game.game_audio_subpath)
-                    relink_browser_draft(draft, streaming_base, active_game)
-                    replacements = self._get_user_replacements(draft)
-                except Exception:
-                    logger.exception("Relink before export failed")
-            try:
-                self.statusUpdate.emit(localized("Creating mod package..."))
-                mod_pkg = ModPackageManager(game_id=game_id)
-
-                metadata = {
-                    "name": name,
-                    "author": author,
-                    "version": version,
-                    "description": description
-                }
-
-                thumb_path = thumbnail_path if thumbnail_path and thumbnail_path.strip() else None
-
-                mod_pkg.create_mod_package(filename, metadata, replacements, thumb_path)
-                self.statusUpdate.emit(localized("Mod package created: %1", Path(filename).name))
-            except Exception as e:
-                self.statusUpdate.emit(localized("Failed to create mod package"))
-                self.errorOccurred.emit("", localized("Failed to create mod package:\n%1", e))
-
-        self._start_write("export", FunctionWorker(work))
 
     @pyqtSlot(str, str)
     def removeChange(self, pck_key, replacement_key):
@@ -2287,7 +2208,7 @@ class AudioBrowserBridge(QObject):
 
         def on_done():
             if result.get("reset"):
-                self._imported_mod_metadata.pop(game_id, None)
+                self.draftReset.emit()
             self._after_game_write()
 
         self._start_write("reset", FunctionWorker(work), on_done=on_done)
@@ -2785,177 +2706,6 @@ class AudioBrowserBridge(QObject):
             QMetaObject.invokeMethod(
                 self.audio_browser_match_dialog, "hide", Qt.ConnectionType.QueuedConnection
             )
-
-    @pyqtSlot()
-    def importModForEditing(self):
-        mod_path = FileDialogs.get_open_file(
-            localized("Select %1 Mod to Import for Editing", app_config.MOD_FILE_EXT),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
-            remember_key="import_mod_for_editing",
-        )
-        if not mod_path:
-            return
-
-        self._import_mod_for_editing(mod_path)
-
-    def _import_mod_for_editing(self, mod_path):
-        if self._refuse_if_writing():
-            return
-        draft = self.draft
-        game_id = self.game_id
-        active_game = self._active_game()
-        game_data_dir = self.game_data_dir
-        audio_root = self._audio_root
-        result = {}
-
-        def work():
-            try:
-                self.statusUpdate.emit(localized("Importing %1 mod for editing...", app_config.MOD_FILE_EXT))
-
-                mod_pkg = ModPackageManager(game_id=game_id)
-                metadata = mod_pkg.validate_mod_package(mod_path)
-
-                # HIRC-editor mods carry track patches the Browser can't represent; refuse before touching current changes.
-                if is_hirc_mod(metadata):
-                    self.statusUpdate.emit("")
-                    self.errorOccurred.emit(
-                        localized("Wrong mod type"),
-                        localized("This mod contains HIRC edits.\nImport it from the HIRC Editor instead."),
-                    )
-                    return
-
-                mod_name = metadata.get("name", "Unknown")
-                mod_author = metadata.get("author", "Unknown")
-                mod_version = metadata.get("version", "1.0.0")
-                mod_description = metadata.get("description", "")
-
-                logger.info(f"Importing mod: {mod_name} v{mod_version} by {mod_author}")
-
-                with zipfile.ZipFile(mod_path, "r") as zip_file:
-                    temp_dir = Path(tempfile.mkdtemp(prefix="mod_import_", dir=str(get_temp_dir())))
-
-                    try:
-                        zip_file.extractall(temp_dir)
-
-                        thumbnail_path = ""
-                        thumbnail_filename = metadata.get("thumbnail", "")
-                        if thumbnail_filename:
-                            source_thumbnail = temp_dir / thumbnail_filename
-                            if source_thumbnail.exists():
-                                permanent_storage = get_config_dir() / "imported_mods"
-                                permanent_storage.mkdir(parents=True, exist_ok=True)
-
-                                permanent_thumbnail = permanent_storage / f"thumbnail_{game_id}{source_thumbnail.suffix}"
-
-                                shutil.copyfile(source_thumbnail, permanent_thumbnail)
-                                thumbnail_path = str(permanent_thumbnail)
-                                logger.info(f"Saved thumbnail to: {thumbnail_path}")
-
-                        result["imported_mod_metadata"] = {
-                            "name": mod_name,
-                            "author": mod_author,
-                            "version": mod_version,
-                            "description": mod_description,
-                            "thumbnail": thumbnail_path
-                        }
-
-                        if draft.get_all_replacements():
-                            logger.info("Clearing existing changes before importing new mod")
-                            draft.clear_all_replacements()
-
-                        replacement_count = 0
-                        normalized_replacements = mod_pkg._normalize_metadata_replacements(metadata)
-                        for pck_name, files in normalized_replacements.items():
-                            for replacement_key, replacement in files.items():
-                                file_id = replacement_wem_id(replacement_key, replacement)
-                                wem_file = replacement.get("wem_file", "")
-                                if not wem_file:
-                                    continue
-
-                                wem_path = temp_dir / wem_file
-                                if not wem_path.exists():
-                                    logger.warning(f"WEM file not found: {wem_file}")
-                                    continue
-
-                                draft_wem = draft.new_wem_path(wem_path.stem)
-                                shutil.copyfile(wem_path, draft_wem)
-
-                                file_type = replacement.get("file_type", "wem")
-                                lang_id = replacement.get("lang_id", 0)
-                                bnk_id = replacement.get("bnk_id")
-                                loop_point_mode = replacement.get("loop_point_mode", "disabled")
-                                loop_point_manual_ms = replacement.get("loop_point_manual_ms", 0)
-                                volume_enabled = replacement.get("volume_enabled", False)
-                                volume_db = replacement.get("volume_db", 0.0)
-                                draft.add_replacement(
-                                    pck_name,
-                                    int(file_id),
-                                    str(draft_wem),
-                                    file_type,
-                                    lang_id,
-                                    bnk_id,
-                                    loop_point_mode,
-                                    loop_point_manual_ms,
-                                    volume_enabled,
-                                    volume_db
-                                )
-
-                                replacement_count += 1
-
-                        shutil.rmtree(temp_dir, ignore_errors=True)
-
-                        try:
-                            if game_data_dir:
-                                game = active_game
-                                game_audio_dir = (
-                                    Path(audio_root)
-                                    if audio_root
-                                    else Path(game_data_dir).joinpath(*game.game_audio_subpath)
-                                )
-                                relink_browser_draft(
-                                    draft, game_audio_dir, game,
-                                    status_callback=lambda message: self.statusUpdate.emit(message),
-                                )
-                        except Exception:
-                            logger.exception("Mod target relink failed")
-
-                        if replacement_count == 1:
-                            self.statusUpdate.emit(localized("Imported '%1' - 1 replacement loaded. You can now view, edit, or add more replacements.", mod_name))
-                        else:
-                            self.statusUpdate.emit(localized("Imported '%1' - %2 replacements loaded. You can now view, edit, or add more replacements.", mod_name, replacement_count))
-
-                        self.successDialogRequested.emit(
-                            localized("Mod Imported for Editing"),
-                            localized("Successfully imported:\n\n"
-                            "Name: %1\n"
-                            "Author: %2\n"
-                            "Version: %3\n"
-                            "Replacements: %4\n\n"
-                            "The replacements are now loaded in your session.\n"
-                            "You can view them in 'Show Changes', add more replacements, "
-                            "or export as a new mod package.", mod_name, mod_author, mod_version, replacement_count),
-                            "mod-imported"
-                        )
-
-                    except Exception:
-                        if temp_dir.exists():
-                            shutil.rmtree(temp_dir, ignore_errors=True)
-                        raise
-
-            except Exception as e:
-                self.statusUpdate.emit(localized("Failed to import %1", app_config.MOD_FILE_EXT))
-                self.errorOccurred.emit(
-                    "",
-                    localized("Failed to import %1 mod for editing:\n\n%2", app_config.MOD_FILE_EXT, e)
-                )
-                logger.exception("unhandled")
-
-        def on_done():
-            if "imported_mod_metadata" in result:
-                self._imported_mod_metadata[game_id] = result["imported_mod_metadata"]
-            self._emit_changes_count()
-
-        self._start_write("import", FunctionWorker(work), on_done=on_done)
 
     def _get_patch_pck_wems_by_bnk(self):
         # Cached per game_root: {(patch_path, bnk_id): {wem_id: (override_name, lang_id)}} from Persistent overrides.

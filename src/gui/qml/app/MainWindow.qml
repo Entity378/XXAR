@@ -22,6 +22,7 @@ ApplicationWindow {
     property bool modCreationEnabled: false
     property bool hircEditorTabEnabled: false
     readonly property bool hircEditorTabShown: modCreationEnabled && hircEditorTabEnabled
+    readonly property int hircChangesCount: hircEditorTabShown ? hircEditorBackend.changesCount : 0
     property bool horizontalGameSwapEnabled: false
     property bool gameSwitchInProgress: false
     readonly property bool gameSwapBlocked: audioBrowserPage.changesDialogOpen || gameSwitchInProgress
@@ -104,6 +105,26 @@ ApplicationWindow {
         successDialog.message = message
         successDialog.stickerPath = Theme.sticker(sticker)
         successDialog.visible = true
+    }
+
+    function importModForEditing() {
+        if (hircEditorTabShown && hircEditorBackend.scanning) {
+            showErrorToast(qsTranslate("Application", "The game's music is still loading. Try again in a moment."))
+            return
+        }
+        if (audioBrowserBackend.changesCount === 0 && hircChangesCount === 0) {
+            modPackageBackend.importModForEditing()
+            return
+        }
+        var question = qsTranslate("Application", "The imported mod takes the place of this draft, and its changes can't come back.")
+        if (hircEditorTabShown)
+            question += "\n\n" + qsTranslate("Application", "Changes in the Browser: %1\nChanges in the HIRC Editor: %2").arg(audioBrowserBackend.changesCount).arg(hircChangesCount)
+        showConfirmDialog(qsTranslate("Application", "Replace the draft?"), question, "import_mod_for_editing")
+    }
+
+    onDialogConfirmed: function(actionId) {
+        if (actionId === "import_mod_for_editing")
+            modPackageBackend.importModForEditing()
     }
 
     function showWelcomeDialog() {

@@ -54,6 +54,7 @@ from src.gui.bridges.gamebanana_bridge import GameBananaBridge
 from src.gui.bridges.hirc_editor_bridge import HircEditorBridge
 from src.gui.bridges.hirc_timeline_items import register_timeline_types
 from src.gui.bridges.mod_manager_bridge import ModManagerBridge
+from src.gui.bridges.mod_package_bridge import ModPackageBridge
 from src.gui.bridges.translation_bridge import TranslationBridge
 from src.gui.bridges.ui_theme_bridge import UIThemeBridge
 from src.gui.bridges.update_manager_bridge import UpdateManagerBridge
@@ -62,6 +63,7 @@ from src.gui.connectors.gamebanana_connector import GameBananaConnector
 from src.gui.connectors.hirc_editor_connector import HircEditorConnector
 from src.gui.connectors.import_wizard_connector import ImportWizardConnector
 from src.gui.connectors.mod_manager_connector import ModManagerConnector
+from src.gui.connectors.mod_package_connector import ModPackageConnector
 from src.gui.connectors.settings_connector import SettingsConnector
 from src.gui.connectors.update_connector import UpdateConnector
 from src.gui.file_dialogs import FileDialogs
@@ -79,6 +81,7 @@ class Application(
     UpdateConnector,
     GameBananaConnector,
     HircEditorConnector,
+    ModPackageConnector,
     QObject,
 ):
     def __init__(self, version):
@@ -108,6 +111,7 @@ class Application(
         self.update_dialog = None
         self._startup_update_check = False
         self.hirc_editor_bridge = None
+        self.mod_package_bridge = None
         self.console_bridge = None
 
     def report_uncaught_error(self, error_type, error, error_traceback):
@@ -230,6 +234,7 @@ class Application(
         switch_active_game(startup_game)
         # The HIRC Editor's session belongs to one game, so it is made once the startup game is active.
         self.hirc_editor_bridge = HircEditorBridge()
+        self.mod_package_bridge = ModPackageBridge(self.audio_browser_bridge, self.hirc_editor_bridge)
         self.gamebanana_bridge.set_active_game(startup_game, reload=False)
         themes.set_custom_theme(startup_settings.get(themes.CUSTOM_THEME_SETTING, ""))
         self.ui_theme_bridge = UIThemeBridge(startup_game)
@@ -241,6 +246,7 @@ class Application(
         context.setContextProperty("gameBananaBackend", self.gamebanana_bridge)
         context.setContextProperty("uiTheme", self.ui_theme_bridge)
         context.setContextProperty("hircEditorBackend", self.hirc_editor_bridge)
+        context.setContextProperty("modPackageBackend", self.mod_package_bridge)
         context.setContextProperty("consoleBackend", self.console_bridge)
         context.setContextProperty("gameWriteState", game_write_state())
         self.clipboard_helper = ClipboardHelper()
@@ -325,6 +331,7 @@ class Application(
         self._connect_updates()
         self._connect_import_wizard()
         self._connect_hirc_editor()
+        self._connect_mod_package()
 
         self.mod_info_dialog = root.findChild(QObject, "modInfoDialog")
         if self.mod_info_dialog:

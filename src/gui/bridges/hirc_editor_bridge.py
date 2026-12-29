@@ -1,11 +1,8 @@
 import difflib
 import json
-import os
 import queue
 import shutil
-import tempfile
 import threading
-import zipfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -42,9 +39,7 @@ from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.gui.file_dialogs import FileDialogs
 from src.mods.applied_changes import HIRC_EDITOR, changes_in_game, has_changes, hirc_patch_groups, load_applied_changes, page_changes
 from src.mods.game_rebuild import apply_page_changes
-from src.mods.legacy_mods import mark_first_editor_adds
-from src.mods.package_manager import ModPackageManager, is_hirc_mod
-from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir, get_temp_dir
+from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -201,6 +196,7 @@ class HircEditorBridge(QObject):
     scanChanged = pyqtSignal()
     waveRevisionChanged = pyqtSignal()
     toastRequested = pyqtSignal(str)
+    draftReset = pyqtSignal()
     revealRequested = pyqtSignal(str, str, str, bool)
     mediaReady = pyqtSignal("quint64")
     playbackChanged = pyqtSignal()
@@ -307,6 +303,10 @@ class HircEditorBridge(QObject):
     @pyqtProperty(bool, notify=scanChanged)
     def scanning(self):
         return self._scanning
+
+    @property
+    def library_loaded(self) -> bool:
+        return self._session.library_loaded
 
     @pyqtProperty(str, notify=scanChanged)
     def scanStatus(self):
@@ -1278,12 +1278,15 @@ class HircEditorBridge(QObject):
     def resetAll(self):
         # Like the Browser's Reset, it also takes the draft's applied changes out of the game.
         # That write runs first, so a failed one leaves the draft as it was.
-        if not has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR]):
+        def reset():
             self.after_edit(self._session.reset_all())
+            self.draftReset.emit()
+
+        if not has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR]):
+            reset()
             return
         self._put_changes_in_game([], {}, localized("Removing the changes from the game…"), lambda summary: localized("All changes reset"),
-                                  localized("Reset failed; nothing in the draft was lost. See the log for details."),
-                                  on_success=lambda: self.after_edit(self._session.reset_all()))
+                                  localized("Reset failed; nothing in the draft was lost. See the log for details."), on_success=reset)
 
     def set_status(self, text: str):
         self._session.status = text
@@ -1485,126 +1488,32 @@ class HircEditorBridge(QObject):
         return FileDialogs.get_open_file(localized("Select Thumbnail Image"), filter_str=localized("Images (%1);;All Files (*)", "*.png *.jpg *.jpeg *.bmp"),
                                            remember_key="thumbnail") or ""
 
-    @pyqtSlot(str, str, str, str, str)
-    def exportMod(self, name, author, version, description, thumbnail_path):
-        media_adds, hirc_patches = self.draft_payload()
-        if not media_adds and not any(hirc_patches.values()):
-            self.toastRequested.emit(localized("Nothing staged to export."))
-            return
-        if self._refuse_if_writing():
-            return
-        if self._refuse_missing_wem(media_adds):
-            return
-        version = version or "1.0.0"
-        file_name = FileDialogs.get_save_file(
-            localized("Save Mod Package"),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
-            remember_key="save_mod",
-            default_filename=f"{(name or 'mod').replace(' ', '_')}_v{version}{app_config.MOD_FILE_EXT}",
-        )
-        if not file_name:
-            return
-        if not file_name.lower().endswith(app_config.MOD_FILE_EXT.lower()):
-            file_name += app_config.MOD_FILE_EXT
-        replacements = self.added_wem_replacements(media_adds)
-        metadata = {"name": name or "Untitled", "author": author or "", "version": version, "description": description or ""}
+    def read_mod_draft(self, metadata: dict, replacements: dict, package_dir) -> dict:
+        # On the import's worker: a mod's draft of the editor, with the WEMs it adds copied next to the draft's own.
         game_id = self._session.game_id
-        editor_draft = self.editor_draft_state()
-        result = {}
-
-        def work():
-            ModPackageManager(game_id=game_id).create_mod_package(file_name, metadata, replacements, thumbnail_path.strip() or None,
-                                                                  hirc_editor_draft=editor_draft, **hirc_patches)
-            result["name"] = Path(file_name).name
-
-        def on_done():
-            if "name" in result:
-                self.toastRequested.emit(localized("Mod package created: %1", result["name"]))
-            else:
-                self.toastRequested.emit(localized("Export failed. See the log for details."))
-
-        self._workers.start_write("export", FunctionWorker(work), self._notify_write, on_done=on_done)
-
-    @pyqtSlot()
-    def importModForEditing(self):
-        if self._refuse_if_writing():
-            return
-        file_name = FileDialogs.get_open_file(
-            localized("Import Mod for Editing"),
-            filter_str=localized("%1 Mod Packages (*%2);;All Files (*)", app_config.APP_SHORT_NAME, app_config.MOD_FILE_EXT),
-            remember_key="import_mod",
-        )
-        if not file_name:
-            return
-        game_id = self._session.game_id
-        package_manager = ModPackageManager(game_id=game_id)
-        try:
-            metadata = package_manager.validate_mod_package(file_name)
-        except Exception as e:
-            self.toastRequested.emit(localized("Not a valid mod package: %1", e))
-            return
-        if not is_hirc_mod(metadata):
-            self.toastRequested.emit(localized("This is an audio-replacement mod, not a HIRC edit: import it from the Browser."))
-            return
         wem_dir = get_game_hirc_draft_wem_dir(game_id)
         wem_dir.mkdir(parents=True, exist_ok=True)
-        # The mod's WEMs wait in a folder of their own until the import has worked, so a failed one leaves the draft's WEMs as they were.
-        staging_dir = Path(tempfile.mkdtemp(prefix="hirc_import_wems_", dir=str(wem_dir)))
-        # The worker reads the banks of the library as it is now, since a scan ending meanwhile replaces it on the GUI thread.
-        summary_by_key = dict(self._session.summary_by_key)
+        added = {}
+        for pck_name, entries in replacements.items():
+            for info in entries.values():
+                if not info.get("is_add"):
+                    continue
+                wem_id = int(info["file_id"])
+                with replaced_when_written(wem_dir / f"{wem_id}.wem") as partial_wem:
+                    shutil.copyfile(Path(package_dir) / info["wem_file"], partial_wem)
+                MEDIA.forget(wem_id)
+                added[wem_id] = dict(added_source(f"{wem_id}.wem", 0.0, pck_name), name=info.get("sound_name") or str(wem_id))
+        if metadata.get("hirc_editor_draft"):
+            return metadata["hirc_editor_draft"]
         streaming_root, _ = get_game_audio_dirs(game_id)
-        game = get_game(game_id)
-        result = {}
+        return older_mod_draft_state(metadata, self._session.summary_by_key, added, streaming_root, get_game(game_id))
 
-        def work():
-            # Inflating the package and turning its edits into a draft are the heavy part, so both run here and the GUI thread only swaps the drafts.
-            draft = metadata.get("hirc_editor_draft")
-            if not draft:
-                # A mod of the first editor can carry its added WEMs without is_add, so they are marked before the adds are picked.
-                mark_first_editor_adds(metadata, streaming_root)
-            added = {}
-            with tempfile.TemporaryDirectory(prefix="hirc_import_", dir=str(get_temp_dir())) as extract_dir:
-                with zipfile.ZipFile(file_name) as package:
-                    package.extractall(extract_dir)
-                for pck_name, entries in package_manager._normalize_metadata_replacements(metadata).items():
-                    for info in entries.values():
-                        packaged_wem = Path(extract_dir) / info.get("wem_file", "")
-                        if not info.get("is_add") or not info.get("wem_file") or not packaged_wem.exists():
-                            continue
-                        wem_id = int(info["file_id"])
-                        shutil.copyfile(packaged_wem, staging_dir / f"{wem_id}.wem")
-                        added[wem_id] = dict(added_source(f"{wem_id}.wem", 0.0, pck_name), name=info.get("sound_name") or str(wem_id))
-            result["added"] = added
-            try:
-                result["state"] = draft or older_mod_draft_state(metadata, summary_by_key, added, streaming_root, game)
-            except Exception:
-                logger.exception("The mod's edits could not be read")
-
-        def on_done():
-            try:
-                # The imported draft is built before the current one goes, so a mod that can't be read leaves the draft as it was.
-                if "state" not in result:
-                    self.toastRequested.emit(localized("Import failed. See the log for details."))
-                    return
-                state = result["state"]
-                self.stopPlayback()
-                for wem_id in result["added"]:
-                    os.replace(staging_dir / f"{wem_id}.wem", wem_dir / f"{wem_id}.wem")
-                    MEDIA.forget(wem_id)
-                self._session.discard_draft()
-                self.restore_editor_draft(state)
-                self.save_draft()
-                count = len(self.change_rows())
-                name = metadata.get("name", "mod")
-                if count == 1:
-                    self.set_status(localized("Imported '%1' for editing, with 1 change.", name))
-                else:
-                    self.set_status(localized("Imported '%1' for editing, with %2 changes.", name, count))
-                self.publish_all()
-            finally:
-                shutil.rmtree(staging_dir, ignore_errors=True)
-
-        self._workers.start_write("import", FunctionWorker(work), self._notify_write, on_done=on_done)
+    def replace_draft(self, state: dict):
+        self.stopPlayback()
+        self._session.discard_draft()
+        self.restore_editor_draft(state)
+        self.save_draft()
+        self.publish_all()
 
     @pyqtProperty(bool, notify=playbackChanged)
     def playing(self):

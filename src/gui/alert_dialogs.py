@@ -74,6 +74,14 @@ def damaged_streamed_pcks(problem_details):
     )
 
 
+def hirc_editor_needed():
+    return (
+        localized("HIRC Editor Needed"),
+        localized("This mod has music changes, which only the HIRC Editor can open.\n\nTurn it on in Settings, wait for the game's music to load, then import the mod again."),
+        "warning",
+    )
+
+
 def write_in_progress():
     return (
         localized("Operation In Progress"),

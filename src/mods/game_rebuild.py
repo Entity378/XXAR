@@ -407,11 +407,14 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         try:
             # The WEM file the rebuild writes for each id, which tells the HIRC patches the codec of a new source and which of the game's WEMs are replaced.
             replaced_wem_paths = {}
+            wem_ids_by_mod_uuid = defaultdict(set)
             for entries in replacements.values():
                 for key, replacement in entries.items():
                     wem_id = replacement_wem_id(key, replacement)
                     if wem_id is not None and replacement.get("wem_path"):
                         replaced_wem_paths.setdefault(wem_id, replacement["wem_path"])
+                        if "mod_uuid" in replacement:
+                            wem_ids_by_mod_uuid[replacement["mod_uuid"]].add(wem_id)
             hirc_summary = apply_hirc_patches(streaming_root, persistent_root, status_callback=progress.show_message, object_patches=object_patches,
                                               node_prop_patches=hirc_patches["hirc_node_prop_patches"], switch_edits=hirc_patches["hirc_switch_edits"],
                                               bnk_edits=hirc_patches["hirc_bnk_edits"], replaced_wem_paths=replaced_wem_paths)
@@ -427,10 +430,15 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
                 override_bnk_pcks=override_bnk_pcks, written_paths=written_paths, progress_callback=progress.show_count,
             )
             # What the user sets in the editor's page wins over them too, so what its patches left out goes in now.
+            # So does what a mod sets for the WEMs it replaces itself.
+            mod_patches = changes_by_page[MOD_MANAGER]["hirc_object_patches"]
+            for group in mod_patches:
+                own_wem_ids = wem_ids_by_mod_uuid[group.get("mod_uuid")]
+                group["objects"] = [patch for patch in group["objects"] if patch.get("left_out") and patch["left_out_for"] <= own_wem_ids]
             editor_patches = changes_by_page[HIRC_EDITOR]["hirc_object_patches"]
-            for group in editor_patches:
+            for group in mod_patches + editor_patches:
                 group["objects"] = [dict(patch, fields=patch["left_out"]) for patch in group["objects"] if patch.get("left_out")]
-            late_patches = hirc_summary["own_time_patches"] + editor_patches
+            late_patches = hirc_summary["own_time_patches"] + mod_patches + editor_patches
             editor_summary = apply_hirc_patches(streaming_root, persistent_root, object_patches=late_patches)
             written_paths += editor_summary["written_paths"]
         except Exception as e:

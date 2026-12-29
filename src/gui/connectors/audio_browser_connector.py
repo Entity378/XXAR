@@ -28,7 +28,6 @@ class AudioBrowserConnector:
 
         self.audio_page.treeItemDoubleClicked.connect(browser_bridge.onTreeItemDoubleClicked)
         self.audio_page.tagSoundRequested.connect(browser_bridge.tagSound)
-        self.audio_page.importModForEditingRequested.connect(browser_bridge.importModForEditing)
         self.audio_page.showChangesRequested.connect(browser_bridge.showChanges)
         self.audio_page.removeChangeRequested.connect(browser_bridge.removeChange)
         self.audio_page.navigateToChangeRequested.connect(browser_bridge.navigateToChange)
@@ -36,8 +35,6 @@ class AudioBrowserConnector:
         self.audio_page.playOriginalRequested.connect(browser_bridge.playOriginalAudio)
         self.audio_page.applyChangesRequested.connect(browser_bridge.applyChanges)
         self.audio_page.removeChangesFromGameRequested.connect(browser_bridge.removeChangesFromGame)
-        self.audio_page.exportModRequested.connect(browser_bridge.exportMod)
-        self.audio_page.createModPackageRequested.connect(browser_bridge.createModPackage)
         self.audio_page.resetAllRequested.connect(self._on_reset_requested)
         self.root.dialogConfirmed.connect(self._on_browser_dialog_confirmed)
         self.audio_page.playRequested.connect(browser_bridge.play)
@@ -87,7 +84,6 @@ class AudioBrowserConnector:
         )
         browser_bridge.errorOccurred.connect(self.show_error_toast)
         browser_bridge.alertDialogRequested.connect(self.show_alert_dialog)
-        browser_bridge.successDialogRequested.connect(self.show_success_dialog)
         browser_bridge.searchResultsReady.connect(self._on_audio_search_results)
         browser_bridge.navigateToItem.connect(self._on_audio_navigate_to_item)
         browser_bridge.changesReady.connect(self._on_audio_changes)
@@ -95,9 +91,7 @@ class AudioBrowserConnector:
         browser_bridge.closeChangesDialog.connect(self._on_close_changes_dialog)
         browser_bridge.tagDialogReady.connect(self._on_audio_tag_dialog)
         browser_bridge.tagUpdated.connect(self._on_audio_tag_updated)
-        browser_bridge.exportMetadataDialogReady.connect(self._on_audio_metadata_dialog)
         browser_bridge.thumbnailPathSelected.connect(self._on_audio_thumbnail_selected)
-        browser_bridge.changesCountUpdated.connect(self._on_changes_count_updated)
         browser_bridge.changesInGameUpdated.connect(
             lambda in_game: self.audio_page.setProperty("changesInGame", in_game)
         )
@@ -235,10 +229,6 @@ class AudioBrowserConnector:
                 Q_ARG("QVariant", row_key), Q_ARG("QVariant", original_ms), Q_ARG("QVariant", replacement_ms), Q_ARG("QVariant", replacement_format),
             )
 
-    def _on_changes_count_updated(self, count):
-        if self.audio_page:
-            self.audio_page.setProperty("changesCount", count)
-
     def _on_close_changes_dialog(self):
         if self.audio_page:
             QMetaObject.invokeMethod(
@@ -263,8 +253,6 @@ class AudioBrowserConnector:
     def _on_browser_dialog_confirmed(self, action_id):
         if action_id == "reset_browser_changes":
             self.audio_browser_bridge.resetAllChanges()
-        elif action_id == "import_mod_for_editing":
-            self.audio_browser_bridge.importModForEditing()
 
     def _on_audio_tag_dialog(self, sound_info):
         if self.audio_page:
@@ -283,14 +271,6 @@ class AudioBrowserConnector:
                 Q_ARG("QVariant", item_type),
                 Q_ARG("QVariant", pck_path),
                 Q_ARG("QVariant", tag_text),
-            )
-
-    def _on_audio_metadata_dialog(self, metadata):
-        if self.audio_page:
-            QMetaObject.invokeMethod(
-                self.audio_page, "showMetadataDialog",
-                Qt.ConnectionType.QueuedConnection,
-                Q_ARG("QVariant", metadata or {}),
             )
 
     def _on_audio_thumbnail_selected(self, path):

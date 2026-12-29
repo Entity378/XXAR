@@ -208,7 +208,7 @@ Item {
 
                 UiButton {
                     text: qsTranslate("Application", "Import %1 for Editing").arg(modFileExt)
-                    onClicked: hircEditorBackend.changesCount > 0 ? importOverlay.open() : hircEditorBackend.importModForEditing()
+                    onClicked: mainWindow.importModForEditing()
                 }
                 UiButton {
                     allowDuringWrite: true
@@ -218,7 +218,7 @@ Item {
                 UiButton {
                     text: qsTranslate("Application", "Export as Mod Package")
                     onClicked: {
-                        if (hircEditorBackend.changesCount === 0) {
+                        if (hircEditorBackend.changesCount === 0 && audioBrowserBackend.changesCount === 0) {
                             page.toast(qsTranslate("Application", "Nothing staged to export."))
                             return
                         }
@@ -272,15 +272,6 @@ Item {
         message: qsTranslate("Application", "Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.")
         confirmText: qsTranslate("Application", "Reset")
         onConfirmed: hircEditorBackend.resetAll()
-    }
-    UiConfirmDialog {
-        id: importOverlay
-        title: qsTranslate("Application", "Replace the draft?")
-        message: hircEditorBackend.changesCount === 1
-                 ? qsTranslate("Application", "The imported mod takes the place of this draft, and its 1 change can't come back with Undo.")
-                 : qsTranslate("Application", "The imported mod takes the place of this draft, and its %1 changes can't come back with Undo.").arg(hircEditorBackend.changesCount)
-        confirmText: qsTranslate("Application", "Choose the mod…")
-        onConfirmed: hircEditorBackend.importModForEditing()
     }
     HircAddWemOverlay { id: addWemOverlay }
     HircSourcePicker {

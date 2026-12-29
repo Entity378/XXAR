@@ -28,12 +28,9 @@ Item {
 
     signal treeItemDoubleClicked(string itemId, string itemType, string pckPath)
     signal tagSoundRequested(string itemId, string itemType, string pckPath)
-    signal importModForEditingRequested()
     signal showChangesRequested()
     signal applyChangesRequested()
     signal removeChangesFromGameRequested()
-    signal exportModRequested()
-    signal createModPackageRequested(string name, string author, string version, string description, string thumbnailPath)
     signal resetAllRequested()
     signal removeChangeRequested(string pckKey, string fileId)
     signal navigateToChangeRequested(string pckKey, string fileId, string itemType, string bnkId)
@@ -65,7 +62,7 @@ Item {
     property bool normalizeAudioChecked: true
     property int normalizeTargetLufs: -9
     property string highlightItemId: ""
-    property int changesCount: 0
+    property int changesCount: audioBrowserBackend.changesCount
     property bool changesInGame: false
     property alias languageTabIndex: langTabs.currentIndex
     readonly property string activeGame: gameShort
@@ -1003,17 +1000,7 @@ Item {
                     objectName: "tutorialImportModButton"
                     text: qsTranslate("Application", "Import %1 for Editing").arg(modFileExt)
                     buttonColor: Theme.accent
-                    onClicked: {
-                        if (changesCount === 0) {
-                            importModForEditingRequested()
-                            return
-                        }
-                        mainWindow.showConfirmDialog(
-                            qsTranslate("Application", "Replace the draft?"),
-                            qsTranslate("Application", "The imported mod takes the place of this draft, and its changes can't come back."),
-                            "import_mod_for_editing"
-                        )
-                    }
+                    onClicked: mainWindow.importModForEditing()
                 }
                 UiButton {
                     allowDuringWrite: true
@@ -1024,7 +1011,13 @@ Item {
                 UiButton {
                     objectName: "tutorialExportButton"
                     text: qsTranslate("Application", "Export as Mod Package")
-                    onClicked: exportModRequested()
+                    onClicked: {
+                        if (changesCount === 0 && mainWindow.hircChangesCount === 0) {
+                            mainWindow.showErrorToast(qsTranslate("Application", "No audio replacements found. Replace some audio files first."))
+                            return
+                        }
+                        showMetadataDialog(modPackageBackend.modMetadata)
+                    }
                 }
                 UiButton {
                     objectName: "tutorialResetButton"
@@ -2808,7 +2801,7 @@ Item {
     UiOverlayDialog {
         id: metadataOverlay
         cardWidth: Math.min(500, width - 60)
-        cardHeight: Math.min(550, height - 20)
+        cardHeight: Math.min(mainWindow.hircChangesCount > 0 ? 570 : 550, height - 20)
         cardRadius: Theme.radiusLarge
         cardBorderColor: Theme.card
         onDismissed: hide()
@@ -3011,7 +3004,18 @@ Item {
                 }
             }
 
-            Item { Layout.fillHeight: true }
+            OptionCheck {
+                id: hircChangesCheck
+                visible: mainWindow.hircChangesCount > 0
+                checked: true
+                allowDuringWrite: true
+                text: qsTranslate("Application", "Include the HIRC Editor's changes (%1)").arg(mainWindow.hircChangesCount)
+            }
+
+            Item {
+                visible: !hircChangesCheck.visible
+                Layout.fillHeight: true
+            }
 
             RowLayout {
                 Layout.fillWidth: true
@@ -3045,7 +3049,8 @@ Item {
                         var description = metadataDescriptionInput.text.trim()
                         var thumbnailPath = metadataThumbnailPathInput.text.trim()
 
-                        createModPackageRequested(name, author, version, description, thumbnailPath)
+                        var withHircChanges = mainWindow.hircChangesCount > 0 && hircChangesCheck.checked
+                        modPackageBackend.exportMod(name, author, version, description, thumbnailPath, true, withHircChanges)
 
                         metadataOverlay.hide()
                     }

@@ -629,6 +629,8 @@ class ModPackageManager:
             metadata = mod_info.get("metadata", {})
             mod_name = metadata.get("name", "Unknown")
             mod_patches = {key: copy.deepcopy(metadata.get(key) or []) for key in HIRC_PATCH_KEYS}
+            for group in mod_patches["hirc_object_patches"]:
+                group["mod_uuid"] = mod_uuid
             own_group_ids = own_state_group_ids(mod_patches)
             # A state group an earlier mod registers too takes an id of its own here, or each of the two would move the other's music.
             # The id comes from the group and the mod, so every Apply gives the same one.

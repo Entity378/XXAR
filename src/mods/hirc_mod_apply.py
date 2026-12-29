@@ -78,12 +78,13 @@ def _loop_is_replaced(tracks, replaced_wem_ids) -> bool:
     return True
 
 
-def _fields_of_replaced_wems(bnk_bytes, patches, replaced_wem_ids) -> dict:
+def _fields_of_replaced_wems(bnk_bytes, patches, replaced_wem_ids) -> tuple:
     # Loop points, cuts and volume are made for one WEM, so where a mod replaces it they go with that mod.
     # These are the fields, by object id, the patches must leave to it; a segment they give a WEM of their own is all theirs.
     model, _ = parse_music_bnk(bnk_bytes)
     patched_tracks = _patched_tracks(model["tracks"], patches)
     fields_by_object_id = defaultdict(set)
+    wem_ids_by_object_id = {}
     for segment_id, segment in model["segments"].items():
         track_ids = [track_id for track_id in segment["tracks"] if track_id in model["tracks"]]
         game_tracks = [model["tracks"][track_id] for track_id in track_ids]
@@ -91,13 +92,15 @@ def _fields_of_replaced_wems(bnk_bytes, patches, replaced_wem_ids) -> dict:
         wem_ids = _played_wem_ids(tracks)
         if wem_ids != _played_wem_ids(game_tracks) or not wem_ids & replaced_wem_ids:
             continue
+        for object_id in [segment_id] + track_ids:
+            wem_ids_by_object_id[object_id] = wem_ids & replaced_wem_ids
         for track_id in track_ids:
             if _played_wem_ids([patched_tracks[track_id]]) & replaced_wem_ids:
                 fields_by_object_id[track_id].add("vol")
         if _loop_is_replaced(tracks, replaced_wem_ids):
             for object_id in [segment_id] + track_ids:
                 fields_by_object_id[object_id].update(_LOOP_FIELDS)
-    return fields_by_object_id
+    return fields_by_object_id, wem_ids_by_object_id
 
 
 def _own_time_patches(game_bytes, patched_bytes, replaced_wem_ids) -> list:
@@ -120,11 +123,12 @@ def _own_time_patches(game_bytes, patched_bytes, replaced_wem_ids) -> list:
     return time_patches
 
 
-def _leave_out_fields(patches, fields_by_object_id):
+def _leave_out_fields(patches, fields_by_object_id, wem_ids_by_object_id):
     # What is left out stays on the patch, so the rebuild can put in what the editor's page sets after the loop step.
     for patch in patches:
         fields = patch.get("fields") or {}
         patch["left_out"] = {}
+        patch["left_out_for"] = wem_ids_by_object_id.get(patch["id"])
         for field in fields_by_object_id[patch["id"]]:
             if field in fields:
                 patch["left_out"][field] = fields.pop(field)
@@ -271,8 +275,8 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
                     objects = [patch for group_bnk_id, group_pck, group_objects in object_groups if group_bnk_id == bnk_id
                                and (group_pck == pck_name and named_here if group_pck in present_object_pcks else found_by_id) for patch in group_objects]
                     if replaced_wem_paths and objects:
-                        fields_by_object_id = _fields_of_replaced_wems(source_bytes, objects, set(replaced_wem_paths))
-                        _leave_out_fields(objects, fields_by_object_id)
+                        fields_by_object_id, wem_ids_by_object_id = _fields_of_replaced_wems(source_bytes, objects, set(replaced_wem_paths))
+                        _leave_out_fields(objects, fields_by_object_id, wem_ids_by_object_id)
                     # New pieces of music go in first, so the patches that set their fields find them.
                     pieces = [patch for patch in objects if patch.get("kind") == PIECE_KIND]
                     piece_bytes, created_count = with_music_pieces(source_bytes, pieces, wem_heads.plugin_id, wem_heads.media_size)

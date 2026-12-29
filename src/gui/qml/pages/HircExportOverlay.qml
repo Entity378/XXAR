@@ -61,6 +61,15 @@ UiDialogFrame {
         }
     }
 
+    UiCheckLabel {
+        id: browserChangesCheck
+        visible: audioBrowserBackend.changesCount > 0
+        fontSize: 13
+        checked: true
+        allowDuringWrite: true
+        text: qsTranslate("Application", "Include the Browser's changes (%1)").arg(audioBrowserBackend.changesCount)
+    }
+
     RowLayout {
         Layout.fillWidth: true
         spacing: 8
@@ -79,8 +88,8 @@ UiDialogFrame {
             enabled: nameField.text.trim() !== "" && authorField.text.trim() !== ""
             onClicked: {
                 overlay.close()
-                hircEditorBackend.exportMod(nameField.text.trim(), authorField.text.trim(), versionField.text.trim(),
-                                            descriptionField.text.trim(), overlay.thumbnailPath)
+                modPackageBackend.exportMod(nameField.text.trim(), authorField.text.trim(), versionField.text.trim() || "1.0.0",
+                                            descriptionField.text.trim(), overlay.thumbnailPath, browserChangesCheck.checked, true)
             }
         }
     }

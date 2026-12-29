@@ -1,9 +1,11 @@
 import weakref
 from collections.abc import Callable
+from pathlib import Path
 
 from PyQt6.QtCore import QObject, QThread, pyqtProperty, pyqtSignal, pyqtSlot
 
 from src.gui import alert_dialogs
+from src.system.localization import localized
 from src.system.logger import get_logger
 
 logger = get_logger(__name__)
@@ -225,6 +227,15 @@ def refuse_if_writing(notify: Callable) -> bool:
         return False
     notify(*alert_dialogs.write_in_progress())
     return True
+
+
+def refuse_missing_wem(replacements: dict, notify: Callable) -> bool:
+    for entries in replacements.values():
+        for replacement in entries.values():
+            if not Path(replacement["wem_path"]).exists():
+                notify("", localized("A staged WEM is missing on disk: %1", replacement["wem_path"]))
+                return True
+    return False
 
 
 def game_lock_holder(skip_current_thread: bool = True) -> str | None:
