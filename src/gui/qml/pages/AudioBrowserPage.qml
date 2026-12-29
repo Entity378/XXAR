@@ -819,6 +819,7 @@ Item {
 
                         property bool expanded: model.expanded || false
                         property int depth: model.depth || 0
+                        readonly property string replacementWem: audioBrowserBackend.changesCount > 0 ? audioBrowserBackend.replacementWem(model.itemId, model.itemType, model.pckPath, model.parentBnk) : ""
 
                         Row {
                             anchors.fill: parent
@@ -855,19 +856,31 @@ Item {
                                     }
 
                                     Text {
+                                        readonly property bool modified: treeItem.replacementWem !== ""
                                         width: (treeList.width - 40 - 20 - depth * 20) * 0.42
                                         height: parent.height
+                                        rightPadding: modified ? 22 : 0
                                         text: {
                                             if (model.itemType && model.itemType.indexOf("WEM") !== -1 && model.tags && model.tags !== "") {
                                                 return model.tags
                                             }
                                             return model.fileName || ""
                                         }
-                                        color: model.isModified ? Theme.accent : Theme.text
+                                        color: Theme.text
                                         font.family: Theme.fontFamily
                                         font.pixelSize: Theme.fontSizeSmall
                                         verticalAlignment: Text.AlignVCenter
                                         elide: Text.ElideRight
+
+                                        Rectangle {
+                                            visible: parent.modified
+                                            x: Math.round(parent.contentWidth) + 7
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: 7
+                                            height: 7
+                                            radius: 3.5
+                                            color: Theme.accent
+                                        }
                                     }
 
                                     Text {
@@ -1248,7 +1261,6 @@ Item {
                 "expanded": false,
                 "depth": items[i].depth || 0,
                 "pckPath": items[i].pckPath || "",
-                "isModified": items[i].isModified || false,
                 "parentBnk": items[i].parentBnk || "",
                 "parentPck": items[i].parentPck || "",
                 "langId": items[i].langId || ""
@@ -1539,7 +1551,6 @@ Item {
                     expanded: row.expanded,
                     depth: row.depth,
                     pckPath: row.pckPath,
-                    isModified: row.isModified,
                     parentPck: row.parentPck || "",
                     parentBnk: row.parentBnk || "",
                     langId: row.langId || ""

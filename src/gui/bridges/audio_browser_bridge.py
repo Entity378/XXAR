@@ -694,7 +694,6 @@ class AudioBrowserBridge(QObject):
             "hasChildren": True,
             "depth": 0,
             "pckPath": pck_path,
-            "isModified": False,
         }
 
     def _load_pck_files(self, directory: Path):
@@ -776,7 +775,7 @@ class AudioBrowserBridge(QObject):
             items.append({
                 "fileName": override_name, "itemId": "", "fileSize": "", "duration": "",
                 "itemType": "PCK", "tags": "", "hasChildren": True, "depth": 0,
-                "pckPath": src_path, "isModified": False,
+                "pckPath": src_path,
             })
             self._item_data[f"pck:{src_path}"] = {"type": "pck", "path": src_path}
 
@@ -901,7 +900,6 @@ class AudioBrowserBridge(QObject):
                     "hasChildren": True,
                     "depth": 1,
                     "pckPath": pck_path,
-                    "isModified": False,
                     "parentPck": pck_path,
                     "langId": str(lang_id),
                 })
@@ -959,7 +957,6 @@ class AudioBrowserBridge(QObject):
                     "hasChildren": False,
                     "depth": 1,
                     "pckPath": pck_path,
-                    "isModified": False,
                     "parentPck": pck_path,
                 })
 
@@ -1077,7 +1074,6 @@ class AudioBrowserBridge(QObject):
                     "hasChildren": False,
                     "depth": 2,
                     "pckPath": bnk_data["pck_path"],
-                    "isModified": False,
                     "parentBnk": str(bnk_data["file_id"]),
                     "parentLang": str(lang_id),
                 })
@@ -1185,7 +1181,6 @@ class AudioBrowserBridge(QObject):
                                 "hasChildren": False,
                                 "depth": 2,
                                 "pckPath": bnk_data["pck_path"],
-                                "isModified": False,
                                 "parentBnk": str(bnk_data["file_id"]),
                                 "parentLang": str(lang_id),
                             })
@@ -1804,6 +1799,23 @@ class AudioBrowserBridge(QObject):
         # The draft is a live dict a write worker may be adding to, so each level is copied before it is walked.
         all_replacements = (draft or self.draft).get_all_replacements()
         return {pck_name: dict(files) for pck_name, files in list(all_replacements.items()) if files}
+
+    @pyqtSlot(str, str, str, str, result=str)
+    def replacementWem(self, item_id, item_type, pck_path, parent_bnk):
+        for pck_key, files in self._get_user_replacements().items():
+            if not Path(pck_path).match(pck_key):
+                continue
+            for key, replacement in files.items():
+                bnk_id = str(replacement.get("bnk_id") or "")
+                if item_type == "PCK":
+                    modified = True
+                elif item_type == "BNK":
+                    modified = bnk_id == item_id
+                else:
+                    modified = bnk_id == parent_bnk and str(replacement_wem_id(key, replacement)) == item_id
+                if modified:
+                    return replacement["wem_path"]
+        return ""
 
     @pyqtProperty(int, notify=changesCountUpdated)
     def changesCount(self):
