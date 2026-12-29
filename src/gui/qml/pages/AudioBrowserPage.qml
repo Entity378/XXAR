@@ -1824,15 +1824,19 @@ Item {
 
             RowLayout {
                 Layout.fillWidth: true
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
                 spacing: 10
                 visible: matchResultsModel.count > 0
 
+                Item { Layout.preferredWidth: 45 }
                 Text {
                     text: qsTranslate("Application", "Score")
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     font.bold: true
+                    horizontalAlignment: Text.AlignHCenter
                     Layout.preferredWidth: 60
                 }
                 Text {
