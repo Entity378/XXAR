@@ -50,6 +50,15 @@
   </requires>
 
   <releases>
+    <release version="1.2.4" date="2026-12-29">
+      <description>
+        <p>A faster start and a smaller download.</p>
+        <ul>
+          <li>XXAR opens faster, most of all on Windows and the first time after an install or an update</li>
+          <li>The download is smaller, and XXAR takes less room on the disk</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.2.3" date="2026-12-28">
       <description>
         <p>Fixes for the game updates of Honkai Star Rail and for values the HIRC editor hid or lost.</p>
