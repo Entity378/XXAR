@@ -182,6 +182,12 @@ Item {
 
                 Item { Layout.fillWidth: true }
 
+                UiButton {
+                    text: qsTranslate("Application", "Refresh")
+                    visible: gameDirectory !== ""
+                    onClicked: audioBrowserBackend.scanLanguageFolders(gameDirectory)
+                }
+
                 ComboBox {
                     id: openFolderCombo
                     visible: gameDirectory !== ""
