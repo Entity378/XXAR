@@ -4,7 +4,7 @@ import QtQuick.Layouts 1.15
 import "../app"
 import "../components"
 
-// The form both pages export the mod with.
+// The form both pages export the mod with, which keeps what was typed until fill() puts another mod in.
 UiOverlayDialog {
     id: exportDialog
 
@@ -15,6 +15,8 @@ UiOverlayDialog {
     readonly property color fieldColor: fromHircEditor ? Theme.window : Theme.card
     readonly property color fieldBorderColor: fromHircEditor ? Theme.editorBorder : Theme.card
     readonly property color hintColor: fromHircEditor ? Theme.textMuted : Theme.textHint
+    readonly property string activeGame: gameShort
+    onActiveGameChanged: fill()
 
     cardWidth: Math.min(500, width - 60)
     cardHeight: Math.min(otherChangesCount > 0 ? 570 : 550, height - 20)
@@ -23,13 +25,21 @@ UiOverlayDialog {
     onDismissed: hide()
     z: 2001
 
-    function open() {
+    Connections {
+        target: modPackageBackend
+        function onModMetadataChanged() { exportDialog.fill() }
+    }
+
+    function fill() {
         var metadata = modPackageBackend.modMetadata
         nameField.text = metadata.name || ""
         authorField.text = metadata.author || ""
         versionField.text = metadata.version || "1.0.0"
         descriptionInput.text = metadata.description || ""
         thumbnailField.text = metadata.thumbnail || ""
+    }
+
+    function open() {
         otherChangesCheck.checked = true
         visible = true
         closing = false
