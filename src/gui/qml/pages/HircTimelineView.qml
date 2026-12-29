@@ -346,7 +346,7 @@ ColumnLayout {
                 Layout.rightMargin: timeline.narrow ? 8 : 12
                 Layout.topMargin: 5
                 Layout.bottomMargin: 5
-                spacing: timeline.narrow ? 3 : 6
+                spacing: timeline.narrow ? 2 : 6
 
                 ToolGroup {
                     UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "start"; tip: qsTranslate("Application", "Skip to start"); onClicked: timeline.skipToStart() }
@@ -388,15 +388,70 @@ ColumnLayout {
                     UiIconButton { compact: timeline.narrow; icon: "undo"; enabled: hircEditorBackend.canUndo; tip: qsTranslate("Application", "Undo"); onClicked: hircEditorBackend.undo() }
                     UiIconButton { compact: timeline.narrow; icon: "redo"; enabled: hircEditorBackend.canRedo; tip: qsTranslate("Application", "Redo"); onClicked: hircEditorBackend.redo() }
                 }
-                Item { Layout.fillWidth: true }
+                Item {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 28
+                    RowLayout {
+                        anchors.right: parent.right
+                        width: Math.min(180, parent.width)
+                        height: parent.height
+                        // A small window has no room for it, and the volume is the one of the Browser anyway.
+                        visible: parent.width >= 70
+                        spacing: 6
+                        UiSvgIcon {
+                            Layout.preferredWidth: 20
+                            Layout.preferredHeight: 20
+                            name: audioBrowserBackend.volume > 0 ? "volume" : "volume-off"
+                            color: Theme.text
+                        }
+                        UiSlider {
+                            id: playbackVolume
+                            Layout.fillWidth: true
+                            allowDuringWrite: true
+                            // In the text's color, since the accent marks the track's volume, the one the mod takes.
+                            fillColor: Theme.text
+                            handlePressedColor: Theme.text
+                            trackColor: Theme.editorBorder
+                            handleSize: 12
+                            from: 0
+                            to: 100
+                            value: audioBrowserBackend.volume
+                            onMoved: audioBrowserBackend.setVolume(value)
+                            UiTipArea {
+                                text: playbackVolume.pressed ? "" : qsTranslate("Application", "Playback volume: changes only what you hear in XXAR, not the mod")
+                                hoverSource: playbackVolume
+                            }
+                        }
+                        Text {
+                            visible: !timeline.narrow
+                            Layout.preferredWidth: 34
+                            horizontalAlignment: Text.AlignRight
+                            text: audioBrowserBackend.volume + "%"
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: 12
+                        }
+                    }
+                }
                 Rectangle {
                     Layout.preferredHeight: timeline.narrow ? 28 : 30
-                    Layout.preferredWidth: timeText.implicitWidth + (timeline.narrow ? 12 : 16)
+                    Layout.preferredWidth: widestTime.implicitWidth + (timeline.narrow ? 8 : 16)
                     radius: 10
                     color: Theme.lane
+                    // The time with a 0, the widest digit, in the place of each one, so the box keeps its width while the time runs.
+                    // The digits of the font tags stay as they are.
+                    Text {
+                        id: widestTime
+                        visible: false
+                        textFormat: Text.StyledText
+                        text: timeText.text.replace(/\d(?![^<]*>)/g, "0")
+                        font: timeText.font
+                    }
                     Text {
                         id: timeText
-                        anchors.centerIn: parent
+                        anchors.right: parent.right
+                        anchors.rightMargin: timeline.narrow ? 4 : 8
+                        anchors.verticalCenter: parent.verticalCenter
                         textFormat: Text.StyledText
                         text: {
                             var small = "<font size='1' color='" + Theme.textMuted + "'>"
@@ -890,7 +945,7 @@ ColumnLayout {
     Shortcut { sequence: "Ctrl+-"; enabled: timeline.active; onActivated: timeline.zoomBy(0.5) }
 
     component ToolGroup: Row {
-        spacing: 4
+        spacing: timeline.narrow ? 2 : 4
     }
 
     component ToolRule: Rectangle {

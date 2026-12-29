@@ -78,6 +78,7 @@ class PlaybackEngine:
         # The walk played to its end by itself, as Stop and Pause end nothing.
         self.ended = False
         self.track_gain = {}
+        self.playback_volume = 1.0
         self.sub_choice = {}
         self.loop_on = True
         self.seam = False
@@ -608,7 +609,7 @@ class MixerDevice(QIODevice):
         frames = max(0, maxlen // 4)
         if frames == 0:
             return b""
-        mix = self.engine.render(frames)
+        mix = self.engine.render(frames) * self.engine.playback_volume
         return (np.clip(mix, -1.0, 1.0) * 32767).astype(np.int16).tobytes()
 
     def writeData(self, data) -> int:

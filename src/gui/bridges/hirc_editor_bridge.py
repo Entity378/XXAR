@@ -1805,6 +1805,9 @@ class HircEditorBridge(QObject):
     def setTrackGains(self, gains):
         self._engine.set_track_gains(plain(gains) or {})
 
+    def set_playback_volume(self, volume):
+        self._engine.playback_volume = volume / 100
+
     def _on_audio_failed(self):
         self.stopPlayback()
         self.errorOccurred.emit("", localized("There is no audio device to play this on."))

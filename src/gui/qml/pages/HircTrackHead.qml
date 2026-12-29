@@ -83,12 +83,14 @@ Rectangle {
                 checked: head.muted
                 checkedColor: Theme.warning
                 checkedTextColor: Theme.textOnAccent
+                tip: qsTranslate("Application", "Changes only what you hear in XXAR, not the mod")
                 onClicked: head.muteToggled()
             }
             PanelButton {
                 visible: head.trackCount > 1
                 text: qsTranslate("Application", "Solo")
                 checked: head.soloed
+                tip: qsTranslate("Application", "Changes only what you hear in XXAR, not the mod")
                 onClicked: head.soloToggled()
             }
             PanelButton {
@@ -149,6 +151,10 @@ Rectangle {
                 value: head.track.vol === null || head.track.vol === undefined ? 0 : head.track.vol
                 onMoved: head.volumeMoved(value)
                 onPressedChanged: if (!pressed) head.volumeCommitted(value)
+                UiTipArea {
+                    text: volume.pressed ? "" : qsTranslate("Application", "The track's volume in the mod, the same as Volume (dB) below")
+                    hoverSource: volume
+                }
             }
             Text {
                 Layout.preferredWidth: 52

@@ -10,6 +10,7 @@ Slider {
     property bool allowDuringWrite: false
     readonly property bool writeLocked: !allowDuringWrite && gameWriteState.busy
     property color trackColor: Theme.card
+    property color fillColor: Theme.accent
     property real fillOpacity: 1.0
     property real handleSize: 14
     property color handlePressedColor: Theme.accentDark
@@ -31,7 +32,7 @@ Slider {
             width: control.visualPosition * parent.width
             height: parent.height
             radius: 2
-            color: Theme.accent
+            color: control.fillColor
             opacity: control.fillOpacity
         }
     }
@@ -42,7 +43,7 @@ Slider {
         width: control.handleSize
         height: control.handleSize
         radius: width / 2
-        color: control.pressed ? control.handlePressedColor : Theme.accent
+        color: control.pressed ? control.handlePressedColor : control.fillColor
         Behavior on color { ColorAnimation { duration: 100 } }
     }
 
