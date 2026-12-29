@@ -1417,7 +1417,9 @@ class HircEditorBridge(QObject):
             summary = result["summary"]
             text = result_text(summary)
             self.set_status(text)
-            if summary["failed_pcks"]:
+            if summary["skipped_missing_original"]:
+                self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(summary["skipped_missing_original"]))
+            elif summary["failed_pcks"]:
                 self.errorOccurred.emit("", text)
             else:
                 self.toastRequested.emit(text)
