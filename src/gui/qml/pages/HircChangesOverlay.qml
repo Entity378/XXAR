@@ -269,7 +269,13 @@ UiDialogFrame {
         Layout.fillWidth: true
         Layout.margins: 18
         horizontalAlignment: Text.AlignHCenter
-        text: overlay.rows.length === 0 ? qsTranslate("Application", "No staged changes yet. Edit a group, a cue or a track and it shows up here.") : qsTranslate("Application", "No change matches.")
+        text: {
+            if (overlay.rows.length > 0)
+                return qsTranslate("Application", "No change matches.")
+            if (hircEditorBackend.changesInGame)
+                return qsTranslate("Application", "The changes you applied are still in the game.")
+            return qsTranslate("Application", "No staged changes yet. Edit a group, a cue or a track and it shows up here.")
+        }
         color: Theme.textSecondary
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSizeNormal
