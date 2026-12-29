@@ -146,14 +146,16 @@ class ReplaceAudioWorker(BaseWorker):
             # The bank names the codec of each sound, so a PTADPCM sound needs a PTADPCM WEM to be decoded at all.
             needs_ptadpcm = self.replaced_format_tag == PTADPCM_FORMAT_TAG
             if custom_file.suffix.lower() == ".wem":
-                wem_file = custom_file
+                wem_file = self.draft.new_wem_path(custom_file.stem)
                 wem_format = wem_format_tag_and_channels(custom_file.read_bytes())
                 is_ptadpcm = bool(wem_format) and wem_format[0] == PTADPCM_FORMAT_TAG
                 if self.replaced_format_tag and is_ptadpcm != needs_ptadpcm:
                     encode = converter.wav_to_ptadpcm_wem if needs_ptadpcm else converter.wav_to_vorbis_wem
                     with tempfile.TemporaryDirectory(dir=get_temp_dir()) as temp_dir:
                         decoded_wav = converter.wem_to_wav(custom_file, Path(temp_dir) / "decoded.wav")
-                        wem_file = encode(decoded_wav, self.draft.new_wem_path(custom_file.stem), self.replaced_channels)
+                        encode(decoded_wav, wem_file, self.replaced_channels)
+                else:
+                    shutil.copyfile(custom_file, wem_file)
             else:
                 self.progress.emit(
                     localized("Converting %1 to WEM...", custom_file.suffix)
