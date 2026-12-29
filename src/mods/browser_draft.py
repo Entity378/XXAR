@@ -23,6 +23,7 @@ class BrowserDraft:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.wem_dir = self.path.parent / "browser_draft_wems"
         self.replacements = {}
+        self.loaded = False
 
         self.load()
 
@@ -82,6 +83,7 @@ class BrowserDraft:
             if self.path.exists():
                 with open(self.path, "r", encoding="utf-8") as f:
                     self.replacements = json.load(f)
+                self.loaded = True
         except Exception as e:
             logger.warning(f"Failed to load the Browser draft: {e}")
             self.replacements = {}

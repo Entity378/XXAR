@@ -465,6 +465,14 @@ class AudioBrowserBridge(QObject):
             sqlite_path=get_game_constellation_index_file(game_id)
         )
         self.draft = BrowserDraft(game_id=game_id)
+        # The WEMs no change uses any more go now, while no conversion can be writing one.
+        if self.draft.loaded:
+            used_folders = set()
+            for entries in self.draft.get_all_replacements().values():
+                used_folders.update(Path(replacement.get("wem_path", "")).parent.name for replacement in entries.values())
+            for folder in self.draft.wem_dir.glob("*/"):
+                if folder.name not in used_folders:
+                    shutil.rmtree(folder, ignore_errors=True)
         self._active_database_game_id = game_id
         self._emit_changes_count()
         self._refresh_changes_in_game()
