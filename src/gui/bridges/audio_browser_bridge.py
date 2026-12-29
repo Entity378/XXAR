@@ -2100,7 +2100,7 @@ class AudioBrowserBridge(QObject):
     @pyqtSlot(str)
     def playReplacementAudio(self, wem_path):
         if not wem_path or not Path(wem_path).exists():
-            self.statusUpdate.emit(localized("Replacement audio file not found: %1", wem_path))
+            self.errorOccurred.emit("", localized("Replacement audio file not found: %1", wem_path))
             return
 
         try:

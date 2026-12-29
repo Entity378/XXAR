@@ -959,13 +959,13 @@ class BNKDraft:
                 if not self.source_used(source_id):
                     lines.append(localized("Not used by any clip yet"))
                 rows.append({"kind": localized("ADD"), "cls": "add", "target": source.get("pck", ""), "sub": localized("new WEM %1", source_id), "lines": lines,
-                             "rev": change_rev(self.key, "src", source_id)})
+                             "rev": change_rev(self.key, "src", source_id), "wem_id": source_id})
         for playlist_id, piece in self.pieces().items():
             source = self.cur["sources"].get(piece["wem"]) or {}
             lines = [localized("%1 (%2), WEM %3 in %4", piece["name"], fmt_short(piece["ms"]), piece["wem"], source.get("pck", "")),
                      localized("A child of switch %1", piece["switch"])]
             rows.append({"kind": localized("NEW MUSIC"), "cls": "add", "target": self.pck, "sub": f"bnk {self.bnk} · pl {playlist_id}", "lines": lines,
-                         "rev": change_rev(self.key, "piece", playlist_id)})
+                         "rev": change_rev(self.key, "piece", playlist_id), "wem_id": piece["wem"]})
         for switch_id in self.cur["switches"]:
             if not self.switch_edited(switch_id):
                 continue

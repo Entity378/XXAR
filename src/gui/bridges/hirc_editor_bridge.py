@@ -1163,6 +1163,7 @@ class HircEditorBridge(QObject):
         if applied_draft and every_overlay_left:
             applied_contents = set(self.draft_contents(applied_draft).values())
         contents = self.draft_contents(self.editor_draft_state())
+        wem_dir = get_game_hirc_draft_wem_dir(game_id)
         for row in rows:
             revs = row["rev"].split("\n")
             key, kind, number = split_change_rev(revs[0])
@@ -1171,6 +1172,7 @@ class HircEditorBridge(QObject):
                 piece = self._session.bnks[key].pieces()[number]
                 revs += [change_rev(key, "pl", number), change_rev(key, "seg", piece["segment"]), change_rev(key, "trk", piece["track"])]
             row["in_game"] = all(contents.get(rev) in applied_contents for rev in revs)
+            row["wem_path"] = str(wem_dir / f"{row['wem_id']}.wem") if "wem_id" in row else ""
         return rows
 
     @pyqtSlot(str)

@@ -11,6 +11,7 @@ UiDialogFrame {
 
     property var rows: []
     property string searchText: ""
+    property bool played: false
     readonly property int rowPadding: 14
     readonly property int columnGap: 10
     readonly property int typeColumnWidth: {
@@ -23,6 +24,8 @@ UiDialogFrame {
     readonly property int statusColumnWidth: 92
     readonly property int actionsColumnWidth: 62
     readonly property int changeColumnWidth: availableWidth - rowPadding * 2 - typeColumnWidth - targetColumnWidth - statusColumnWidth - actionsColumnWidth - columnGap * 4
+    // The rows that bring an audio play it, and the others keep the button's room, so the changes stay in a column.
+    readonly property int playButtonRoom: rows.some(function(row) { return row.wem_path !== "" }) ? 36 : 0
     readonly property var shownRows: rows.filter(matches)
     readonly property int inGameCount: rows.filter(function(row) { return row.in_game }).length
     signal showRequested(string tab)
@@ -49,8 +52,10 @@ UiDialogFrame {
 
     onAboutToShow: {
         searchText = ""
+        played = false
         refresh()
     }
+    onClosed: if (played) audioBrowserBackend.stop()
 
     Connections {
         target: hircEditorBackend
@@ -196,20 +201,39 @@ UiDialogFrame {
                     }
                 }
 
-                Column {
-                    id: changeLines
+                Item {
                     width: overlay.changeColumnWidth
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: 2
-                    Repeater {
-                        model: modelData.lines
-                        Text {
-                            width: parent.width
-                            text: modelData
-                            color: Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            wrapMode: Text.WordWrap
+                    height: parent.height
+                    UiIconButton {
+                        visible: modelData.wem_path !== ""
+                        compact: true
+                        primary: true
+                        allowDuringWrite: true
+                        icon: "play"
+                        tip: qsTranslate("Application", "Play the replacement")
+                        anchors.verticalCenter: parent.verticalCenter
+                        onClicked: {
+                            hircEditorBackend.stopPlayback()
+                            audioBrowserBackend.playReplacementAudio(modelData.wem_path)
+                            overlay.played = true
+                        }
+                    }
+                    Column {
+                        id: changeLines
+                        x: overlay.playButtonRoom
+                        width: parent.width - x
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 2
+                        Repeater {
+                            model: modelData.lines
+                            Text {
+                                width: parent.width
+                                text: modelData
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSizeSmall
+                                wrapMode: Text.WordWrap
+                            }
                         }
                     }
                 }
