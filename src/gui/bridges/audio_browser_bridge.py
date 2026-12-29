@@ -1729,7 +1729,9 @@ class AudioBrowserBridge(QObject):
                 temp_wav = AudioConverter().wem_to_wav(temp_wem)
                 shutil.copyfile(temp_wav, filename)
 
-            self.statusUpdate.emit(localized("Exported to %1", Path(filename).name))
+            message = localized("Exported to %1", Path(filename).name)
+            self.statusUpdate.emit(message)
+            self.toastRequested.emit(message)
 
         except Exception as e:
             self.statusUpdate.emit(localized("Export failed"))
@@ -2042,10 +2044,11 @@ class AudioBrowserBridge(QObject):
                     message = localized("Successfully applied %1 changes!", change_count)
                 if summary["own_changes_text"]:
                     message += " " + summary["own_changes_text"]
-                    self.toastRequested.emit(message)
                 self.statusUpdate.emit(message)
                 if skipped:
                     self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
+                else:
+                    self.toastRequested.emit(message)
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to apply changes"))
                 self._report_write_failure(e, localized("Failed to apply changes:\n%1", e))
@@ -2063,6 +2066,7 @@ class AudioBrowserBridge(QObject):
             try:
                 self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
                 self.statusUpdate.emit(localized("Changes removed from the game."))
+                self.toastRequested.emit(localized("Changes removed from the game."))
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to remove changes from the game"))
                 self._report_write_failure(e, localized("Failed to remove changes from the game:\n%1", e))
@@ -2228,6 +2232,7 @@ class AudioBrowserBridge(QObject):
                 draft.clear_all_replacements()
                 result["reset"] = True
                 self.statusUpdate.emit(localized("All changes reset"))
+                self.toastRequested.emit(localized("All changes reset"))
             except Exception as e:
                 self._report_write_failure(e, localized("Failed to reset: %1", e))
 
