@@ -2,11 +2,13 @@ import difflib
 import json
 import queue
 import shutil
+import tempfile
 import threading
 from collections import defaultdict
 from pathlib import Path
 
 from PyQt6.QtCore import QAbstractListModel, QModelIndex, QObject, Qt, pyqtProperty, pyqtSignal, pyqtSlot
+from PyQt6.QtWidgets import QApplication
 
 import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
@@ -40,7 +42,7 @@ from src.gui.file_dialogs import FileDialogs
 from src.mods.applied_changes import HIRC_EDITOR, changes_in_game, has_changes, hirc_patch_groups, load_applied_changes, page_changes
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
-from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
+from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir, get_temp_dir
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -975,6 +977,27 @@ class HircEditorBridge(QObject):
             self.after_edit(self._session.reset_volume(track_id))
         elif action == "replace":
             self.replaceAudio(track_id)
+        elif action == "copyid":
+            QApplication.clipboard().setText(str(self._session.track_wem_id(track_id)))
+        elif action == "exportwav":
+            wem_id = self._session.track_wem_id(track_id)
+            file_name = FileDialogs.get_save_file(localized("Export as WAV"), filter_str=localized("WAV Files (%1)", "*.wav"), remember_key="export_wav",
+                                                  default_filename=f"{wem_id}.wav")
+            if not file_name:
+                return
+            try:
+                with tempfile.TemporaryDirectory(dir=get_temp_dir()) as temp_dir:
+                    temp_wem = Path(temp_dir) / f"{wem_id}.wem"
+                    temp_wem.write_bytes(MEDIA.read_wem(wem_id))
+                    temp_wav = AudioConverter().wem_to_wav(temp_wem)
+                    shutil.copyfile(temp_wav, file_name)
+            except Exception as e:
+                logger.exception(f"WEM {wem_id} could not be exported")
+                self.errorOccurred.emit(localized("Export Error"), str(e))
+                return
+            text = localized("Exported to %1", Path(file_name).name)
+            self.set_status(text)
+            self.toastRequested.emit(text)
 
     @pyqtSlot("QVariant")
     def replaceAudio(self, track_id):

@@ -126,16 +126,22 @@ class MediaStore:
         self.remember_peaks(wem_id, peaks)
         return True
 
+    def read_wem(self, wem_id: int) -> bytes:
+        added = self.added_wem(wem_id)
+        if added is not None:
+            return added.read_bytes()
+        location = self.media_index[wem_id]
+        with open(location["path"], "rb") as pck_file:
+            pck_file.seek(location["offset"])
+            return pck_file.read(location["size"])
+
     def decode(self, wem_id: int) -> DecodedAudio:
         if self.converter is None:
             self.converter = AudioConverter()
         added = self.added_wem(wem_id)
         if added is not None:
             return self.decode_wem_file(added)
-        location = self.media_index[wem_id]
-        with open(location["path"], "rb") as pck_file:
-            pck_file.seek(location["offset"])
-            wem_bytes = pck_file.read(location["size"])
+        wem_bytes = self.read_wem(wem_id)
         temp_dir = Path(get_temp_dir()) / "hirc_editor"
         temp_dir.mkdir(parents=True, exist_ok=True)
         wem_path = temp_dir / f"{wem_id}_{threading.get_ident()}.wem"

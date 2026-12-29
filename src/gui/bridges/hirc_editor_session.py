@@ -1277,6 +1277,13 @@ class EditorSession:
             return self.clip_ref[1]
         return None
 
+    def track_wem_id(self, track_id: int) -> int:
+        clips = self.bnk().track(track_id)["clips"]
+        if not clips:
+            return 0
+        clip_index = self.selected_clip_index(track_id) or 0
+        return clips[clip_index]["src"]
+
     def subtrack_to_remove(self, track_id: int) -> int:
         track = self.bnk().track(track_id)
         clip_index = self.selected_clip_index(track_id)
@@ -1316,6 +1323,8 @@ class EditorSession:
             track["src_list"] != original["src_list"] or track["type"] != original["type"] or len(track["clips"]) != len(original["clips"])
             or any(clip["src"] != old["src"] for clip, old in zip(track["clips"], original["clips"])))
         takes_audio = track_takes_audio(track)
+        wem_id = self.track_wem_id(track_id)
+        has_wem = wem_id in self.media_index or wem_id in bnk.added_sources()
         items = [
             {"head": localized("Track %1", track_id)},
             {"label": localized("Replace audio…"), "action": "replace", "disabled": not takes_audio},
@@ -1324,6 +1333,8 @@ class EditorSession:
             {"label": localized("Remove subtrack %1", self.subtrack_to_remove(track_id) + 1), "action": "removesub", "disabled": not self.can_remove_subtrack(track_id)},
             {"label": localized("Restore the segment"), "action": "restore", "disabled": not replaced},
             {"label": localized("Reset volume"), "action": "resetvol", "disabled": track["vol"] == (original or track)["vol"]},
+            {"label": localized("Export as WAV..."), "action": "exportwav", "disabled": not has_wem},
+            {"label": localized("Copy WEM ID"), "action": "copyid", "disabled": not wem_id},
         ]
         if switch_track:
             items.append({"label": localized("Subtracks follow the group"), "action": "", "disabled": True})
