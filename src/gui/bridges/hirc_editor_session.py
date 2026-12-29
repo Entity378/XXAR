@@ -141,6 +141,7 @@ class EditorSession:
         self.object_bnks = {}
         self.music_pcks = []
         self.names = {}
+        self.game_files = []
         self.undo_stack = deque(maxlen=UNDO_DEPTH)
         self.redo_stack = []
         # Other parts of the page whose edits share this history, by a key that is never a bank's: each has snapshot, restore and reset_edits.
@@ -166,6 +167,7 @@ class EditorSession:
 
     def set_library(self, library: dict):
         self.library_loaded = True
+        self.game_files = library["game_files"]
         self.summaries = library["summaries"]
         self.summary_by_key = {summary["key"]: summary for summary in self.summaries}
         self.media_index = library["media_index"]
@@ -1181,7 +1183,7 @@ class EditorSession:
         # An id the game doesn't have is marked unknown, so the timing checks tell that no media plays it.
         if source_id not in bnk.cur["sources"]:
             location = self.media_index.get(source_id)
-            record = {"name": self.names.get(source_id, ""), "ms": 0.0, "pck": location["pck"] if location else ""}
+            record = {"name": "", "ms": 0.0, "pck": location["pck"] if location else ""}
             if location is None and source_id not in self.original_ids:
                 record["unknown"] = True
             bnk.cur["sources"][source_id] = record
@@ -1458,7 +1460,7 @@ class EditorSession:
             return {"block": True, "note": localized("A WEM id is a whole number from 0 to 4294967295.")}
         bnk = self.bnk()
         if wem_id in self.original_ids or (bnk and wem_id in bnk.orig["sources"]):
-            name = bnk.orig["sources"].get(wem_id, {}).get("name") if bnk else ""
+            name = self.names.get(wem_id, "")
             if name:
                 note = localized("WEM %1 is already in the game files (%2). Pick another id.", wem_id, name)
             else:
@@ -1634,19 +1636,19 @@ class EditorSession:
             if track and target["ci"] < len(track["clips"]):
                 current = track["clips"][target["ci"]]["src"]
 
-        def hit(source_id, source):
-            return not query or query in str(source_id) or query in (source.get("name") or "").lower()
+        def hit(source_id):
+            return not query or query in str(source_id) or query in bnk.known_source_name(source_id).lower()
 
         def row(source_id, source):
             where = " · ".join(part for part in (source.get("pck"), fmt_short(source["ms"]) if source.get("ms") else "") if part)
-            return {"kind": "wem", "id": source_id, "name": source.get("name") or "", "where": where, "current": source_id == current}
+            return {"kind": "wem", "id": source_id, "name": bnk.known_source_name(source_id), "where": where, "current": source_id == current}
 
         rows = []
         typed = parse_wem_id(query)
         if typed is not None and typed not in bnk.cur["sources"]:
             rows.append({"kind": "wem", "id": typed, "name": localized("Use this id"), "where": localized("not in this bank or draft"), "current": False})
-        added = [(source_id, source) for source_id, source in bnk.cur["sources"].items() if source.get("added") and hit(source_id, source)]
-        listed = [(source_id, source) for source_id, source in bnk.cur["sources"].items() if not source.get("added") and hit(source_id, source)]
+        added = [(source_id, source) for source_id, source in bnk.cur["sources"].items() if source.get("added") and hit(source_id)]
+        listed = [(source_id, source) for source_id, source in bnk.cur["sources"].items() if not source.get("added") and hit(source_id)]
         if added:
             rows.append({"kind": "head", "label": localized("Added in this draft")})
             rows.extend(row(source_id, source) for source_id, source in added)

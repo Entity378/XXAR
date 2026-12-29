@@ -91,6 +91,8 @@ class AudioBrowserConnector:
         browser_bridge.closeChangesDialog.connect(self._on_close_changes_dialog)
         browser_bridge.tagDialogReady.connect(self._on_audio_tag_dialog)
         browser_bridge.tagUpdated.connect(self._on_audio_tag_updated)
+        browser_bridge.tagUpdated.connect(self.hirc_editor_bridge.markNamesChanged)
+        browser_bridge.tagDatabaseImportComplete.connect(self.hirc_editor_bridge.markNamesChanged)
         browser_bridge.changesInGameUpdated.connect(
             lambda in_game: self.audio_page.setProperty("changesInGame", in_game)
         )

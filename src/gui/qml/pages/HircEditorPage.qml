@@ -20,6 +20,7 @@ Item {
     readonly property var tabsByKind: ({ "playlist": ["groups", "timeline", "properties"], "switch": ["paths", "trans", "states", "properties"],
                                          "segment": ["timeline", "properties"] })
 
+    onVisibleChanged: if (visible) hircEditorBackend.refreshNames()
     onPageKindChanged: {
         var tabs = tabsByKind[pageKind] || []
         if (!tabs.includes(view) && tabs.length > 0)

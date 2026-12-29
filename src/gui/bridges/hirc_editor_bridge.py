@@ -253,6 +253,7 @@ class HircEditorBridge(QObject):
         self._played_frame = 0.0
         self._subtrack_choices = {}
         self._scan_again = False
+        self._names_changed = False
 
     @pyqtProperty(QObject, constant=True)
     def musicRows(self):
@@ -350,6 +351,15 @@ class HircEditorBridge(QObject):
         self._refresh_changes_in_game()
 
     @pyqtSlot()
+    def markNamesChanged(self):
+        self._names_changed = True
+
+    @pyqtSlot()
+    def refreshNames(self):
+        if self._names_changed:
+            self.refresh()
+
+    @pyqtSlot()
     def ensureMusicScanned(self):
         if self._session.library_loaded or self._workers.is_running("scan"):
             return
@@ -362,6 +372,7 @@ class HircEditorBridge(QObject):
             self._scan_again = True
             return
         self._scan_again = False
+        self._names_changed = False
         self._scanning = True
         self._scan_status = localized("Scanning the game's music banks…")
         self.scanChanged.emit()
@@ -383,6 +394,7 @@ class HircEditorBridge(QObject):
         if not library or library["game_id"] != self._session.game_id:
             return
         selection = (self._session.page, self._session.bnk_key, self._session.playlist_id, self._session.switch_id, self._session.segment_id)
+        files_before = self._session.game_files
         self._session.set_library(library)
         self._objects.set_library(library)
         self._states.set_library(library)
@@ -407,6 +419,10 @@ class HircEditorBridge(QObject):
                         if wem_file.name not in kept:
                             wem_file.unlink(missing_ok=True)
                 self._refresh_changes_in_game()
+        elif self._session.game_files == files_before:
+            # Only names can have changed, so the open banks stay as they are, with their Undo history.
+            for bnk in self._session.bnks.values():
+                bnk.names = library["names"]
         else:
             # A refresh reads the open banks again from the game's files, with the draft's edits on top as a start puts them.
             state = self._session.draft_state()
@@ -415,7 +431,7 @@ class HircEditorBridge(QObject):
                 self.save_draft()
         playlist_count = sum(len(summary["playlists"]) for summary in library["summaries"])
         page, key, playlist_id, switch_id, segment_id = selection
-        if key in self._session.summary_by_key:
+        if key in self._session.summary_by_key and self._session.game_files != files_before:
             if page == "switch":
                 self._session.select_switch(key, switch_id)
             elif page == "segment":

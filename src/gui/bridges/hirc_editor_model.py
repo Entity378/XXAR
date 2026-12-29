@@ -492,6 +492,7 @@ class BNKDraft:
         self.key = key
         self.pck = pck_name
         self.bnk = bnk_id
+        self.names = {}
         model["sources"] = music_sources(model)
         self.orig = model
         self.cur = copy_model(model)
@@ -588,7 +589,8 @@ class BNKDraft:
         return self.known_source_name(source_id) or f"WEM {source_id}"
 
     def known_source_name(self, source_id: int) -> str:
-        return (self.cur["sources"].get(source_id) or {}).get("name") or ""
+        source = self.cur["sources"].get(source_id) or {}
+        return source.get("name") or self.names.get(source_id, "")
 
     def first_clip(self, segment: dict):
         for track_id in segment["tracks"]:

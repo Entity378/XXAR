@@ -73,9 +73,9 @@ def read_bnk_bytes(pck_path: str, offset: int, size: int) -> bytes:
 
 
 def attach_source_info(bnk: BNKDraft, names: dict, media_index: dict):
+    bnk.names = names
     for model in (bnk.orig, bnk.cur):
         for source_id, source in model["sources"].items():
-            source["name"] = names.get(source_id, "")
             location = media_index.get(source_id)
             source["pck"] = location["pck"] if location else ""
 
@@ -203,10 +203,11 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
     # So they sit at the same offsets, and the live file never goes away as a backup does when an Apply restores it.
     override_locations = override_bnk_locations(persistent_root, game)
     override_paths = sorted({Path(location["path"]) for location in override_locations.values()})
-    fingerprint = [[file_id, name] for file_id, name in sorted(names.items())]
+    game_files = []
     for path in pcks + override_paths:
         stat = path.stat()
-        fingerprint.append([str(path), stat.st_size, stat.st_mtime_ns])
+        game_files.append([str(path), stat.st_size, stat.st_mtime_ns])
+    fingerprint = [[file_id, name] for file_id, name in sorted(names.items())] + game_files
     cached = load_cached_library(game_id, fingerprint)
     if cached is not None:
         cached_bnk_count = len(cached["summaries"])
@@ -214,7 +215,7 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
             report(localized("Loaded 1 music bank from the cache."))
         else:
             report(localized("Loaded %1 music banks from the cache.", cached_bnk_count))
-        return dict(cached, names=names)
+        return dict(cached, names=names, game_files=game_files)
     summaries, music_source_ids, media_entries = [], set(), []
     object_bnks, event_actions, bnk_entries, init_bnk = {}, [], {}, None
     event_bnks, init_keys, init_state_groups = {}, [], []
@@ -323,7 +324,7 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
         "event_actions": [row for row in event_actions if row[3] in object_bnks],
     }
     save_cached_library(game_id, library)
-    return dict(library, names=names)
+    return dict(library, names=names, game_files=game_files)
 
 
 def load_bnk_draft(summary: dict, names: dict, media_index: dict) -> BNKDraft:
