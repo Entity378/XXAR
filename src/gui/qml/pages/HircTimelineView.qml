@@ -208,7 +208,7 @@ ColumnLayout {
 
     function zoomToSelection() {
         if (!hasSelection) {
-            page.toast(qsTranslate("Application", "Select a range in a track first."))
+            mainWindow.showErrorToast(qsTranslate("Application", "Select a range in a track first."))
             return
         }
         var start = Math.min(selectionFromMs, selectionToMs), end = Math.max(selectionFromMs, selectionToMs)
@@ -838,13 +838,13 @@ ColumnLayout {
         }
         var parsed = hircEditorBackend.parseTime(typed)
         if (parsed === null || parsed === undefined) {
-            page.toast(qsTranslate("Application", "%1 is not a time.").arg(typed))
+            mainWindow.showErrorToast(qsTranslate("Application", "%1 is not a time.").arg(typed))
             return
         }
         var start = startText !== null ? parsed : (hasSelection ? Math.min(selectionFromMs, selectionToMs) : entryMs)
         var end = endText !== null ? parsed : (hasSelection ? Math.max(selectionFromMs, selectionToMs) : exitMs)
         if (start === end) {
-            page.toast(qsTranslate("Application", "A selection needs a start and an end that differ."))
+            mainWindow.showErrorToast(qsTranslate("Application", "A selection needs a start and an end that differ."))
             return
         }
         selectionFromMs = Math.min(start, end)

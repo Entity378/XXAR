@@ -12,7 +12,7 @@ import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
 from src.games.game_registry import get_game
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing, refuse_missing_wem
 from src.gui.bridges.hirc_audio_media import MEDIA, wave_needs_samples
 from src.gui.bridges.hirc_editor_model import (
     added_source,
@@ -196,6 +196,7 @@ class HircEditorBridge(QObject):
     scanChanged = pyqtSignal()
     waveRevisionChanged = pyqtSignal()
     toastRequested = pyqtSignal(str)
+    errorOccurred = pyqtSignal(str, str)
     draftReset = pyqtSignal()
     revealRequested = pyqtSignal(str, str, str, bool)
     mediaReady = pyqtSignal("quint64")
@@ -433,7 +434,7 @@ class HircEditorBridge(QObject):
         self._scanning = False
         self._scan_status = ""
         self.scanChanged.emit()
-        self.toastRequested.emit(localized("The music scan failed: %1", text))
+        self.errorOccurred.emit("", localized("The music scan failed: %1", text))
 
     def editor_draft_state(self) -> dict:
         return dict(self._session.draft_state(), objects=self._objects.draft_state(), states=self._states.draft_state())
@@ -462,7 +463,7 @@ class HircEditorBridge(QObject):
                 partial_draft.write_text(json.dumps(self.editor_draft_state(), indent=1), encoding="utf-8")
         except OSError as e:
             logger.warning(f"Draft not saved: {e}")
-            self.toastRequested.emit(localized("The draft could not be saved: %1", e))
+            self.errorOccurred.emit("", localized("The draft could not be saved: %1", e))
 
     @pyqtSlot()
     def retranslate(self):
@@ -569,7 +570,7 @@ class HircEditorBridge(QObject):
         # The player stops waiting for a WEM that will not decode, and a failed decode it waited for is told once.
         if self._engine.media_failed(wem_id) and wem_id in MEDIA.failed and wem_id not in self._reported_unplayable:
             self._reported_unplayable.add(wem_id)
-            self.toastRequested.emit(localized("WEM %1 could not be decoded, so it plays as silence; the log has the reason.", wem_id))
+            self.errorOccurred.emit("", localized("WEM %1 could not be decoded, so it plays as silence; the log has the reason.", wem_id))
 
     def ensure_decoder(self):
         # A request that lands while the decoder is finishing finds it gone, so the decoder looks at the queue again once it ends.
@@ -629,7 +630,7 @@ class HircEditorBridge(QObject):
         elif child_id in bnk.cur["segments"]:
             self.selectSegment(bnk.key, child_id)
         else:
-            self.toastRequested.emit(localized("Object %1 is not in this bank.", child_id))
+            self.errorOccurred.emit("", localized("Object %1 is not in this bank.", child_id))
 
     @pyqtSlot(str)
     def setPropertiesTarget(self, key):
@@ -694,7 +695,7 @@ class HircEditorBridge(QObject):
                 self._session.bnks[key].restore(data)
             if not isinstance(e, (ValueError, KeyError, IndexError)):
                 raise
-            self.toastRequested.emit(str(e) if isinstance(e, ValueError) else localized("That value can't be set here."))
+            self.errorOccurred.emit("", str(e) if isinstance(e, ValueError) else localized("That value can't be set here."))
             self.publish_views()
             return
         if kind in DRAFT_TARGETS:
@@ -714,7 +715,7 @@ class HircEditorBridge(QObject):
         try:
             changed = edit()
         except ValueError as e:
-            self.toastRequested.emit(str(e))
+            self.errorOccurred.emit("", str(e))
             self.publish_views()
             return
         self.after_edit(changed)
@@ -1090,7 +1091,7 @@ class HircEditorBridge(QObject):
     def conversion_failed(self, audio_path: str, message: str):
         text = localized("%1 could not be converted to WEM: %2", Path(audio_path).name, message)
         self.set_status(text)
-        self.toastRequested.emit(text)
+        self.errorOccurred.emit("", text)
 
     @pyqtSlot()
     def undo(self):
@@ -1148,7 +1149,7 @@ class HircEditorBridge(QObject):
             try:
                 changed = self._states.revert(rev, self.draft_switch_group_states())
             except ValueError as e:
-                self.toastRequested.emit(str(e))
+                self.errorOccurred.emit("", str(e))
                 return
             if changed:
                 self._session.push_undo([(STATE_EDITS_KEY, before)])
@@ -1305,7 +1306,7 @@ class HircEditorBridge(QObject):
         return parse_time(text)
 
     def _notify_write(self, title, message, _sticker):
-        self.toastRequested.emit(message.split("\n")[0])
+        self.errorOccurred.emit("", message.split("\n")[0])
 
     def _refuse_if_writing(self):
         return refuse_if_writing(self._notify_write)
@@ -1377,12 +1378,6 @@ class HircEditorBridge(QObject):
                 "sound_name": media_add.get("name", ""), "is_add": True}
         return replacements
 
-    def _refuse_missing_wem(self, media_adds):
-        missing = [media_add["path"] for media_add in media_adds if not Path(media_add["path"]).exists()]
-        if missing:
-            self.toastRequested.emit(localized("A staged WEM is missing on disk: %1", missing[0]))
-        return bool(missing)
-
     def _refresh_changes_in_game(self):
         self._changes_in_game = changes_in_game(self._session.game_id, HIRC_EDITOR)
         self.changesInGameChanged.emit()
@@ -1393,7 +1388,7 @@ class HircEditorBridge(QObject):
         game_id = self._session.game_id
         streaming_root, persistent_root = get_game_audio_dirs(game_id)
         if streaming_root is None or persistent_root is None or not streaming_root.exists():
-            self.toastRequested.emit(localized("The game's audio folders are not set. Set the game folder in Settings."))
+            self.errorOccurred.emit("", localized("The game's audio folders are not set. Set the game folder in Settings."))
             return
         self.stopPlayback()
         result = {}
@@ -1414,11 +1409,20 @@ class HircEditorBridge(QObject):
 
         def on_done():
             self._refresh_changes_in_game()
-            if "summary" in result and on_success:
+            if "summary" not in result:
+                text = result.get("failure_text", failure_text)
+                self.set_status(text)
+                self.errorOccurred.emit("", text)
+                return
+            if on_success:
                 on_success()
-            text = result_text(result["summary"]) if "summary" in result else result.get("failure_text", failure_text)
+            summary = result["summary"]
+            text = result_text(summary)
             self.set_status(text)
-            self.toastRequested.emit(text)
+            if summary["failed_pcks"]:
+                self.errorOccurred.emit("", text)
+            else:
+                self.toastRequested.emit(text)
 
         self.set_status(start_text)
         self._workers.start_write("apply", FunctionWorker(work), self._notify_write, on_done=on_done)
@@ -1430,9 +1434,9 @@ class HircEditorBridge(QObject):
             if self._changes_in_game:
                 self.removeChangesFromGame()
             else:
-                self.toastRequested.emit(localized("Nothing staged to apply."))
+                self.errorOccurred.emit("", localized("Nothing staged to apply."))
             return
-        if self._refuse_missing_wem(media_adds):
+        if refuse_missing_wem(self.added_wem_replacements(media_adds), self.errorOccurred.emit):
             return
         skipped_triggers = self._states.skipped_triggers()
         draft_bnks = {(group["pck_name"], int(group["bnk_id"])) for group in hirc_patch_groups(hirc_patches)}
@@ -1655,7 +1659,7 @@ class HircEditorBridge(QObject):
         else:
             self._paused = False
             if not self._engine.start(mode, segment["id"], cursor_ms, selection, loop_on):
-                self.toastRequested.emit(localized("This playlist has nothing to play."))
+                self.errorOccurred.emit("", localized("This playlist has nothing to play."))
                 return
             self._play_start = (mode, selection)
         self._play_state = dict(self._engine.snapshot(self._played_frame), playing=True)
@@ -1727,7 +1731,7 @@ class HircEditorBridge(QObject):
 
     def _on_audio_failed(self):
         self.stopPlayback()
-        self.toastRequested.emit(localized("There is no audio device to play this on."))
+        self.errorOccurred.emit("", localized("There is no audio device to play this on."))
 
     def _on_played(self, frame):
         self._played_frame = frame

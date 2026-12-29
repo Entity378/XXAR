@@ -26,21 +26,10 @@ Item {
             view = tabs[0]
     }
 
-    function toast(text) {
-        toastText.text = text
-        toastBox.visible = true
-        toastTimer.restart()
-    }
-
     function openMenu(anchor, entries, handler) {
         actionMenu.handler = handler
         actionMenu.entries = entries
         actionMenu.openUnder(anchor)
-    }
-
-    Connections {
-        target: hircEditorBackend
-        function onToastRequested(text) { page.toast(text) }
     }
 
     UiPageFrame {
@@ -219,7 +208,7 @@ Item {
                     text: qsTranslate("Application", "Export as Mod Package")
                     onClicked: {
                         if (hircEditorBackend.changesCount === 0 && audioBrowserBackend.changesCount === 0) {
-                            page.toast(qsTranslate("Application", "Nothing staged to export."))
+                            mainWindow.showErrorToast(qsTranslate("Application", "Nothing staged to export."))
                             return
                         }
                         exportOverlay.open()
@@ -233,7 +222,7 @@ Item {
                     textColor: Theme.text
                     onClicked: {
                         if (hircEditorBackend.changesCount === 0 && !hircEditorBackend.changesInGame) {
-                            page.toast(qsTranslate("Application", "Nothing to reset."))
+                            mainWindow.showSuccessToast(qsTranslate("Application", "Nothing to reset."))
                             return
                         }
                         resetOverlay.open()
@@ -277,35 +266,5 @@ Item {
     HircSourcePicker {
         id: sourcePicker
         onAddWemRequested: function(target) { addWemOverlay.openFor(target) }
-    }
-
-    Rectangle {
-        id: toastBox
-        visible: false
-        z: 60
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: 18
-        width: Math.min(toastText.implicitWidth + 32, parent.width - 32)
-        height: 36
-        radius: 18
-        color: Theme.editorButton
-        border.color: Theme.editorBorder
-        border.width: 1
-        Text {
-            id: toastText
-            anchors.centerIn: parent
-            width: parent.width - 32
-            horizontalAlignment: Text.AlignHCenter
-            color: Theme.text
-            font.family: Theme.fontFamily
-            font.pixelSize: 13
-            elide: Text.ElideRight
-        }
-        Timer {
-            id: toastTimer
-            interval: 2600
-            onTriggered: toastBox.visible = false
-        }
     }
 }
