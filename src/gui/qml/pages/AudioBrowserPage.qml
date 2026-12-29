@@ -959,6 +959,7 @@ Item {
                                         contextMenu.contextItemType = model.itemType
                                         contextMenu.contextPckPath = model.pckPath || ""
                                         contextMenu.contextParentBnk = model.parentBnk || ""
+                                        contextMenu.contextReplacementWem = treeItem.replacementWem
 
                                         var position = itemMouse.mapToItem(audioBrowser, mouse.x, mouse.y)
                                         contextMenuX = position.x
@@ -1000,6 +1001,7 @@ Item {
                     property string contextItemType: ""
                     property string contextPckPath: ""
                     property string contextParentBnk: ""
+                    property string contextReplacementWem: ""
                     property bool visible: false
                     function close() { visible = false }
                 }
@@ -1650,6 +1652,15 @@ Item {
                         contextMenu.close()
                         treeItemDoubleClicked(
                             contextMenu.contextItemId, contextMenu.contextItemType, contextMenu.contextPckPath)
+                    }
+                }
+
+                MenuRow {
+                    label: qsTranslate("Application", "Play the Replacement")
+                    visible: contextMenu.contextReplacementWem !== ""
+                    onActivated: {
+                        contextMenu.close()
+                        playReplacementRequested(contextMenu.contextReplacementWem)
                     }
                 }
 
