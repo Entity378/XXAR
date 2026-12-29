@@ -1,0 +1,11 @@
+ConflictDialog 1.0 ConflictDialog.qml
+DiscordDialog 1.0 DiscordDialog.qml
+GameBananaModDialog 1.0 GameBananaModDialog.qml
+ImportWizard 1.0 ImportWizard.qml
+MessageDialog 1.0 MessageDialog.qml
+ModConflictDialog 1.0 ModConflictDialog.qml
+ModInfoDialog 1.0 ModInfoDialog.qml
+SuccessDialog 1.0 SuccessDialog.qml
+TutorialOverlay 1.0 TutorialOverlay.qml
+UpdateDialog 1.0 UpdateDialog.qml
+WelcomeDialog 1.0 WelcomeDialog.qml
