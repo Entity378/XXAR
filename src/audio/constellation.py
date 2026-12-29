@@ -3,8 +3,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
-from scipy import signal
-from scipy.ndimage import maximum_filter
+from numpy.lib.stride_tricks import sliding_window_view
 
 from src.settings.config_manager import get_temp_dir
 from src.system.logger import get_logger
@@ -33,20 +32,34 @@ FREQ_Q_MAX = (1 << FREQ_BITS) - 1
 DT_Q_MAX = (1 << DT_BITS) - 1
 
 
+def magnitude_spectrogram(audio_data, sample_rate, n_fft, hop):
+    # The same steps and scale as scipy.signal.spectrogram.
+    window = np.hanning(n_fft + 1)[:-1]
+    window = window / np.sqrt(sample_rate * np.sum(window ** 2))
+    segments = sliding_window_view(audio_data, n_fft)[::hop]
+    segments = segments - segments.mean(axis=1, keepdims=True)
+    spectrogram = np.abs(np.fft.rfft(segments * window.astype(np.float32))).T
+    freqs = np.fft.rfftfreq(n_fft, 1 / sample_rate)
+    times = (np.arange(len(segments)) * hop + n_fft / 2) / sample_rate
+    return freqs, times, spectrogram
+
+
 def extract_hashes(audio_data, sample_rate=SAMPLE_RATE):
     if audio_data is None or len(audio_data) < N_FFT:
         return []
 
-    f, t, spectrogram = signal.spectrogram(
-        audio_data, sample_rate,
-        nperseg=N_FFT, noverlap=N_FFT - HOP,
-        window="hann", mode="magnitude",
-    )
+    f, t, spectrogram = magnitude_spectrogram(audio_data, sample_rate, N_FFT, HOP)
     if spectrogram.size == 0:
         return []
 
-    footprint = np.ones((PEAK_FREQ_WINDOW, PEAK_TIME_WINDOW))
-    local_max = maximum_filter(spectrogram, footprint=footprint, mode="constant", cval=0.0)
+    freq_count, time_count = spectrogram.shape
+    padded = np.pad(spectrogram, ((PEAK_FREQ_WINDOW // 2,), (PEAK_TIME_WINDOW // 2,)))
+    time_max = np.copy(padded[:, :time_count])
+    for shift in range(1, PEAK_TIME_WINDOW):
+        np.maximum(time_max, padded[:, shift:shift + time_count], out=time_max)
+    local_max = np.copy(time_max[:freq_count])
+    for shift in range(1, PEAK_FREQ_WINDOW):
+        np.maximum(local_max, time_max[shift:shift + freq_count], out=local_max)
     peak_mask = (spectrogram == local_max) & (spectrogram > 0)
 
     if not peak_mask.any():

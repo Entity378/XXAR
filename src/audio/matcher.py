@@ -4,8 +4,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
-from scipy import signal
-from scipy.fft import dct
 
 from src.audio import constellation
 from src.system.logger import get_logger
@@ -97,10 +95,7 @@ class AudioMatcher:
             n_fft = max(256, len(audio_data) // 4)
             hop = n_fft // 4
 
-        f, t, spectrogram = signal.spectrogram(
-            audio_data, sample_rate, nperseg=n_fft, noverlap=n_fft - hop,
-            window="hann", mode="magnitude"
-        )
+        f, t, spectrogram = constellation.magnitude_spectrogram(audio_data, sample_rate, n_fft, hop)
 
         power = spectrogram ** 2
 
@@ -126,7 +121,10 @@ class AudioMatcher:
         mel_spec = filterbank @ power_spectrogram
         mel_spec = np.log(mel_spec + 1e-10)
 
-        mfcc = dct(mel_spec, type=2, axis=0, norm="ortho")[:n_mfcc, :]
+        angles = np.pi / n_mels * np.outer(np.arange(n_mfcc), np.arange(n_mels) + 0.5)
+        dct_basis = np.sqrt(2 / n_mels) * np.cos(angles)
+        dct_basis[0] /= np.sqrt(2)
+        mfcc = dct_basis @ mel_spec
 
         mfcc_mean = np.mean(mfcc, axis=1)
         mfcc_std = np.std(mfcc, axis=1)

@@ -162,9 +162,9 @@ class MediaStore:
         elif channels > 2:
             samples = samples[:, :2]
         if sample_rate != OUTPUT_RATE:
-            from scipy.signal import resample_poly
-            resampled = resample_poly(samples.astype(np.float32), OUTPUT_RATE, sample_rate, axis=0)
-            samples = np.clip(resampled, -32768, 32767).astype(np.int16)
+            command = [self.converter.ffmpeg_path, "-f", "s16le", "-ar", str(sample_rate), "-ac", "2", "-i", "-", "-ar", str(OUTPUT_RATE), "-f", "s16le", "-"]
+            resampled = subprocess.run(command, input=samples.tobytes(), capture_output=True, check=True, **SUBPROCESS_KWARGS)
+            samples = np.frombuffer(resampled.stdout, dtype=np.int16).reshape(-1, 2)
             sample_rate = OUTPUT_RATE
         return DecodedAudio(np.ascontiguousarray(samples), sample_rate)
 
