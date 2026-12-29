@@ -56,7 +56,7 @@ Item {
             Layout.fillWidth: true
             Layout.preferredWidth: implicitWidth
             Layout.maximumWidth: implicitWidth
-            Layout.minimumWidth: 0
+            Layout.minimumWidth: Math.min(implicitWidth, head.width - 400)
             Layout.preferredHeight: 18
             clip: true
             spacing: 0
