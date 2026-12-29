@@ -197,6 +197,7 @@ class HircEditorBridge(QObject):
     waveRevisionChanged = pyqtSignal()
     toastRequested = pyqtSignal(str)
     errorOccurred = pyqtSignal(str, str)
+    alertDialogRequested = pyqtSignal(str, str, str)
     draftReset = pyqtSignal()
     revealRequested = pyqtSignal(str, str, str, bool)
     mediaReady = pyqtSignal("quint64")
@@ -1085,7 +1086,7 @@ class HircEditorBridge(QObject):
         worker = ConvertWemWorker(Path(audio_path), wem_path, wem_id)
         worker.finished_ok.connect(lambda length_ms: self.after_edit(stage(length_ms)))
         worker.failed.connect(lambda message: self.conversion_failed(audio_path, message))
-        if self._workers.start_write("convert", worker, self._notify_write):
+        if self._workers.start_write("convert", worker, self.alertDialogRequested.emit):
             self.set_status(localized("Converting %1 to WEM…", Path(audio_path).name))
 
     def conversion_failed(self, audio_path: str, message: str):
@@ -1305,11 +1306,8 @@ class HircEditorBridge(QObject):
     def parseTime(self, text):
         return parse_time(text)
 
-    def _notify_write(self, title, message, _sticker):
-        self.errorOccurred.emit("", message.split("\n")[0])
-
     def _refuse_if_writing(self):
-        return refuse_if_writing(self._notify_write)
+        return refuse_if_writing(self.alertDialogRequested.emit)
 
     def draft_payload(self):
         # A patch goes to the bank it was made in and to every other bank that holds the same object, as the game has it in both.
@@ -1402,17 +1400,17 @@ class HircEditorBridge(QObject):
                 changes = page_changes(replacements=self.added_wem_replacements(media_adds), **hirc_patches)
                 result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root, show_progress)
             except Exception as e:
-                dialog = alert_dialogs.write_failure(e)
-                if dialog:
-                    result["failure_text"] = dialog[1].split("\n")[0]
+                result["dialog"] = alert_dialogs.write_failure(e)
                 raise
 
         def on_done():
             self._refresh_changes_in_game()
             if "summary" not in result:
-                text = result.get("failure_text", failure_text)
-                self.set_status(text)
-                self.errorOccurred.emit("", text)
+                self.set_status(failure_text)
+                if result.get("dialog"):
+                    self.alertDialogRequested.emit(*result["dialog"])
+                else:
+                    self.errorOccurred.emit("", failure_text)
                 return
             if on_success:
                 on_success()
@@ -1425,7 +1423,7 @@ class HircEditorBridge(QObject):
                 self.toastRequested.emit(text)
 
         self.set_status(start_text)
-        self._workers.start_write("apply", FunctionWorker(work), self._notify_write, on_done=on_done)
+        self._workers.start_write("apply", FunctionWorker(work), self.alertDialogRequested.emit, on_done=on_done)
 
     @pyqtSlot()
     def applyChanges(self):
