@@ -49,7 +49,7 @@ Item {
     property real contextMenuX: 0
     property real contextMenuY: 0
     property string gameDirectory: ""
-    property string statusText: qsTranslate("Application", "Select a game audio directory to start")
+    property string statusText: ""
     property string nowPlayingText: qsTranslate("Application", "Not playing")
     property real playbackProgress: 0.0
     property string timeText: "00:00 / 00:00"
@@ -76,6 +76,7 @@ Item {
         tagDatabaseDownloading = false
     }
     onVisibleChanged: if (!visible && isPlaying) stopRequested()
+    Component.onCompleted: statusText = qsTranslate("Application", "Select a game audio directory to start")
     property bool tagDatabaseDownloading: false
     property int tagDatabaseEntryCount: 0
     property bool tagDatabaseNoticeVisible: false
