@@ -914,22 +914,22 @@ ApplicationWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.top: parent.top
             anchors.topMargin: -80
-            width: toastContent.width + 50
-            height: Math.max(70, toastText.height + 24)
-            radius: 35
+            width: toastContent.width + 48
+            height: Math.max(56, toastText.height + 20)
+            radius: 28
             color: "transparent"
             z: 1600
 
             Rectangle {
                 id: toastBackground
                 anchors.fill: parent
-                radius: 35
+                radius: 28
                 color: Theme.accent
 
                 Rectangle {
                     anchors.fill: parent
                     anchors.topMargin: 4
-                    radius: 35
+                    radius: 28
                     color: Theme.withAlpha(Theme.shadow, 0.38)
                     z: -1
                 }
@@ -957,7 +957,7 @@ ApplicationWindow {
                     horizontalAlignment: Text.AlignHCenter
                     color: Theme.textOnAccent
                     font.family: Theme.fontFamily
-                    font.pixelSize: 22
+                    font.pixelSize: 18
                     font.bold: false
                     anchors.verticalCenter: parent.verticalCenter
                 }
