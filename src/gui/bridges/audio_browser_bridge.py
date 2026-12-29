@@ -367,6 +367,9 @@ class AudioBrowserBridge(QObject):
         self._pending_navigation = None
         self._playback_duration = 0
         self._playing_text = ""
+        # The pck, bank and id of a sound of the game, with no bank from the tree or the matcher, or the path of a replacement.
+        self._started_sound = ""
+        self._playing_sound = ""
 
         self._match_cancel = threading.Event()
         self._tag_database_temp_path = None
@@ -1204,6 +1207,7 @@ class AudioBrowserBridge(QObject):
                 if metadata is None:
                     return
 
+        self._started_sound = f"{pck_path}||{item_id}"
         if metadata["type"] == "wem":
             self._play_wem_from_pck(metadata)
         elif metadata["type"] == "wem_embedded":
@@ -1261,9 +1265,14 @@ class AudioBrowserBridge(QObject):
     def playUrl(self, url):
         try:
             self._playing_text = localized("Playing: %1", Path(url).name)
+            self._started_sound = ""
             self.audio_player.play_url(url)
         except Exception as e:
             self.errorOccurred.emit(localized("Preview Error"), str(e))
+
+    @pyqtProperty(str, notify=nowPlayingUpdate)
+    def playingSound(self):
+        return self._playing_sound
 
     @pyqtProperty(int, notify=volumeChanged)
     def volume(self):
@@ -1288,11 +1297,13 @@ class AudioBrowserBridge(QObject):
         self.statusUpdate.emit(localized("Playback: %1", state_names.get(state, state)))
         has_audio = self.audio_player.current_file is not None
         if state == "playing":
+            self._playing_sound = self._started_sound
             self.nowPlayingUpdate.emit(self._playing_text)
             self.playbackStateUpdate.emit(True, False, True)
         elif state == "paused":
             self.playbackStateUpdate.emit(False, True, True)
         elif state == "stopped":
+            self._playing_sound = ""
             self.nowPlayingUpdate.emit(localized("Not playing"))
             self.playbackStateUpdate.emit(False, False, has_audio)
 
@@ -2108,6 +2119,7 @@ class AudioBrowserBridge(QObject):
 
             cache_key = f"replacement_{Path(wem_path).parent.name}_{Path(wem_path).name}"
             self._playing_text = localized("Playing: %1", Path(wem_path).name)
+            self._started_sound = wem_path
             self.audio_player.play_wem(wem_bytes, cache_key)
 
             self.playbackStateUpdate.emit(True, False, True)
@@ -2122,6 +2134,7 @@ class AudioBrowserBridge(QObject):
         if not metadata:
             return
 
+        self._started_sound = f"{pck_path}|{bnk_id}|{file_id}"
         if metadata["type"] == "wem":
             self._play_wem_from_pck(metadata)
         elif metadata["type"] == "wem_embedded":

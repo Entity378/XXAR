@@ -1888,14 +1888,19 @@ Item {
                         spacing: 10
 
                         UiButton {
+                            id: matchPlayButton
+                            readonly property bool playing: audioBrowserBackend.playingSound === model.pckPath + "||" + model.fileId
                             Layout.preferredWidth: 45
                             Layout.preferredHeight: 28
                             buttonColor: Theme.accent
                             onClicked: {
-                                treeItemDoubleClicked(model.fileId, model.itemType, model.pckPath)
+                                if (playing)
+                                    stopRequested()
+                                else
+                                    treeItemDoubleClicked(model.fileId, model.itemType, model.pckPath)
                             }
 
-                            UiSvgIcon { anchors.centerIn: parent; width: 20; height: 20; name: "play"; color: Theme.textOnAccent }
+                            UiSvgIcon { anchors.centerIn: parent; width: 20; height: 20; name: matchPlayButton.playing ? "stop" : "play"; color: Theme.textOnAccent }
                         }
 
                         Rectangle {
@@ -2186,13 +2191,14 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: changesOverlay.playButtonRoom - 28
                                     UiIconButton {
+                                        readonly property bool playing: audioBrowserBackend.playingSound === model.pckPath + "|" + model.bnkId + "|" + model.fileId
                                         compact: true
                                         allowDuringWrite: true
-                                        icon: "play"
-                                        tip: qsTranslate("Application", "Play the original")
+                                        icon: playing ? "stop" : "play"
+                                        tip: playing ? qsTranslate("Application", "Stop") : qsTranslate("Application", "Play the original")
                                         enabled: model.pckPath !== ""
                                         anchors.verticalCenter: parent.verticalCenter
-                                        onClicked: playOriginalRequested(model.fileId, model.itemType, model.pckPath, model.bnkId, model.langId)
+                                        onClicked: playing ? stopRequested() : playOriginalRequested(model.fileId, model.itemType, model.pckPath, model.bnkId, model.langId)
                                     }
                                     Column {
                                         width: changesOverlay.textColumnWidth - changesOverlay.playButtonRoom
@@ -2226,14 +2232,15 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: changesOverlay.playButtonRoom - 28
                                     UiIconButton {
+                                        readonly property bool playing: enabled && audioBrowserBackend.playingSound === model.wemPath
                                         compact: true
                                         primary: true
                                         allowDuringWrite: true
-                                        icon: "play"
-                                        tip: qsTranslate("Application", "Play the replacement")
+                                        icon: playing ? "stop" : "play"
+                                        tip: playing ? qsTranslate("Application", "Stop") : qsTranslate("Application", "Play the replacement")
                                         enabled: model.wemPath !== ""
                                         anchors.verticalCenter: parent.verticalCenter
-                                        onClicked: playReplacementRequested(model.wemPath)
+                                        onClicked: playing ? stopRequested() : playReplacementRequested(model.wemPath)
                                     }
                                     Column {
                                         width: changesOverlay.textColumnWidth - changesOverlay.playButtonRoom

@@ -11,7 +11,6 @@ UiDialogFrame {
 
     property var rows: []
     property string searchText: ""
-    property bool played: false
     readonly property int rowPadding: 14
     readonly property int columnGap: 10
     readonly property int typeColumnWidth: {
@@ -52,10 +51,9 @@ UiDialogFrame {
 
     onAboutToShow: {
         searchText = ""
-        played = false
         refresh()
     }
-    onClosed: if (played) audioBrowserBackend.stop()
+    onClosed: if (audioBrowserBackend.playingSound !== "") audioBrowserBackend.stop()
 
     Connections {
         target: hircEditorBackend
@@ -205,17 +203,21 @@ UiDialogFrame {
                     width: overlay.changeColumnWidth
                     height: parent.height
                     UiIconButton {
+                        readonly property bool playing: audioBrowserBackend.playingSound === modelData.wem_path
                         visible: modelData.wem_path !== ""
                         compact: true
                         primary: true
                         allowDuringWrite: true
-                        icon: "play"
-                        tip: qsTranslate("Application", "Play the replacement")
+                        icon: playing ? "stop" : "play"
+                        tip: playing ? qsTranslate("Application", "Stop") : qsTranslate("Application", "Play the replacement")
                         anchors.verticalCenter: parent.verticalCenter
                         onClicked: {
+                            if (playing) {
+                                audioBrowserBackend.stop()
+                                return
+                            }
                             hircEditorBackend.stopPlayback()
                             audioBrowserBackend.playReplacementAudio(modelData.wem_path)
-                            overlay.played = true
                         }
                     }
                     Column {
