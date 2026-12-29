@@ -15,7 +15,8 @@ logger = get_logger(__name__)
 
 # The Browser's staged replacements, one file per game, which its Apply puts in the game.
 class BrowserDraft:
-    def __init__(self, path=None, game_id=None):
+    def __init__(self, path=None, game_id=None, on_save_error=None):
+        self.on_save_error = on_save_error
         if path:
             self.path = path
         else:
@@ -95,6 +96,8 @@ class BrowserDraft:
                 partial_draft.write_text(json.dumps(self.replacements, indent=2), encoding="utf-8")
         except Exception as e:
             logger.warning(f"Failed to save the Browser draft: {e}")
+            if self.on_save_error:
+                self.on_save_error(e)
 
     def load_mod(self, replacements, package_dir):
         # The sounds a mod replaces take the place of the draft; the WEMs it adds are the HIRC editor's.

@@ -464,7 +464,7 @@ class AudioBrowserBridge(QObject):
         self.constellation_index = ConstellationIndex(
             sqlite_path=get_game_constellation_index_file(game_id)
         )
-        self.draft = BrowserDraft(game_id=game_id)
+        self.draft = BrowserDraft(game_id=game_id, on_save_error=self._report_unsaved_draft)
         # The WEMs no change uses any more go now, while no conversion can be writing one.
         if self.draft.loaded:
             used_folders = set()
@@ -476,6 +476,9 @@ class AudioBrowserBridge(QObject):
         self._active_database_game_id = game_id
         self._emit_changes_count()
         self._refresh_changes_in_game()
+
+    def _report_unsaved_draft(self, error):
+        self.errorOccurred.emit("", localized("The draft could not be saved: %1", error))
 
     def _active_game(self):
         return get_game(self.game_id)
