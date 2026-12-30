@@ -44,7 +44,7 @@ from src.games.game_registry import (
     stored_audio_dirs,
 )
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing, refuse_missing_wem
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing, refuse_missing_wem, report_finished_write
 from src.gui.file_dialogs import FileDialogs
 from src.mods import patch_backup
 from src.mods.applied_changes import BROWSER, changes_in_game, has_changes, load_applied_changes, page_changes
@@ -2052,13 +2052,15 @@ class AudioBrowserBridge(QObject):
                     message = localized("Successfully applied 1 change!")
                 else:
                     message = localized("Successfully applied %1 changes!", change_count)
+                if summary["failed_pcks"]:
+                    message += " " + summary["failed_pcks_text"]
                 if summary["own_changes_text"]:
                     message += " " + summary["own_changes_text"]
                 self.statusUpdate.emit(message)
                 if skipped:
                     self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
                 else:
-                    self.toastRequested.emit(message)
+                    report_finished_write(self, summary, message)
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to apply changes"))
                 self._report_write_failure(e, localized("Failed to apply changes:\n%1", e))
@@ -2074,9 +2076,9 @@ class AudioBrowserBridge(QObject):
 
         def work():
             try:
-                self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
+                summary = self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
                 self.statusUpdate.emit(localized("Changes removed from the game."))
-                self.toastRequested.emit(localized("Changes removed from the game."))
+                report_finished_write(self, summary, localized("Changes removed from the game."))
             except Exception as e:
                 self.statusUpdate.emit(localized("Failed to remove changes from the game"))
                 self._report_write_failure(e, localized("Failed to remove changes from the game:\n%1", e))
@@ -2229,12 +2231,13 @@ class AudioBrowserBridge(QObject):
         def work():
             try:
                 # The rebuild runs first, so a failed one leaves the draft as it was, and none runs while the Browser has nothing in the game.
+                summary = {"failed_pcks": []}
                 if game_data_dir and has_changes(load_applied_changes(game_id)[BROWSER]):
-                    self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
+                    summary = self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
                 draft.clear_all_replacements()
                 result["reset"] = True
                 self.statusUpdate.emit(localized("All changes reset"))
-                self.toastRequested.emit(localized("All changes reset"))
+                report_finished_write(self, summary, localized("All changes reset"))
             except Exception as e:
                 self._report_write_failure(e, localized("Failed to reset: %1", e))
 

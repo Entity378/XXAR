@@ -238,6 +238,13 @@ def refuse_missing_wem(replacements: dict, notify: Callable) -> bool:
     return False
 
 
+def report_finished_write(bridge, summary: dict, text: str):
+    if summary["failed_pcks"]:
+        bridge.errorOccurred.emit("", summary["failed_pcks_text"])
+    else:
+        bridge.toastRequested.emit(text)
+
+
 def game_lock_holder(skip_current_thread: bool = True) -> str | None:
     # Name of the live worker holding the game lock, or None.
     # Game switches and game-file writes hold it, so they can never interleave.

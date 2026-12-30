@@ -456,6 +456,14 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         progress.show_message(localized("Applied 1 PCK successfully"))
     elif total_pcks:
         progress.show_message(localized("Applied %1 PCKs successfully", total_pcks))
+    failed_pcks = sorted(set(hirc_summary["failed_pcks"] + editor_summary["failed_pcks"]))
+    failed_pcks_text = ""
+    if len(failed_pcks) == 1:
+        failed_pcks_text = localized("1 pck could not be written: %1. The log has the reason.", failed_pcks[0])
+    elif failed_pcks:
+        failed_pcks_text = localized("%1 pcks could not be written: %2. The log has the reason.", len(failed_pcks), ", ".join(failed_pcks))
+    # A pck that was not written counts as one the game lost, so the pages ask for another Apply, whose cleanup forgets it.
+    record_written_overlays(game.id, persistent_root, [persistent_root / f"{pck_name}.not-written" for pck_name in failed_pcks])
     return {"applied_pcks": applied_pcks, "skipped_missing_original": skipped_missing_original,
-            "failed_pcks": sorted(set(hirc_summary["failed_pcks"] + editor_summary["failed_pcks"])), "missing_bnk_ids": hirc_summary["missing_bnk_ids"],
+            "failed_pcks": failed_pcks, "failed_pcks_text": failed_pcks_text, "missing_bnk_ids": hirc_summary["missing_bnk_ids"],
             "own_changes_text": _own_changes_text(contested_counts)}

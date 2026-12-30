@@ -14,7 +14,7 @@ import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
 from src.games.game_registry import get_game
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing, refuse_missing_wem
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing, refuse_missing_wem, report_finished_write
 from src.gui.bridges.hirc_audio_media import MEDIA, wave_needs_samples
 from src.gui.bridges.hirc_editor_model import (
     added_source,
@@ -1496,10 +1496,8 @@ class HircEditorBridge(QObject):
             self.set_status(text)
             if summary["skipped_missing_original"]:
                 self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(summary["skipped_missing_original"]))
-            elif summary["failed_pcks"]:
-                self.errorOccurred.emit("", text)
             else:
-                self.toastRequested.emit(text)
+                report_finished_write(self, summary, text)
 
         self.set_status(start_text)
         self._workers.start_write("apply", FunctionWorker(work), self.alertDialogRequested.emit, on_done=on_done)
@@ -1541,10 +1539,8 @@ class HircEditorBridge(QObject):
                 sentences.append(localized("1 WEM added."))
             elif adds:
                 sentences.append(localized("%1 WEMs added.", adds))
-            if len(failed_pcks) == 1:
-                sentences.append(localized("1 pck could not be written: %1. The log has the reason.", failed_pcks[0]))
-            elif failed_pcks:
-                sentences.append(localized("%1 pcks could not be written: %2. The log has the reason.", len(failed_pcks), ", ".join(failed_pcks)))
+            if failed_pcks:
+                sentences.append(summary["failed_pcks_text"])
             if missing_bnks == 1:
                 sentences.append(localized("1 bank of the draft is not in the game right now."))
             elif missing_bnks:

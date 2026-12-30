@@ -19,7 +19,7 @@ from src.games.game_registry import (
     is_data_dir_of_game,
 )
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_lock_holder, game_write_state, refuse_if_writing
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_lock_holder, game_write_state, refuse_if_writing, report_finished_write
 from src.gui.file_dialogs import FileDialogs
 from src.mods.applied_changes import MOD_MANAGER, load_applied_mod_uuids, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
@@ -69,7 +69,6 @@ class ModManagerBridge(QObject):
     modInstalled = pyqtSignal(str, arguments=["modUuid"])
     modRemoved = pyqtSignal(str, arguments=["modUuid"])
     progressUpdate = pyqtSignal(str, arguments=["message"])
-    applySucceeded = pyqtSignal(str, arguments=["message"])
     toastRequested = pyqtSignal(str, arguments=["message"])
     errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
     alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
@@ -344,11 +343,11 @@ class ModManagerBridge(QObject):
         def work():
             try:
                 self.progressUpdate.emit(localized("Clearing mods from game..."))
-                apply_page_changes(game_id, MOD_MANAGER, page_changes(), game_audio_dir, persistent_path, self._show_progress)
+                summary = apply_page_changes(game_id, MOD_MANAGER, page_changes(), game_audio_dir, persistent_path, self._show_progress)
                 save_applied_mod_uuids(game_id, [])
                 logger.info("Mods cleared from game; manager enabled-states untouched")
                 self.progressUpdate.emit(localized("Mods cleared (still enabled in the manager)"))
-                self.applySucceeded.emit(localized("Mods removed from the game"))
+                report_finished_write(self, summary, localized("Mods removed from the game"))
             except Exception as e:
                 logger.error(f"Failed to clear mods: {str(e)}")
                 self._report_write_failure(e, localized("Failed to clear mods: %1", e))
@@ -649,7 +648,7 @@ class ModManagerBridge(QObject):
                 if own_changes_text:
                     message += " " + own_changes_text
                 self.progressUpdate.emit(message)
-                self.applySucceeded.emit(message)
+                report_finished_write(self, summary, message)
                 if skipped:
                     self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
 

@@ -16,7 +16,6 @@ class ModManagerConnector:
         root = self.root
         mod_page = root.findChild(QObject, "modManagerPage")
 
-        self.mod_manager_bridge.applySucceeded.connect(self.show_success_toast)
         self.mod_manager_bridge.toastRequested.connect(self.show_success_toast)
         self.mod_manager_bridge.errorOccurred.connect(self.show_error_toast)
         self.mod_manager_bridge.alertDialogRequested.connect(self.show_alert_dialog)
