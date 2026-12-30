@@ -69,7 +69,7 @@ UiDialogFrame {
         columns: [
             { label: qsTranslate("Application", "Type"), columnWidth: overlay.typeColumnWidth, centered: true },
             { label: qsTranslate("Application", "Target"), columnWidth: overlay.targetColumnWidth },
-            { label: qsTranslate("Application", "Change"), columnWidth: overlay.changeColumnWidth },
+            { label: qsTranslate("Application", "Change"), columnWidth: overlay.changeColumnWidth, leftPadding: overlay.playButtonRoom },
             { label: qsTranslate("Application", "Status"), columnWidth: overlay.statusColumnWidth, centered: true },
             { label: qsTranslate("Application", "Actions"), columnWidth: overlay.actionsColumnWidth, centered: true }
         ]
