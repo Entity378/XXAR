@@ -11,7 +11,7 @@ from src.gui.bridges.hirc_switch_model import switch_extras
 from src.mods import patch_backup
 from src.mods.hirc_music_index import read_hirc_chunk
 from src.mods.original_id_index import build_override_id_index, get_original_id_index
-from src.mods.patch_target_resolver import find_patch_pck_sources, override_bnk_locations
+from src.mods.patch_target_resolver import find_patch_pck_sources, override_locations
 from src.settings.config_manager import get_cache_dir, get_game_audio_dirs, get_game_sound_database_file
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized
@@ -21,7 +21,7 @@ from src.wwise.hirc_bnk_edits import INIT_BNK_ID, patched_with_override, stmg_st
 from src.wwise.hirc_codec import HircLayoutError
 from src.wwise.hirc_objects import HIRC_TYPE_ACTION, HIRC_TYPE_EVENT, HIRC_TYPE_MUSIC_SWITCH, HIRC_TYPE_STATE, bnk_version, read_hirc_object
 from src.wwise.hirc_music_bnk import MUSIC_OBJECT_TYPES, has_music_objects, iter_hirc_objects, parse_music_bnk
-from src.wwise.pck_indexer import PCKIndexer
+from src.wwise.pck_indexer import PCKIndexer, read_pck_bytes
 
 logger = get_logger(__name__)
 
@@ -65,12 +65,6 @@ def embedded_media(bnk_bytes: bytes) -> list:
     if not index.data_offset:
         return []
     return [(entry["wem_id"], index.data_offset + entry["offset"], entry["size"]) for entry in entries]
-
-
-def read_bnk_bytes(pck_path: str, offset: int, size: int) -> bytes:
-    with open(pck_path, "rb") as pck_file:
-        pck_file.seek(offset)
-        return pck_file.read(size)
 
 
 def attach_source_info(bnk: BNKDraft, names: dict, media_index: dict):
@@ -202,12 +196,10 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
     game = get_game(game_id)
     # The banks and the WEMs are found in the pristine copy and read from the live override, where an Apply only nulls ids in the tables.
     # So they sit at the same offsets, and the live file never goes away as a backup does when an Apply restores it.
-    override_locations = override_bnk_locations(persistent_root, game)
-    pristine_overrides = {}
-    for live_path, _ in find_patch_pck_sources(persistent_root, game):
-        pristine_overrides[live_path] = Path(patch_backup.pristine_path(live_path, persistent_root, game))
+    bnk_locations = override_locations(persistent_root, game, "bnks")
+    override_paths = [Path(patch_backup.pristine_path(live_path, persistent_root, game)) for live_path, _ in find_patch_pck_sources(persistent_root, game)]
     game_files = []
-    for path in pcks + list(pristine_overrides.values()):
+    for path in pcks + override_paths:
         stat = path.stat()
         game_files.append([str(path), stat.st_size, stat.st_mtime_ns])
     fingerprint = [[file_id, name] for file_id, name in sorted(names.items())] + game_files
@@ -274,9 +266,9 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
                 bnk_path, bnk_offset, bnk_size = str(pck_path), bnk_entry["offset"], bnk_entry["size"]
                 pck_file.seek(bnk_offset)
                 bnk_bytes = pck_file.read(bnk_size)
-                location = override_locations.get((folder, bnk_id))
+                location = bnk_locations.get((folder, bnk_id))
                 if location:
-                    override_bytes = read_bnk_bytes(location["override"], location["offset"], location["size"])
+                    override_bytes = read_pck_bytes(location["override"], location["offset"], location["size"])
                     bnk_bytes = patched_with_override(bnk_bytes, override_bytes)
                     # The patched bank exists nowhere in the game files, so one the editor reads again later is kept in its cache.
                     if bnk_id == INIT_BNK_ID or has_music_objects(bnk_bytes):
@@ -295,7 +287,7 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
             else:
                 report(localized("Scanned %1/%2 pcks, %3 banks with music...", pck_number, pck_total, music_bnk_count))
     # A bank only a Patch.pck or Hotfix.pck holds is edited under that override, as mods of WEMs name it, and an Apply hosts it in a SoundBank pck of its folder.
-    for (folder, bnk_id), location in sorted(override_locations.items()):
+    for (folder, bnk_id), location in sorted(bnk_locations.items()):
         if (folder, bnk_id) in streaming_bnks:
             continue
         with open(location["override"], "rb") as override_file:
@@ -304,7 +296,7 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
         if bnk_id != INIT_BNK_ID and not has_music_objects(hirc_chunk) and not has_events:
             continue
         override_name = Path(location["override"]).relative_to(persistent_root).as_posix()
-        bnk_bytes = read_bnk_bytes(location["override"], location["offset"], location["size"])
+        bnk_bytes = read_pck_bytes(location["override"], location["offset"], location["size"])
         add_bnk(override_name, bnk_id, bnk_bytes, location["override"], location["offset"], location["size"])
     media_index = {}
     for wem_id, pck_name, pck_path, offset, size in media_entries:
@@ -315,16 +307,11 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
         if current is None or size > current["size"]:
             media_index[wem_id] = {"pck": pck_name, "path": pck_path, "offset": offset, "size": size}
     # The game looks for a streamed WEM in the overrides before StreamingAssets, so the copy of the first one that holds it is written last.
-    for live_path, pristine_path in reversed(pristine_overrides.items()):
-        try:
-            index = PCKIndexer(str(pristine_path)).build_index()
-        except Exception as e:
-            logger.warning(f"Skipping {live_path}: {e}")
-            continue
-        override_name = Path(live_path).relative_to(persistent_root).as_posix()
-        for entry in (index.get("sounds") or []) + (index.get("externals") or []):
-            if entry["id"] in music_source_ids:
-                media_index[entry["id"]] = {"pck": override_name, "path": live_path, "offset": entry["offset"], "size": entry["size"]}
+    wem_locations = override_locations(persistent_root, game, "sounds", "externals")
+    for (_, wem_id), location in reversed(wem_locations.items()):
+        if wem_id in music_source_ids:
+            override_name = Path(location["override"]).relative_to(persistent_root).as_posix()
+            media_index[wem_id] = {"pck": override_name, "path": location["override"], "offset": location["offset"], "size": location["size"]}
     # An id only Patch.pck or Hotfix.pck holds is the game's too, so the editor never takes it for a new WEM.
     original_ids = set()
     if streaming_root:
@@ -343,7 +330,7 @@ def scan_music_library(game_id: str, is_cancelled, report) -> dict:
 
 def load_bnk_draft(summary: dict, names: dict, media_index: dict) -> BNKDraft:
     # The draft keeps the bank's bytes and layouts, so an object can be written as Apply will write it, and each switch in the editor's shape.
-    bnk_bytes = read_bnk_bytes(summary["pck_path"], summary["offset"], summary["size"])
+    bnk_bytes = read_pck_bytes(summary["pck_path"], summary["offset"], summary["size"])
     model, layouts = parse_music_bnk(bnk_bytes)
     version = bnk_version(bnk_bytes)
     for object_type, object_id, data_start, data_end in iter_hirc_objects(bnk_bytes):

@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.settings.config_manager import get_tools_dir
+from src.settings.config_manager import get_temp_dir, get_tools_dir
 from src.system.localization import localized
 from src.system.logger import get_logger
 from src.system.subprocess_utils import IS_WINDOWS
@@ -145,6 +145,13 @@ class AudioConverter:
             raise RuntimeError(
                 localized("\n=== Failed to convert %1 ===\nWEM files use a custom Wwise audio format that requires vgmstream-cli.\n\nInstall vgmstream-cli:\n  Arch Linux (AUR): yay -S vgmstream-cli-bin\n  Ubuntu/Debian:    sudo apt install vgmstream-cli\n  Or build from:    https://github.com/vgmstream/vgmstream\n\nFFmpeg cannot decode this WEM file format.\n", wem_file.name)
             )
+
+    def wem_bytes_to_wav(self, wem_bytes, wem_id, output_file):
+        with tempfile.TemporaryDirectory(dir=get_temp_dir()) as temp_dir:
+            temp_wem = Path(temp_dir) / f"{wem_id}.wem"
+            temp_wem.write_bytes(wem_bytes)
+            temp_wav = self.wem_to_wav(temp_wem)
+            shutil.copyfile(temp_wav, output_file)
 
     def _normalization_gain(self, input_file, target_lufs):
         # One gain for the whole file, so its quiet and loud parts stay as far apart, and never one that lifts the true peak above the ceiling.

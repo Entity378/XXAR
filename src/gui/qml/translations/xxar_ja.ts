@@ -515,7 +515,6 @@ Select a game directory to browse.</source>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="86" />
-            <location filename="../components/UiConfirmDialog.qml" line="30" />
             <location filename="../dialogs/ConflictDialog.qml" line="409" />
             <location filename="../dialogs/ExportModDialog.qml" line="160" />
             <location filename="../dialogs/GameBananaModDialog.qml" line="933" />
@@ -4468,11 +4467,6 @@ Try one of the following:
             <translation>%1（%2）のループポイントモードを更新しました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1455" />
-            <source>Invalid loop duration format. Use mm:ss.SSS.</source>
-            <translation>ループの長さの形式が正しくありません。mm:ss.SSS形式で入力してください。</translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="1470" />
             <source>Loop point manual duration updated for %1 (%2).</source>
             <translation>%1（%2）の手動ループ長を更新しました。</translation>
@@ -4558,11 +4552,6 @@ Try one of the following:
             <location filename="../../bridges/audio_browser_bridge.py" line="1968" />
             <source>%1 kHz · %2 · %3</source>
             <translation>%1 kHz · %2 · %3</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1990" />
-            <source>Warning: %1 not found, skipping</source>
-            <translation>警告：%1 が見つからないため、スキップします。</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2114" />
@@ -4767,16 +4756,6 @@ Try one of the following:
             <translation>モノラル</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2015" />
-            <source>No Directory</source>
-            <translation>フォルダー未選択</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2021" />
-            <source>No changes to apply.</source>
-            <translation>適用する変更がありません。</translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2048" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation>適用しました（警告あり）：1 個のPCKをスキップしました。</translation>
@@ -4921,43 +4900,19 @@ Try one of the following:
             <translation>%1 チャンネル</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2041" />
-            <source>Applying 1 change...</source>
-            <translation>1 件の変更を適用中...</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2043" />
-            <source>Applying %1 changes...</source>
-            <translation>%1 件の変更を適用中...</translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2050" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation>適用しました（警告あり）：%1 個のPCKをスキップしました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2063" />
-            <source>Failed to apply changes</source>
-            <translation>変更の適用に失敗しました。</translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2064" />
-            <source>Failed to apply changes:
-%1</source>
-            <translation>変更の適用に失敗しました：
-%1</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2081" />
-            <source>Failed to remove changes from the game</source>
-            <translation>ゲームから変更を除去できませんでした</translation>
+            <source>Failed to apply changes: %1</source>
+            <translation>変更の適用に失敗しました：%1</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2082" />
-            <source>Failed to remove changes from the game:
-%1</source>
-            <translation>ゲームから変更を除去できませんでした：
-%1</translation>
+            <source>Failed to remove changes from the game: %1</source>
+            <translation>ゲームから変更を除去できませんでした：%1</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2102" />
@@ -5256,31 +5211,6 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <location filename="../../bridges/hirc_editor_bridge.py" line="1023" />
             <source>Replace audio</source>
             <translation>オーディオを差し替え</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1368" />
-            <source>Removing the changes from the game…</source>
-            <translation>ゲームから変更を除去中…</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1369" />
-            <source>Reset failed; nothing in the draft was lost. See the log for details.</source>
-            <translation>リセットに失敗しました。下書きの内容は失われていません。詳細はログを確認してください。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1563" />
-            <source>Applying the draft to the game…</source>
-            <translation>下書きをゲームに適用中…</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1564" />
-            <source>Apply failed; nothing in the draft was lost. See the log for details.</source>
-            <translation>適用に失敗しました。下書きの内容は失われていません。詳細はログを確認してください。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1569" />
-            <source>Remove from Game failed; nothing in the draft was lost. See the log for details.</source>
-            <translation>ゲームからの除去に失敗しました。下書きの内容は失われていません。詳細はログを確認してください。</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_bridge.py" line="1636" />
@@ -6316,11 +6246,6 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <location filename="../../bridges/hirc_editor_session.py" line="1269" />
             <source>Subtrack %1 added to track %2 with WEM %3%4.</source>
             <translation>サブトラック %1 をWEM %3 でトラック %2 に追加しました%4。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1436" />
-            <source>Draft cleared.</source>
-            <translation>下書きをクリアしました。</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_session.py" line="1574" />

@@ -19,7 +19,16 @@ from src.games.game_registry import (
     is_data_dir_of_game,
 )
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_lock_holder, game_write_state, refuse_if_writing, report_finished_write
+from src.gui.bridges.base_worker import (
+    BaseWorker,
+    FunctionWorker,
+    WorkerRegistry,
+    game_lock_holder,
+    game_write_state,
+    refuse_if_writing,
+    report_finished_write,
+    report_interrupted_write,
+)
 from src.gui.file_dialogs import FileDialogs
 from src.mods.applied_changes import MOD_MANAGER, load_applied_mod_uuids, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
@@ -349,8 +358,7 @@ class ModManagerBridge(QObject):
                 self.progressUpdate.emit(localized("Mods cleared (still enabled in the manager)"))
                 report_finished_write(self, summary, localized("Mods removed from the game"))
             except Exception as e:
-                logger.error(f"Failed to clear mods: {str(e)}")
-                self._report_write_failure(e, localized("Failed to clear mods: %1", e))
+                report_interrupted_write(self, e, localized("Failed to clear mods: %1", e))
 
         self._start_write("clear", work, refresh=True)
 
@@ -613,8 +621,7 @@ class ModManagerBridge(QObject):
             self._start_apply()
 
         except Exception as e:
-            logger.error(f"Failed to apply mods: {str(e)}")
-            self._report_write_failure(e, localized("Failed to apply mods: %1", e))
+            report_interrupted_write(self, e, localized("Failed to apply mods: %1", e))
 
     def _start_apply(self):
         game_audio_dir = self.game_audio_dir
@@ -653,8 +660,7 @@ class ModManagerBridge(QObject):
                     self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
 
             except Exception as e:
-                logger.error(f"Failed to apply mods: {str(e)}")
-                self._report_write_failure(e, localized("Failed to apply mods: %1", e))
+                report_interrupted_write(self, e, localized("Failed to apply mods: %1", e))
 
         self._start_write("apply", work)
 
@@ -670,13 +676,6 @@ class ModManagerBridge(QObject):
         # Every game-file write runs off the GUI thread and holds the game lock.
         # work() must only touch what it captured on the GUI thread and report through signals.
         self._workers.start_write(name, FunctionWorker(work), self.alertDialogRequested.emit, on_done=self.refreshMods if refresh else self._refresh_game_state)
-
-    def _report_write_failure(self, error, fallback_message):
-        dialog = alert_dialogs.write_failure(error)
-        if dialog:
-            self.alertDialogRequested.emit(*dialog)
-        else:
-            self.errorOccurred.emit("", fallback_message)
 
     @pyqtSlot(result=str)
     def getModLibraryPath(self):

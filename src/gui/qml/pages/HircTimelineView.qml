@@ -241,7 +241,7 @@ ColumnLayout {
                 cursor = exitMs
             return
         }
-        hircEditorBackend.stopPlayback()
+        hircEditorBackend.stop()
         var end = playsSelection ? Math.max(selectionFromMs, selectionToMs) : exitMs
         cursor = end
         scrollTo(end - (viewWidth - 40) / pixelsPerSecond * 1000)
@@ -274,7 +274,7 @@ ColumnLayout {
 
     function togglePlay() {
         if (hircEditorBackend.playing) {
-            hircEditorBackend.pausePlayback()
+            hircEditorBackend.pause()
             return
         }
         hircEditorBackend.play(effectiveMode, cursor, playsSelection ? Math.min(selectionFromMs, selectionToMs) : -1, playsSelection ? Math.max(selectionFromMs, selectionToMs) : -1, loopOn)
@@ -324,7 +324,7 @@ ColumnLayout {
         }
     }
     onActiveChanged: if (active && (fitPending || fitted)) Qt.callLater(fitSegment)
-    onVisibleChanged: if (!visible) hircEditorBackend.stopPlayback()
+    onVisibleChanged: if (!visible) hircEditorBackend.stop()
 
     spacing: 10
 
@@ -351,7 +351,7 @@ ColumnLayout {
                 ToolGroup {
                     UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "start"; tip: qsTranslate("Application", "Skip to start"); onClicked: timeline.skipToStart() }
                     UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: hircEditorBackend.playing ? "pause" : "play"; primary: true; tip: qsTranslate("Application", "Play / Pause"); onClicked: timeline.togglePlay() }
-                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "stop"; tip: qsTranslate("Application", "Stop"); onClicked: hircEditorBackend.stopPlayback() }
+                    UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "stop"; tip: qsTranslate("Application", "Stop"); onClicked: hircEditorBackend.stop() }
                     UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "end"; tip: qsTranslate("Application", "Skip to end"); onClicked: timeline.skipToEnd() }
                     UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "loop"; checked: timeline.loopOn; tip: qsTranslate("Application", "Loop: after the Exit cue go back to the Entry cue, as the game does"); onClicked: { timeline.loopOn = !timeline.loopOn; hircEditorBackend.setLoop(timeline.loopOn) } }
                     UiIconButton { compact: timeline.narrow; allowDuringWrite: true; icon: "selplay"; checked: timeline.playSelectionOnly; tip: qsTranslate("Application", "Play the selection only: from its start to its end, and from its start again with Loop on"); onClicked: { timeline.playSelectionOnly = !timeline.playSelectionOnly; timeline.commitSelection() } }
@@ -371,7 +371,7 @@ ColumnLayout {
                             return modes
                         }
                         onPicked: function(key) {
-                            hircEditorBackend.stopPlayback()
+                            hircEditorBackend.stop()
                             timeline.playMode = key
                         }
                     }

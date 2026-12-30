@@ -142,7 +142,7 @@ UiDialogFrame {
                             visible: modelData.wem_path !== ""
                             anchors.verticalCenter: parent.verticalCenter
                             onPlayRequested: {
-                                hircEditorBackend.stopPlayback()
+                                hircEditorBackend.stop()
                                 audioBrowserBackend.playReplacementAudio(modelData.wem_path)
                             }
                         }

@@ -6,6 +6,12 @@ from src.system.logger import get_logger
 logger = get_logger(__name__)
 
 
+def read_pck_bytes(pck_path, offset: int, size: int) -> bytes:
+    with open(pck_path, "rb") as pck_file:
+        pck_file.seek(offset)
+        return pck_file.read(size)
+
+
 class PCKIndexer:
     MAGIC = b"AKPK"
 
@@ -181,11 +187,7 @@ class PCKIndexer:
         if not file_info:
             raise KeyError(f"File {file_id} not found in PCK index")
 
-        with open(self.pck_path, "rb") as f:
-            f.seek(file_info["offset"])
-            data = f.read(file_info["size"])
-
-        return data
+        return read_pck_bytes(self.pck_path, file_info["offset"], file_info["size"])
 
     def extract_all(self, output_dir, extract_bnk=False):
         output_dir = Path(output_dir)

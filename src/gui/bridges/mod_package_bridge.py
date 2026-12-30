@@ -9,7 +9,8 @@ from PyQt6.QtCore import QObject, pyqtProperty, pyqtSignal, pyqtSlot
 import src.games.app_config as app_config
 from src.games.game_registry import get_game
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import FunctionWorker, WorkerRegistry, refuse_if_writing, refuse_missing_wem
+from src.gui.bridges.base_worker import FunctionWorker, WorkerRegistry, refuse_if_writing
+from src.gui.bridges.draft_page_bridge import refuse_missing_wem
 from src.gui.file_dialogs import FileDialogs
 from src.mods.legacy_mods import mark_first_editor_adds
 from src.mods.mod_relinker import relink_browser_draft, relink_replacements

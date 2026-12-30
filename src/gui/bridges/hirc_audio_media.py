@@ -12,6 +12,7 @@ from src.audio.converter import AudioConverter
 from src.settings.config_manager import get_cache_dir, get_temp_dir
 from src.system.logger import get_logger
 from src.system.subprocess_utils import SUBPROCESS_KWARGS
+from src.wwise.pck_indexer import read_pck_bytes
 
 logger = get_logger(__name__)
 
@@ -131,9 +132,7 @@ class MediaStore:
         if added is not None:
             return added.read_bytes()
         location = self.media_index[wem_id]
-        with open(location["path"], "rb") as pck_file:
-            pck_file.seek(location["offset"])
-            return pck_file.read(location["size"])
+        return read_pck_bytes(location["path"], location["offset"], location["size"])
 
     def decode(self, wem_id: int) -> DecodedAudio:
         if self.converter is None:

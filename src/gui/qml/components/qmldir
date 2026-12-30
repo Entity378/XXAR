@@ -7,7 +7,6 @@ UiCheckBox 1.0 UiCheckBox.qml
 UiCheckLabel 1.0 UiCheckLabel.qml
 UiCheckMark 1.0 UiCheckMark.qml
 UiComboBox 1.0 UiComboBox.qml
-UiConfirmDialog 1.0 UiConfirmDialog.qml
 UiCurveChart 1.0 UiCurveChart.qml
 UiDialogFrame 1.0 UiDialogFrame.qml
 UiDisclosure 1.0 UiDisclosure.qml

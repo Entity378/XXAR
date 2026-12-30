@@ -16,7 +16,6 @@ from pathlib import Path
 from PyQt6.QtCore import (
     Q_ARG,
     QMetaObject,
-    QObject,
     Qt,
     QTimer,
     pyqtProperty,
@@ -44,19 +43,20 @@ from src.games.game_registry import (
     stored_audio_dirs,
 )
 from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing, refuse_missing_wem, report_finished_write
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state
+from src.gui.bridges.draft_page_bridge import DraftPageBridge, refuse_missing_wem
 from src.gui.file_dialogs import FileDialogs
 from src.mods import patch_backup
-from src.mods.applied_changes import BROWSER, changes_in_game, has_changes, load_applied_changes, page_changes
+from src.mods.applied_changes import BROWSER, changes_in_game, load_applied_changes, page_changes
 from src.mods.audio_browser_handler import AudioBrowserHandler
 from src.mods.browser_draft import BrowserDraft
-from src.mods.game_rebuild import apply_page_changes
 from src.mods.mod_relinker import relink_browser_draft
 from src.mods.patch_backup import BACKUP_SUFFIX
-from src.mods.patch_target_resolver import find_patch_pck_sources, soundbank_bnk_ids_by_folder
+from src.mods.patch_target_resolver import override_locations, soundbank_bnk_ids_by_folder
 from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
 from src.mods.replacement_keys import replacement_wem_id
 from src.settings.config_manager import (
+    get_game_audio_dirs,
     get_game_constellation_index_file,
     get_game_fingerprint_database_file,
     get_game_sound_database_file,
@@ -66,11 +66,11 @@ from src.settings.config_manager import (
     save_settings,
 )
 from src.system.bundle_paths import get_base_path
-from src.system.localization import localized
+from src.system.localization import localized, translatable
 from src.system.logger import get_logger
 from src.system.network import open_url
 from src.wwise.bnk_indexer import BNKIndexer, count_didx_wems
-from src.wwise.pck_indexer import PCKIndexer
+from src.wwise.pck_indexer import PCKIndexer, read_pck_bytes
 from src.wwise.wem_format import riff_format
 from src.wwise.wem_ptadpcm import PTADPCM_FORMAT_TAG
 from src.wwise.wem_vorbis import WWISE_VORBIS_FORMAT_TAG
@@ -91,12 +91,6 @@ def _get_tag_database_url():
         dev_path = get_base_path() / "data" / app_config.APP_SHORT_NAME / "dev_sound_database.json"
         return dev_path.as_uri()
     return f"https://raw.githubusercontent.com/Entity378/{APP_NAME}/main/data/{app_config.APP_SHORT_NAME}/official_sound_database.json"
-
-
-def _mirrored_folder(pck_path):
-    # The StreamingAssets folder a pck stands for, so a Persistent override and the pcks of its folder compare equal.
-    streaming_path = Path(str(pck_path).replace("Persistent", "StreamingAssets"))
-    return os.path.normcase(str(streaming_path.parent))
 
 
 def _staging_pck_key(metadata, audio_root):
@@ -265,9 +259,9 @@ class CheckTagDatabaseWorker(BaseWorker):
             logger.exception("Tag database update check failed")
 
 
-class AudioBrowserBridge(QObject):
+class AudioBrowserBridge(DraftPageBridge):
+    draft_page = BROWSER
     statusUpdate = pyqtSignal(str, arguments=["message"])
-    toastRequested = pyqtSignal(str, arguments=["message"])
     nowPlayingUpdate = pyqtSignal(str, arguments=["text"])
     playbackStateUpdate = pyqtSignal(bool, bool, bool, arguments=["playing", "paused", "enabled"])
     progressUpdate = pyqtSignal(float, str, arguments=["position", "timeText"])
@@ -278,8 +272,6 @@ class AudioBrowserBridge(QObject):
     languageTabLabelsChanged = pyqtSignal(list, arguments=["labels"])
     languageTabSelected = pyqtSignal(int, arguments=["index"])
     gameDirectoryReady = pyqtSignal(str, arguments=["path"])
-    errorOccurred = pyqtSignal(str, str, arguments=["title", "message"])
-    alertDialogRequested = pyqtSignal(str, str, str, arguments=["title", "message", "sticker"])
     searchResultsReady = pyqtSignal(str, list, arguments=["query", "results"])
     navigateToItem = pyqtSignal(str, str, str, arguments=["fileId", "pckPath", "bnkId"])
     changesReady = pyqtSignal(list, arguments=["changes"])
@@ -287,7 +279,6 @@ class AudioBrowserBridge(QObject):
     closeChangesDialog = pyqtSignal()
     tagDialogReady = pyqtSignal(object, arguments=["soundInfo"])
     tagUpdated = pyqtSignal(str, str, str, str, arguments=["itemId", "itemType", "pckPath", "tagText"])
-    draftReset = pyqtSignal()
     changesCountUpdated = pyqtSignal(int, arguments=["count"])
     changesInGameUpdated = pyqtSignal(bool, arguments=["inGame"])
     normalizeAudioChanged = pyqtSignal(bool, arguments=["enabled"])
@@ -349,9 +340,9 @@ class AudioBrowserBridge(QObject):
         # {override path: {wem_id: entry}} for the streamed WEMs and voice lines only a Patch/Hotfix pck holds in its folder.
         self._override_only_streamed = None
         self._override_only_streamed_key = None
-        # {StreamingAssets folder: (streamed, banks)} of the Patch/Hotfix pcks, the copies the game plays.
-        self._override_copies = None
-        self._override_copies_key = None
+        # Where the banks and the streamed WEMs of the Patch/Hotfix pcks are, by folder and id.
+        self._override_locations = None
+        self._override_locations_key = None
         # {wem_id: (sw, pck_path)} of every StreamingAssets streamed WEM (all languages), for merge pairing.
         self._streaming_streamed_wem_index = None
         self._streaming_streamed_index_key = None
@@ -383,10 +374,8 @@ class AudioBrowserBridge(QObject):
         self.audio_player.duration_changed.connect(self._on_duration_changed)
         self.audio_player.error_occurred.connect(self._on_playback_error)
         game_write_state().busyChanged.connect(self._refresh_changes_in_game)
+        self.writeStatusReported.connect(self.statusUpdate)
         self._set_active_game_databases(self.game_id)
-
-    def _refuse_if_writing(self):
-        return refuse_if_writing(self.alertDialogRequested.emit)
 
     def _start_write(self, name, worker, on_done=None):
         # Every game-file write runs off the GUI thread and holds the game lock.
@@ -405,8 +394,8 @@ class AudioBrowserBridge(QObject):
         self._orphan_bnks_cache_key = None
         self._override_only_streamed = None
         self._override_only_streamed_key = None
-        self._override_copies = None
-        self._override_copies_key = None
+        self._override_locations = None
+        self._override_locations_key = None
         self._streaming_streamed_wem_index = None
         self._streaming_streamed_index_key = None
 
@@ -1006,8 +995,14 @@ class AudioBrowserBridge(QObject):
                 override_bnk_indexer = BNKIndexer(override_bnk_bytes)
                 override_wems = {wem["wem_id"]: wem for wem in override_bnk_indexer.parse_didx()}
 
+            # The WEMs only the override's copy holds are listed under this bank too, so a replacement of one targets a stable pck name.
+            # A bank listed under its override is that copy already.
+            override_only_wems = []
+            if not bnk_data.get("pck_name"):
+                bnk_wem_ids = {wem["wem_id"] for wem in wem_list}
+                override_only_wems = [wem for wem in override_wems.values() if wem["wem_id"] not in bnk_wem_ids]
             items = []
-            for wem_info in wem_list:
+            for wem_info in wem_list + override_only_wems:
                 wem_id = wem_info["wem_id"]
                 streaming = streaming_wem_data.get(wem_id) if self.merge_wem_enabled else None
                 played_wem = override_wems.get(wem_id, wem_info)
@@ -1079,116 +1074,6 @@ class AudioBrowserBridge(QObject):
                     "parentBnk": str(bnk_data["file_id"]),
                     "parentLang": str(lang_id),
                 })
-
-            # Surface override-only WEMs (Patch/Hotfix banks) under the StreamingAssets SoundBank so staged replacements target a stable PCK name.
-            # Skipped when this bank is itself an orphan shown under Patch.pck, since its WEMs are already listed above.
-            existing_wem_ids = {w["wem_id"] for w in wem_list}
-            try:
-                if self.game_data_dir and not bnk_data.get("pck_name"):
-                    persistent_root = Path(self.game_data_dir).joinpath(
-                        *self._active_game().persistent_audio_subpath
-                    )
-                    bnk_folder = _mirrored_folder(bnk_data["pck_path"])
-                    for patch_path, override_name in find_patch_pck_sources(
-                        persistent_root, self._active_game()
-                    ):
-                        # The game plays the bank of the first override of its own folder, so the other languages and the copy it reads later stay out.
-                        if _mirrored_folder(patch_path) != bnk_folder:
-                            continue
-                        read_path = self._pristine_read_path(patch_path)
-                        try:
-                            patch_pck_idx = PCKIndexer(read_path).build_index()
-                        except Exception:
-                            continue
-                        matching_bnk = next(
-                            (b for b in patch_pck_idx.get("bnks", [])
-                             if b["id"] == bnk_data["file_id"]),
-                            None,
-                        )
-                        if not matching_bnk:
-                            continue
-                        try:
-                            with open(read_path, "rb") as f:
-                                f.seek(matching_bnk["offset"])
-                                patch_bnk_bytes = f.read(matching_bnk["size"])
-                            patch_bnk_indexer = BNKIndexer(patch_bnk_bytes)
-                            patch_wem_list = patch_bnk_indexer.parse_didx()
-                        except Exception as e:
-                            logger.error(f"Failed reading {override_name} bank {bnk_data['file_id']}: {e}")
-                            continue
-
-                        for p_wem_info in patch_wem_list:
-                            p_wem_id = p_wem_info["wem_id"]
-                            if p_wem_id in existing_wem_ids:
-                                continue
-                            existing_wem_ids.add(p_wem_id)
-
-                            data_key = f"wem_embedded:{bnk_data['pck_path']}:{bnk_data['file_id']}:{p_wem_id}"
-                            p_item_meta = {
-                                "type": "wem_embedded",
-                                "wem_id": p_wem_id,
-                                "bnk_id": bnk_data["file_id"],
-                                "bnk_bytes": patch_bnk_bytes,
-                                "pck_path": bnk_data["pck_path"],
-                                "lang_id": bnk_data.get("lang_id", 0),
-                                "source_pck_path": patch_path,
-                                "source_override": override_name,
-                            }
-                            # The patch bank only carries the prefetch; pair it with the full streamed copy so playback isn't truncated.
-                            p_streaming = streaming_wem_data.get(p_wem_id) if self.merge_wem_enabled else None
-                            p_display_size = p_wem_info["size"]
-                            p_is_merged = False
-                            if p_streaming:
-                                p_streamed_wem, p_streamed_pck_path = p_streaming
-                                p_item_meta["streaming_wem"] = p_streamed_wem
-                                p_item_meta["streaming_pck_path"] = p_streamed_pck_path
-                                if p_streamed_wem["size"] > p_wem_info["size"]:
-                                    p_display_size = p_streamed_wem["size"]
-                                    p_is_merged = True
-                            self._item_data[data_key] = p_item_meta
-
-                            tag_text = ""
-                            duration_text = ""
-                            display_name = f"{p_wem_id}.wem"
-                            try:
-                                if p_streaming:
-                                    p_streamed_wem, p_streamed_pck_path = p_streaming
-                                    p_streaming_indexer = PCKIndexer(self._pristine_read_path(p_streamed_pck_path))
-                                    p_streaming_indexer.build_index()
-                                    p_wem_bytes = p_streaming_indexer.extract_single_file(
-                                        p_streamed_wem["id"], "wem", p_streamed_wem["lang_id"]
-                                    )
-                                else:
-                                    p_wem_bytes = patch_bnk_indexer.extract_wem(p_wem_id)
-                                duration_text = self._get_wem_duration(p_wem_bytes)
-                                sound_info = self._lookup_sound_info(p_wem_bytes, p_wem_id)
-                                if sound_info:
-                                    sound_name = str(sound_info.get("name", "")).strip()
-                                    if sound_name:
-                                        display_name = sound_name
-                                    tag_text = sound_name
-                                    if sound_info["tags"]:
-                                        tag_text += f" [{', '.join(sound_info['tags'])}]"
-                            except Exception:
-                                pass
-
-                            items.append({
-                                "fileName": display_name,
-                                "itemId": str(p_wem_id),
-                                "fileSize": self._format_size(p_display_size),
-                                "duration": duration_text,
-                                "itemType": "WEM",
-                                "merged": p_is_merged,
-                                "tags": tag_text,
-                                "hasChildren": False,
-                                "depth": 2,
-                                "pckPath": bnk_data["pck_path"],
-                                "parentBnk": str(bnk_data["file_id"]),
-                                "parentLang": str(lang_id),
-                            })
-                        break
-            except Exception as e:
-                logger.error(f"Patch.pck merge in bank view failed: {e}")
 
             self.treeItemsReady.emit(items)
 
@@ -1376,20 +1261,22 @@ class AudioBrowserBridge(QObject):
         except OSError as e:
             logger.error(f"Error saving normalize_target_lufs setting: {e}")
 
+    def _editable_change(self, pck_key, replacement_key):
+        # The staged change a loop or volume control of Show Changes sets, or None: only a sound a music track plays has them.
+        if self._refuse_if_writing():
+            return None
+        replacement = self.draft.get_all_replacements().get(pck_key, {}).get(replacement_key)
+        if replacement and self._active_browser_handler.is_loop_entry_applicable(replacement_key, replacement):
+            return replacement
+        return None
+
     @pyqtSlot(str, str, str)
     def setChangeLoopPointMode(self, pck_key: str, replacement_key: str, mode):
-        if self._refuse_if_writing():
-            return
-        replacements = self.draft.get_all_replacements()
-        file_changes = replacements.get(pck_key, {})
-        replacement = file_changes.get(replacement_key)
-        if not replacement:
+        replacement = self._editable_change(pck_key, replacement_key)
+        if replacement is None:
             return
 
         handler = self._active_browser_handler
-        if not handler.is_loop_entry_applicable(replacement_key, replacement):
-            return
-
         normalized = handler.normalize_loop_mode(mode)
         current_mode = handler.normalize_loop_mode(replacement.get("loop_point_mode", "auto"))
         if current_mode == normalized:
@@ -1414,49 +1301,14 @@ class AudioBrowserBridge(QObject):
                 localized("Loop point mode updated for %1 (%2).", pck_key, replacement_key)
             )
 
-    @staticmethod
-    def _parse_duration_to_ms(duration_text: str):
-        # Accept "mm:ss.SSSSSS", "mm:ss", or plain milliseconds; return ms to the microsecond or None.
-        text = (duration_text or "").strip()
-        if not text:
-            return None
-        if ":" not in text:
-            try:
-                return round(float(text) * 1000) / 1000
-            except (ValueError, OverflowError):
-                return None
-        minutes_part, _, seconds_part = text.partition(":")
-        seconds_str, _, fraction_str = seconds_part.partition(".")
-        try:
-            minutes = int(minutes_part)
-            seconds = int(seconds_str)
-            micros = int((fraction_str + "000000")[:6]) if fraction_str else 0
-        except ValueError:
-            return None
-        return (minutes * 60 + seconds) * 1000 + micros / 1000
-
-    @pyqtSlot(str, str, str)
-    def setChangeLoopPointManualMs(self, pck_key: str, replacement_key: str, duration_text):
-        if self._refuse_if_writing():
-            return
-        replacements = self.draft.get_all_replacements()
-        file_changes = replacements.get(pck_key, {})
-        replacement = file_changes.get(replacement_key)
-        if not replacement:
+    @pyqtSlot(str, str, float)
+    def setChangeLoopPointManualMs(self, pck_key: str, replacement_key: str, manual_ms):
+        replacement = self._editable_change(pck_key, replacement_key)
+        if replacement is None:
             return
 
         handler = self._active_browser_handler
-        if not handler.is_loop_entry_applicable(replacement_key, replacement):
-            return
-
-        parsed_ms = self._parse_duration_to_ms(duration_text)
-        if parsed_ms is None:
-            self.statusUpdate.emit(
-                localized("Invalid loop duration format. Use mm:ss.SSS.")
-            )
-            return
-
-        normalized = handler.normalize_loop_manual_ms(parsed_ms)
+        normalized = handler.normalize_loop_manual_ms(manual_ms)
         current = handler.normalize_loop_manual_ms(replacement.get("loop_point_manual_ms", 0))
         if current == normalized:
             return
@@ -1472,12 +1324,8 @@ class AudioBrowserBridge(QObject):
 
     @pyqtSlot(str, str, bool)
     def setChangeVolumeEnabled(self, pck_key, replacement_key, enabled):
-        if self._refuse_if_writing():
-            return
-        replacements = self.draft.get_all_replacements()
-        file_changes = replacements.get(pck_key, {})
-        replacement = file_changes.get(replacement_key)
-        if not replacement:
+        replacement = self._editable_change(pck_key, replacement_key)
+        if replacement is None:
             return
         current = bool(replacement.get("volume_enabled", True))
         if current == enabled:
@@ -1486,26 +1334,14 @@ class AudioBrowserBridge(QObject):
             pck_key, replacement_key, volume_enabled=enabled,
         )
 
-    @pyqtSlot(str, str, str)
-    def setChangeVolumeDb(self, pck_key: str, replacement_key: str, volume_text):
-        if self._refuse_if_writing():
-            return
-        replacements = self.draft.get_all_replacements()
-        file_changes = replacements.get(pck_key, {})
-        replacement = file_changes.get(replacement_key)
-        if not replacement:
+    @pyqtSlot(str, str, float)
+    def setChangeVolumeDb(self, pck_key: str, replacement_key: str, volume_db):
+        replacement = self._editable_change(pck_key, replacement_key)
+        if replacement is None:
             return
 
         handler = self._active_browser_handler
-        if not handler.is_loop_entry_applicable(replacement_key, replacement):
-            return
-
-        try:
-            parsed = float(volume_text)
-        except (ValueError, TypeError):
-            return
-
-        normalized = handler.normalize_volume_db(parsed)
+        normalized = handler.normalize_volume_db(volume_db)
         current = handler.normalize_volume_db(replacement.get("volume_db", 0.0))
         if current == normalized:
             return
@@ -1732,12 +1568,7 @@ class AudioBrowserBridge(QObject):
             self.statusUpdate.emit(localized("Exporting audio..."))
 
             wem_bytes = self._original_wem_bytes(metadata)
-
-            with tempfile.TemporaryDirectory(dir=get_temp_dir()) as temp_dir:
-                temp_wem = Path(temp_dir) / f"{file_id}.wem"
-                temp_wem.write_bytes(wem_bytes)
-                temp_wav = AudioConverter().wem_to_wav(temp_wem)
-                shutil.copyfile(temp_wav, filename)
+            AudioConverter().wem_bytes_to_wav(wem_bytes, file_id, filename)
 
             message = localized("Exported to %1", Path(filename).name)
             self.statusUpdate.emit(message)
@@ -1975,115 +1806,46 @@ class AudioBrowserBridge(QObject):
         if rows is not None:
             self._start_change_info(rows)
 
-    def _audio_roots(self):
-        game = self._active_game()
-        if self._audio_root:
-            streaming_root = Path(self._audio_root)
-        else:
-            streaming_root = Path(self.game_data_dir).joinpath(*game.game_audio_subpath)
-        return streaming_root, Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
-
-    def _put_changes_in_game(self, game_id, replacements, streaming_root, persistent_root):
-        summary = apply_page_changes(game_id, BROWSER, page_changes(replacements=replacements), streaming_root, persistent_root,
-                                     self._show_progress)
-        for pck_name in summary["skipped_missing_original"]:
-            self.statusUpdate.emit(localized("Warning: %1 not found, skipping", pck_name))
-        return summary
-
-    def _show_progress(self, message, percent):
-        self.statusUpdate.emit(localized("%1 %2%", message, percent))
-        game_write_state().progressReported.emit(percent)
-
-    def _report_write_failure(self, error, fallback_message):
-        dialog = alert_dialogs.write_failure(error)
-        if dialog:
-            self.alertDialogRequested.emit(*dialog)
-        else:
-            self.errorOccurred.emit("", fallback_message)
-        logger.exception("Game write failed")
-
-    def _after_game_write(self):
+    def clear_draft(self):
+        self.draft.clear_all_replacements()
         self._emit_changes_count()
-        self._refresh_changes_in_game()
 
     @pyqtSlot()
     def applyChanges(self):
-        replacements = self._get_user_replacements()
-        if not self.game_data_dir:
-            if replacements:
-                self.errorOccurred.emit(
-                    localized("No Directory"),
-                    localized("Please select a game directory first."),
-                )
-            else:
-                self.errorOccurred.emit(
-                    "",
-                    localized("No changes to apply."),
-                )
-            return
-
-        if self._refuse_if_writing() or refuse_missing_wem(replacements, self.errorOccurred.emit):
+        if refuse_missing_wem(self._get_user_replacements(), self.errorOccurred.emit):
             return
         draft = self.draft
         game = self._active_game()
-        streaming_root, persistent_root = self._audio_roots()
+        staged = {}
 
-        def work():
+        def make_changes():
+            # The draft is repaired against the current game first, so a later export carries the repair too.
             try:
-                # The draft is repaired against the current game first, so a later export carries the repair too.
-                try:
-                    relink_browser_draft(draft, streaming_root, game, status_callback=lambda message: self.statusUpdate.emit(message))
-                except Exception:
-                    logger.exception("Relink before apply failed")
-                staged = copy.deepcopy(self._get_user_replacements(draft))
-                change_count = sum(len(files) for files in staged.values())
-                if change_count == 1:
-                    self.statusUpdate.emit(localized("Applying 1 change..."))
-                else:
-                    self.statusUpdate.emit(localized("Applying %1 changes...", change_count))
-                summary = self._put_changes_in_game(game.id, staged, streaming_root, persistent_root)
-                skipped = summary["skipped_missing_original"]
-                skipped_count = len(skipped)
-                if skipped_count == 1:
-                    message = localized("Applied with warnings: 1 PCK skipped.")
-                elif skipped_count:
-                    message = localized("Applied with warnings: %1 PCKs skipped.", skipped_count)
-                elif change_count == 1:
-                    message = localized("Successfully applied 1 change!")
-                else:
-                    message = localized("Successfully applied %1 changes!", change_count)
-                if summary["failed_pcks"]:
-                    message += " " + summary["failed_pcks_text"]
-                if summary["own_changes_text"]:
-                    message += " " + summary["own_changes_text"]
-                self.statusUpdate.emit(message)
-                if skipped:
-                    self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(skipped))
-                else:
-                    report_finished_write(self, summary, message)
-            except Exception as e:
-                self.statusUpdate.emit(localized("Failed to apply changes"))
-                self._report_write_failure(e, localized("Failed to apply changes:\n%1", e))
+                streaming_root, _ = get_game_audio_dirs(game.id)
+                relink_browser_draft(draft, streaming_root, game, status_callback=self.statusUpdate.emit)
+            except Exception:
+                logger.exception("Relink before apply failed")
+            staged.update(copy.deepcopy(self._get_user_replacements(draft)))
+            return page_changes(replacements=staged)
 
-        self._start_write("apply", FunctionWorker(work), on_done=self._after_game_write)
+        def result_text(summary):
+            change_count = sum(len(files) for files in staged.values())
+            skipped_count = len(summary["skipped_missing_original"])
+            if skipped_count == 1:
+                message = localized("Applied with warnings: 1 PCK skipped.")
+            elif skipped_count:
+                message = localized("Applied with warnings: %1 PCKs skipped.", skipped_count)
+            elif change_count == 1:
+                message = localized("Successfully applied 1 change!")
+            else:
+                message = localized("Successfully applied %1 changes!", change_count)
+            if summary["failed_pcks"]:
+                message += " " + summary["failed_pcks_text"]
+            if summary["own_changes_text"]:
+                message += " " + summary["own_changes_text"]
+            return message
 
-    @pyqtSlot()
-    def removeChangesFromGame(self):
-        if not self.game_data_dir or self._refuse_if_writing():
-            return
-        game_id = self._active_game().id
-        streaming_root, persistent_root = self._audio_roots()
-
-        def work():
-            try:
-                summary = self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
-                self.statusUpdate.emit(localized("Changes removed from the game."))
-                report_finished_write(self, summary, localized("Changes removed from the game."))
-            except Exception as e:
-                self.statusUpdate.emit(localized("Failed to remove changes from the game"))
-                self._report_write_failure(e, localized("Failed to remove changes from the game:\n%1", e))
-
-        self._start_write("remove", FunctionWorker(work), on_done=self._after_game_write)
+        self._put_changes_in_game(make_changes, result_text, translatable("Failed to apply changes: %1"), self._emit_changes_count)
 
     @pyqtSlot(str, str)
     def removeChange(self, pck_key, replacement_key):
@@ -2186,23 +1948,6 @@ class AudioBrowserBridge(QObject):
                 break
 
         if not pck_path:
-            game = self._active_game()
-            if self._audio_root:
-                base_path = Path(self._audio_root)
-            else:
-                base_path = Path(self.game_data_dir).joinpath(*game.game_audio_subpath)
-
-            potential_path = base_path / pck_key
-            if potential_path.exists():
-                pck_path = str(potential_path)
-
-            if not pck_path and base_path.exists():
-                for pck_file in base_path.rglob("*.pck"):
-                    if pck_file.name == pck_key:
-                        pck_path = str(pck_file)
-                        break
-
-        if not pck_path:
             self.statusUpdate.emit(localized("Could not find PCK file: %1", pck_key))
             return
 
@@ -2217,36 +1962,6 @@ class AudioBrowserBridge(QObject):
             self._pending_navigation = (pck_key, file_id, item_type, bnk_id)
             return
         self.navigateToSearchResult(file_id, item_type, pck_path, bnk_id)
-
-    @pyqtSlot()
-    def resetAllChanges(self):
-        if self._refuse_if_writing():
-            return
-        draft = self.draft
-        game_id = self._active_game().id
-        game_data_dir = self.game_data_dir
-        streaming_root, persistent_root = self._audio_roots() if game_data_dir else (None, None)
-        result = {}
-
-        def work():
-            try:
-                # The rebuild runs first, so a failed one leaves the draft as it was, and none runs while the Browser has nothing in the game.
-                summary = {"failed_pcks": []}
-                if game_data_dir and has_changes(load_applied_changes(game_id)[BROWSER]):
-                    summary = self._put_changes_in_game(game_id, {}, streaming_root, persistent_root)
-                draft.clear_all_replacements()
-                result["reset"] = True
-                self.statusUpdate.emit(localized("All changes reset"))
-                report_finished_write(self, summary, localized("All changes reset"))
-            except Exception as e:
-                self._report_write_failure(e, localized("Failed to reset: %1", e))
-
-        def on_done():
-            if result.get("reset"):
-                self.draftReset.emit()
-            self._after_game_write()
-
-        self._start_write("reset", FunctionWorker(work), on_done=on_done)
 
     @pyqtSlot(str, str, str)
     def tagSound(self, item_id, item_type, pck_path):
@@ -2751,34 +2466,18 @@ class AudioBrowserBridge(QObject):
         if self._patch_pck_cache_key == cache_key and self._patch_pck_wems_by_bnk is not None:
             return self._patch_pck_wems_by_bnk
         result = {}
-        try:
-            persistent_root = Path(self.game_data_dir).joinpath(
-                *self._active_game().persistent_audio_subpath
-            )
-            for patch_path, override_name in find_patch_pck_sources(
-                persistent_root, self._active_game()
-            ):
-                read_path = self._pristine_read_path(patch_path)
-                try:
-                    patch_idx = PCKIndexer(read_path).build_index()
-                except Exception:
-                    continue
-                for bnk in patch_idx.get("bnks", []):
-                    try:
-                        with open(read_path, "rb") as f:
-                            f.seek(bnk["offset"])
-                            patch_bnk_bytes = f.read(bnk["size"])
-                        patch_bnk_indexer = BNKIndexer(patch_bnk_bytes)
-                        patch_bnk_indexer.parse_didx()
-                    except Exception:
-                        continue
-                    bnk_map = result.setdefault((patch_path, bnk["id"]), {})
-                    for wem in patch_bnk_indexer.wem_list:
-                        bnk_map.setdefault(
-                            wem["wem_id"], (override_name, bnk["lang_id"])
-                        )
-        except Exception as e:
-            logger.error(f"Patch.pck bank scan failed: {e}")
+        bnk_locations, _ = self._get_override_locations()
+        # An override holds thousands of banks, so the copy to read is looked up once for each override.
+        override_paths = {location["override"] for location in bnk_locations.values()}
+        read_paths = {patch_path: self._pristine_read_path(patch_path) for patch_path in override_paths}
+        for (_, bnk_id), location in bnk_locations.items():
+            patch_path, override_name = location["override"], Path(location["override"]).name
+            try:
+                patch_bnk_bytes = read_pck_bytes(read_paths[patch_path], location["offset"], location["size"])
+                patch_wems = BNKIndexer(patch_bnk_bytes).parse_didx()
+            except Exception:
+                continue
+            result[(patch_path, bnk_id)] = {wem["wem_id"]: (override_name, location["lang_id"]) for wem in patch_wems}
         self._patch_pck_cache_key = cache_key
         self._patch_pck_wems_by_bnk = result
         return result
@@ -2795,23 +2494,13 @@ class AudioBrowserBridge(QObject):
         try:
             game = self._active_game()
             streaming_root = Path(self.game_data_dir).joinpath(*game.game_audio_subpath)
-            persistent_root = Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
             counterpart_ids_by_folder = soundbank_bnk_ids_by_folder(streaming_root, game)
-            listed_folder_bnks = set()
-            for patch_path, override_name in find_patch_pck_sources(persistent_root, game):
-                read_path = self._pristine_read_path(patch_path)
-                try:
-                    bnks = PCKIndexer(read_path).build_index().get("bnks", [])
-                except Exception:
+            bnk_locations, _ = self._get_override_locations()
+            for (folder, bnk_id), location in bnk_locations.items():
+                if bnk_id in counterpart_ids_by_folder.get(folder, set()):
                     continue
-                override_folder = Path(patch_path).parent.relative_to(persistent_root).as_posix()
-                counterpart_ids = counterpart_ids_by_folder.get(override_folder, set())
-                for bnk in bnks:
-                    folder_bnk_key = (override_folder, bnk["id"])
-                    if bnk["id"] in counterpart_ids or folder_bnk_key in listed_folder_bnks:
-                        continue
-                    listed_folder_bnks.add(folder_bnk_key)
-                    result[(patch_path, bnk["id"])] = {"path": patch_path, "bnk_id": bnk["id"], "lang_id": bnk.get("lang_id", 0), "override": override_name}
+                patch_path = location["override"]
+                result[(patch_path, bnk_id)] = {"path": patch_path, "bnk_id": bnk_id, "lang_id": location["lang_id"], "override": Path(patch_path).name}
         except Exception as e:
             logger.error(f"Orphan Patch.pck scan failed: {e}")
         self._orphan_bnks_cache_key = cache_key
@@ -2830,11 +2519,9 @@ class AudioBrowserBridge(QObject):
         try:
             game = self._active_game()
             streaming_root = Path(self.game_data_dir).joinpath(*game.game_audio_subpath)
-            persistent_root = Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
-            overrides = find_patch_pck_sources(persistent_root, game)
-            folders = {Path(patch_path).parent.relative_to(persistent_root) for patch_path, _ in overrides}
+            _, wem_locations = self._get_override_locations()
             streaming_ids_by_folder = {}
-            for folder in folders:
+            for folder in {folder for folder, _ in wem_locations}:
                 streaming_ids = set()
                 for pck_file in (streaming_root / folder).glob("*.pck"):
                     if game.is_protected_pck(pck_file.name):
@@ -2846,92 +2533,61 @@ class AudioBrowserBridge(QObject):
                         continue
                     streaming_ids |= {entry["id"] for entry in index.get("sounds", []) + index.get("externals", [])}
                 streaming_ids_by_folder[folder] = streaming_ids
-            listed_ids_by_folder = {}
-            for patch_path, _override_name in overrides:
-                folder = Path(patch_path).parent.relative_to(persistent_root)
-                try:
-                    index = PCKIndexer(self._pristine_read_path(patch_path)).build_index()
-                except Exception as e:
-                    logger.warning(f"Could not index {Path(patch_path).name}: {e}")
-                    continue
-                # The game streams a WEM from the first override of the folder that holds it, so only that one lists it.
-                listed_ids = listed_ids_by_folder.setdefault(folder, set())
-                only_here = {}
-                for entry in index.get("sounds", []) + index.get("externals", []):
-                    if entry["id"] not in streaming_ids_by_folder[folder] and entry["id"] not in listed_ids:
-                        only_here[entry["id"]] = entry
-                listed_ids.update(only_here)
-                if only_here:
-                    result[patch_path] = only_here
+            for (folder, wem_id), location in wem_locations.items():
+                if wem_id not in streaming_ids_by_folder[folder]:
+                    result.setdefault(location["override"], {})[wem_id] = location
         except Exception as e:
             logger.error(f"Scan of the WEMs only the overrides stream failed: {e}")
         self._override_only_streamed_key = cache_key
         self._override_only_streamed = result
         return result
 
-    def _get_override_copies(self):
-        # {StreamingAssets folder: ({wem_id: (live path, entry)}, {bnk_id: (live path, entry)})} of every Patch/Hotfix pck, by the folder it overrides.
-        # The game plays their copy of what StreamingAssets holds too, so the Browser shows and plays that one, read through _pristine_read_path when it reads.
+    def _get_override_locations(self):
+        # Where each bank and each streamed WEM of the Patch/Hotfix pcks is, by folder and id: the game plays those copies of what StreamingAssets holds too.
+        # An Apply removes the backups it no longer needs, so whoever reads one finds the copy to read through _pristine_read_path.
         if not self.game_data_dir:
-            return {}
+            return {}, {}
         cache_key = str(self.game_data_dir)
-        if self._override_copies_key == cache_key and self._override_copies is not None:
-            return self._override_copies
-        result = {}
+        if self._override_locations_key == cache_key and self._override_locations is not None:
+            return self._override_locations
+        bnk_locations, wem_locations = {}, {}
         try:
             game = self._active_game()
             persistent_root = Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
-            for patch_path, _override_name in sorted(find_patch_pck_sources(persistent_root, game)):
-                read_path = self._pristine_read_path(patch_path)
-                try:
-                    index = PCKIndexer(read_path).build_index()
-                except Exception as e:
-                    logger.warning(f"Could not index {Path(read_path).name}: {e}")
-                    continue
-                folder = _mirrored_folder(patch_path)
-                if folder not in result:
-                    result[folder] = ({}, {})
-                streamed, bnks = result[folder]
-                # An Apply removes the backups it no longer needs, so the live path is kept and the copy to read is found when reading.
-                for entry in index.get("sounds", []) + index.get("externals", []):
-                    if entry["id"] not in streamed:
-                        streamed[entry["id"]] = (patch_path, entry)
-                for entry in index.get("bnks", []):
-                    if entry["id"] not in bnks:
-                        bnks[entry["id"]] = (patch_path, entry)
+            bnk_locations = override_locations(persistent_root, game, "bnks")
+            wem_locations = override_locations(persistent_root, game, "sounds", "externals")
         except Exception as e:
             logger.error(f"Scan of the overrides' copies failed: {e}")
-        self._override_copies_key = cache_key
-        self._override_copies = result
-        return result
+        self._override_locations_key = cache_key
+        self._override_locations = bnk_locations, wem_locations
+        return bnk_locations, wem_locations
+
+    def _audio_folder(self, folder):
+        # A folder under the audio root it is in, the same for a folder of StreamingAssets and the one that overrides it in Persistent.
+        game = self._active_game()
+        for subpath in (game.game_audio_subpath, game.persistent_audio_subpath):
+            audio_root = Path(self.game_data_dir).joinpath(*subpath)
+            if Path(folder).is_relative_to(audio_root):
+                return Path(folder).relative_to(audio_root).as_posix()
+        return None
 
     def _override_bnk_copy(self, pck_path, bnk_id):
         # (read path, bytes) of the override's copy of a bank the pck's folder holds, or None.
-        folder = _mirrored_folder(pck_path)
-        _, bnks = self._get_override_copies().get(folder, ({}, {}))
-        bnk_copy = bnks.get(int(bnk_id))
-        if bnk_copy is None:
+        bnk_locations, _ = self._get_override_locations()
+        location = bnk_locations.get((self._audio_folder(Path(pck_path).parent), int(bnk_id)))
+        if location is None:
             return None
-        live_path, entry = bnk_copy
-        read_path = self._pristine_read_path(live_path)
-        with open(read_path, "rb") as handle:
-            handle.seek(entry["offset"])
-            bnk_bytes = handle.read(entry["size"])
-        return read_path, bnk_bytes
+        read_path = self._pristine_read_path(location["override"])
+        return read_path, read_pck_bytes(read_path, location["offset"], location["size"])
 
     def _streamed_wem_bytes(self, pck_path, file_id, lang_id, indexer=None):
         # A streamed WEM as the game plays it, the copy of the override of its folder when that has one, and the file it was read from.
         # A caller listing a whole pck passes its indexer, so the pck is indexed once.
-        folder = _mirrored_folder(pck_path)
-        streamed, _ = self._get_override_copies().get(folder, ({}, {}))
-        override_copy = streamed.get(int(file_id))
-        if override_copy is not None:
-            live_path, entry = override_copy
-            read_path = self._pristine_read_path(live_path)
-            with open(read_path, "rb") as handle:
-                handle.seek(entry["offset"])
-                wem_bytes = handle.read(entry["size"])
-            return wem_bytes, read_path
+        _, wem_locations = self._get_override_locations()
+        location = wem_locations.get((self._audio_folder(Path(pck_path).parent), int(file_id)))
+        if location is not None:
+            read_path = self._pristine_read_path(location["override"])
+            return read_pck_bytes(read_path, location["offset"], location["size"]), read_path
         read_path = self._pristine_read_path(pck_path)
         if indexer is None:
             indexer = PCKIndexer(read_path)
@@ -2981,16 +2637,9 @@ class AudioBrowserBridge(QObject):
             game = self._active_game()
             # The full streamed copy of new patch content lives only inside Patch.pck, and the game plays its copy of what StreamingAssets streams too.
             # So the overrides come first, and a Patch bank prefetch pairs with the full WEM, not the ~0.5s prefetch.
-            persistent_root = Path(self.game_data_dir).joinpath(*game.persistent_audio_subpath)
-            for patch_path, _override_name in sorted(find_patch_pck_sources(persistent_root, game)):
-                read_path = self._pristine_read_path(patch_path)
-                try:
-                    index = PCKIndexer(read_path).build_index()
-                except Exception:
-                    continue
-                # The live path is kept, since an Apply may remove the backup the reader then finds through _pristine_read_path.
-                for streamed_wem in index.get("sounds", []) + index.get("externals", []):
-                    result.setdefault(streamed_wem["id"], (streamed_wem, patch_path))
+            _, wem_locations = self._get_override_locations()
+            for (_, wem_id), location in wem_locations.items():
+                result.setdefault(wem_id, (location, location["override"]))
             streaming_root = Path(self.game_data_dir).joinpath(*game.game_audio_subpath)
             for pck_file in streaming_root.rglob(f"{game.streamed_pck_filter_prefix}*.pck"):
                 try:
@@ -3013,25 +2662,10 @@ class AudioBrowserBridge(QObject):
         if not patch_map and not override_only_streamed:
             logger.warning("No Patch.pck banks or streamed WEMs found, so the Patch.pck sounds are not searchable")
             return
-        game = self._active_game()
-        # Normalised streaming/persistent audio roots; a folder is identified by its subpath under whichever root holds it.
-        norm_roots = []
-        if getattr(self, "_audio_root", None):
-            norm_roots.append(os.path.normcase(os.path.abspath(str(self._audio_root))))
-        for subpath in (game.game_audio_subpath, game.persistent_audio_subpath):
-            norm_roots.append(os.path.normcase(os.path.abspath(str(Path(self.game_data_dir).joinpath(*subpath)))))
-
-        def folder_key(path):
-            # Relative subpath of `path` under its audio root; a Persistent Patch.pck and its mirrored tab folder match here.
-            target = os.path.normcase(os.path.abspath(str(path)))
-            for root in norm_roots:
-                if target == root:
-                    return ""
-                if target.startswith(root + os.sep):
-                    return target[len(root) + 1:]
-            return None
-
-        tab_folder = folder_key(tab_directory)
+        tab_folder = self._audio_folder(tab_directory)
+        bnk_locations, wem_locations = self._get_override_locations()
+        locations = [*bnk_locations.items(), *wem_locations.items()]
+        tab_overrides = {location["override"] for (folder, _), location in locations if folder == tab_folder}
         patch_bnk_ids = {bnk_id for (_path, bnk_id) in patch_map}
         bnk_to_streaming_pck = {}
         for file_id, locs in index_dict.items():
@@ -3044,7 +2678,7 @@ class AudioBrowserBridge(QObject):
         # Index this folder's orphan BNK ids themselves; they have no SoundBank entry.
         # Without this, searching a Patch.pck-only bnk id finds nothing even though the tree lists it.
         for orphan in orphan_bnks.values():
-            if folder_key(Path(orphan["path"]).parent) != tab_folder:
+            if orphan["path"] not in tab_overrides:
                 continue
             bnk_id = orphan["bnk_id"]
             locs = index_dict.setdefault(bnk_id, [])
@@ -3052,7 +2686,7 @@ class AudioBrowserBridge(QObject):
                 locs.append({"pck_path": orphan["path"], "type": "bnk", "lang_id": orphan.get("lang_id", 0)})
         for (patch_path, bnk_id), wems in patch_map.items():
             # A Patch.pck touches only its own folder: skip banks that belong to another tab.
-            if folder_key(Path(patch_path).parent) != tab_folder:
+            if patch_path not in tab_overrides:
                 continue
             is_orphan = (patch_path, bnk_id) in orphan_keys
             # Counterpart-present banks map to their SoundBank; orphans map to the Patch source so search reaches them.
@@ -3075,7 +2709,7 @@ class AudioBrowserBridge(QObject):
                 })
         # The streamed WEMs and voice lines only an override holds are found under it, where the tree lists them.
         for patch_path, override_wems in override_only_streamed.items():
-            if folder_key(Path(patch_path).parent) != tab_folder:
+            if patch_path not in tab_overrides:
                 continue
             for wem_id, entry in override_wems.items():
                 locs = index_dict.setdefault(wem_id, [])
@@ -3305,61 +2939,11 @@ class AudioBrowserBridge(QObject):
 
     @staticmethod
     def _get_wem_duration(wem_bytes):
-        try:
-            if len(wem_bytes) < 12:
-                return ""
-            if wem_bytes[:4] != b"RIFF":
-                return ""
-
-            position = 12
-            fmt_tag = 0
-            sample_rate = 0
-            avg_bytes = 0
-            total_samples = 0
-
-            while position < len(wem_bytes) - 8:
-                chunk_id = wem_bytes[position:position + 4]
-                chunk_size = struct.unpack_from("<I", wem_bytes, position + 4)[0]
-                chunk_data = position + 8
-
-                if chunk_id == b"fmt ":
-                    if chunk_size >= 16:
-                        fmt_tag = struct.unpack_from("<H", wem_bytes, chunk_data)[0]
-                        sample_rate = struct.unpack_from("<I", wem_bytes, chunk_data + 4)[0]
-                        avg_bytes = struct.unpack_from("<I", wem_bytes, chunk_data + 8)[0]
-
-                        if fmt_tag == 0xFFFF and chunk_size >= 0x1C:
-                            total_samples = struct.unpack_from("<I", wem_bytes, chunk_data + 0x18)[0]
-
-                elif chunk_id == b"vorb":
-                    if chunk_size >= 4 and not total_samples:
-                        total_samples = struct.unpack_from("<I", wem_bytes, chunk_data)[0]
-
-                elif chunk_id == b"data" and fmt_tag == 1 and sample_rate > 0 and not total_samples:
-                    channels = struct.unpack_from("<H", wem_bytes, 12 + 8 + 2)[0] if len(wem_bytes) > 24 else 1
-                    bits = struct.unpack_from("<H", wem_bytes, 12 + 8 + 14)[0] if len(wem_bytes) > 34 else 16
-                    frame_size = max(bits // 8, 1) * max(channels, 1)
-                    total_samples = chunk_size // frame_size
-
-                position = chunk_data + chunk_size
-                if chunk_size % 2 != 0:
-                    position += 1
-
-            if sample_rate > 0 and total_samples > 0:
-                duration_secs = total_samples / sample_rate
-                mins = int(duration_secs) // 60
-                secs = int(duration_secs) % 60
-                return f"{mins}:{secs:02d}"
-
-            if sample_rate > 0 and avg_bytes > 0:
-                file_size = len(wem_bytes)
-                duration_secs = file_size / avg_bytes
-                mins = int(duration_secs) // 60
-                secs = int(duration_secs) % 60
-                return f"~{mins}:{secs:02d}"
-        except Exception:
-            pass
-        return ""
+        duration_ms = AudioBrowserHandler.wem_duration_ms(wem_bytes)
+        if duration_ms is None:
+            return ""
+        seconds = int(duration_ms / 1000)
+        return f"{seconds // 60}:{seconds % 60:02d}"
 
     @pyqtSlot()
     def downloadOfficialTagDatabase(self):

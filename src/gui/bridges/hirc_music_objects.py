@@ -28,7 +28,6 @@ from src.gui.bridges.hirc_music_cards import (
     prop_label,
     prop_typed,
 )
-from src.gui.bridges.hirc_music_library import read_bnk_bytes
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
 from src.wwise.hirc_codec import HircLayoutError
@@ -46,6 +45,7 @@ from src.wwise.hirc_objects import (
 from src.wwise.hirc_music_bnk import iter_hirc_objects, write_music_object
 from src.wwise.hirc_music_pieces import PIECE_KIND, with_music_pieces
 from src.wwise.hirc_switch_edits import apply_switch_edits_to_fields
+from src.wwise.pck_indexer import read_pck_bytes
 
 logger = get_logger(__name__)
 
@@ -125,7 +125,7 @@ class MusicObjects:
         entry = self.bnk_entries.get(key)
         if entry is None:
             return None
-        bnk_bytes = read_bnk_bytes(entry["pck_path"], entry["offset"], entry["size"])
+        bnk_bytes = read_pck_bytes(entry["pck_path"], entry["offset"], entry["size"])
         if pieces:
             bnk_bytes, _ = with_music_pieces(bnk_bytes, [{"kind": PIECE_KIND, "id": playlist_id, "fields": fields} for playlist_id, fields in pieces.items()])
         self.loaded_bnks[key] = ObjectBNK(key, bnk_bytes, copy.deepcopy(pieces))
@@ -137,7 +137,7 @@ class MusicObjects:
         if entry is None:
             return None
         if "init" not in self.loaded_bnks:
-            self.loaded_bnks["init"] = ObjectBNK("init", read_bnk_bytes(entry["pck_path"], entry["offset"], entry["size"]))
+            self.loaded_bnks["init"] = ObjectBNK("init", read_pck_bytes(entry["pck_path"], entry["offset"], entry["size"]))
         return self.loaded_bnks["init"]
 
     def bnks_of(self, object_id: int, key: str) -> list:

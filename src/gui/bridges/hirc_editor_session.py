@@ -51,7 +51,7 @@ from src.gui.bridges.hirc_editor_model import (
     typed_curve_volume,
 )
 from src.gui.bridges.hirc_music_cards import column, field, table
-from src.gui.bridges.hirc_music_library import load_bnk_draft, read_bnk_bytes
+from src.gui.bridges.hirc_music_library import load_bnk_draft
 from src.gui.bridges.hirc_state_triggers import STATE_EDITS_KEY, parse_name_or_id
 from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE, GROUP_TYPE_SWITCH, move_argument
 from src.settings.config_manager import get_game_hirc_draft_wem_dir
@@ -75,6 +75,7 @@ from src.wwise.hirc_music_bnk import (
 )
 from src.wwise.hirc_music_pieces import PIECE_KIND
 from src.wwise.hirc_switch_edits import ANY_KEY, INNER_NODE_PROBABILITY, INNER_NODE_WEIGHT, MODE_BEST_MATCH, MODE_WEIGHTED
+from src.wwise.pck_indexer import read_pck_bytes
 
 logger = get_logger(__name__)
 
@@ -1433,7 +1434,6 @@ class EditorSession:
         if snapshots:
             self.push_undo(snapshots)
         self.after_model_change()
-        self.status = localized("Draft cleared.")
         return bool(snapshots)
 
     def taken_wem_ids(self) -> set:
@@ -1472,7 +1472,7 @@ class EditorSession:
 
     def bnk_bytes(self, key: str) -> bytes:
         summary = self.summary_by_key[key]
-        return read_bnk_bytes(summary["pck_path"], summary["offset"], summary["size"])
+        return read_pck_bytes(summary["pck_path"], summary["offset"], summary["size"])
 
     def add_music_piece(self, bnk_key: str, switch_id: int, wem_id: int, file_name: str, length_ms: float, pck_name: str) -> bool:
         bnk = self.bnks.get(bnk_key)

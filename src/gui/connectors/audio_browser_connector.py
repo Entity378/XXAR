@@ -35,8 +35,6 @@ class AudioBrowserConnector:
         self.audio_page.playOriginalRequested.connect(browser_bridge.playOriginalAudio)
         self.audio_page.applyChangesRequested.connect(browser_bridge.applyChanges)
         self.audio_page.removeChangesFromGameRequested.connect(browser_bridge.removeChangesFromGame)
-        self.audio_page.resetAllRequested.connect(self._on_reset_requested)
-        self.root.dialogConfirmed.connect(self._on_browser_dialog_confirmed)
         self.audio_page.playRequested.connect(browser_bridge.play)
         self.audio_page.pauseRequested.connect(browser_bridge.pause)
         self.audio_page.stopRequested.connect(browser_bridge.stop)
@@ -238,24 +236,6 @@ class AudioBrowserConnector:
                 self.audio_page, "closeChangesDialog",
                 Qt.ConnectionType.QueuedConnection,
             )
-
-    def _on_reset_requested(self):
-        # The same Reset as the HIRC editor's: it asks first, and only when the draft or the game has something to take back.
-        browser_bridge = self.audio_browser_bridge
-        if not any(browser_bridge.draft.get_all_replacements().values()) and not browser_bridge.changes_in_game():
-            self.show_success_toast(localized("Nothing to reset."))
-            return
-        QMetaObject.invokeMethod(
-            self.root, "showConfirmDialog",
-            Qt.ConnectionType.QueuedConnection,
-            Q_ARG("QVariant", localized("Reset all changes?")),
-            Q_ARG("QVariant", localized("Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.")),
-            Q_ARG("QVariant", "reset_browser_changes"),
-        )
-
-    def _on_browser_dialog_confirmed(self, action_id):
-        if action_id == "reset_browser_changes":
-            self.audio_browser_bridge.resetAllChanges()
 
     def _on_audio_tag_dialog(self, sound_info):
         if self.audio_page:

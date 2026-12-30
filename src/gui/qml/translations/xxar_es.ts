@@ -515,7 +515,6 @@ Selecciona un directorio del juego para explorarlo.</translation>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="86" />
-            <location filename="../components/UiConfirmDialog.qml" line="30" />
             <location filename="../dialogs/ConflictDialog.qml" line="409" />
             <location filename="../dialogs/ExportModDialog.qml" line="160" />
             <location filename="../dialogs/GameBananaModDialog.qml" line="933" />
@@ -4468,11 +4467,6 @@ Prueba una de estas opciones:
             <translation>Modo del punto de bucle actualizado para %1 (%2).</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1455" />
-            <source>Invalid loop duration format. Use mm:ss.SSS.</source>
-            <translation>Formato de duración del bucle no válido. Usa mm:ss.SSS.</translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="1470" />
             <source>Loop point manual duration updated for %1 (%2).</source>
             <translation>Duración manual del punto de bucle actualizada para %1 (%2).</translation>
@@ -4558,11 +4552,6 @@ Prueba una de estas opciones:
             <location filename="../../bridges/audio_browser_bridge.py" line="1968" />
             <source>%1 kHz · %2 · %3</source>
             <translation>%1 kHz · %2 · %3</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1990" />
-            <source>Warning: %1 not found, skipping</source>
-            <translation>Advertencia: no se encontró %1, se omite</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2114" />
@@ -4767,16 +4756,6 @@ Prueba una de estas opciones:
             <translation>mono</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2015" />
-            <source>No Directory</source>
-            <translation>No hay directorio</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2021" />
-            <source>No changes to apply.</source>
-            <translation>No hay cambios para aplicar.</translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2048" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation>Aplicado con advertencias: 1 PCK omitido.</translation>
@@ -4921,43 +4900,19 @@ Prueba una de estas opciones:
             <translation>%1 canales</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2041" />
-            <source>Applying 1 change...</source>
-            <translation>Aplicando 1 cambio...</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2043" />
-            <source>Applying %1 changes...</source>
-            <translation>Aplicando %1 cambios...</translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2050" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation>Aplicado con advertencias: %1 PCK omitidos.</translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2063" />
-            <source>Failed to apply changes</source>
-            <translation>Error al aplicar cambios</translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2064" />
-            <source>Failed to apply changes:
-%1</source>
-            <translation>Error al aplicar cambios:
-%1</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2081" />
-            <source>Failed to remove changes from the game</source>
-            <translation>No se pudieron quitar los cambios del juego</translation>
+            <source>Failed to apply changes: %1</source>
+            <translation>Error al aplicar cambios: %1</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2082" />
-            <source>Failed to remove changes from the game:
-%1</source>
-            <translation>No se pudieron quitar los cambios del juego:
-%1</translation>
+            <source>Failed to remove changes from the game: %1</source>
+            <translation>No se pudieron quitar los cambios del juego: %1</translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2102" />
@@ -5256,31 +5211,6 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <location filename="../../bridges/hirc_editor_bridge.py" line="1023" />
             <source>Replace audio</source>
             <translation>Reemplazar audio</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1368" />
-            <source>Removing the changes from the game…</source>
-            <translation>Quitando los cambios del juego…</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1369" />
-            <source>Reset failed; nothing in the draft was lost. See the log for details.</source>
-            <translation>Error al restablecer; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1563" />
-            <source>Applying the draft to the game…</source>
-            <translation>Aplicando el borrador al juego…</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1564" />
-            <source>Apply failed; nothing in the draft was lost. See the log for details.</source>
-            <translation>Error al aplicar; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1569" />
-            <source>Remove from Game failed; nothing in the draft was lost. See the log for details.</source>
-            <translation>Error al quitar los cambios del juego; no se perdió nada del borrador. Consulta el registro para más detalles.</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_bridge.py" line="1636" />
@@ -6316,11 +6246,6 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <location filename="../../bridges/hirc_editor_session.py" line="1269" />
             <source>Subtrack %1 added to track %2 with WEM %3%4.</source>
             <translation>Subpista %1 agregada a la pista %2 con el WEM %3%4.</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1436" />
-            <source>Draft cleared.</source>
-            <translation>Borrador vaciado.</translation>
         </message>
         <message>
             <location filename="../../bridges/hirc_editor_session.py" line="1574" />

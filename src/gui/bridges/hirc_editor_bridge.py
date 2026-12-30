@@ -2,7 +2,6 @@ import difflib
 import json
 import queue
 import shutil
-import tempfile
 import threading
 from collections import defaultdict
 from pathlib import Path
@@ -13,8 +12,8 @@ from PyQt6.QtWidgets import QApplication
 import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
 from src.games.game_registry import get_game
-from src.gui import alert_dialogs
-from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state, refuse_if_writing, refuse_missing_wem, report_finished_write
+from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state
+from src.gui.bridges.draft_page_bridge import DraftPageBridge, refuse_missing_wem
 from src.gui.bridges.hirc_audio_media import MEDIA, wave_needs_samples
 from src.gui.bridges.hirc_editor_model import (
     added_source,
@@ -39,12 +38,11 @@ from src.gui.bridges.hirc_playback import AudioOutputWorker, PlaybackEngine
 from src.gui.bridges.hirc_state_triggers import STATE_EDITS_KEY, STATE_TARGETS, StateTriggers
 from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.gui.file_dialogs import FileDialogs
-from src.mods.applied_changes import HIRC_EDITOR, changes_in_game, has_changes, hirc_patch_groups, load_applied_changes, page_changes
-from src.mods.game_rebuild import apply_page_changes
+from src.mods.applied_changes import HIRC_EDITOR, changes_in_game, hirc_patch_groups, load_applied_changes, page_changes
 from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
-from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir, get_temp_dir
+from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
 from src.system.atomic_files import replaced_when_written
-from src.system.localization import localized
+from src.system.localization import localized, translatable
 from src.system.logger import get_logger
 from src.wwise.hirc_node_props import props_holder
 from src.wwise.hirc_objects import (
@@ -191,7 +189,8 @@ class MusicRowsModel(QAbstractListModel):
         return -1
 
 
-class HircEditorBridge(QObject):
+class HircEditorBridge(DraftPageBridge):
+    draft_page = HIRC_EDITOR
     playlistChanged = pyqtSignal()
     segmentChanged = pyqtSignal()
     timelineFieldsChanged = pyqtSignal()
@@ -199,10 +198,6 @@ class HircEditorBridge(QObject):
     statusChanged = pyqtSignal()
     scanChanged = pyqtSignal()
     waveRevisionChanged = pyqtSignal()
-    toastRequested = pyqtSignal(str)
-    errorOccurred = pyqtSignal(str, str)
-    alertDialogRequested = pyqtSignal(str, str, str)
-    draftReset = pyqtSignal()
     revealRequested = pyqtSignal(str, str, str, bool)
     mediaReady = pyqtSignal("quint64")
     playbackChanged = pyqtSignal()
@@ -211,7 +206,6 @@ class HircEditorBridge(QObject):
     pageChanged = pyqtSignal()
     subtracksChanged = pyqtSignal()
     changesInGameChanged = pyqtSignal()
-    writeStatusReported = pyqtSignal(str)
 
     def __init__(self):
         super().__init__()
@@ -333,7 +327,7 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot()
     def unloadAll(self):
-        self.stopPlayback()
+        self.stop()
         self._workers.cancel("scan")
         previous = self._session
         self._session = EditorSession(app_config.GAME_ID)
@@ -508,9 +502,9 @@ class HircEditorBridge(QObject):
         # Segment mode plays the open segment, so opening another one stops it, playing or paused, and Play starts the new one.
         # Playlist mode goes on, since there the page follows the music.
         if self._engine.mode == "segment" and (self._engine.playing or self._paused) and self._play_state.get("segment_id") != self._session.segment_id:
-            self.stopPlayback()
+            self.stop()
         if self._session.segment() is None:
-            self.stopPlayback()
+            self.stop()
         if self._session.page == "playlist" and self._session.playlist() is not None:
             self._playlist_view = self._session.playlist_view()
         else:
@@ -628,13 +622,13 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot(str, "QVariant")
     def selectSwitch(self, key, switch_id):
-        self.stopPlayback()
+        self.stop()
         self._session.select_switch(key, int(plain(switch_id)))
         self.publish_all()
 
     @pyqtSlot(str, "QVariant")
     def selectSegment(self, key, segment_id):
-        self.stopPlayback()
+        self.stop()
         self._session.select_segment_page(key, int(plain(segment_id)))
         self.publish_all()
 
@@ -794,7 +788,7 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot(str, "QVariant")
     def selectPlaylist(self, key, playlist_id):
-        self.stopPlayback()
+        self.stop()
         self._session.select_playlist(key, int(plain(playlist_id)))
         self.publish_all()
 
@@ -819,7 +813,7 @@ class HircEditorBridge(QObject):
 
     @pyqtSlot("QVariant")
     def selectItem(self, item_id):
-        self.stopPlayback()
+        self.stop()
         session = self._session
         session.item_id = int(plain(item_id))
         found = session.node(session.item_id)
@@ -1002,11 +996,7 @@ class HircEditorBridge(QObject):
             if not file_name:
                 return
             try:
-                with tempfile.TemporaryDirectory(dir=get_temp_dir()) as temp_dir:
-                    temp_wem = Path(temp_dir) / f"{wem_id}.wem"
-                    temp_wem.write_bytes(MEDIA.read_wem(wem_id))
-                    temp_wav = AudioConverter().wem_to_wav(temp_wem)
-                    shutil.copyfile(temp_wav, file_name)
+                AudioConverter().wem_bytes_to_wav(MEDIA.read_wem(wem_id), wem_id, file_name)
             except Exception as e:
                 logger.exception(f"WEM {wem_id} could not be exported")
                 self.errorOccurred.emit(localized("Export Error"), str(e))
@@ -1354,19 +1344,12 @@ class HircEditorBridge(QObject):
             self.selectSwitch(*reader)
         return self.revealed("states") if self._session.page == "switch" else ""
 
-    @pyqtSlot()
-    def resetAll(self):
-        # Like the Browser's Reset, it also takes the draft's applied changes out of the game.
-        # That write runs first, so a failed one leaves the draft as it was.
-        def reset():
-            self.after_edit(self._session.reset_all())
-            self.draftReset.emit()
+    @property
+    def game_id(self):
+        return self._session.game_id
 
-        if not has_changes(load_applied_changes(self._session.game_id)[HIRC_EDITOR]):
-            reset()
-            return
-        self._put_changes_in_game(page_changes(), localized("Removing the changes from the game…"), lambda summary: localized("All changes reset"),
-                                  localized("Reset failed; nothing in the draft was lost. See the log for details."), on_success=reset)
+    def clear_draft(self):
+        self.after_edit(self._session.reset_all())
 
     def set_status(self, text: str):
         self._session.status = text
@@ -1383,9 +1366,6 @@ class HircEditorBridge(QObject):
     @pyqtSlot(str, result="QVariant")
     def parseTime(self, text):
         return parse_time(text)
-
-    def _refuse_if_writing(self):
-        return refuse_if_writing(self.alertDialogRequested.emit)
 
     def draft_payload(self):
         # A patch goes to the bank it was made in and to every other bank that holds the same object, as the game has it in both.
@@ -1458,50 +1438,6 @@ class HircEditorBridge(QObject):
         self._changes_in_game = changes_in_game(self._session.game_id, HIRC_EDITOR)
         self.changesInGameChanged.emit()
 
-    def _put_changes_in_game(self, changes: dict, start_text: str, result_text, failure_text: str, on_success=None):
-        if self._refuse_if_writing():
-            return
-        game_id = self._session.game_id
-        streaming_root, persistent_root = get_game_audio_dirs(game_id)
-        if streaming_root is None or persistent_root is None or not streaming_root.exists():
-            self.errorOccurred.emit("", localized("The game's audio folders are not set. Set the game folder in Settings."))
-            return
-        self.stopPlayback()
-        result = {}
-
-        def show_progress(message, percent):
-            self.writeStatusReported.emit(localized("%1 %2%", start_text, percent))
-            game_write_state().progressReported.emit(percent)
-
-        def work():
-            try:
-                result["summary"] = apply_page_changes(game_id, HIRC_EDITOR, changes, streaming_root, persistent_root, show_progress)
-            except Exception as e:
-                result["dialog"] = alert_dialogs.write_failure(e)
-                raise
-
-        def on_done():
-            self._refresh_changes_in_game()
-            if "summary" not in result:
-                self.set_status(failure_text)
-                if result.get("dialog"):
-                    self.alertDialogRequested.emit(*result["dialog"])
-                else:
-                    self.errorOccurred.emit("", failure_text)
-                return
-            if on_success:
-                on_success()
-            summary = result["summary"]
-            text = result_text(summary)
-            self.set_status(text)
-            if summary["skipped_missing_original"]:
-                self.alertDialogRequested.emit(*alert_dialogs.original_audio_missing(summary["skipped_missing_original"]))
-            else:
-                report_finished_write(self, summary, text)
-
-        self.set_status(start_text)
-        self._workers.start_write("apply", FunctionWorker(work), self.alertDialogRequested.emit, on_done=on_done)
-
     @pyqtSlot()
     def applyChanges(self):
         media_adds, hirc_patches = self.draft_payload()
@@ -1556,13 +1492,7 @@ class HircEditorBridge(QObject):
         changes = page_changes(replacements=replacements, **hirc_patches)
         # The Changes list tells from it which of its rows are in the game.
         changes["draft"] = self.editor_draft_state()
-        self._put_changes_in_game(changes, localized("Applying the draft to the game…"), result_text,
-                                  localized("Apply failed; nothing in the draft was lost. See the log for details."))
-
-    @pyqtSlot()
-    def removeChangesFromGame(self):
-        self._put_changes_in_game(page_changes(), localized("Removing the changes from the game…"), lambda summary: localized("Changes removed from the game."),
-                                  localized("Remove from Game failed; nothing in the draft was lost. See the log for details."))
+        self._put_changes_in_game(lambda: changes, result_text, translatable("Failed to apply changes: %1"))
 
     def read_mod_draft(self, metadata: dict, replacements: dict, package_dir) -> dict:
         # On the import's worker: a mod's draft of the editor, with the WEMs it adds copied next to the draft's own.
@@ -1585,7 +1515,7 @@ class HircEditorBridge(QObject):
         return older_mod_draft_state(metadata, self._session.summary_by_key, added, streaming_root, get_game(game_id))
 
     def replace_draft(self, state: dict):
-        self.stopPlayback()
+        self.stop()
         self._session.discard_draft()
         self.restore_editor_draft(state)
         self.save_draft()
@@ -1738,7 +1668,7 @@ class HircEditorBridge(QObject):
         self.playbackChanged.emit()
 
     @pyqtSlot()
-    def pausePlayback(self):
+    def pause(self):
         if not self._engine.playing:
             return
         self._play_state = dict(self._engine.pause(self._played_frame), playing=False)
@@ -1746,7 +1676,7 @@ class HircEditorBridge(QObject):
         self.playbackChanged.emit()
 
     @pyqtSlot()
-    def stopPlayback(self):
+    def stop(self):
         was_active = self._engine.playing or self._paused
         self._engine.stop()
         self._paused = False
@@ -1805,7 +1735,7 @@ class HircEditorBridge(QObject):
         self._engine.playback_volume = volume / 100
 
     def _on_audio_failed(self):
-        self.stopPlayback()
+        self.stop()
         self.errorOccurred.emit("", localized("There is no audio device to play this on."))
 
     def _on_played(self, frame):

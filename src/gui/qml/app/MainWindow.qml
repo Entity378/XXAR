@@ -126,9 +126,22 @@ ApplicationWindow {
         showConfirmDialog(qsTranslate("Application", "Replace the draft?"), question, "import_mod_for_editing")
     }
 
+    function askToReset(actionId, changesCount, changesInGame) {
+        if (changesCount === 0 && !changesInGame) {
+            showSuccessToast(qsTranslate("Application", "Nothing to reset."))
+            return
+        }
+        var question = qsTranslate("Application", "Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.")
+        showConfirmDialog(qsTranslate("Application", "Reset all changes?"), question, actionId)
+    }
+
     onDialogConfirmed: function(actionId) {
         if (actionId === "import_mod_for_editing")
             modPackageBackend.importModForEditing()
+        else if (actionId === "reset_browser_changes")
+            audioBrowserBackend.resetAllChanges()
+        else if (actionId === "reset_hirc_changes")
+            hircEditorBackend.resetAllChanges()
     }
 
     function showWelcomeDialog() {

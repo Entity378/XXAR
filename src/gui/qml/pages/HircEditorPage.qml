@@ -221,13 +221,7 @@ Item {
                     hoverColor: Theme.accentDisabledHover
                     pressedColor: Theme.accentDisabledPressed
                     textColor: Theme.text
-                    onClicked: {
-                        if (hircEditorBackend.changesCount === 0 && !hircEditorBackend.changesInGame) {
-                            mainWindow.showSuccessToast(qsTranslate("Application", "Nothing to reset."))
-                            return
-                        }
-                        resetOverlay.open()
-                    }
+                    onClicked: mainWindow.askToReset("reset_hirc_changes", hircEditorBackend.changesCount, hircEditorBackend.changesInGame)
                 }
                 Text {
                     id: statusLine
@@ -254,13 +248,6 @@ Item {
     HircChangesOverlay {
         id: changesOverlay
         onShowRequested: function(tab) { page.view = tab }
-    }
-    UiConfirmDialog {
-        id: resetOverlay
-        title: qsTranslate("Application", "Reset all changes?")
-        message: qsTranslate("Application", "Every edit in this draft is dropped, and taken out of the game if it was applied. Mods from the Mod Manager are not touched.")
-        confirmText: qsTranslate("Application", "Reset")
-        onConfirmed: hircEditorBackend.resetAll()
     }
     HircAddWemOverlay { id: addWemOverlay }
     HircSourcePicker {

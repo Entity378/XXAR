@@ -11,7 +11,7 @@ from src.system.logger import get_logger
 from src.wwise.bnk_file import BNKFile
 from src.wwise.bnk_indexer import BNKIndexer
 from src.wwise.hirc_replacement_patcher import music_track_source_ids
-from src.wwise.pck_indexer import PCKIndexer
+from src.wwise.pck_indexer import PCKIndexer, read_pck_bytes
 
 logger = get_logger(__name__)
 
@@ -38,8 +38,8 @@ def find_patch_pck_sources(persistent_root: Path, game):
     return [(str(path), path.name) for path in overrides]
 
 
-def override_bnk_locations(persistent_root: Path, game):
-    # Where each bank of a Patch.pck or Hotfix.pck keeps its pristine bytes, by the override's folder and the bnk id.
+def override_locations(persistent_root: Path, game, *tables):
+    # Where the entries of these tables ("bnks", "sounds", "externals") of every Patch.pck and Hotfix.pck keep their pristine bytes, by the override's folder and the id.
     # The pristine copy is read, since an Apply nulls the live entries.
     locations = {}
     for live_path, _ in find_patch_pck_sources(persistent_root, game):
@@ -50,11 +50,12 @@ def override_bnk_locations(persistent_root: Path, game):
         except Exception as e:
             logger.warning(f"Could not index {Path(read_path).name}: {e}")
             continue
-        for bnk in index.get("bnks") or []:
-            location_key = (folder, bnk["id"])
-            # The game plays the copy of the first override of the folder that holds the bank.
-            if location_key not in locations:
-                locations[location_key] = {"override": live_path, "path": read_path, "offset": bnk["offset"], "size": bnk["size"], "lang_id": bnk["lang_id"]}
+        for table in tables:
+            for entry in index[table]:
+                location_key = (folder, entry["id"])
+                # The game plays the copy of the first override of the folder that holds the id.
+                if location_key not in locations:
+                    locations[location_key] = dict(entry, override=live_path, path=read_path)
     return locations
 
 
@@ -63,16 +64,14 @@ def whole_override_bnks(bnk_keys, persistent_root: Path, game):
     # It also gives the bnk ids to null in each override, so the game loads the copy in that pck.
     if not bnk_keys:
         return {}, {}
-    locations = override_bnk_locations(persistent_root, game)
+    locations = override_locations(persistent_root, game, "bnks")
     patch_bnk_content, bnk_ids_by_override = {}, {}
     for pck_name, bnk_id in sorted(bnk_keys):
         folder = Path(pck_name).parent.as_posix()
         location = locations.get((folder, bnk_id))
         if location is None:
             continue
-        with open(location["path"], "rb") as handle:
-            handle.seek(location["offset"])
-            bnk_bytes = handle.read(location["size"])
+        bnk_bytes = read_pck_bytes(location["path"], location["offset"], location["size"])
         override_pck = Path(location["override"])
         source = f"{override_pck.parent.name}/{override_pck.name}"
         entry = {"source": source, "wems": {}, "full_bnk_bytes": bnk_bytes, "host_lang_id": location["lang_id"]}
@@ -93,7 +92,7 @@ def soundbank_host(streaming_root: Path, game, folder: str):
 def override_music_wem_ids_by_bnk(persistent_root: Path, game) -> dict:
     # The WEMs the music tracks of each override bank play, by the override's folder and the bnk id, in the copy the game plays.
     locations_by_path = {}
-    for location_key, location in override_bnk_locations(persistent_root, game).items():
+    for location_key, location in override_locations(persistent_root, game, "bnks").items():
         locations_by_path.setdefault(location["path"], []).append((location_key, location))
     music_wem_ids_by_bnk = {}
     for read_path, path_locations in sorted(locations_by_path.items()):
@@ -136,7 +135,7 @@ def host_override_patch_groups(patch_groups, streaming_root: Path, persistent_ro
         if group.get("bnk_id") is None or not game.is_protected_pck(Path(pck_name).name):
             continue
         if locations is None:
-            locations = override_bnk_locations(persistent_root, game)
+            locations = override_locations(persistent_root, game, "bnks")
         folder = Path(pck_name).parent.as_posix()
         if (folder, int(group["bnk_id"])) not in locations:
             continue
@@ -341,9 +340,7 @@ def resolve_and_extract(resolved, streaming_root: Path, persistent_root: Path, g
             if bnk is None:
                 continue
             try:
-                with open(read_path, "rb") as handle:
-                    handle.seek(bnk["offset"])
-                    bnk_bytes = handle.read(bnk["size"])
+                bnk_bytes = read_pck_bytes(read_path, bnk["offset"], bnk["size"])
                 embedded_wems = set(BNKFile(bnk_bytes=bnk_bytes).list_wems())
             except Exception as e:
                 logger.warning(f"Failed to read bank {bnk_id} from {Path(read_path).name}: {e}")

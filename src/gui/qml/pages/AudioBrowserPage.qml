@@ -21,9 +21,9 @@ Item {
     signal normalizeAudioToggled(bool checked)
     signal normalizeTargetLufsSet(int lufs)
     signal changeLoopPointModeSet(string pckKey, string replacementKey, string mode)
-    signal changeLoopPointManualMsSet(string pckKey, string replacementKey, string durationText)
+    signal changeLoopPointManualMsSet(string pckKey, string replacementKey, real manualMs)
     signal changeVolumeEnabledSet(string pckKey, string replacementKey, bool enabled)
-    signal changeVolumeDbSet(string pckKey, string replacementKey, string volumeDb)
+    signal changeVolumeDbSet(string pckKey, string replacementKey, real volumeDb)
     signal treeItemExpanded(string itemId, string itemType, string pckPath, string langId)
 
     signal treeItemDoubleClicked(string itemId, string itemType, string pckPath)
@@ -31,7 +31,6 @@ Item {
     signal showChangesRequested()
     signal applyChangesRequested()
     signal removeChangesFromGameRequested()
-    signal resetAllRequested()
     signal removeChangeRequested(string pckKey, string fileId)
     signal navigateToChangeRequested(string pckKey, string fileId, string itemType, string bnkId)
     signal playReplacementRequested(string wemPath)
@@ -188,8 +187,10 @@ Item {
                     onClicked: audioBrowserBackend.scanLanguageFolders(gameDirectory)
                 }
 
-                ComboBox {
+                UiComboBox {
                     id: openFolderCombo
+                    allowDuringWrite: true
+                    indicatorColor: Theme.textOnAccent
                     visible: gameDirectory !== ""
                     implicitWidth: findMatchingSoundButton.width
                     Layout.preferredHeight: Theme.buttonHeight
@@ -226,65 +227,7 @@ Item {
                         rightPadding: 20
                     }
 
-                    indicator: UiSvgIcon {
-                        x: openFolderCombo.width - width - 10
-                        y: Math.round((openFolderCombo.height - height) / 2)
-                        width: 20
-                        height: 20
-                        name: "drop-down"
-                        color: Theme.textOnAccent
-                    }
-
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
-
-                    delegate: ItemDelegate {
-                        id: abFolderDelegate
-                        width: openFolderCombo.width - 8
-                        height: Theme.buttonHeight
-                        highlighted: openFolderCombo.highlightedIndex === index
-
-                        HoverHandler { id: abFolderDelegateHover }
-
-                        background: Rectangle {
-                            color: {
-                                if (abFolderDelegate.highlighted) return Theme.accent
-                                if (abFolderDelegateHover.hovered) return Theme.windowHover
-                                return Theme.window
-                            }
-                            radius: Theme.radiusSmall
-                            Behavior on color { ColorAnimation { duration: 100 } }
-                        }
-
-                        contentItem: Text {
-                            text: modelData
-                            color: abFolderDelegate.highlighted ? Theme.textOnAccent : Theme.text
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            verticalAlignment: Text.AlignVCenter
-                            leftPadding: 14
-                        }
-                    }
-
-                    popup: Popup {
-                        y: openFolderCombo.height + 4
-                        width: openFolderCombo.width
-                        padding: 4
-                        z: 200
-
-                        background: UiMenuPanel {}
-
-                        contentItem: ListView {
-                            clip: true
-                            implicitHeight: contentHeight
-                            model: openFolderCombo.popup.visible ? openFolderCombo.delegateModel : null
-                            currentIndex: openFolderCombo.highlightedIndex
-                            spacing: 2
-
-                            ScrollIndicator.vertical: ScrollIndicator {
-                                active: true
-                            }
-                        }
-                    }
                 }
             }
 
@@ -1047,7 +990,7 @@ Item {
                     hoverColor: Theme.accentDisabledHover
                     pressedColor: Theme.accentDisabledPressed
                     textColor: Theme.text
-                    onClicked: resetAllRequested()
+                    onClicked: mainWindow.askToReset("reset_browser_changes", changesCount, changesInGame)
                 }
                 Item { Layout.fillWidth: true }
             }
@@ -1504,8 +1447,7 @@ Item {
     function sortTreeByDuration() {
         function parseDurationToSeconds(durationText) {
             if (!durationText || durationText === "") return -1
-            var clean = durationText.replace("~", "")
-            var parts = clean.split(":")
+            var parts = durationText.split(":")
             if (parts.length !== 2) return -1
             var mins = parseInt(parts[0])
             var secs = parseInt(parts[1])
@@ -2271,7 +2213,7 @@ Item {
                                             var manualMicros = Math.max(1000, Math.round((model.loopPointManualMs || model.loopPointSuggestedMs || 0) * 1000))
                                             changesModel.setProperty(changeRow.rowIndex, "loopPointManualMs", manualMicros / 1000)
                                             rowLoopManualSpin.value = manualMicros
-                                            changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(manualMicros))
+                                            changeLoopPointManualMsSet(model.pckKey, model.replacementKey, manualMicros / 1000)
                                         }
                                     }
 
@@ -2310,7 +2252,7 @@ Item {
                                             onTextEdited: function(text) {
                                                 var micros = valueFromText(text, locale)
                                                 if (micros >= rowLoopManualSpin.from) {
-                                                    changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(micros))
+                                                    changeLoopPointManualMsSet(model.pckKey, model.replacementKey, micros / 1000)
                                                     changesOverlay.markStaged(changeRow.rowIndex)
                                                 }
                                             }
@@ -2318,7 +2260,7 @@ Item {
                                                 var storedMicros = Math.round((model.loopPointManualMs || 0) * 1000)
                                                 if (model.loopPointMode === "manual" && value !== storedMicros) {
                                                     changesModel.setProperty(changeRow.rowIndex, "loopPointManualMs", value / 1000)
-                                                    changeLoopPointManualMsSet(model.pckKey, model.replacementKey, formatDurationMicros(value))
+                                                    changeLoopPointManualMsSet(model.pckKey, model.replacementKey, value / 1000)
                                                     changesOverlay.markStaged(changeRow.rowIndex)
                                                 }
                                             }
@@ -2388,7 +2330,7 @@ Item {
                                             onValueModified: {
                                                 var dbValue = value / 10.0
                                                 changesModel.setProperty(changeRow.rowIndex, "volumeDb", dbValue)
-                                                changeVolumeDbSet(model.pckKey, model.replacementKey, dbValue.toFixed(1))
+                                                changeVolumeDbSet(model.pckKey, model.replacementKey, dbValue)
                                                 changesOverlay.markStaged(changeRow.rowIndex)
                                             }
                                         }

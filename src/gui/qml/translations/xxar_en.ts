@@ -511,7 +511,6 @@ Select a game directory to browse.</source>
         </message>
         <message>
             <location filename="../app/MainWindow.qml" line="86" />
-            <location filename="../components/UiConfirmDialog.qml" line="30" />
             <location filename="../dialogs/ConflictDialog.qml" line="409" />
             <location filename="../dialogs/ExportModDialog.qml" line="160" />
             <location filename="../dialogs/GameBananaModDialog.qml" line="933" />
@@ -4389,11 +4388,6 @@ Try one of the following:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1455" />
-            <source>Invalid loop duration format. Use mm:ss.SSS.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="1470" />
             <source>Loop point manual duration updated for %1 (%2).</source>
             <translation type="unfinished"></translation>
@@ -4477,11 +4471,6 @@ Try one of the following:
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="1968" />
             <source>%1 kHz · %2 · %3</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="1990" />
-            <source>Warning: %1 not found, skipping</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -4686,16 +4675,6 @@ Try one of the following:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2015" />
-            <source>No Directory</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2021" />
-            <source>No changes to apply.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2048" />
             <source>Applied with warnings: 1 PCK skipped.</source>
             <translation type="unfinished"></translation>
@@ -4838,40 +4817,18 @@ Try one of the following:
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2041" />
-            <source>Applying 1 change...</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2043" />
-            <source>Applying %1 changes...</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2050" />
             <source>Applied with warnings: %1 PCKs skipped.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2063" />
-            <source>Failed to apply changes</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2064" />
-            <source>Failed to apply changes:
-%1</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/audio_browser_bridge.py" line="2081" />
-            <source>Failed to remove changes from the game</source>
+            <source>Failed to apply changes: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
             <location filename="../../bridges/audio_browser_bridge.py" line="2082" />
-            <source>Failed to remove changes from the game:
-%1</source>
+            <source>Failed to remove changes from the game: %1</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -5166,31 +5123,6 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
         <message>
             <location filename="../../bridges/hirc_editor_bridge.py" line="1023" />
             <source>Replace audio</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1368" />
-            <source>Removing the changes from the game…</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1369" />
-            <source>Reset failed; nothing in the draft was lost. See the log for details.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1563" />
-            <source>Applying the draft to the game…</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1564" />
-            <source>Apply failed; nothing in the draft was lost. See the log for details.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_bridge.py" line="1569" />
-            <source>Remove from Game failed; nothing in the draft was lost. See the log for details.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
@@ -6226,11 +6158,6 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
         <message>
             <location filename="../../bridges/hirc_editor_session.py" line="1269" />
             <source>Subtrack %1 added to track %2 with WEM %3%4.</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/hirc_editor_session.py" line="1436" />
-            <source>Draft cleared.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
