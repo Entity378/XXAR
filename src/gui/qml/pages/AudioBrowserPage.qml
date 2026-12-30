@@ -2030,7 +2030,7 @@ Item {
         readonly property int actionsColumnWidth: 62
         readonly property int fixedColumnsWidth: lengthColumnWidth + loopColumnWidth + volumeColumnWidth + statusColumnWidth + actionsColumnWidth
         readonly property int textColumnWidth: Math.max(90, Math.floor((cardWidth - 40 - rowPadding * 2 - fixedColumnsWidth - columnGap * 6) / 2))
-        property string searchText: ""
+        property alias searchText: changesFrame.searchText
         property int shownCount: 0
         property int inGameCount: 0
         cardWidth: Math.min(width - 40, 1340)
@@ -2049,11 +2049,7 @@ Item {
         }
 
         function matches(row) {
-            var query = searchText.trim().toLowerCase()
-            if (query === "")
-                return true
-            var haystack = (row.taggedName + " " + row.fileId + " " + row.sourceFile + " " + row.location).toLowerCase()
-            return haystack.indexOf(query) !== -1
+            return changesFrame.matches(row.taggedName + " " + row.fileId + " " + row.sourceFile + " " + row.location)
         }
 
         function countShown() {
@@ -2075,83 +2071,30 @@ Item {
             countShown()
         }
 
-        ColumnLayout {
+        UiChangesFrame {
+            id: changesFrame
             anchors.fill: parent
             anchors.margins: 20
-            spacing: 12
-
-            RowLayout {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 30
-                spacing: 8
-
-                Text {
-                    text: qsTranslate("Application", "Current Changes")
-                    color: Theme.accent
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeNormal
-                    font.bold: true
-                }
-                Text {
-                    text: changesModel.count === 1 ? qsTranslate("Application", "1 replacement") : qsTranslate("Application", "%1 replacements").arg(changesModel.count)
-                    color: Theme.textMuted
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeNormal
-                }
-                Item { Layout.fillWidth: true }
-                UiTextBox {
-                    id: changesSearch
-                    visible: changesModel.count > 6 || changesOverlay.searchText !== ""
-                    Layout.preferredWidth: 280
-                    boxHeight: 30
-                    allowDuringWrite: true
-                    placeholder: qsTranslate("Application", "Search by name, ID or file")
-                    value: changesOverlay.searchText
-                    onCommitted: function(text) { changesOverlay.searchText = text }
-                    Connections {
-                        target: changesSearch.input
-                        function onTextEdited() { changesOverlay.searchText = changesSearch.text }
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 32
-                color: Theme.window
-                radius: 6
-
-                Row {
-                    x: changesOverlay.rowPadding
-                    height: parent.height
-                    spacing: changesOverlay.columnGap
-
-                    Repeater {
-                        model: [
-                            { label: qsTranslate("Application", "Sound"), columnWidth: changesOverlay.textColumnWidth, afterPlay: true },
-                            { label: qsTranslate("Application", "Replaced By"), columnWidth: changesOverlay.textColumnWidth, afterPlay: true },
-                            { label: qsTranslate("Application", "Duration"), columnWidth: changesOverlay.lengthColumnWidth },
-                            { label: qsTranslate("Application", "Loop"), columnWidth: changesOverlay.loopColumnWidth },
-                            { label: qsTranslate("Application", "Vol (dB)"), columnWidth: changesOverlay.volumeColumnWidth },
-                            { label: changesOverlay.compact ? "" : qsTranslate("Application", "Status"), columnWidth: changesOverlay.statusColumnWidth },
-                            { label: qsTranslate("Application", "Actions"), columnWidth: changesOverlay.actionsColumnWidth }
-                        ]
-                        Text {
-                            width: modelData.columnWidth
-                            height: parent.height
-                            leftPadding: modelData.afterPlay ? changesOverlay.playButtonRoom : 0
-                            text: modelData.label
-                            color: Theme.textSecondary
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSizeSmall
-                            font.bold: true
-                            verticalAlignment: Text.AlignVCenter
-                            horizontalAlignment: modelData.afterPlay ? Text.AlignLeft : Text.AlignHCenter
-                            elide: Text.ElideRight
-                        }
-                    }
-                }
-            }
+            countText: changesModel.count === 1 ? qsTranslate("Application", "1 replacement") : qsTranslate("Application", "%1 replacements").arg(changesModel.count)
+            searchPlaceholder: qsTranslate("Application", "Search by name, ID or file")
+            columns: [
+                { label: qsTranslate("Application", "Sound"), columnWidth: changesOverlay.textColumnWidth, leftPadding: changesOverlay.playButtonRoom },
+                { label: qsTranslate("Application", "Replaced By"), columnWidth: changesOverlay.textColumnWidth, leftPadding: changesOverlay.playButtonRoom },
+                { label: qsTranslate("Application", "Duration"), columnWidth: changesOverlay.lengthColumnWidth, centered: true },
+                { label: qsTranslate("Application", "Loop"), columnWidth: changesOverlay.loopColumnWidth, centered: true },
+                { label: qsTranslate("Application", "Vol (dB)"), columnWidth: changesOverlay.volumeColumnWidth, centered: true },
+                { label: changesOverlay.compact ? "" : qsTranslate("Application", "Status"), columnWidth: changesOverlay.statusColumnWidth, centered: true },
+                { label: qsTranslate("Application", "Actions"), columnWidth: changesOverlay.actionsColumnWidth, centered: true }
+            ]
+            rowPadding: changesOverlay.rowPadding
+            columnGap: changesOverlay.columnGap
+            changesCount: changesModel.count
+            inGameCount: changesOverlay.inGameCount
+            changesInGame: audioBrowser.changesInGame
+            applyButton.visible: changesModel.count > 0
+            onCloseRequested: changesOverlay.hide()
+            onApplyRequested: applyChangesRequested()
+            onRemoveRequested: removeChangesFromGameRequested()
 
             ListView {
                 id: changesList
@@ -2194,15 +2137,12 @@ Item {
                                 Row {
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: changesOverlay.playButtonRoom - 28
-                                    UiIconButton {
-                                        readonly property bool playing: audioBrowserBackend.playingSound === model.pckPath + "|" + model.bnkId + "|" + model.fileId
-                                        compact: true
-                                        allowDuringWrite: true
-                                        icon: playing ? "stop" : "play"
-                                        tip: playing ? qsTranslate("Application", "Stop") : qsTranslate("Application", "Play the original")
+                                    UiPlayButton {
+                                        sound: model.pckPath + "|" + model.bnkId + "|" + model.fileId
+                                        playTip: qsTranslate("Application", "Play the original")
                                         enabled: model.pckPath !== ""
                                         anchors.verticalCenter: parent.verticalCenter
-                                        onClicked: playing ? stopRequested() : playOriginalRequested(model.fileId, model.itemType, model.pckPath, model.bnkId, model.langId)
+                                        onPlayRequested: playOriginalRequested(model.fileId, model.itemType, model.pckPath, model.bnkId, model.langId)
                                     }
                                     Column {
                                         width: changesOverlay.textColumnWidth - changesOverlay.playButtonRoom
@@ -2235,16 +2175,13 @@ Item {
                                 Row {
                                     anchors.verticalCenter: parent.verticalCenter
                                     spacing: changesOverlay.playButtonRoom - 28
-                                    UiIconButton {
-                                        readonly property bool playing: enabled && audioBrowserBackend.playingSound === model.wemPath
-                                        compact: true
+                                    UiPlayButton {
+                                        sound: model.wemPath
+                                        playTip: qsTranslate("Application", "Play the replacement")
                                         primary: true
-                                        allowDuringWrite: true
-                                        icon: playing ? "stop" : "play"
-                                        tip: playing ? qsTranslate("Application", "Stop") : qsTranslate("Application", "Play the replacement")
                                         enabled: model.wemPath !== ""
                                         anchors.verticalCenter: parent.verticalCenter
-                                        onClicked: playing ? stopRequested() : playReplacementRequested(model.wemPath)
+                                        onPlayRequested: playReplacementRequested(model.wemPath)
                                     }
                                     Column {
                                         width: changesOverlay.textColumnWidth - changesOverlay.playButtonRoom
@@ -2343,18 +2280,10 @@ Item {
                                         height: changesOverlay.controlHeight
                                         anchors.verticalCenter: parent.verticalCenter
 
-                                        Rectangle {
+                                        UiPill {
                                             anchors.fill: parent
                                             visible: model.loopPointMode !== "manual"
-                                            radius: height / 2
-                                            color: Theme.inset
-                                            Text {
-                                                anchors.centerIn: parent
-                                                text: model.loopPointMode === "auto" ? formatDurationMicros(Math.round((model.loopPointSuggestedMs || 0) * 1000)) : qsTranslate("Application", "game timing")
-                                                color: Theme.textMuted
-                                                font.family: Theme.fontFamily
-                                                font.pixelSize: 12
-                                            }
+                                            text: model.loopPointMode === "auto" ? formatDurationMicros(Math.round((model.loopPointSuggestedMs || 0) * 1000)) : qsTranslate("Application", "game timing")
                                         }
 
                                         // It counts in microseconds, so its 32-bit range ends near 35:47, past any loop point, and - and + step by a millisecond.
@@ -2480,7 +2409,7 @@ Item {
                             Item {
                                 width: changesOverlay.statusColumnWidth
                                 height: parent.height
-                                Rectangle {
+                                UiPill {
                                     readonly property string stateText: model.inGame ? qsTranslate("Application", "In game") : qsTranslate("Application", "Staged")
                                     readonly property string modifiedWhen: {
                                         var date = new Date(model.dateModified)
@@ -2503,19 +2432,12 @@ Item {
                                     anchors.centerIn: parent
                                     width: changesOverlay.compact ? 10 : 84
                                     height: changesOverlay.compact ? 10 : changesOverlay.controlHeight
-                                    radius: height / 2
+                                    text: changesOverlay.compact ? "" : stateText
+                                    accented: model.inGame
                                     color: {
                                         if (changesOverlay.compact)
                                             return model.inGame ? Theme.accent : Theme.textFaint
                                         return model.inGame ? Theme.accentWash : Theme.inset
-                                    }
-                                    Text {
-                                        anchors.centerIn: parent
-                                        visible: !changesOverlay.compact
-                                        text: parent.stateText
-                                        color: model.inGame ? Theme.textAccent : Theme.textMuted
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: 12
                                     }
                                     UiTipArea { text: changesOverlay.compact ? parent.stateText + "\n" + parent.modifiedLine : parent.modifiedLine }
                                 }
@@ -2557,58 +2479,6 @@ Item {
                     font.pixelSize: Theme.fontSizeNormal
                     horizontalAlignment: Text.AlignHCenter
                     visible: changesOverlay.shownCount === 0
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.spacingSmall
-
-                Text {
-                    visible: changesModel.count > 0
-                    text: {
-                        var inGame = changesOverlay.inGameCount
-                        var staged = changesModel.count - inGame
-                        var inGameText = inGame === 1 ? qsTranslate("Application", "1 in game") : qsTranslate("Application", "%1 in game").arg(inGame)
-                        var stagedText = staged === 1 ? qsTranslate("Application", "1 staged") : qsTranslate("Application", "%1 staged").arg(staged)
-                        return inGameText + " · " + stagedText
-                    }
-                    color: Theme.textMuted
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeSmall
-                }
-
-                Item { Layout.fillWidth: true }
-
-                UiButton {
-                    text: qsTranslate("Application", "Remove from Game")
-                    buttonColor: Theme.accentDisabled
-                    hoverColor: Theme.accentDisabledHover
-                    pressedColor: Theme.accentDisabledPressed
-                    textColor: Theme.text
-                    visible: changesInGame
-                    onClicked: {
-                        removeChangesFromGameRequested()
-                        changesOverlay.hide()
-                    }
-                }
-
-                UiButton {
-                    text: qsTranslate("Application", "Apply Changes")
-                    buttonColor: Theme.accent
-                    visible: changesModel.count > 0
-                    onClicked: {
-                        applyChangesRequested()
-                        changesOverlay.hide()
-                    }
-                }
-
-                UiButton {
-                    allowDuringWrite: true
-                    text: qsTranslate("Application", "Close")
-                    onClicked: {
-                        changesOverlay.hide()
-                    }
                 }
             }
         }

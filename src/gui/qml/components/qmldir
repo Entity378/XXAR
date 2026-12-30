@@ -2,6 +2,7 @@ UiActionMenu 1.0 UiActionMenu.qml
 UiBackdropGradient 1.0 UiBackdropGradient.qml
 UiButton 1.0 UiButton.qml
 UiCard 1.0 UiCard.qml
+UiChangesFrame 1.0 UiChangesFrame.qml
 UiCheckBox 1.0 UiCheckBox.qml
 UiCheckLabel 1.0 UiCheckLabel.qml
 UiCheckMark 1.0 UiCheckMark.qml
@@ -24,7 +25,9 @@ UiOptionCheck 1.0 UiOptionCheck.qml
 UiOverlayBackdropMouseArea 1.0 UiOverlayBackdropMouseArea.qml
 UiOverlayDialog 1.0 UiOverlayDialog.qml
 UiPageFrame 1.0 UiPageFrame.qml
+UiPill 1.0 UiPill.qml
 UiPillTabs 1.0 UiPillTabs.qml
+UiPlayButton 1.0 UiPlayButton.qml
 UiPriorityRow 1.0 UiPriorityRow.qml
 UiRoundedImage 1.0 UiRoundedImage.qml
 UiScrollBar 1.0 UiScrollBar.qml
