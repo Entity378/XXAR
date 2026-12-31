@@ -1,3 +1,4 @@
+import copy
 import difflib
 import json
 import queue
@@ -1381,8 +1382,9 @@ class HircEditorBridge(DraftPageBridge):
         for bnk in self._session.bnks.values():
             for patch in bnk.patches():
                 if patch.get("kind") != "switch":
+                    # The Apply takes out of a bank's patch what a replaced WEM decides, so each bank gets its own.
                     for key in piece_keys_by_object_id.get(patch["id"]) or self.copy_keys(bnk, patch["id"]):
-                        patches_by_key[key].append(patch)
+                        patches_by_key[key].append(copy.deepcopy(patch))
         hirc_patches = {"hirc_object_patches": patch_groups(patches_by_key), "hirc_node_prop_patches": self.field_patches(),
                         "hirc_switch_edits": self.switch_edit_groups(), "hirc_bnk_edits": self._states.bnk_edits()}
         return media_adds, hirc_patches
