@@ -1,19 +1,15 @@
-import json
 import shutil
 import string
 import tempfile
-import zipfile
-from datetime import datetime
 from pathlib import Path
 
-from PIL import Image
 from PyQt6.QtCore import pyqtSignal
 
 import src.games.app_config as app_config
-from src.games.app_config import APP_VERSION as app_version
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
 from src.gui.bridges.base_worker import BaseWorker
 from src.mods import patch_backup
+from src.mods.mod_metadata import replacement_key, split_replacement_key
 from src.mods.patch_target_resolver import find_patch_pck_sources
 from src.settings.config_manager import get_temp_dir
 from src.system.localization import localized
@@ -115,9 +111,6 @@ class ImportWizardWorker(BaseWorker):
 
         try:
             temp_dir = Path(tempfile.mkdtemp(prefix="mod_import_", dir=str(get_temp_dir())))
-
-            wem_dir = temp_dir / "wem_files"
-            wem_dir.mkdir(parents=True, exist_ok=True)
 
             replacements = {}
             import_mode = self.data["import_mode"]
@@ -270,19 +263,6 @@ class ImportWizardWorker(BaseWorker):
                     if bnk_id is None and in_streamed_pck and (Path(game_pck_name).parent, wem_id) in modified_bnk_sounds:
                         continue
 
-                    if game_pck_name not in replacements:
-                        replacements[game_pck_name] = {}
-                    pck_number = list(replacements).index(game_pck_name)
-                    if bnk_id is not None:
-                        sub_dir = wem_dir / str(pck_number) / str(bnk_id)
-                        wem_relative = f"wem_files/{pck_number}/{bnk_id}/{wem_id}.wem"
-                        bnk_key = f"{bnk_id}.bnk"
-                    else:
-                        sub_dir = wem_dir / str(pck_number) / "direct"
-                        wem_relative = f"wem_files/{pck_number}/direct/{wem_id}.wem"
-                        bnk_key = "direct"
-
-                    sub_dir.mkdir(parents=True, exist_ok=True)
                     # The loose copy is the full audio, so it wins over a bank prefetch whenever it changed.
                     if file_id in extracted_loose_wems:
                         modded_wem_path = extracted_loose_wems[file_id]
@@ -290,24 +270,16 @@ class ImportWizardWorker(BaseWorker):
                         modded_wem_path = modified_loose_wems[wem_id]
                     else:
                         modded_wem_path = extracted_embedded_wems[file_id]
-                    shutil.copyfile(modded_wem_path, sub_dir / f"{wem_id}.wem")
+                    key = replacement_key(bnk_id, wem_id)
+                    replacements.setdefault(game_pck_name, {})[key] = {"file": str(modded_wem_path)}
+                    if lang_id:
+                        replacements[game_pck_name][key]["lang_id"] = lang_id
 
-                    if bnk_key not in replacements[game_pck_name]:
-                        replacements[game_pck_name][bnk_key] = {}
-
-                    replacements[game_pck_name][bnk_key][wem_id] = {
-                        "wem_file": wem_relative,
-                        "sound_name": "",
-                        "lang_id": lang_id,
-                        "file_type": "bnk" if bnk_id is not None else "wem"
-                    }
-
-                shutil.rmtree(temp_dir / "extracted", ignore_errors=True)
                 modified_pck_names = set(file_id[0] for file_id in file_id_to_pck)
                 unused_file_count = len(input_pck_names - modified_pck_names)
 
-                for pck_name, pck_files_map in replacements.items():
-                    file_count = sum(len(files) for files in pck_files_map.values())
+                for pck_name, pck_files in replacements.items():
+                    file_count = len(pck_files)
                     if file_count == 1:
                         self.progress.emit(localized("  %1: 1 file", pck_name))
                     else:
@@ -444,43 +416,24 @@ class ImportWizardWorker(BaseWorker):
                             ]
                             if language_candidates:
                                 candidates = language_candidates
-                        if len(candidates) == 1:
-                            pck_name = str(candidates[0])
+                        if len(candidates) == 1 and file_id.isdecimal():
+                            pck_name = candidates[0].as_posix()
                         else:
                             self.progress.emit(localized("Warning: File ID %1 not found in any game PCK", file_id))
                             continue
                         bnk_id = None
                         for part in Path(wem_path).parts:
-                            if part.endswith("_bnk"):
-                                bnk_id = part[:-len("_bnk")]
+                            bnk_name = part.removesuffix("_bnk")
+                            if bnk_name != part and bnk_name.isdecimal():
+                                bnk_id = bnk_name
                                 break
                         lang_id = 0
                         self.progress.emit(localized("Warning: File ID %1 not found in any game PCK", file_id))
 
-                    if pck_name not in replacements:
-                        replacements[pck_name] = {}
-                    pck_number = list(replacements).index(pck_name)
-                    if bnk_id is not None:
-                        sub_dir = wem_dir / str(pck_number) / str(bnk_id)
-                        wem_relative = f"wem_files/{pck_number}/{bnk_id}/{file_id}.wem"
-                        bnk_key = f"{bnk_id}.bnk"
-                    else:
-                        sub_dir = wem_dir / str(pck_number) / "direct"
-                        wem_relative = f"wem_files/{pck_number}/direct/{file_id}.wem"
-                        bnk_key = "direct"
-
-                    sub_dir.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(wem_path, sub_dir / f"{file_id}.wem")
-
-                    if bnk_key not in replacements[pck_name]:
-                        replacements[pck_name][bnk_key] = {}
-
-                    replacements[pck_name][bnk_key][file_id] = {
-                        "wem_file": wem_relative,
-                        "sound_name": "",
-                        "lang_id": lang_id,
-                        "file_type": "bnk" if bnk_id is not None else "wem"
-                    }
+                    key = replacement_key(bnk_id, file_id)
+                    replacements.setdefault(pck_name, {})[key] = {"file": str(wem_path)}
+                    if lang_id:
+                        replacements[pck_name][key]["lang_id"] = lang_id
 
                 processed_count = len(files)
                 target_pck_count = len(replacements)
@@ -495,7 +448,7 @@ class ImportWizardWorker(BaseWorker):
 
                 unused_file_count = processed_count
                 for pck_name, pck_files in replacements.items():
-                    file_count = sum(len(files) for files in pck_files.values())
+                    file_count = len(pck_files)
                     unused_file_count -= file_count
                     if file_count == 1:
                         self.progress.emit(localized("  %1: 1 file", pck_name))
@@ -508,36 +461,9 @@ class ImportWizardWorker(BaseWorker):
             self.progress.emit(localized("Creating %1 package...", app_config.MOD_FILE_EXT))
             self.progressPercent.emit(70)
 
-            metadata_content = {
-                "format_version": "3.0",
-                "name": self.data["metadata"]["name"],
-                "author": self.data["metadata"]["author"],
-                "version": self.data["metadata"].get("version", "1.0.0"),
-                "description": self.data["metadata"].get("description", ""),
-                "created_date": datetime.now().isoformat(),
-                "replacements": replacements,
-                "app_version": app_version
-            }
-
-            if self.data.get("thumbnail"):
-                try:
-                    image = Image.open(self.data["thumbnail"])
-                    thumbnail_path = temp_dir / "thumbnail.png"
-                    image.save(thumbnail_path, "PNG")
-                    metadata_content["thumbnail"] = "thumbnail.png"
-                except Exception as e:
-                    self.progress.emit(localized("Warning: Could not process thumbnail: %1", e))
-
-            with open(temp_dir / "metadata.json", "w", encoding="utf-8") as f:
-                json.dump(metadata_content, f, indent=2)
-
+            metadata = dict(self.data["metadata"], replacements=replacements, hirc=[], names={})
             save_path = Path(self.data["save_path"])
-            with zipfile.ZipFile(save_path, "w", zipfile.ZIP_DEFLATED) as zip_file:
-                for file_path in temp_dir.rglob("*"):
-                    if file_path.is_file():
-                        arcname = file_path.relative_to(temp_dir)
-                        zip_file.write(file_path, arcname)
-
+            self.mod_package_manager.create_mod_package(save_path, metadata, self.data.get("thumbnail"))
             shutil.rmtree(temp_dir)
             temp_dir = None
 
@@ -548,7 +474,7 @@ class ImportWizardWorker(BaseWorker):
             install_result = self.mod_package_manager.install_mod(str(save_path))
 
             if install_result is None:
-                raise Exception(localized("A newer version of '%1' is already installed.", metadata_content["name"]))
+                raise Exception(localized("A newer version of '%1' is already installed.", metadata["name"]))
 
             mod_name = install_result["mod_name"]
             version = install_result["version"]
@@ -557,9 +483,10 @@ class ImportWizardWorker(BaseWorker):
             self.progressPercent.emit(100)
 
             sound_ids = set()
-            for bnks in replacements.values():
-                for bnk_files in bnks.values():
-                    sound_ids.update(bnk_files)
+            for pck_files in replacements.values():
+                for key in pck_files:
+                    _, wem_id = split_replacement_key(key)
+                    sound_ids.add(wem_id)
 
             if replaced:
                 lines = [localized("Updated: %1 v%2", mod_name, version)]

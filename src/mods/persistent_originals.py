@@ -7,8 +7,8 @@ from pathlib import Path
 
 from src.games.game_registry import get_game
 from src.mods.game_audio_lists import current_originals, register_in_streaming_list, same_version, streaming_entries, xxh64_tag
+from src.mods.mod_metadata import split_replacement_key
 from src.mods.override_pck_patcher import restore_override_pck_backups
-from src.mods.replacement_keys import replacement_wem_id
 from src.settings.config_manager import get_game_audio_dirs, get_game_state_dir
 from src.system.filesystem_errors import exists_or_raise
 from src.system.localization import localized
@@ -136,13 +136,6 @@ def load_manifest_md5s(streaming_root: Path):
     return {}
 
 
-def _entry_target_ids(entries):
-    # The integer ids a set of replacements targets, for candidate disambiguation.
-    ids = {replacement_wem_id(key, replacement) for key, replacement in (entries or {}).items()}
-    ids.discard(None)
-    return ids
-
-
 def _candidate_contains(candidate, target_ids):
     try:
         indexer = PCKIndexer(str(candidate))
@@ -163,7 +156,10 @@ def locate_source_pck(streaming_root: Path, pck_name: str, entries=None):
     if not candidates:
         return None
     if len(candidates) > 1:
-        target_ids = _entry_target_ids(entries)
+        target_ids = set()
+        for key in entries or ():
+            _, wem_id = split_replacement_key(key)
+            target_ids.add(wem_id)
         if target_ids:
             for candidate in candidates:
                 if _candidate_contains(candidate, target_ids):

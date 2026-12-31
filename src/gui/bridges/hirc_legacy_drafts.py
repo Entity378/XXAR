@@ -1,27 +1,19 @@
-# The first editor kept patches per track and playlist, which become object patches the way an installed mod's do.
+# Drafts of older versions become today's in the scan's worker, so the editor only ever reads that layout.
 
 import json
+from pathlib import Path
 
 from src.games.game_registry import get_game
-from src.gui.bridges.hirc_editor_model import added_source
-from src.mods.legacy_mods import first_editor_object_patches
+from src.gui.bridges.hirc_editor_model import draft_state_of
+from src.mods.legacy_mods import current_switch_edit, first_editor_object_patches
 from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file
 from src.system.atomic_files import replaced_when_written
 from src.system.logger import get_logger
-from src.wwise.hirc_music_bnk import patch_source_ids
 
 logger = get_logger(__name__)
 
 
-def older_mod_draft_state(metadata: dict, summary_by_key: dict, added_sources: dict, streaming_root, game) -> dict:
-    # A mod made before the editor exported its draft has only the patches the apply takes, the first editor's included.
-    first_editor_groups, _, _ = first_editor_object_patches(metadata.get("hirc_patches") or [], metadata.get("hirc_playlist_patches") or [], streaming_root, game)
-    return imported_draft_state(summary_by_key, (metadata.get("hirc_object_patches") or []) + first_editor_groups, added_sources)
-
-
-def upgrade_first_editor_draft(game_id: str, summary_by_key: dict):
-    # A draft file of the first editor holds its patches and added WEMs instead of banks.
-    # Once a scan knows the banks it is saved in today's layout, so the editor only ever reads that one.
+def upgrade_legacy_draft(game_id: str, summary_by_key: dict):
     draft_file = get_game_hirc_draft_file(game_id)
     streaming_root, _ = get_game_audio_dirs(game_id)
     if not draft_file.exists() or streaming_root is None or not streaming_root.exists():
@@ -30,24 +22,28 @@ def upgrade_first_editor_draft(game_id: str, summary_by_key: dict):
         state = json.loads(draft_file.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return
-    if not state or "bnks" in state:
+    if not state:
         return
-    added = {int(media_add["wem_id"]): added_source(media_add.get("source_name") or f"{media_add['wem_id']}.wem", 0.0, media_add.get("pck_name", ""))
-             for media_add in state.get("media_adds") or []}
-    groups, _, _ = first_editor_object_patches(state.get("track_patches") or [], state.get("playlist_patches") or [], streaming_root, get_game(game_id))
+    if "bnks" in state:
+        # Up to 1.2.4 a switch edit had its fields under a name of its own.
+        old_patches = []
+        for bnk in state["bnks"]:
+            old_patches += [patch for patch in bnk.get("patches") or [] if "edits" in patch]
+        if not old_patches:
+            return
+        for patch in old_patches:
+            patch["fields"] = current_switch_edit(patch.pop("edits"))
+    else:
+        # The first editor kept its patches per track and playlist and its added WEMs instead of banks, so a scan has to know the banks.
+        replacements = {}
+        for media_add in state.get("media_adds") or []:
+            name = Path(media_add.get("source_name") or str(media_add["wem_id"])).stem
+            added_wems = replacements.setdefault(media_add.get("pck_name", ""), {})
+            added_wems[str(media_add["wem_id"])] = {"new": True, "name": name}
+        track_patches = state.get("track_patches") or []
+        playlist_patches = state.get("playlist_patches") or []
+        patches, _ = first_editor_object_patches(track_patches, playlist_patches, streaming_root, get_game(game_id))
+        state = draft_state_of({"replacements": replacements, "hirc": patches, "names": {}}, summary_by_key)
     with replaced_when_written(draft_file) as partial_file:
-        partial_file.write_text(json.dumps(imported_draft_state(summary_by_key, groups, added), indent=1), encoding="utf-8")
-    logger.info(f"Saved the first editor's draft of {game_id} in today's layout")
-
-
-def imported_draft_state(summary_by_key: dict, object_patch_groups: list, added_sources: dict) -> dict:
-    bnks = [{"pck": group.get("pck_name") or "", "bnk": int(group["bnk_id"]), "patches": group.get("objects") or [], "added": []}
-             for group in object_patch_groups]
-    first_summary = next(iter(summary_by_key.values()), None)
-    if not bnks and added_sources and first_summary is not None:
-        bnks.append({"pck": first_summary["pck"], "bnk": first_summary["bnk"], "patches": [], "added": []})
-    for wem_id, source in added_sources.items():
-        home = next((bnk for bnk in bnks if wem_id in patch_source_ids(bnk["patches"])), bnks[0] if bnks else None)
-        if home is not None:
-            home["added"].append(dict(source, id=wem_id))
-    return {"bnks": bnks}
+        partial_file.write_text(json.dumps(state, indent=1), encoding="utf-8")
+    logger.info(f"Saved the draft an older XXAR left of {game_id} in today's layout")

@@ -1,3 +1,4 @@
+import copy
 import json
 import shutil
 from pathlib import Path
@@ -39,7 +40,6 @@ from src.mods.package_manager import (
     count_replacements,
 )
 from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
-from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.settings.config_manager import (
     get_settings_file,
     get_tools_dir,
@@ -390,7 +390,7 @@ class ModManagerBridge(QObject):
             logger.info(f"Description: {metadata.get('description', 'N/A')}")
 
             replacement_count = count_replacements(metadata)
-            pck_count = len(metadata.get("replacements", {}))
+            pck_count = len(metadata["replacements"])
             logger.info(f"Replaces {replacement_count} file(s) in {pck_count} PCK(s)")
 
             logger.info(f"Installing mod: {metadata['name']}")
@@ -692,7 +692,6 @@ class ModManagerBridge(QObject):
 
             mod_info = self.mod_package_manager.mod_config["installed_mods"][mod_uuid]
             metadata = mod_info.get("metadata", {})
-            replacements = metadata.get("replacements", {})
             file_count = count_replacements(metadata)
 
             thumbnail_path = ""
@@ -718,7 +717,7 @@ class ModManagerBridge(QObject):
                     "created_date", mod_info.get("install_date", "")
                 ),
                 "fileCount": file_count,
-                "replacements": replacements,
+                "replacements": metadata["replacements"],
                 "gamebananaUrl": gamebanana_url,
             }
 
@@ -791,70 +790,25 @@ class ModManagerBridge(QObject):
                 self.errorOccurred.emit(localized("Error"), localized("Mod files not found"))
                 return
 
-            metadata_path = mod_dir / "metadata.json"
-            if not metadata_path.exists():
-                self.errorOccurred.emit(localized("Error"), localized("Mod metadata not found"))
-                return
-
-            with open(metadata_path, "r", encoding="utf-8") as f:
-                full_metadata = json.load(f)
-
-            thumbnail_path = None
-            if full_metadata.get("thumbnail"):
-                thumbnail_file = mod_dir / full_metadata["thumbnail"]
-                if thumbnail_file.exists():
-                    thumbnail_path = str(thumbnail_file)
-
             # A music editor mod can carry only HIRC edits, with no audio to look for.
-            wem_dir = mod_dir / "wem_files"
-            if full_metadata.get("replacements") and not wem_dir.exists():
+            if metadata["replacements"] and not (mod_dir / "wem_files").exists():
                 self.errorOccurred.emit(localized("Error"), localized("Mod audio files not found"))
                 return
 
-            current_replacements = {}
-            normalized_replacements = self.mod_package_manager._normalize_metadata_replacements(full_metadata)
-            for pck_name, files in normalized_replacements.items():
-                current_replacements[pck_name] = {}
-                for file_id, replacement in files.items():
-                    wem_file = mod_dir / replacement["wem_file"]
-                    if not wem_file.is_file():
-                        continue
-                    wem_id = replacement_wem_id(file_id, replacement)
-                    key = replacement_key(replacement.get("bnk_id"), wem_id)
-                    current_replacements[pck_name][key] = dict(replacement, wem_path=str(wem_file))
-
-            export_metadata = {
-                "name": full_metadata.get("name", "Unknown"),
-                "author": full_metadata.get("author", "Unknown"),
-                "version": full_metadata.get("version", "1.0.0"),
-                "description": full_metadata.get("description", "")
-            }
-
+            exported_metadata = copy.deepcopy(metadata)
+            # A mod installed next to another author's of the same name has its author added to its name in the list only.
+            packaged_metadata = json.loads((mod_dir / "metadata.json").read_text(encoding="utf-8"))
+            exported_metadata["name"] = packaged_metadata["name"]
+            for files in exported_metadata["replacements"].values():
+                for replacement in files.values():
+                    replacement["file"] = str(mod_dir / replacement["file"])
+            thumbnail_path = mod_info["thumbnail_path"]
             mod_package_manager = self.mod_package_manager
-            hirc_patches = full_metadata.get("hirc_patches")
-            hirc_playlist_patches = full_metadata.get("hirc_playlist_patches")
-            hirc_object_patches = full_metadata.get("hirc_object_patches")
-            hirc_node_prop_patches = full_metadata.get("hirc_node_prop_patches")
-            hirc_switch_edits = full_metadata.get("hirc_switch_edits")
-            hirc_bnk_edits = full_metadata.get("hirc_bnk_edits")
-            hirc_editor_draft = full_metadata.get("hirc_editor_draft")
 
             def work():
                 try:
                     self.progressUpdate.emit(localized("Exporting %1...", mod_name))
-                    mod_package_manager.create_mod_package(
-                        save_path,
-                        export_metadata,
-                        current_replacements,
-                        thumbnail_path,
-                        hirc_patches=hirc_patches,
-                        hirc_playlist_patches=hirc_playlist_patches,
-                        hirc_object_patches=hirc_object_patches,
-                        hirc_node_prop_patches=hirc_node_prop_patches,
-                        hirc_switch_edits=hirc_switch_edits,
-                        hirc_bnk_edits=hirc_bnk_edits,
-                        hirc_editor_draft=hirc_editor_draft,
-                    )
+                    mod_package_manager.create_mod_package(save_path, exported_metadata, thumbnail_path)
                     logger.info(f"Mod exported successfully to: {save_path}")
                     self.toastRequested.emit(localized("Mod exported to %1", Path(save_path).name))
                 except Exception as e:

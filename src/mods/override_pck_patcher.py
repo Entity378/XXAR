@@ -5,7 +5,7 @@ import struct
 from pathlib import Path
 
 from src.mods import patch_backup
-from src.mods.replacement_keys import replacement_wem_id
+from src.mods.mod_metadata import split_replacement_key
 from src.system.atomic_files import copy_file_atomically
 from src.system.localization import localized
 from src.system.logger import get_logger
@@ -23,14 +23,9 @@ def _targets_by_bnk_id(replacements, game):
         if game.is_protected_pck(Path(pck_name).name):
             continue
         pck_folder = Path(pck_name).parent.as_posix()
-        for replacement_key, replacement in files.items():
-            bnk_id = replacement.get("bnk_id")
-            wem_id = replacement_wem_id(replacement_key, replacement)
-            if bnk_id is None or wem_id is None:
-                continue
-            try:
-                bnk_id = int(bnk_id)
-            except (TypeError, ValueError):
+        for replacement_key in files:
+            bnk_id, wem_id = split_replacement_key(replacement_key)
+            if bnk_id is None:
                 continue
             target_wem_ids_by_bnk_id.setdefault(bnk_id, set()).add(wem_id)
             target_folders_by_bnk_id.setdefault(bnk_id, set()).add(pck_folder)
@@ -80,9 +75,9 @@ def patch_override_pcks(persistent_root: Path, replacements, game, streaming_roo
         if game.is_protected_pck(Path(pck_name).name):
             continue
         pck_folder = Path(pck_name).parent.as_posix()
-        for replacement_key, replacement in entries.items():
-            wem_id = replacement_wem_id(replacement_key, replacement)
-            if replacement.get("bnk_id") is None and wem_id is not None:
+        for replacement_key in entries:
+            bnk_id, wem_id = split_replacement_key(replacement_key)
+            if bnk_id is None:
                 streamed_wem_ids_by_folder.setdefault(pck_folder, set()).add(wem_id)
 
     if not target_bnk_ids and not bnk_ids_by_override and not streamed_wem_ids_by_folder:

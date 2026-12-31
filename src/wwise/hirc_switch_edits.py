@@ -92,8 +92,13 @@ def path_keys(path: dict, group_ids: list) -> tuple:
     return tuple(sorted(pairs))
 
 
-def read_path_keys(keys: list) -> tuple:
-    pairs = [tuple(pair) for pair in keys]
+def write_path_keys(keys: tuple) -> dict:
+    # An edit is kept as JSON, which names the values of an object with text.
+    return {str(group_id): key for group_id, key in keys}
+
+
+def read_path_keys(keys: dict) -> tuple:
+    pairs = [(int(group_id), key) for group_id, key in keys.items()]
     return tuple(sorted(pairs))
 
 
@@ -168,11 +173,11 @@ def with_switch_edit(table: dict, edit: dict, game_group_ids: list) -> dict:
     for keys in edit.get("remove_paths", []):
         path_by_keys.pop(read_path_keys(keys), None)
     for path in edit.get("set_paths", []):
-        key_by_group = dict(path["keys"])
+        keys = read_path_keys(path["keys"])
+        key_by_group = dict(keys)
         if any(group_id not in group_ids for group_id in key_by_group):
             logger.warning(f"A path of a switch edit names a group the switch has not, so it is left out: {path['keys']}")
             continue
-        keys = read_path_keys(path["keys"])
         path_by_keys[keys] = _path_on_groups(path, key_by_group, group_ids)
     return dict(table, arguments=arguments, paths=list(path_by_keys.values()))
 
@@ -213,8 +218,8 @@ def switch_edits(original: dict, edited: dict) -> dict:
     edit["set_paths"] = []
     for keys, path in edited_path_by_keys.items():
         if path != game_path_by_keys.get(keys):
-            edit["set_paths"].append(dict(path, keys=keys))
-    edit["remove_paths"] = [keys for keys in game_path_by_keys if keys not in edited_path_by_keys]
+            edit["set_paths"].append(dict(path, keys=write_path_keys(keys)))
+    edit["remove_paths"] = [write_path_keys(keys) for keys in game_path_by_keys if keys not in edited_path_by_keys]
 
     edit = _changed_parts(edit)
     if edited["mode"] != original["mode"]:
@@ -228,8 +233,8 @@ def used_group_ids(edit: dict) -> set:
     # The groups an edit has paths on or puts a group of its own before.
     group_ids = set()
     for path in edit.get("set_paths", []):
-        for group_id, _ in path["keys"]:
-            group_ids.add(group_id)
+        for group_id in path["keys"]:
+            group_ids.add(int(group_id))
     for added in edit.get("add_groups", []):
         group_ids.add(added["before"])
     return group_ids
@@ -418,14 +423,14 @@ def apply_switch_edits_to_fields(fields: dict, edits: list):
         fields["decision_tree"] = tree_nodes(table["paths"], len(table["arguments"]), root)
 
 
-def apply_switch_edits(bnk_bytes: bytes, edits: list):
+def apply_switch_edits(bnk_bytes: bytes, patches: list):
     # Each rewritten switch is read again, so an edit that would break it fails before anything is written.
-    if not edits:
+    if not patches:
         return bnk_bytes, 0
     version = bnk_version(bnk_bytes)
     edits_by_id = {}
-    for edit in edits:
-        edits_by_id.setdefault(int(edit["id"]), []).append(edit)
+    for patch in patches:
+        edits_by_id.setdefault(patch["id"], []).append(patch["fields"])
     replaced = {}
     for object_type, object_id, data_start, data_end in iter_hirc_objects(bnk_bytes):
         if object_type != HIRC_TYPE_MUSIC_SWITCH or object_id not in edits_by_id:

@@ -15,7 +15,6 @@ from src.gui.bridges.hirc_editor_model import (
     same_as_game,
     typed_curve_volume,
     bnk_label,
-    patch_groups,
     split_bnk_key,
 )
 from src.gui.bridges.hirc_music_cards import (
@@ -315,16 +314,22 @@ class MusicObjects:
                 moved += 1
         return moved
 
-    def write_patches(self) -> list:
-        objects_by_key = {}
+    def patches(self) -> list:
+        # Each names the bank it was made in, then the others that take it.
+        patches = []
         for object_id, edit in self.edits.items():
-            patch = {name: edit[name] for name in ("type", "id", "set", "remove", "fields")}
+            keys = [edit["key"]]
             for key in self.bnks_of(object_id, edit["key"]):
-                if key == edit["key"] or self.same_fields(edit["key"], key, object_id, edit["fields"]):
-                    objects_by_key.setdefault(key, []).append(patch)
+                if key == edit["key"]:
+                    continue
+                if self.same_fields(edit["key"], key, object_id, edit["fields"]):
+                    keys.append(key)
                 else:
                     logger.warning(f"The copy of {object_id} in {key} differs where the edit writes, so it keeps the game's values")
-        return patch_groups(objects_by_key)
+            patch = {name: value for name, value in edit.items() if name != "key"}
+            bnks = [split_bnk_key(key) for key in keys]
+            patches.append(dict(patch, kind="props", bnks=bnks))
+        return patches
 
     def copies_view(self, object_id: int, key: str) -> dict:
         keys = self.bnks_of(object_id, key)

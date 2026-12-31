@@ -9,10 +9,8 @@ from src.games.game_registry import get_game
 from src.mods.applied_changes import (
     BROWSER,
     HIRC_EDITOR,
-    HIRC_PATCH_KEYS,
     MOD_MANAGER,
     PAGES,
-    hirc_patch_groups,
     load_applied_changes,
     prune_applied_wems,
     save_applied_changes,
@@ -22,6 +20,7 @@ from src.mods.audio_browser_handler import AudioBrowserHandler
 from src.mods.hirc_conflicts import hirc_conflicts, separate_state_groups, settled_patches
 from src.mods.hirc_mod_apply import apply_hirc_patches, named_patch_bnks
 from src.mods.legacy_mods import upgrade_legacy_game_state
+from src.mods.mod_metadata import replacement_key, split_replacement_key
 from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_replacements
 from src.mods.original_id_index import allocate_free_ids, build_override_id_index, get_original_id_index
 from src.mods.override_pck_patcher import patch_override_pcks
@@ -29,7 +28,7 @@ from src.mods.patch_target_resolver import (
     add_streamed_duplicates,
     build_duplicate_index,
     canonicalize_pck_keys,
-    host_override_patch_groups,
+    host_override_patches,
     install_whole_patch_bnks,
     override_music_track_bnks,
     pcks_with_copy,
@@ -39,7 +38,6 @@ from src.mods.patch_target_resolver import (
     whole_override_bnks,
 )
 from src.mods.persistent_originals import cleanup_persistent_overlay, locate_pck_paths, record_written_overlays
-from src.mods.replacement_keys import replacement_key, replacement_wem_id
 from src.settings.config_manager import get_game_state_dir
 from src.system.atomic_files import remove_partial_files, replaced_when_written, when_free
 from src.system.filesystem_errors import exists_or_raise
@@ -113,38 +111,30 @@ def apply_page_changes(game_id, page, changes, streaming_root, persistent_root, 
     return rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progress_callback)
 
 
-def _reallocate_add_collisions(replacements, streaming_root, persistent_root, game, object_patches) -> dict:
+def _reallocate_add_collisions(replacements, streaming_root, persistent_root, game, hirc_patches) -> dict:
     # An id only an override holds is the game's too, and the Apply would null it there for the add.
     original_ids = get_original_id_index(streaming_root) | build_override_id_index(persistent_root, game)
     if not original_ids:
         return {}
     colliding_ids = []
-    used_ids = set(original_ids)
+    used_ids = original_ids | patch_source_ids(hirc_patches)
     for entries in replacements.values():
         for key, replacement in entries.items():
-            wem_id = replacement_wem_id(key, replacement)
-            if wem_id is None:
-                continue
+            _, wem_id = split_replacement_key(key)
             used_ids.add(wem_id)
-            if replacement.get("is_add") and wem_id in original_ids:
+            if replacement.get("new") and wem_id in original_ids:
                 colliding_ids.append(wem_id)
-    for group in object_patches:
-        used_ids.update(patch_source_ids(group.get("objects") or []))
     if not colliding_ids:
         return {}
     new_id_by_old_id = allocate_free_ids(colliding_ids, used_ids)
 
     for entries in replacements.values():
         for key in list(entries):
-            replacement = entries[key]
-            wem_id = replacement_wem_id(key, replacement)
-            if wem_id in new_id_by_old_id and replacement.get("is_add"):
-                new_id = new_id_by_old_id[wem_id]
-                replacement["file_id"] = str(new_id)
-                del entries[key]
-                entries[replacement_key(replacement.get("bnk_id"), new_id)] = replacement
-    for group in object_patches:
-        rename_patch_sources(group.get("objects") or [], new_id_by_old_id)
+            bnk_id, wem_id = split_replacement_key(key)
+            if wem_id in new_id_by_old_id and entries[key].get("new"):
+                new_key = replacement_key(bnk_id, new_id_by_old_id[wem_id])
+                entries[new_key] = entries.pop(key)
+    rename_patch_sources(hirc_patches, new_id_by_old_id)
     logger.warning(f"Reallocated {len(new_id_by_old_id)} colliding add id(s): {new_id_by_old_id}")
     return new_id_by_old_id
 
@@ -160,18 +150,15 @@ def _rebuild_pck(original_pck: Path, output_pck: Path, entries: dict, pck_patch_
             wem_paths_by_bnk_copy = defaultdict(dict)
             bnk_lang_ids = {}
             for key, replacement in entries.items():
-                wem_path = replacement["wem_path"]
+                wem_path = replacement["file"]
                 if not Path(wem_path).exists():
                     logger.warning(f"WEM file not found: {wem_path}, skipping...")
                     continue
-                wem_id = replacement_wem_id(key, replacement)
-                if wem_id is None:
-                    logger.warning(f"No WEM id in replacement {key}, skipping...")
-                    continue
+                bnk_id, wem_id = split_replacement_key(key)
                 lang_id = replacement.get("lang_id", 0)
-                if replacement.get("bnk_id"):
-                    wem_paths_by_bnk_copy[(replacement["bnk_id"], lang_id)][wem_id] = wem_path
-                    bnk_lang_ids[replacement["bnk_id"]] = lang_id
+                if bnk_id is not None:
+                    wem_paths_by_bnk_copy[(bnk_id, lang_id)][wem_id] = wem_path
+                    bnk_lang_ids[bnk_id] = lang_id
                 else:
                     direct_wems[wem_id] = (wem_path, lang_id)
 
@@ -254,7 +241,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         try:
             relinked += relink_replacements(applied[page]["replacements"], streaming_root, game,
                                             status_callback=progress.show_message, index=audio_index)["relinked"]
-            relinked += relink_hirc_patches(hirc_patch_groups(applied[page]), streaming_root, game, index=audio_index)
+            relinked += relink_hirc_patches(applied[page]["hirc"], streaming_root, game, index=audio_index)
         except Exception:
             logger.exception(f"Relinking the {page} changes failed")
     if relinked:
@@ -274,7 +261,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         page_copies_by_sound = {}
         for pck_name, entries in page_replacements.items():
             for key, replacement in entries.items():
-                sound = sound_key(pck_name, key, replacement, streamed_index, duplicate_index)
+                sound = sound_key(pck_name, key, streamed_index, duplicate_index)
                 page_copies_by_sound.setdefault(sound, []).append((pck_name, key, replacement))
         if page == BROWSER:
             contested_sounds = page_copies_by_sound.keys() & copies_by_sound.keys()
@@ -285,34 +272,35 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         for pck_name, key, replacement in copies:
             replacements.setdefault(pck_name, {})[key] = replacement
     # The pages settle their music as mods do in the conflict dialog, and the last of them, the user's editor, comes first.
-    changes_by_page = copy.deepcopy(applied)
+    patches_by_page = {}
     for page in PAGES:
-        for key in HIRC_PATCH_KEYS:
-            groups = changes_by_page[page][key]
-            copies = []
-            for group in groups:
-                for pck_name in pcks_with_copy(duplicate_index, group["pck_name"], group["bnk_id"], None):
-                    group_copy = dict(copy.deepcopy(group), pck_name=pck_name)
-                    if group_copy not in groups and group_copy not in copies:
-                        copies.append(group_copy)
-            changes_by_page[page][key] = copies + groups
-    separate_state_groups(changes_by_page[MOD_MANAGER], changes_by_page[HIRC_EDITOR])
-    pages_patches = [(page, changes_by_page[page]) for page in PAGES]
+        page_patches = copy.deepcopy(applied[page]["hirc"])
+        # A bank several pcks of a folder hold is changed in each, before the page's own changes, so what it sets for one of them stays.
+        copies = []
+        for patch in page_patches:
+            other_bnks = []
+            for pck_name, bnk_id in patch["bnks"]:
+                for copy_pck in pcks_with_copy(duplicate_index, pck_name, bnk_id, None):
+                    if [copy_pck, bnk_id] not in patch["bnks"] + other_bnks:
+                        other_bnks.append([copy_pck, bnk_id])
+            if other_bnks:
+                copies.append(dict(copy.deepcopy(patch), bnks=other_bnks))
+        patches_by_page[page] = copies + page_patches
+    separate_state_groups(patches_by_page[MOD_MANAGER], patches_by_page[HIRC_EDITOR])
+    pages_patches = [(page, patches_by_page[page]) for page in PAGES]
     for conflict in hirc_conflicts(pages_patches, streaming_root, persistent_root):
         contested_counts[conflict["kind"]] += 1
         logger.info(f"The user's changes are used instead of the mods' on {conflict['preference_key']}")
     hirc_patches = settled_patches(pages_patches, streaming_root, persistent_root, {})
-    object_patches = hirc_patches["hirc_object_patches"]
-    patch_groups = hirc_patch_groups(hirc_patches)
     try:
-        hosted = host_override_patch_groups(patch_groups, streaming_root, persistent_root, game)
+        hosted = host_override_patches(hirc_patches, streaming_root, persistent_root, game)
         if hosted:
-            logger.info(f"Hosted {hosted} HIRC patch group(s) of banks only an override holds in a SoundBank pck of its folder")
+            logger.info(f"Hosted {hosted} HIRC patch(es) of banks only an override holds in a SoundBank pck of its folder")
     except Exception as e:
         logger.warning(f"Hosting the HIRC patches of the banks only an override holds failed: {e}")
 
     try:
-        new_id_by_old_id = _reallocate_add_collisions(replacements, streaming_root, persistent_root, game, object_patches)
+        new_id_by_old_id = _reallocate_add_collisions(replacements, streaming_root, persistent_root, game, hirc_patches)
         reallocated_count = len(new_id_by_old_id)
         if reallocated_count == 1:
             progress.show_message(localized("Reallocated 1 colliding WEM id to a free id"))
@@ -344,8 +332,8 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
         logger.warning(f"Streamed-duplicate mirroring failed: {e}")
     for pck_name in list(replacements):
         for key, replacement in list(replacements[pck_name].items()):
-            wem_id = replacement_wem_id(key, replacement)
-            for copy_pck in pcks_with_copy(duplicate_index, pck_name, replacement.get("bnk_id"), wem_id):
+            bnk_id, wem_id = split_replacement_key(key)
+            for copy_pck in pcks_with_copy(duplicate_index, pck_name, bnk_id, wem_id):
                 replacements.setdefault(copy_pck, {}).setdefault(key, replacement)
     try:
         track_handler = AudioBrowserHandler(bridge=None, game_id=game.id, status_callback=progress.show_message)
@@ -357,7 +345,7 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
     bnk_ids_by_override, override_bnk_pcks = {}, set()
     track_wem_ids = set(duration_ms_by_track) | set(volume_db_by_track)
     try:
-        hirc_bnks = named_patch_bnks(patch_groups, streaming_root, game)
+        hirc_bnks = named_patch_bnks(hirc_patches, streaming_root, game)
         track_bnks = override_music_track_bnks(track_wem_ids, persistent_root, game, audio_index)
         override_bnk_keys = hirc_bnks | track_bnks
         whole_bnks, bnk_ids_by_override = whole_override_bnks(override_bnk_keys, persistent_root, game)
@@ -410,14 +398,12 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             wem_ids_by_mod_uuid = defaultdict(set)
             for entries in replacements.values():
                 for key, replacement in entries.items():
-                    wem_id = replacement_wem_id(key, replacement)
-                    if wem_id is not None and replacement.get("wem_path"):
-                        replaced_wem_paths.setdefault(wem_id, replacement["wem_path"])
-                        if "mod_uuid" in replacement:
-                            wem_ids_by_mod_uuid[replacement["mod_uuid"]].add(wem_id)
-            hirc_summary = apply_hirc_patches(streaming_root, persistent_root, status_callback=progress.show_message, object_patches=object_patches,
-                                              node_prop_patches=hirc_patches["hirc_node_prop_patches"], switch_edits=hirc_patches["hirc_switch_edits"],
-                                              bnk_edits=hirc_patches["hirc_bnk_edits"], replaced_wem_paths=replaced_wem_paths)
+                    _, wem_id = split_replacement_key(key)
+                    replaced_wem_paths.setdefault(wem_id, replacement["file"])
+                    if "mod_uuid" in replacement:
+                        wem_ids_by_mod_uuid[replacement["mod_uuid"]].add(wem_id)
+            hirc_summary = apply_hirc_patches(streaming_root, persistent_root, hirc_patches, status_callback=progress.show_message,
+                                              replaced_wem_paths=replaced_wem_paths)
             written_paths += hirc_summary["written_paths"]
         except Exception as e:
             raise ModApplicationError(localized("Failed to apply HIRC track patches: %1", e)) from e
@@ -431,15 +417,11 @@ def rebuild_game_audio(game_id, applied, streaming_root, persistent_root, progre
             )
             # What the user sets in the editor's page wins over them too, so what its patches left out goes in now.
             # So does what a mod sets for the WEMs it replaces itself.
-            mod_patches = changes_by_page[MOD_MANAGER]["hirc_object_patches"]
-            for group in mod_patches:
-                own_wem_ids = wem_ids_by_mod_uuid[group.get("mod_uuid")]
-                group["objects"] = [patch for patch in group["objects"] if patch.get("left_out") and patch["left_out_for"] <= own_wem_ids]
-            editor_patches = changes_by_page[HIRC_EDITOR]["hirc_object_patches"]
-            for group in mod_patches + editor_patches:
-                group["objects"] = [dict(patch, fields=patch["left_out"]) for patch in group["objects"] if patch.get("left_out")]
-            late_patches = hirc_summary["own_time_patches"] + mod_patches + editor_patches
-            editor_summary = apply_hirc_patches(streaming_root, persistent_root, object_patches=late_patches)
+            late_patches = hirc_summary["own_time_patches"]
+            for patch in hirc_summary["left_out_patches"]:
+                if "mod_uuid" not in patch or patch["left_out_for"] <= wem_ids_by_mod_uuid[patch["mod_uuid"]]:
+                    late_patches.append(patch)
+            editor_summary = apply_hirc_patches(streaming_root, persistent_root, late_patches)
             written_paths += editor_summary["written_paths"]
         except Exception as e:
             raise ModApplicationError(localized("Failed to run loop point post-processing: %1", e)) from e

@@ -12,7 +12,7 @@ from src.gui import alert_dialogs
 from src.gui.bridges.base_worker import FunctionWorker, WorkerRegistry, refuse_if_writing
 from src.gui.bridges.draft_page_bridge import refuse_missing_wem
 from src.gui.file_dialogs import FileDialogs
-from src.mods.legacy_mods import mark_first_editor_adds
+from src.mods.legacy_mods import convert_first_editor_mod
 from src.mods.mod_relinker import relink_browser_draft, relink_replacements
 from src.mods.package_manager import ModPackageManager, is_hirc_mod
 from src.settings.config_manager import get_config_dir, get_game_audio_dirs, get_temp_dir, load_settings
@@ -65,15 +65,16 @@ class ModPackageBridge(QObject):
     def exportMod(self, name, author, version, description, thumbnail_path, with_browser_changes, with_hirc_changes):
         if refuse_if_writing(self.alertDialogRequested.emit):
             return
-        replacements, hirc_patches, hirc_editor_draft = {}, {}, None
+        replacements, hirc_patches, names = {}, [], {}
         if with_browser_changes:
             replacements = copy.deepcopy(self._browser.draft.get_all_replacements())
         if with_hirc_changes:
-            media_adds, hirc_patches = self._hirc_editor.draft_payload()
-            for pck_name, added_wems in self._hirc_editor.added_wem_replacements(media_adds).items():
+            hirc_changes = self._hirc_editor.draft_changes()
+            hirc_patches = hirc_changes["hirc"]
+            names = self._hirc_editor.draft_names()
+            for pck_name, added_wems in hirc_changes["replacements"].items():
                 replacements.setdefault(pck_name, {}).update(added_wems)
-            hirc_editor_draft = self._hirc_editor.editor_draft_state()
-        if not any(replacements.values()) and not any(hirc_patches.values()):
+        if not any(replacements.values()) and not hirc_patches:
             self.errorOccurred.emit("", localized("Nothing staged to export."))
             return
         if refuse_missing_wem(replacements, self.errorOccurred.emit):
@@ -90,7 +91,8 @@ class ModPackageBridge(QObject):
             file_name += app_config.MOD_FILE_EXT
         game_id = app_config.GAME_ID
         streaming_root, _ = get_game_audio_dirs(game_id)
-        metadata = {"name": name, "author": author, "version": version, "description": description}
+        metadata = {"name": name, "author": author, "version": version, "description": description,
+                    "replacements": replacements, "hirc": hirc_patches, "names": names}
 
         def work():
             try:
@@ -100,8 +102,7 @@ class ModPackageBridge(QObject):
                         relink_replacements(replacements, streaming_root, get_game(game_id))
                     except Exception:
                         logger.exception("Relink before export failed")
-                ModPackageManager(game_id=game_id).create_mod_package(file_name, metadata, replacements, thumbnail_path,
-                                                                      hirc_editor_draft=hirc_editor_draft, **hirc_patches)
+                ModPackageManager(game_id=game_id).create_mod_package(file_name, metadata, thumbnail_path)
                 message = localized("Mod package created: %1", Path(file_name).name)
                 self._show_status(message)
                 self.toastRequested.emit(message)
@@ -154,12 +155,10 @@ class ModPackageBridge(QObject):
                         thumbnail_path = thumbnail_dir / f"thumbnail_{game_id}{packaged_thumbnail.suffix}"
                         shutil.copyfile(packaged_thumbnail, thumbnail_path)
                         result["thumbnail"] = str(thumbnail_path)
-                    # A mod of the first editor can carry its added WEMs without is_add, which tells them from the Browser's part.
-                    mark_first_editor_adds(metadata, streaming_root)
-                    replacements = package_manager._normalize_metadata_replacements(metadata)
+                    convert_first_editor_mod(metadata, streaming_root, get_game(game_id))
                     if hirc_editor_ready:
-                        result["hirc_draft"] = self._hirc_editor.read_mod_draft(metadata, replacements, package_dir)
-                    draft.load_mod(replacements, package_dir)
+                        result["hirc_draft"] = self._hirc_editor.read_mod_draft(metadata, package_dir)
+                    draft.load_mod(metadata["replacements"], package_dir)
                 if streaming_root:
                     try:
                         relink_browser_draft(draft, streaming_root, get_game(game_id), status_callback=self._browser.statusUpdate.emit)

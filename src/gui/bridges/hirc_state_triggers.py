@@ -1,6 +1,5 @@
 import copy
 import random
-from collections import defaultdict
 
 from src.gui.bridges.hirc_editor_model import change_rev, split_bnk_key, split_change_rev
 from src.gui.bridges.hirc_music_cards import column, table
@@ -349,25 +348,27 @@ class StateTriggers:
             return True
         return False
 
-    def bnk_edits(self) -> list:
-        edits = defaultdict(lambda: {"register_state_groups": [], "event_actions": []})
-        if self.groups:
-            for key in self.init_keys:
-                edits[key]["register_state_groups"] = [group["id"] for group in self.groups]
+    def patches(self) -> list:
+        patches = []
+        init_bnks = [split_bnk_key(key) for key in self.init_keys]
+        if init_bnks:
+            for group in self.groups:
+                state_ids = [state["id"] for state in group["states"]]
+                patches.append({"kind": "state_group", "id": group["id"], "bnks": init_bnks, "states": state_ids})
         for trigger in self.triggers:
             event_id = self.event_id(trigger)
+            next_to_id, _ = parse_name_or_id(trigger["next_to"])
             if not event_id or not trigger["group_id"]:
                 continue
-            keys, create = self.event_bnks.get(event_id) or [], False
-            if not keys:
-                keys, create = self.event_bnks.get(parse_name_or_id(trigger["next_to"])[0]) or [], True
-            for key in keys:
-                edits[key]["event_actions"].append({"event_id": event_id, "group_id": trigger["group_id"], "state_id": trigger["state_id"], "create": create})
-        bnk_edits = []
-        for key, edit in edits.items():
-            pck_name, bnk_id = split_bnk_key(key)
-            bnk_edits.append(dict(edit, pck_name=pck_name, bnk_id=bnk_id))
-        return bnk_edits
+            # An event no bank has is made in the banks of the one it goes next to.
+            is_new = event_id not in self.event_bnks
+            host_event_id = next_to_id if is_new else event_id
+            keys = self.event_bnks.get(host_event_id)
+            if keys:
+                bnks = [split_bnk_key(key) for key in keys]
+                patches.append({"kind": "trigger", "id": event_id, "bnks": bnks, "group_id": trigger["group_id"], "state_id": trigger["state_id"],
+                                "new": is_new, "next_to": next_to_id})
+        return patches
 
     def skipped_triggers(self) -> int:
         return sum(1 for trigger in self.triggers if not self.event_id(trigger) or not trigger["group_id"]

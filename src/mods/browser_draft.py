@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from src.games.game_registry import DEFAULT_GAME_ID
-from src.mods.replacement_keys import replacement_key, replacement_wem_id
+from src.mods.mod_metadata import replacement_key
 from src.settings.config_manager import get_game_browser_changes_file
 from src.system.atomic_files import replaced_when_written
 from src.system.logger import get_logger
@@ -32,28 +32,15 @@ class BrowserDraft:
         self.wem_dir.mkdir(exist_ok=True)
         return Path(tempfile.mkdtemp(dir=self.wem_dir)) / f"{name}.wem"
 
-    def add_replacement(self, pck_key, file_id, wem_path: str, file_type="wem", lang_id=0, bnk_id=None, loop_point_mode="auto", loop_point_manual_ms=0, volume_enabled=True, volume_db=0.0):
-        if pck_key not in self.replacements:
-            self.replacements[pck_key] = {}
-
-        key = replacement_key(bnk_id, file_id)
-        self.replacements[pck_key][key] = {
-            "wem_path": wem_path,
-            "file_type": file_type,
-            "lang_id": lang_id,
-            "bnk_id": bnk_id,
-            "loop_point_mode": loop_point_mode,
-            "loop_point_manual_ms": loop_point_manual_ms,
-            "volume_enabled": volume_enabled,
-            "volume_db": volume_db,
-            "date_modified": datetime.now().isoformat()
-        }
-
+    def add_replacement(self, pck_key, bnk_id, wem_id, lang_id, **replacement):
+        if lang_id:
+            replacement["lang_id"] = lang_id
+        replacement["date_modified"] = datetime.now().isoformat()
+        key = replacement_key(bnk_id, wem_id)
+        self.replacements.setdefault(pck_key, {})[key] = replacement
         self.save()
 
-    def remove_replacement(self, pck_key, file_id: str, bnk_id=None):
-        key = replacement_key(bnk_id, file_id)
-
+    def remove_replacement(self, pck_key, key):
         if pck_key in self.replacements:
             if key in self.replacements[pck_key]:
                 del self.replacements[pck_key][key]
@@ -102,28 +89,19 @@ class BrowserDraft:
     def load_mod(self, replacements, package_dir):
         # The sounds a mod replaces take the place of the draft; the WEMs it adds are the HIRC editor's.
         self.clear_all_replacements()
-        for pck_name, files in replacements.items():
+        for pck_key, files in replacements.items():
             for key, replacement in files.items():
-                if replacement.get("is_add"):
+                if replacement.get("new"):
                     continue
-                wem_path = Path(package_dir) / replacement["wem_file"]
+                wem_path = Path(package_dir) / replacement["file"]
                 if not wem_path.exists():
-                    logger.warning(f"WEM file not found: {replacement['wem_file']}")
+                    logger.warning(f"WEM file not found: {replacement['file']}")
                     continue
                 draft_wem = self.new_wem_path(wem_path.stem)
                 shutil.copyfile(wem_path, draft_wem)
-                self.add_replacement(
-                    pck_name,
-                    replacement_wem_id(key, replacement),
-                    str(draft_wem),
-                    replacement.get("file_type", "wem"),
-                    replacement.get("lang_id", 0),
-                    replacement.get("bnk_id"),
-                    replacement.get("loop_point_mode", "disabled"),
-                    replacement.get("loop_point_manual_ms", 0),
-                    replacement.get("volume_enabled", False),
-                    replacement.get("volume_db", 0.0),
-                )
+                draft_replacement = dict(replacement, file=str(draft_wem), date_modified=datetime.now().isoformat())
+                self.replacements.setdefault(pck_key, {})[key] = draft_replacement
+        self.save()
 
     def get_all_replacements(self):
         return self.replacements

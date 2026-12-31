@@ -6,11 +6,10 @@ from itertools import combinations
 from pathlib import Path
 
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
-from src.mods.applied_changes import HIRC_PATCH_KEYS
 from src.mods.patch_target_resolver import whole_override_bnks
 from src.mods.persistent_originals import locate_source_pck
 from src.wwise.hirc_codec import HircLayoutError
-from src.wwise.hirc_music_bnk import MUSIC_OBJECT_TYPES, fnv1_hash, iter_hirc_objects, parse_music_bnk
+from src.wwise.hirc_music_bnk import MUSIC_OBJECT_TYPES, PATCH_FIELDS, fnv1_hash, iter_hirc_objects, parse_music_bnk
 from src.wwise.hirc_node_props import props_holder
 from src.wwise.hirc_objects import (
     HIRC_TYPE_FX_SHARE_SET,
@@ -53,7 +52,7 @@ class _Card:
         self.preference_key = preference_key
         self.target = target
         self.patches_by_mod = {}
-        self.switch_edit_groups = []
+        self.switch_patches = []
         self.mod_names = set()
         self.reasons = []
         self.contested_paths = set()
@@ -76,13 +75,15 @@ class _Card:
 def _shared_bnks(mods_patches: list) -> list:
     # The banks two or more mods change music in, the only ones worth reading.
     mods_by_bnk = {}
-    for mod_name, mod_patches in mods_patches:
-        for group in mod_patches["hirc_object_patches"] + mod_patches["hirc_node_prop_patches"]:
-            # A shared effect has a card of its own, and GI holds one in more than a hundred banks.
-            if all(patch.get("type") == HIRC_TYPE_FX_SHARE_SET for patch in group["objects"]):
+    for mod_name, patches in mods_patches:
+        for patch in patches:
+            if patch["kind"] not in PATCH_FIELDS and patch["kind"] != "props":
                 continue
-            bnk = (group["pck_name"], group["bnk_id"])
-            mods_by_bnk.setdefault(bnk, set()).add(mod_name)
+            # A shared effect has a card of its own, and GI holds one in more than a hundred banks.
+            if patch.get("type") == HIRC_TYPE_FX_SHARE_SET:
+                continue
+            for pck_name, bnk_id in patch["bnks"]:
+                mods_by_bnk.setdefault((pck_name, bnk_id), set()).add(mod_name)
     return [bnk for bnk, mod_names in mods_by_bnk.items() if len(mod_names) > 1]
 
 
@@ -167,44 +168,37 @@ def _card_of(cards: dict, kind: str, key: str, target: dict) -> _Card:
     return cards[key]
 
 
-def _object_card(cards: dict, group: dict, kind: str, object_id: int) -> _Card:
+def _object_card(cards: dict, patch: dict, kind: str, object_id: int) -> _Card:
     # One card for all the banks that hold the object, since the game keeps the copy it loads first.
     key = f"{kind}:{object_id}"
     card = _card_of(cards, kind, key, {"object_id": object_id, "pcks": []})
-    if group["pck_name"] not in card.target["pcks"]:
-        card.target["pcks"].append(group["pck_name"])
+    for pck_name, _ in patch["bnks"]:
+        if pck_name not in card.target["pcks"]:
+            card.target["pcks"].append(pck_name)
     return card
 
 
-def _add_object_patches(cards: dict, mod_name: str, mod_patches: dict, owner_by_id: dict):
-    for group in mod_patches["hirc_object_patches"] + mod_patches["hirc_node_prop_patches"]:
-        for patch in group["objects"]:
-            kind = patch.get("kind") or CARD_KIND_BY_TYPE.get(patch["type"])
-            object_id = patch["id"]
-            if object_id in owner_by_id:
-                kind, object_id = owner_by_id[object_id]
-            # A new piece of music has ids of its own, and a state of a bank the game lacks goes nowhere.
-            if kind not in CARD_KIND_BY_TYPE.values():
-                continue
-            card = _object_card(cards, group, kind, object_id)
-            card.add_patch(mod_name, patch, group["objects"])
-
-
-def _add_switch_edits(cards: dict, mod_name: str, mod_patches: dict):
-    for group in mod_patches["hirc_switch_edits"]:
-        for edit in group["objects"]:
-            card = _object_card(cards, group, "switch", edit["id"])
-            edit_group = dict(group, objects=[edit])
-            card.switch_edit_groups.append((mod_name, edit_group))
-
-
-def _add_triggers(cards: dict, mod_name: str, mod_patches: dict):
-    for bnk_edit in mod_patches["hirc_bnk_edits"]:
-        for action in bnk_edit.get("event_actions", []):
-            event_id, group_id = action["event_id"], action["group_id"]
-            key = f"trigger:{event_id}|{group_id}"
-            card = _card_of(cards, "trigger", key, {"event_id": event_id, "group_id": group_id})
-            card.add_patch(mod_name, action, bnk_edit["event_actions"])
+def _add_patches(cards: dict, mod_name: str, patches: list, owner_by_id: dict):
+    for patch in patches:
+        kind, object_id = patch["kind"], patch["id"]
+        if kind == "switch":
+            card = _object_card(cards, patch, kind, object_id)
+            card.switch_patches.append((mod_name, patch))
+            continue
+        if kind == "trigger":
+            group_id = patch["group_id"]
+            card = _card_of(cards, kind, f"trigger:{object_id}|{group_id}", {"event_id": object_id, "group_id": group_id})
+            card.add_patch(mod_name, patch, patches)
+            continue
+        if kind == "props":
+            kind = CARD_KIND_BY_TYPE.get(patch["type"])
+        if object_id in owner_by_id:
+            kind, object_id = owner_by_id[object_id]
+        # A new piece of music and a state group have ids of their own, and a state of a bank the game lacks goes nowhere.
+        if kind not in CARD_KIND_BY_TYPE.values():
+            continue
+        card = _object_card(cards, patch, kind, object_id)
+        card.add_patch(mod_name, patch, patches)
 
 
 def _changed_paths(edit: dict) -> dict:
@@ -262,11 +256,11 @@ def _add_rules_for_one_change(first: dict, second: dict) -> bool:
 
 
 def _compare_switch_edits(card: _Card):
-    for (first_mod, first_group), (second_mod, second_group) in combinations(card.switch_edit_groups, 2):
+    for (first_mod, first_patch), (second_mod, second_patch) in combinations(card.switch_patches, 2):
         if first_mod == second_mod:
             continue
         both = (first_mod, second_mod)
-        first, second = first_group["objects"][0], second_group["objects"][0]
+        first, second = first_patch["fields"], second_patch["fields"]
         paths = _changed_apart(_changed_paths(first), _changed_paths(second))
         rules = _changed_apart(_changed_rules(first), _changed_rules(second))
         card.contested_paths |= paths
@@ -290,7 +284,11 @@ def _compare_switch_edits(card: _Card):
 def _compare_patches(card: _Card):
     contents = []
     for patches in card.patches_by_mod.values():
-        content = {json.dumps(patch, sort_keys=True) for patch, _ in patches}
+        content = set()
+        for patch, _ in patches:
+            # Where a change goes and who made it are no difference.
+            change = {name: value for name, value in patch.items() if name not in ("bnks", "mod_uuid", "next_to", "owner")}
+            content.add(json.dumps(change, sort_keys=True))
         if content not in contents:
             contents.append(content)
     if len(contents) > 1:
@@ -301,10 +299,8 @@ def _compare_patches(card: _Card):
 def _cards(mods_patches: list, streaming_root, persistent_root) -> list:
     owner_by_id = _read_owners(mods_patches, streaming_root, persistent_root)
     cards = {}
-    for mod_name, mod_patches in mods_patches:
-        _add_object_patches(cards, mod_name, mod_patches, owner_by_id)
-        _add_switch_edits(cards, mod_name, mod_patches)
-        _add_triggers(cards, mod_name, mod_patches)
+    for mod_name, patches in mods_patches:
+        _add_patches(cards, mod_name, patches, owner_by_id)
     for card in cards.values():
         _compare_switch_edits(card)
         _compare_patches(card)
@@ -341,73 +337,70 @@ def _settle(card: _Card, ranking: list):
         card.drop_patches(mod_name)
 
 
-def _edit_groups_by_priority(card: _Card, ranking: list) -> list:
+def _switch_patches_by_priority(card: _Card, ranking: list) -> list:
     # The first mod's edit goes on last, so it wins; a mod out of the ranking meets none of them, so it goes first.
-    edit_groups = [group for mod_name, group in card.switch_edit_groups if mod_name not in ranking]
+    patches = [patch for mod_name, patch in card.switch_patches if mod_name not in ranking]
     for ranked_mod in reversed(ranking):
-        edit_groups += [group for mod_name, group in card.switch_edit_groups if mod_name == ranked_mod]
-    return edit_groups
+        patches += [patch for mod_name, patch in card.switch_patches if mod_name == ranked_mod]
+    return patches
 
 
-def settled_patches(mods_patches: list, streaming_root, persistent_root, preferences: dict) -> dict:
+def settled_patches(mods_patches: list, streaming_root, persistent_root, preferences: dict) -> list:
     # What the Apply writes: every mod's patches in load order, and each switch's edits in the order of its card.
     # What a mod loses is taken out of mods_patches itself.
-    settled = {patch_key: [] for patch_key in HIRC_PATCH_KEYS}
+    switch_patches = []
     for card in _cards(mods_patches, streaming_root, persistent_root):
         ranking = []
         if len(card.mod_names) > 1:
             saved = preferences.get(card.preference_key)
             ranking = ranked_by_preference(_ranking_by_load_order(card, mods_patches), saved)
             _settle(card, ranking)
-        settled["hirc_switch_edits"] += _edit_groups_by_priority(card, ranking)
-    for _, mod_patches in mods_patches:
-        for patch_key in ("hirc_object_patches", "hirc_node_prop_patches", "hirc_bnk_edits"):
-            settled[patch_key] += mod_patches[patch_key]
-    return settled
+        switch_patches += _switch_patches_by_priority(card, ranking)
+    settled = []
+    for _, patches in mods_patches:
+        settled += [patch for patch in patches if patch["kind"] != "switch"]
+    return settled + switch_patches
 
 
-def own_state_group_ids(mod_patches: dict) -> set:
-    group_ids = set()
-    for edit in mod_patches["hirc_bnk_edits"]:
-        group_ids.update(edit.get("register_state_groups", []))
-    return group_ids
+def own_state_group_ids(patches: list) -> set:
+    return {patch["id"] for patch in patches if patch["kind"] == "state_group"}
 
 
-def move_state_groups(mod_patches: dict, new_id_by_group_id: dict):
+def move_state_groups(patches: list, new_id_by_group_id: dict):
     def new_id(group_id):
         return new_id_by_group_id.get(group_id, group_id)
 
-    for edit in mod_patches["hirc_bnk_edits"]:
-        edit["register_state_groups"] = [new_id(group_id) for group_id in edit.get("register_state_groups", [])]
-        for action in edit.get("event_actions", []):
-            action["group_id"] = new_id(action["group_id"])
-    for group in mod_patches["hirc_switch_edits"]:
-        for edit in group["objects"]:
+    def moved_keys(keys):
+        return {str(new_id(group_id)): key for group_id, key in read_path_keys(keys)}
+
+    for patch in patches:
+        if patch["kind"] == "state_group":
+            patch["id"] = new_id(patch["id"])
+        elif patch["kind"] == "trigger":
+            patch["group_id"] = new_id(patch["group_id"])
+        elif patch["kind"] == "switch":
+            edit = patch["fields"]
             for added in edit.get("add_groups", []):
                 added["group_id"] = new_id(added["group_id"])
             for path in edit.get("set_paths", []):
-                path["keys"] = [[new_id(group_id), key] for group_id, key in path["keys"]]
+                path["keys"] = moved_keys(path["keys"])
             removed_paths = edit.get("remove_paths", [])
             for index, keys in enumerate(removed_paths):
-                removed_paths[index] = [[new_id(group_id), key] for group_id, key in keys]
-    for group in mod_patches["hirc_node_prop_patches"]:
-        for patch in group["objects"]:
-            fields = patch.get("fields", {})
+                removed_paths[index] = moved_keys(keys)
+        elif patch["kind"] == "props" and "switch_params.group_id" in patch["fields"]:
             # The group that picks the subtrack of a Switch track.
-            if "switch_params.group_id" in fields:
-                fields["switch_params.group_id"] = new_id(fields["switch_params.group_id"])
+            patch["fields"]["switch_params.group_id"] = new_id(patch["fields"]["switch_params.group_id"])
 
 
-def _triggers_of_group(mod_patches: dict, group_id: int) -> set:
+def _triggers_of_group(patches: list, group_id: int) -> set:
     triggers = set()
-    for edit in mod_patches["hirc_bnk_edits"]:
-        for action in edit.get("event_actions", []):
-            if action["group_id"] == group_id:
-                triggers.add((action["event_id"], action["state_id"]))
+    for patch in patches:
+        if patch["kind"] == "trigger" and patch["group_id"] == group_id:
+            triggers.add((patch["id"], patch["state_id"]))
     return triggers
 
 
-def separate_state_groups(mod_patches: dict, own_patches: dict):
+def separate_state_groups(mod_patches: list, own_patches: list):
     # A group the user's draft and a mod name alike takes an id of its own in the draft's patches, or each would move the other's music.
     # A mod made from this draft shares its triggers, and there the group stays one, so the draft still wins over its mod.
     new_id_by_group_id = {}

@@ -17,26 +17,14 @@ BROWSER = "browser"
 HIRC_EDITOR = "hirc_editor"
 # The rebuild stacks the pages in this order, so what two pages change apart goes to the later one.
 PAGES = (MOD_MANAGER, BROWSER, HIRC_EDITOR)
-HIRC_PATCH_KEYS = ("hirc_object_patches", "hirc_node_prop_patches", "hirc_switch_edits", "hirc_bnk_edits")
 
 
-def page_changes(replacements=None, hirc_object_patches=None, hirc_node_prop_patches=None, hirc_switch_edits=None, hirc_bnk_edits=None) -> dict:
-    return {
-        "replacements": replacements or {},
-        "hirc_object_patches": hirc_object_patches or [],
-        "hirc_node_prop_patches": hirc_node_prop_patches or [],
-        "hirc_switch_edits": hirc_switch_edits or [],
-        "hirc_bnk_edits": hirc_bnk_edits or [],
-    }
+def page_changes(replacements=None, hirc=None) -> dict:
+    return {"replacements": replacements or {}, "hirc": hirc or []}
 
 
 def has_changes(changes: dict) -> bool:
-    return any(changes["replacements"].values()) or any(changes[key] for key in HIRC_PATCH_KEYS)
-
-
-def hirc_patch_groups(changes: dict) -> list:
-    # The patch groups of every kind as the same dicts, so a caller that moves one to another pck moves it in the changes.
-    return [group for key in HIRC_PATCH_KEYS for group in changes.get(key) or []]
+    return any(changes["replacements"].values()) or bool(changes["hirc"])
 
 
 def _applied_changes_file(game_id) -> Path:
@@ -102,18 +90,18 @@ def store_applied_wems(game_id, applied: dict):
     wem_dir = applied_wem_dir(game_id)
     wem_dir.mkdir(parents=True, exist_ok=True)
     for replacement in _applied_replacements(applied):
-        wem_path = Path(replacement["wem_path"])
+        wem_path = Path(replacement["file"])
         if wem_path.parent == wem_dir or not wem_path.is_file():
             continue
         stored_path = wem_dir / f"{xxh64_tag(wem_path)}.wem"
         if not stored_path.exists():
             with replaced_when_written(stored_path) as partial_wem:
                 shutil.copyfile(wem_path, partial_wem)
-        replacement["wem_path"] = str(stored_path)
+        replacement["file"] = str(stored_path)
 
 
 def prune_applied_wems(game_id, applied: dict):
-    used_names = {Path(replacement["wem_path"]).name for replacement in _applied_replacements(applied)}
+    used_names = {Path(replacement["file"]).name for replacement in _applied_replacements(applied)}
     for stored_path in applied_wem_dir(game_id).glob("*.wem"):
         if stored_path.name not in used_names:
             stored_path.unlink(missing_ok=True)

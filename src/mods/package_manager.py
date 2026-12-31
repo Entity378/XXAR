@@ -12,14 +12,14 @@ from PIL import Image
 
 from src.games.app_config import APP_VERSION as app_version
 from src.games.game_registry import DEFAULT_GAME_ID, detect_game_id_from_path, get_game
-from src.mods.applied_changes import HIRC_PATCH_KEYS, MOD_MANAGER, has_changes, hirc_patch_groups, page_changes, save_applied_mod_uuids
+from src.mods.applied_changes import MOD_MANAGER, has_changes, page_changes, save_applied_mod_uuids
 from src.mods.game_rebuild import apply_page_changes
 from src.mods.hirc_conflicts import hirc_conflicts, move_state_groups, own_state_group_ids, ranked_by_preference, settled_patches
-from src.mods.legacy_mods import convert_first_editor_mod
-from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_metadata
+from src.mods.legacy_mods import convert_first_editor_mod, legacy_mod_metadata, upgrade_installed_mods
+from src.mods.mod_metadata import read_mod_metadata, split_replacement_key, write_mod_metadata
+from src.mods.mod_relinker import GameAudioIndex, relink_hirc_patches, relink_replacements
 from src.mods.patch_target_resolver import build_duplicate_index, sound_key, streamed_wem_pcks
 from src.mods.persistent_originals import canonical_pck_key
-from src.mods.replacement_keys import replacement_key
 from src.settings.config_manager import (
     get_temp_dir,
     load_settings,
@@ -37,23 +37,6 @@ class InvalidModPackageError(Exception):
     pass
 
 
-_AUDIO_SETTING_KEYS = (
-    "loop_point_mode",
-    "loop_point_manual_ms",
-    "volume_enabled",
-    "volume_db",
-)
-
-_HIRC_PATCH_METADATA_KEYS = (
-    "hirc_patches",
-    "hirc_playlist_patches",
-    "hirc_object_patches",
-    "hirc_node_prop_patches",
-    "hirc_switch_edits",
-    "hirc_bnk_edits",
-)
-
-
 def _escapes_mod_dir(wem_file):
     # Zip extraction drops ".." from entry names, but apply joins wem_file to the mod dir as written.
     normalized = str(wem_file).replace("\\", "/")
@@ -61,72 +44,18 @@ def _escapes_mod_dir(wem_file):
 
 
 def count_replacements(metadata):
-    # Total replacements; handles v1.0 flat and v2.0/v3.0 per-bank layouts.
-    # HIRC-only add-mods (no WEM replacements) count their track patches so they don't read as empty.
-    replacements = metadata.get("replacements", {}) if isinstance(metadata, dict) else {}
-    fmt = metadata.get("format_version", "1.0") if isinstance(metadata, dict) else "1.0"
-    if fmt in ("2.0", "3.0"):
-        total = sum(
-            sum(len(files) for files in bnks.values())
-            for bnks in replacements.values()
-        )
-    else:
-        total = sum(len(files) for files in replacements.values())
-    if isinstance(metadata, dict):
-        total += len(metadata.get("hirc_patches", []) or [])
-        total += len(metadata.get("hirc_playlist_patches", []) or [])
-        total += sum(len(group.get("objects") or []) for group in metadata.get("hirc_object_patches", []) or [])
-        total += sum(len(group.get("objects") or []) for group in metadata.get("hirc_node_prop_patches", []) or [])
-        total += sum(len(group.get("objects") or []) for group in metadata.get("hirc_switch_edits", []) or [])
-        total += sum(len(edit.get("register_state_groups") or []) + len(edit.get("event_actions") or [])
-                     for edit in metadata.get("hirc_bnk_edits", []) or [])
-    return total
+    # A mod of music alone counts its patches, so it doesn't read as empty.
+    return sum(len(files) for files in metadata["replacements"].values()) + len(metadata["hirc"])
 
 
 def is_hirc_mod(metadata):
     # Used to route imports: HIRC mods edit in the HIRC Editor, plain mods edit in the Browser.
-    if not isinstance(metadata, dict):
-        return False
-    if any(metadata.get(key) for key in _HIRC_PATCH_METADATA_KEYS):
+    if metadata["hirc"]:
         return True
-    for pck_entries in (metadata.get("replacements") or {}).values():
-        if not isinstance(pck_entries, dict):
-            continue
-        for value in pck_entries.values():
-            if not isinstance(value, dict):
-                continue
-            if value.get("is_add"):
-                return True
-            for replacement in value.values():
-                if isinstance(replacement, dict) and replacement.get("is_add"):
-                    return True
+    for files in metadata["replacements"].values():
+        if any(replacement.get("new") for replacement in files.values()):
+            return True
     return False
-
-
-def _extract_audio_settings(replacement):
-    # Only non-default fields, so old mods stay absent from metadata.json.
-    result = {}
-    if not isinstance(replacement, dict):
-        return result
-
-    loop_point_mode = replacement.get("loop_point_mode", "disabled")
-    if loop_point_mode != "disabled":
-        result["loop_point_mode"] = loop_point_mode
-
-    # The loop point keeps its microseconds; an older XXAR reads it with int() and drops them.
-    manual_ms = float(replacement.get("loop_point_manual_ms", 0))
-    if manual_ms > 0 and loop_point_mode == "manual":
-        result["loop_point_manual_ms"] = manual_ms
-
-    volume_enabled = replacement.get("volume_enabled", False)
-    if volume_enabled:
-        result["volume_enabled"] = True
-
-    volume_db = round(float(replacement.get("volume_db", 0.0)), 1)
-    if volume_db != 0.0 and volume_enabled:
-        result["volume_db"] = volume_db
-
-    return result
 
 
 class ModPackageManager:
@@ -165,6 +94,8 @@ class ModPackageManager:
                 "installed_mods": {},
                 "load_order": []
             }
+        if upgrade_installed_mods(self.mod_config):
+            self.save_config()
 
     def save_config(self):
         # A file cut short reads as empty, and the next save would then drop every installed mod from the list.
@@ -173,44 +104,6 @@ class ModPackageManager:
                 partial_config.write_text(json.dumps(self.mod_config, indent=2), encoding="utf-8")
         except Exception as e:
             logger.warning(f"Failed to save mod config: {e}")
-
-    def _normalize_metadata_replacements(self, metadata):
-        # v1.0 is already flat; v2.0+ nests per-bank and gets flattened here.
-        format_version = metadata.get("format_version", "1.0")
-        replacements = metadata.get("replacements", {})
-
-        if format_version not in ("2.0", "3.0"):
-            return replacements
-
-        normalized = {}
-        for pck_name, bnk_entries in replacements.items():
-            normalized[pck_name] = {}
-            for bnk_key, files in bnk_entries.items():
-                if bnk_key == "direct":
-                    bnk_id = None
-                else:
-                    try:
-                        bnk_id = int(bnk_key.replace(".bnk", ""))
-                    except ValueError:
-                        bnk_id = None
-                for file_id, replacement in files.items():
-                    # Compound key needed because the same WEM ID can appear in multiple banks.
-                    key = replacement_key(bnk_id, file_id)
-                    entry = {
-                        "wem_file": replacement.get("wem_file", ""),
-                        "sound_name": replacement.get("sound_name", ""),
-                        "lang_id": replacement.get("lang_id", 0),
-                        "bnk_id": bnk_id,
-                        "file_type": replacement.get("file_type", "wem"),
-                        "file_id": file_id,
-                    }
-                    for audio_key in _AUDIO_SETTING_KEYS:
-                        if audio_key in replacement:
-                            entry[audio_key] = replacement[audio_key]
-                    if replacement.get("is_add"):
-                        entry["is_add"] = True
-                    normalized[pck_name][key] = entry
-        return normalized
 
     def validate_mod_package(self, mod_path):
         mod_path = Path(mod_path)
@@ -226,51 +119,34 @@ class ModPackageManager:
                 if "metadata.json" not in zip_file.namelist():
                     raise InvalidModPackageError(localized("Missing metadata.json at root of archive"))
 
-                metadata_content = zip_file.read("metadata.json").decode("utf-8")
-                metadata = json.loads(metadata_content)
+                metadata = json.loads(zip_file.read("metadata.json").decode("utf-8"))
 
                 required_fields = ["name", "author", "version"]
                 for field in required_fields:
                     if field not in metadata:
                         raise InvalidModPackageError(localized("Missing required field in metadata: %1", field))
 
-                if "replacements" not in metadata and not any(metadata.get(key) for key in _HIRC_PATCH_METADATA_KEYS):
+                if "changes" in metadata:
+                    metadata = read_mod_metadata(metadata)
+                else:
+                    metadata = legacy_mod_metadata(metadata)
+                if metadata is None:
                     raise InvalidModPackageError(
                         localized("Mod has neither 'replacements' nor 'hirc_patches'")
                     )
 
-                if "format_version" not in metadata:
-                    metadata["format_version"] = "1.0"
-
                 file_list = zip_file.namelist()
-                format_version = metadata.get("format_version", "1.0")
-                replacements = metadata.get("replacements", {}) or {}
-
-                if format_version in ("2.0", "3.0"):
-                    for pck_name, bnk_entries in replacements.items():
-                        for bnk_key, files in bnk_entries.items():
-                            for file_id, replacement in files.items():
-                                wem_file = replacement.get("wem_file", "")
-                                if wem_file and _escapes_mod_dir(wem_file):
-                                    raise InvalidModPackageError(
-                                        localized("Referenced WEM file points outside the mod: %1", wem_file)
-                                    )
-                                if wem_file not in file_list:
-                                    raise InvalidModPackageError(
-                                        localized("Referenced WEM file not found in archive: %1", wem_file)
-                                    )
-                else:
-                    for pck_name, files in replacements.items():
-                        for file_id, replacement in files.items():
-                            wem_file = replacement.get("wem_file", "")
-                            if wem_file and _escapes_mod_dir(wem_file):
-                                raise InvalidModPackageError(
-                                    localized("Referenced WEM file points outside the mod: %1", wem_file)
-                                )
-                            if wem_file not in file_list:
-                                raise InvalidModPackageError(
-                                    localized("Referenced WEM file not found in archive: %1", wem_file)
-                                )
+                for files in metadata["replacements"].values():
+                    for replacement in files.values():
+                        wem_file = replacement.get("file", "")
+                        if _escapes_mod_dir(wem_file):
+                            raise InvalidModPackageError(
+                                localized("Referenced WEM file points outside the mod: %1", wem_file)
+                            )
+                        if wem_file not in file_list:
+                            raise InvalidModPackageError(
+                                localized("Referenced WEM file not found in archive: %1", wem_file)
+                            )
 
                 return metadata
 
@@ -379,23 +255,17 @@ class ModPackageManager:
         game = game or get_game(detect_game_id_from_path(game_audio_dir, default=DEFAULT_GAME_ID))
         index = index or GameAudioIndex(game_audio_dir, game)
         try:
-            relinked = relink_metadata(metadata, game_audio_dir, game, index=index).get("relinked", 0)
-            relinked += relink_hirc_patches(hirc_patch_groups(metadata), game_audio_dir, game, index=index)
+            relinked = relink_replacements(metadata["replacements"], game_audio_dir, game, index=index)["relinked"]
+            relinked += relink_hirc_patches(metadata["hirc"], game_audio_dir, game, index=index)
         except Exception as e:
             logger.error(f"Relink failed for {mod_uuid}: {e}")
             relinked = 0
         converted = convert_first_editor_mod(metadata, game_audio_dir, game)
 
-        if relinked or converted:
-            try:
-                with open(self.mods_dir / mod_uuid / "metadata.json", "w", encoding="utf-8") as f:
-                    json.dump(metadata, f, indent=2)
-                if relinked:
-                    logger.info(f"Migrated {relinked} target(s) in '{metadata.get('name', mod_uuid)}' to the current game version")
-                if converted:
-                    logger.info(f"Brought {converted} patch(es) and added WEM(s) of the first music editor in '{metadata.get('name', mod_uuid)}' to today's format")
-            except Exception as e:
-                logger.error(f"Failed to rewrite metadata.json for {mod_uuid}: {e}")
+        if relinked:
+            logger.info(f"Migrated {relinked} target(s) in '{metadata.get('name', mod_uuid)}' to the current game version")
+        if converted:
+            logger.info(f"Brought {converted} patch(es) and added WEM(s) of the first music editor in '{metadata.get('name', mod_uuid)}' to today's format")
         return relinked + converted
 
     def migrate_installed_mods(self, game_audio_dir: Path, game=None):
@@ -523,45 +393,22 @@ class ModPackageManager:
 
             mod_dir = self.mods_dir / mod_uuid
 
-            normalized_replacements = self._normalize_metadata_replacements(metadata)
-            for raw_pck_name, files in normalized_replacements.items():
+            for raw_pck_name, files in metadata["replacements"].items():
                 canonical_name = canonical_key(raw_pck_name, files)
                 # The first spelling seen names the bucket, so mods sharing one key format keep it as written.
                 pck_name = bucket_by_canonical_key.setdefault(canonical_name, raw_pck_name)
                 if pck_name not in resolved:
                     resolved[pck_name] = {}
 
-                for file_id, replacement in files.items():
-                    wem_file = replacement.get("wem_file", "")
-                    if wem_file and _escapes_mod_dir(wem_file):
+                for key, replacement in files.items():
+                    wem_file = replacement["file"]
+                    if _escapes_mod_dir(wem_file):
                         logger.warning(f"Skipping {wem_file} in '{mod_name}': it points outside the mod folder")
                         continue
-                    wem_path = mod_dir / wem_file if wem_file else None
-
-                    bnk_id = replacement.get("bnk_id")
-                    actual_wem_id = replacement.get("file_id") or file_id
-                    # Compound key so v1.0 and v2.0 mods targeting the same sound collide correctly.
-                    conflict_key = replacement_key(bnk_id, actual_wem_id)
-
-                    entry = {
-                        "wem_path": str(wem_path) if wem_path else "",
-                        "mod_uuid": mod_uuid,
-                        "mod_name": mod_name,
-                        "lang_id": replacement.get("lang_id", 0),
-                        "bnk_id": bnk_id,
-                        "file_type": replacement.get("file_type", "wem"),
-                        "sound_name": replacement.get("sound_name", ""),
-                        "file_id": actual_wem_id,
-                    }
-                    for key in _AUDIO_SETTING_KEYS:
-                        if key in replacement:
-                            entry[key] = replacement[key]
-                    if replacement.get("is_add"):
-                        entry["is_add"] = True
-
-                    sound = sound_key(canonical_name, conflict_key, entry, streamed_index, duplicate_index)
+                    entry = dict(replacement, file=str(mod_dir / wem_file), mod_uuid=mod_uuid)
+                    sound = sound_key(canonical_name, key, streamed_index, duplicate_index)
                     copies_by_mod = copies_by_sound.setdefault(sound, {})
-                    copies_by_mod.setdefault(mod_name, []).append((pck_name, conflict_key, entry))
+                    copies_by_mod.setdefault(mod_name, []).append((pck_name, key, entry))
 
         conflicts = []
         for copies_by_mod in copies_by_sound.values():
@@ -577,7 +424,7 @@ class ModPackageManager:
                     "kind": "file",
                     "pcks": [first_pck_name],
                     "file_id": first_key,
-                    "sound_name": first_entry["sound_name"],
+                    "sound_name": first_entry.get("name", ""),
                     "reasons": [],
                     "ranking": ranking,
                     "preference_key": preference_key,
@@ -628,9 +475,9 @@ class ModPackageManager:
                 continue
             metadata = mod_info.get("metadata", {})
             mod_name = metadata.get("name", "Unknown")
-            mod_patches = {key: copy.deepcopy(metadata.get(key) or []) for key in HIRC_PATCH_KEYS}
-            for group in mod_patches["hirc_object_patches"]:
-                group["mod_uuid"] = mod_uuid
+            mod_patches = copy.deepcopy(metadata["hirc"])
+            for patch in mod_patches:
+                patch["mod_uuid"] = mod_uuid
             own_group_ids = own_state_group_ids(mod_patches)
             # A state group an earlier mod registers too takes an id of its own here, or each of the two would move the other's music.
             # The id comes from the group and the mod, so every Apply gives the same one.
@@ -652,7 +499,7 @@ class ModPackageManager:
         replacements, _ = self.resolve_conflicts(game_audio_dir, preferences=conflict_preferences)
         mods_patches = self._mods_hirc_patches()
         hirc_patches = settled_patches(mods_patches, game_audio_dir, persistent_audio_dir, conflict_preferences or {})
-        mod_changes = page_changes(replacements=replacements, **hirc_patches)
+        mod_changes = page_changes(replacements, hirc_patches)
         if not has_changes(mod_changes) and progress_callback:
             progress_callback(localized("No mods enabled - cleaning up..."), 0)
         summary = apply_page_changes(game.id, MOD_MANAGER, mod_changes, game_audio_dir, persistent_audio_dir, progress_callback)
@@ -661,100 +508,56 @@ class ModPackageManager:
         save_applied_mod_uuids(game.id, enabled_uuids)
         return summary
 
-    def create_mod_package(self, output_path, metadata, current_replacements, thumbnail_path=None, hirc_patches=None, hirc_playlist_patches=None,
-                           hirc_object_patches=None, hirc_node_prop_patches=None, hirc_switch_edits=None, hirc_bnk_edits=None, hirc_editor_draft=None):
+    def create_mod_package(self, output_path, metadata, thumbnail_path=None):
         output_path = Path(output_path)
 
         temp_dir = Path(tempfile.mkdtemp(prefix="mod_export_", dir=str(get_temp_dir())))
 
         try:
-            wem_dir = temp_dir / "wem_files"
-            wem_dir.mkdir(parents=True, exist_ok=True)
+            packaged_replacements = {}
 
-            replacements_data = {}
-
-            for pck_number, (pck_name, files) in enumerate(current_replacements.items()):
-                replacements_data[pck_name] = {}
-
+            for pck_name, files in metadata["replacements"].items():
                 for key, replacement in files.items():
-                    wem_path = Path(replacement["wem_path"])
+                    wem_path = Path(replacement["file"])
 
                     if not wem_path.exists():
                         logger.warning(f"WEM file not found: {wem_path}, skipping...")
                         continue
 
-                    # The key may be "bnk_id|wem_id" or plain "wem_id".
-                    actual_file_id = str(key).split("|")[1] if "|" in str(key) else str(key)
-
-                    bnk_id = replacement.get("bnk_id")
+                    bnk_id, wem_id = split_replacement_key(key)
+                    wem_folder = pck_name.replace("\\", "/").removesuffix(".pck")
                     if bnk_id is not None:
-                        bnk_key = f"{bnk_id}.bnk"
-                        sub_dir = wem_dir / str(pck_number) / str(bnk_id)
-                        wem_relative = f"wem_files/{pck_number}/{bnk_id}/{actual_file_id}.wem"
-                    else:
-                        bnk_key = "direct"
-                        sub_dir = wem_dir / str(pck_number) / "direct"
-                        wem_relative = f"wem_files/{pck_number}/direct/{actual_file_id}.wem"
+                        wem_folder = f"{wem_folder}/{bnk_id}"
+                    wem_file = f"wem_files/{wem_folder}/{wem_id}.wem"
+                    packaged_wem = temp_dir / wem_file
+                    packaged_wem.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(wem_path, packaged_wem)
 
-                    sub_dir.mkdir(parents=True, exist_ok=True)
-                    shutil.copyfile(wem_path, sub_dir / f"{actual_file_id}.wem")
+                    packaged_replacement = dict(replacement, file=wem_file)
+                    packaged_replacement.pop("date_modified", None)
+                    packaged_replacements.setdefault(pck_name, {})[key] = packaged_replacement
 
-                    if bnk_key not in replacements_data[pck_name]:
-                        replacements_data[pck_name][bnk_key] = {}
-
-                    entry = {
-                        "wem_file": wem_relative,
-                        "sound_name": replacement.get("sound_name", ""),
-                        "lang_id": replacement.get("lang_id", 0),
-                        "file_type": replacement.get("file_type", "wem")
-                    }
-                    entry.update(_extract_audio_settings(replacement))
-                    if replacement.get("is_add"):
-                        entry["is_add"] = True
-                    replacements_data[pck_name][bnk_key][actual_file_id] = entry
-
-            thumbnail_filename = None
-            if thumbnail_path and Path(thumbnail_path).exists():
-                try:
-                    img = Image.open(thumbnail_path)
-                    thumbnail_filename = "thumbnail.png"
-                    img.save(temp_dir / thumbnail_filename, "PNG")
-                except Exception as e:
-                    logger.warning(f"Failed to process thumbnail: {e}")
-
-            metadata_content = {
-                "format_version": "3.0",
+            packaged_metadata = {
                 "name": metadata["name"],
                 "author": metadata["author"],
                 "version": metadata.get("version", "1.0.0"),
                 "description": metadata.get("description", ""),
-                "created_date": datetime.now().isoformat(),
-                "replacements": replacements_data,
-                "app_version": app_version
+                "created_date": datetime.now().isoformat(timespec="seconds"),
+                "app_version": app_version,
+                "replacements": packaged_replacements,
+                "hirc": metadata["hirc"],
+                "names": metadata["names"],
             }
 
-            # These keys are additive, so older builds ignore them.
-            if hirc_patches:
-                metadata_content["hirc_patches"] = hirc_patches
-            if hirc_playlist_patches:
-                metadata_content["hirc_playlist_patches"] = hirc_playlist_patches
-            if hirc_object_patches:
-                metadata_content["hirc_object_patches"] = hirc_object_patches
-            if hirc_node_prop_patches:
-                metadata_content["hirc_node_prop_patches"] = hirc_node_prop_patches
-            if hirc_switch_edits:
-                metadata_content["hirc_switch_edits"] = hirc_switch_edits
-            if hirc_bnk_edits:
-                metadata_content["hirc_bnk_edits"] = hirc_bnk_edits
-            # The music editor's own draft, which its Import for Editing reads back as it was; the apply never uses it.
-            if hirc_editor_draft:
-                metadata_content["hirc_editor_draft"] = hirc_editor_draft
+            if thumbnail_path and Path(thumbnail_path).exists():
+                try:
+                    img = Image.open(thumbnail_path)
+                    img.save(temp_dir / "thumbnail.png", "PNG")
+                    packaged_metadata["thumbnail"] = "thumbnail.png"
+                except Exception as e:
+                    logger.warning(f"Failed to process thumbnail: {e}")
 
-            if thumbnail_filename:
-                metadata_content["thumbnail"] = thumbnail_filename
-
-            with open(temp_dir / "metadata.json", "w", encoding="utf-8") as f:
-                json.dump(metadata_content, f, indent=2)
+            write_mod_metadata(temp_dir / "metadata.json", packaged_metadata, self.game_id)
 
             with replaced_when_written(output_path) as partial_package, zipfile.ZipFile(partial_package, "w", zipfile.ZIP_DEFLATED) as zip_file:
                 for file_path in temp_dir.rglob("*"):

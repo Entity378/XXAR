@@ -8263,11 +8263,6 @@ Reinstala XXAR o pide al autor del mod que ofrezca un .zip.</translation>
             <translation>Se procesó 1 archivo WEM en 1 PCK</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="529" />
-            <source>Warning: Could not process thumbnail: %1</source>
-            <translation>Advertencia: no se pudo procesar la miniatura: %1</translation>
-        </message>
-        <message>
             <location filename="../../bridges/import_wizard_worker.py" line="204" />
             <source>Scanning %1 (%2/%3)...</source>
             <translation>Escaneando %1 (%2/%3)...</translation>
@@ -8585,11 +8580,6 @@ Activa el mod y haz clic en 'Aplicar mods' para usarlo.</translation>
             <location filename="../../bridges/mod_manager_bridge.py" line="793" />
             <source>Mod files not found</source>
             <translation>No se encontraron los archivos del mod</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="798" />
-            <source>Mod metadata not found</source>
-            <translation>No se encontraron los metadatos del mod</translation>
         </message>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="813" />

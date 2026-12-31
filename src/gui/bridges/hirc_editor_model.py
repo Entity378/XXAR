@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from src.gui.bridges.hirc_switch_model import SWITCH_FIELDS, switch_page_edit, switch_with_page_edit
+from src.mods.mod_metadata import split_replacement_key
 from src.system.localization import localized
 from src.wwise.hirc_codec import HircCodec
 from src.wwise.hirc_objects import HIRC_OBJECT_LAYOUTS, TRACK_TYPE_SWITCH
@@ -29,6 +30,7 @@ from src.wwise.hirc_music_bnk import (
     model_object,
     object_patches,
     parse_music_bnk,
+    patch_source_ids,
     tree_leaves,
 )
 from src.wwise.hirc_music_pieces import PIECE_KIND, piece_object_ids, with_music_pieces
@@ -458,18 +460,56 @@ def join_bnk_key(pck_name: str, bnk_id: int) -> str:
     return f"{pck_name}:{bnk_id}"
 
 
-def split_bnk_key(key: str) -> tuple:
-    pck_name, _, bnk_id = key.rpartition(":")
-    return pck_name, int(bnk_id)
+def split_bnk_key(key: str) -> list:
+    pck_name, bnk_id = key.rsplit(":", 1)
+    return [pck_name, int(bnk_id)]
 
 
-def patch_groups(patches_by_key: dict) -> list:
-    groups = []
-    for key, patches in patches_by_key.items():
-        if patches:
-            pck_name, bnk_id = split_bnk_key(key)
-            groups.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": patches})
-    return groups
+def draft_state_of(metadata: dict, summary_by_key: dict) -> dict:
+    # The draft a mod opens as, each change in the bank it was made in.
+    names = metadata["names"]
+    entry_by_bnk = {}
+    objects, groups, triggers = [], [], []
+
+    def name_of(name_id: int) -> str:
+        return names.get(str(name_id)) or str(name_id)
+
+    for patch in metadata["hirc"]:
+        pck_name, bnk_id = patch["bnks"][0]
+        if patch["kind"] == "state_group":
+            states = [{"id": state_id, "name": name_of(state_id)} for state_id in patch["states"]]
+            groups.append({"id": patch["id"], "name": name_of(patch["id"]), "states": states})
+        elif patch["kind"] == "trigger":
+            next_to = name_of(patch["next_to"]) if patch["next_to"] else ""
+            group_id = patch["group_id"]
+            group_name = names.get(str(group_id), "")
+            triggers.append({"event": name_of(patch["id"]), "next_to": next_to, "group_id": group_id, "group_name": group_name,
+                             "state_id": patch["state_id"], "state_name": ""})
+        elif patch["kind"] == "props":
+            edit = {name: value for name, value in patch.items() if name not in ("kind", "bnks")}
+            edit["key"] = join_bnk_key(pck_name, bnk_id)
+            objects.append(edit)
+        elif patch["kind"] in PATCH_FIELDS or patch["kind"] in (PIECE_KIND, "switch"):
+            entry = entry_by_bnk.setdefault((pck_name, bnk_id), {"pck": pck_name, "bnk": bnk_id, "patches": [], "added": []})
+            entry["patches"].append({"kind": patch["kind"], "id": patch["id"], "fields": patch["fields"]})
+
+    # An added WEM goes with the bank whose tracks play it, or with any while none does.
+    entries = list(entry_by_bnk.values())
+    for pck_name, files in metadata["replacements"].items():
+        for key, replacement in files.items():
+            if not replacement.get("new"):
+                continue
+            _, wem_id = split_replacement_key(key)
+            if not entries and summary_by_key:
+                first_summary = list(summary_by_key.values())[0]
+                entries.append({"pck": first_summary["pck"], "bnk": first_summary["bnk"], "patches": [], "added": []})
+            playing_entries = [entry for entry in entries if wem_id in patch_source_ids(entry["patches"])]
+            host_entries = playing_entries or entries
+            if host_entries:
+                name = replacement.get("name") or wem_id
+                source = added_source(f"{name}.wem", replacement.get("ms", 0.0), pck_name)
+                host_entries[0]["added"].append(dict(source, id=wem_id))
+    return {"bnks": entries, "objects": objects, "states": {"groups": groups, "triggers": triggers, "names": names}}
 
 
 def bnk_label(key: str) -> str:
@@ -526,7 +566,7 @@ class BNKDraft:
                 if music_object is not None:
                     piece_patches.append({"kind": kind, "id": object_id, "fields": {field: copy.deepcopy(music_object[field]) for field in PATCH_FIELDS[kind]}})
         # The draft keeps a switch page as a switch edit, which a scan puts on the switch the game ships then.
-        switch_patches = [{"kind": "switch", "id": switch_id, "edits": edit} for switch_id, edit in self.switch_page_edits().items()]
+        switch_patches = [{"kind": "switch", "id": switch_id, "fields": edit} for switch_id, edit in self.switch_page_edits().items()]
         return object_patches(self.orig, self.cur) + piece_patches + switch_patches + list(self.cur.get("waiting_patches", []))
 
     def pieces(self) -> dict:
@@ -560,8 +600,7 @@ class BNKDraft:
         for patch in patches:
             switch = self.cur["switches"].get(patch.get("id")) if patch.get("kind") == "switch" else None
             if switch is not None and "rules" in switch:
-                edit = patch.get("edits") or {}
-                switch.update(switch_with_page_edit(switch, edit, self.true_flag))
+                switch.update(switch_with_page_edit(switch, patch["fields"], self.true_flag))
             elif patch.get("kind") == "switch":
                 waiting.append(copy.deepcopy(patch))
         # A patch whose object a game update took out of the bank waits in the model, so the draft keeps it and it comes back with the object.

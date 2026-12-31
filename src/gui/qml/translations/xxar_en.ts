@@ -8176,11 +8176,6 @@ Please reinstall XXAR, or ask the mod author to provide a .zip.</source>
             <translation type="unfinished"></translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="529" />
-            <source>Warning: Could not process thumbnail: %1</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
             <location filename="../../bridges/import_wizard_worker.py" line="204" />
             <source>Scanning %1 (%2/%3)...</source>
             <translation type="unfinished"></translation>
@@ -8480,11 +8475,6 @@ Enable the mod and click 'Apply Mods' to use it.</source>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="793" />
             <source>Mod files not found</source>
-            <translation type="unfinished"></translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="798" />
-            <source>Mod metadata not found</source>
             <translation type="unfinished"></translation>
         </message>
         <message>

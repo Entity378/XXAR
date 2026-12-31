@@ -14,8 +14,8 @@ from src.system.localization import localized, translatable
 def refuse_missing_wem(replacements: dict, notify: Callable) -> bool:
     for entries in replacements.values():
         for replacement in entries.values():
-            if not Path(replacement["wem_path"]).exists():
-                notify("", localized("A staged WEM is missing on disk: %1", replacement["wem_path"]))
+            if not Path(replacement["file"]).exists():
+                notify("", localized("A staged WEM is missing on disk: %1", replacement["file"]))
                 return True
     return False
 

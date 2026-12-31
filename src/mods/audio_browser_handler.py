@@ -6,9 +6,9 @@ from pathlib import Path
 
 from src.games.game_registry import get_game
 from src.mods.hirc_music_index import load_music_track_pcks
+from src.mods.mod_metadata import split_replacement_key
 from src.mods.patch_target_resolver import override_music_wem_ids_by_bnk
 from src.mods.persistent_originals import scan_sidecars
-from src.mods.replacement_keys import replacement_wem_id
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
@@ -243,36 +243,39 @@ class AudioBrowserHandler:
                 pass
 
     def enrich_change_entry(self, replacement_key, replacement, entry):
-        if not self.is_loop_entry_applicable(replacement_key, replacement):
+        if not self.is_loop_entry_applicable(replacement_key):
             return
 
         suggested_ms = self.suggested_manual_ms(replacement)
         entry["loopPointEditable"] = True
         entry["loopPointMode"] = self.normalize_loop_mode(
-            replacement.get("loop_point_mode", "auto")
+            replacement.get("loop_point", "disabled")
         )
         entry["loopPointManualMs"] = self.normalize_loop_manual_ms(
-            replacement.get("loop_point_manual_ms", 0)
+            replacement.get("loop_point_ms", 0)
         )
         entry["loopPointSuggestedMs"] = suggested_ms
         entry["volumeEditable"] = True
-        entry["volumeEnabled"] = bool(replacement.get("volume_enabled", True))
+        entry["volumeEnabled"] = self.is_volume_on(replacement)
         entry["volumeDb"] = self.normalize_volume_db(
             replacement.get("volume_db", 0.0)
         )
 
-    def is_loop_entry_applicable(self, replacement_key, replacement):
+    @staticmethod
+    def is_volume_on(replacement):
+        # A volume turned off keeps its number, so turning it on again brings it back.
+        return "volume_db" in replacement and replacement.get("volume_enabled", True)
+
+    def is_loop_entry_applicable(self, replacement_key):
         # Loop points and volume act only on the WEMs a MusicTrack plays, whichever pck holds them.
-        file_type = str((replacement or {}).get("file_type", "")).lower()
-        if file_type not in ("wem", "bnk"):
-            return False
         # The Browser loads the index off the GUI thread when its tabs load, and here only if that is not done yet.
         if self.music_track_pcks is None:
             persistent_root = None
             if self.bridge.game_data_dir:
                 persistent_root = Path(self.bridge.game_data_dir).joinpath(*self.game.persistent_audio_subpath)
             self.load_music_tracks(self.bridge._audio_root, persistent_root=persistent_root)
-        return replacement_wem_id(replacement_key, replacement) in self.music_track_pcks
+        _, wem_id = split_replacement_key(replacement_key)
+        return wem_id in self.music_track_pcks
 
     @classmethod
     def normalize_loop_mode(cls, mode):
@@ -300,7 +303,7 @@ class AudioBrowserHandler:
         return max(-96.0, min(24.0, value))
 
     def suggested_manual_ms(self, replacement):
-        wem_path = Path(str((replacement or {}).get("wem_path", "")))
+        wem_path = Path(replacement["file"])
         if not wem_path.exists():
             return 0
         duration_ms = self._get_wem_duration_ms(wem_path)
@@ -640,19 +643,19 @@ class AudioBrowserHandler:
 
         for files in (replacements or {}).values():
             for replacement_key, replacement in (files or {}).items():
-                if not self.is_loop_entry_applicable(replacement_key, replacement):
+                if not self.is_loop_entry_applicable(replacement_key):
                     continue
 
-                track_id = replacement_wem_id(replacement_key, replacement)
+                _, track_id = split_replacement_key(replacement_key)
                 loop_mode = self.normalize_loop_mode(
-                    replacement.get("loop_point_mode", "disabled")
+                    replacement.get("loop_point", "disabled")
                 )
                 if loop_mode == "disabled":
                     continue
 
                 if loop_mode == "manual":
                     manual_ms = self.normalize_loop_manual_ms(
-                        replacement.get("loop_point_manual_ms", 0)
+                        replacement.get("loop_point_ms", 0)
                     )
                     if manual_ms <= 0:
                         manual_ms = self.suggested_manual_ms(replacement)
@@ -662,7 +665,7 @@ class AudioBrowserHandler:
                     duration_ms_by_track[track_id] = float(manual_ms)
                     continue
 
-                wem_path = Path(str(replacement.get("wem_path", "")))
+                wem_path = Path(replacement["file"])
                 if not wem_path.exists():
                     missing_durations.add(track_id)
                     continue
@@ -693,12 +696,10 @@ class AudioBrowserHandler:
 
         for files in (replacements or {}).values():
             for replacement_key, replacement in (files or {}).items():
-                if not self.is_loop_entry_applicable(replacement_key, replacement):
-                    continue
-                if not replacement.get("volume_enabled", False):
+                if not self.is_loop_entry_applicable(replacement_key) or not self.is_volume_on(replacement):
                     continue
 
-                track_id = replacement_wem_id(replacement_key, replacement)
+                _, track_id = split_replacement_key(replacement_key)
                 volume_db_by_track[track_id] = self.normalize_volume_db(
                     replacement.get("volume_db", 0.0)
                 )

@@ -8263,11 +8263,6 @@ XXARを再インストールするか、MOD作者に.zip形式での提供を依
             <translation>1 個のWEMファイルを 1 個のPCKにまとめました。</translation>
         </message>
         <message>
-            <location filename="../../bridges/import_wizard_worker.py" line="529" />
-            <source>Warning: Could not process thumbnail: %1</source>
-            <translation>警告：サムネイルを処理できませんでした：%1</translation>
-        </message>
-        <message>
             <location filename="../../bridges/import_wizard_worker.py" line="204" />
             <source>Scanning %1 (%2/%3)...</source>
             <translation>%1 をスキャン中（%2/%3）...</translation>
@@ -8585,11 +8580,6 @@ MODを有効にして「MODを適用」をクリックすると使用できま�
             <location filename="../../bridges/mod_manager_bridge.py" line="793" />
             <source>Mod files not found</source>
             <translation>MODファイルが見つかりません。</translation>
-        </message>
-        <message>
-            <location filename="../../bridges/mod_manager_bridge.py" line="798" />
-            <source>Mod metadata not found</source>
-            <translation>MODのメタデータが見つかりません。</translation>
         </message>
         <message>
             <location filename="../../bridges/mod_manager_bridge.py" line="813" />

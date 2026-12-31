@@ -50,11 +50,11 @@ from src.mods import patch_backup
 from src.mods.applied_changes import BROWSER, changes_in_game, load_applied_changes, page_changes
 from src.mods.audio_browser_handler import AudioBrowserHandler
 from src.mods.browser_draft import BrowserDraft
+from src.mods.mod_metadata import split_replacement_key
 from src.mods.mod_relinker import relink_browser_draft
 from src.mods.patch_backup import BACKUP_SUFFIX
 from src.mods.patch_target_resolver import override_locations, soundbank_bnk_ids_by_folder
 from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
-from src.mods.replacement_keys import replacement_wem_id
 from src.settings.config_manager import (
     get_game_audio_dirs,
     get_game_constellation_index_file,
@@ -79,7 +79,7 @@ logger = get_logger(__name__)
 
 
 _DATA_DIR_NAMES = tuple(game.data_dir_name for game in get_supported_games())
-IN_GAME_FIELDS = ("file_type", "bnk_id", "lang_id", "date_modified", "loop_point_mode", "loop_point_manual_ms", "volume_enabled", "volume_db")
+IN_GAME_FIELDS = ("lang_id", "date_modified", "loop_point", "loop_point_ms", "volume_enabled", "volume_db")
 MATCH_RESULT_COUNT = 20
 MATCH_BATCH_SIZE = 20
 
@@ -167,11 +167,7 @@ class ReplaceAudioWorker(BaseWorker):
             self.progress.emit(
                 localized("Staging replacement...")
             )
-            self.draft.add_replacement(
-                pck_key, file_id, str(wem_file),
-                "wem" if bnk_id is None else "bnk",
-                lang_id, bnk_id,
-            )
+            self.draft.add_replacement(pck_key, bnk_id, file_id, lang_id, file=str(wem_file), loop_point="auto", volume_db=0.0)
 
             self.finished.emit(True,
                 localized("Replacement staged: %1 (ID: %2) - Click 'Apply Changes' to activate", pck_key, file_id)
@@ -460,7 +456,7 @@ class AudioBrowserBridge(DraftPageBridge):
         if self.draft.loaded:
             used_folders = set()
             for entries in self.draft.get_all_replacements().values():
-                used_folders.update(Path(replacement.get("wem_path", "")).parent.name for replacement in entries.values())
+                used_folders.update(Path(replacement["file"]).parent.name for replacement in entries.values())
             for folder in self.draft.wem_dir.glob("*/"):
                 if folder.name not in used_folders:
                     shutil.rmtree(folder, ignore_errors=True)
@@ -1266,7 +1262,7 @@ class AudioBrowserBridge(DraftPageBridge):
         if self._refuse_if_writing():
             return None
         replacement = self.draft.get_all_replacements().get(pck_key, {}).get(replacement_key)
-        if replacement and self._active_browser_handler.is_loop_entry_applicable(replacement_key, replacement):
+        if replacement and self._active_browser_handler.is_loop_entry_applicable(replacement_key):
             return replacement
         return None
 
@@ -1278,19 +1274,19 @@ class AudioBrowserBridge(DraftPageBridge):
 
         handler = self._active_browser_handler
         normalized = handler.normalize_loop_mode(mode)
-        current_mode = handler.normalize_loop_mode(replacement.get("loop_point_mode", "auto"))
+        current_mode = handler.normalize_loop_mode(replacement.get("loop_point", "disabled"))
         if current_mode == normalized:
             return
 
-        update_fields = {"loop_point_mode": normalized}
+        update_fields = {"loop_point": normalized}
         if normalized == "manual":
             current_manual_ms = handler.normalize_loop_manual_ms(
-                replacement.get("loop_point_manual_ms", 0)
+                replacement.get("loop_point_ms", 0)
             )
             if current_manual_ms <= 0:
                 suggested_ms = handler.normalize_loop_manual_ms(handler.suggested_manual_ms(replacement))
                 if suggested_ms > 0:
-                    update_fields["loop_point_manual_ms"] = suggested_ms
+                    update_fields["loop_point_ms"] = suggested_ms
 
         if self.draft.update_replacement_fields(
             pck_key,
@@ -1309,14 +1305,14 @@ class AudioBrowserBridge(DraftPageBridge):
 
         handler = self._active_browser_handler
         normalized = handler.normalize_loop_manual_ms(manual_ms)
-        current = handler.normalize_loop_manual_ms(replacement.get("loop_point_manual_ms", 0))
+        current = handler.normalize_loop_manual_ms(replacement.get("loop_point_ms", 0))
         if current == normalized:
             return
 
         if self.draft.update_replacement_fields(
             pck_key,
             replacement_key,
-            loop_point_manual_ms=normalized,
+            loop_point_ms=normalized,
         ):
             self.statusUpdate.emit(
                 localized("Loop point manual duration updated for %1 (%2).", pck_key, replacement_key)
@@ -1327,11 +1323,10 @@ class AudioBrowserBridge(DraftPageBridge):
         replacement = self._editable_change(pck_key, replacement_key)
         if replacement is None:
             return
-        current = bool(replacement.get("volume_enabled", True))
-        if current == enabled:
+        if self._active_browser_handler.is_volume_on(replacement) == enabled:
             return
         self.draft.update_replacement_fields(
-            pck_key, replacement_key, volume_enabled=enabled,
+            pck_key, replacement_key, volume_enabled=enabled, volume_db=replacement.get("volume_db", 0.0),
         )
 
     @pyqtSlot(str, str, float)
@@ -1624,11 +1619,7 @@ class AudioBrowserBridge(DraftPageBridge):
             finally:
                 silent_wav.unlink(missing_ok=True)
 
-            self.draft.add_replacement(
-                pck_key, file_id, str(wem_file),
-                "wem" if bnk_id is None else "bnk",
-                lang_id, bnk_id, loop_point_mode="disabled",
-            )
+            self.draft.add_replacement(pck_key, bnk_id, file_id, lang_id, file=str(wem_file), volume_db=0.0)
 
             self.statusUpdate.emit(localized("Audio muted: %1 (ID: %2) - Click 'Apply Changes' to activate", pck_key, file_id))
             self._emit_changes_count()
@@ -1649,15 +1640,17 @@ class AudioBrowserBridge(DraftPageBridge):
             if not Path(pck_path).match(pck_key):
                 continue
             for key, replacement in files.items():
-                bnk_id = str(replacement.get("bnk_id") or "")
+                bnk_id, wem_id = split_replacement_key(key)
                 if item_type == "PCK":
                     modified = True
                 elif item_type == "BNK":
-                    modified = bnk_id == item_id
+                    modified = str(bnk_id) == item_id
+                elif parent_bnk:
+                    modified = str(bnk_id) == parent_bnk and str(wem_id) == item_id
                 else:
-                    modified = bnk_id == parent_bnk and str(replacement_wem_id(key, replacement)) == item_id
+                    modified = bnk_id is None and str(wem_id) == item_id
                 if modified:
-                    return replacement["wem_path"]
+                    return replacement["file"]
         return ""
 
     @pyqtProperty(int, notify=changesCountUpdated)
@@ -1688,34 +1681,34 @@ class AudioBrowserBridge(DraftPageBridge):
         every_overlay_left = overlays_left_in_game(self._active_database_game_id) == written_overlays
         for pck_key, files in replacements.items():
             for replacement_key, replacement in files.items():
-                display_file_id = str(replacement_wem_id(replacement_key, replacement))
-
-                if replacement["file_type"] == "bnk" and replacement.get("bnk_id"):
-                    display_type = localized("WEM (in BNK)")
-                    item_type = "wem_embedded"
-                    bnk_id = str(replacement["bnk_id"])
-                else:
+                bnk_id, wem_id = split_replacement_key(replacement_key)
+                display_file_id = str(wem_id)
+                if bnk_id is None:
                     display_type = "WEM"
                     item_type = "wem"
-                    bnk_id = ""
+                    display_bnk_id = ""
+                else:
+                    display_type = localized("WEM (in BNK)")
+                    item_type = "wem_embedded"
+                    display_bnk_id = str(bnk_id)
                 lang_id = str(replacement.get("lang_id", 0))
 
                 tagged_name = ""
                 try:
-                    results = self.sound_tags.search_by_id(int(display_file_id))
+                    results = self.sound_tags.search_by_id(wem_id)
                     if results:
                         sound_info = list(results.values())[0]
                         tagged_name = sound_info.get("name", "")
                 except Exception:
                     pass
 
-                wem_path = replacement.get("wem_path", "")
-                source_file = Path(wem_path).name if wem_path else ""
+                wem_path = replacement["file"]
+                source_file = Path(wem_path).name
                 pck_label = Path(pck_key).as_posix().replace("/", " › ")
-                if bnk_id:
-                    location = localized("WEM %1 · %2 › bnk %3", display_file_id, pck_label, bnk_id)
-                else:
+                if bnk_id is None:
                     location = localized("WEM %1 · %2", display_file_id, pck_label)
+                else:
+                    location = localized("WEM %1 · %2 › bnk %3", display_file_id, pck_label, display_bnk_id)
                 applied_entry = applied_replacements.get(pck_key, {}).get(replacement_key)
                 in_game = every_overlay_left and applied_entry is not None and all(applied_entry.get(field) == replacement.get(field) for field in IN_GAME_FIELDS)
                 row_key = f"{pck_key}|{replacement_key}"
@@ -1727,7 +1720,7 @@ class AudioBrowserBridge(DraftPageBridge):
                     "pckPath": self._resolve_pck_path(pck_key),
                     "fileType": display_type,
                     "itemType": item_type,
-                    "bnkId": bnk_id,
+                    "bnkId": display_bnk_id,
                     "langId": lang_id,
                     "location": location,
                     "inGame": in_game,
@@ -1742,7 +1735,7 @@ class AudioBrowserBridge(DraftPageBridge):
                 }
 
                 self._active_browser_handler.enrich_change_entry(replacement_key, replacement, change_entry)
-                metadata = self._original_metadata(display_file_id, item_type, change_entry["pckPath"], bnk_id, lang_id)
+                metadata = self._original_metadata(display_file_id, item_type, change_entry["pckPath"], display_bnk_id, lang_id)
                 info_rows.append({"row_key": row_key, "wem_path": wem_path, "metadata": metadata})
 
                 changes.append(change_entry)
@@ -1851,7 +1844,7 @@ class AudioBrowserBridge(DraftPageBridge):
     def removeChange(self, pck_key, replacement_key):
         if self._refuse_if_writing():
             return
-        display_id = replacement_wem_id(replacement_key)
+        _, display_id = split_replacement_key(replacement_key)
 
         try:
             success = self.draft.remove_replacement(pck_key, replacement_key)

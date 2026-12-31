@@ -54,16 +54,17 @@ def with_state_groups(bnk_bytes: bytes, group_ids: list):
     return bnk_bytes[:start - 8] + b"STMG" + struct.pack("<I", len(new_body)) + new_body + bnk_bytes[end:], len(missing)
 
 
-def with_event_actions(bnk_bytes: bytes, event_actions: list):
+def with_event_actions(bnk_bytes: bytes, triggers: list):
     version = bnk_version(bnk_bytes)
     states_by_event, created = defaultdict(list), set()
-    for item in event_actions:
-        state = (int(item["group_id"]), int(item["state_id"]))
-        # A trigger listed twice, by two edits or two pages, still sets its state once.
-        if state not in states_by_event[int(item["event_id"])]:
-            states_by_event[int(item["event_id"])].append(state)
-        if item.get("create"):
-            created.add(int(item["event_id"]))
+    for trigger in triggers:
+        event_id = trigger["id"]
+        state = (trigger["group_id"], trigger["state_id"])
+        # A trigger listed twice, by two pages, still sets its state once.
+        if state not in states_by_event[event_id]:
+            states_by_event[event_id].append(state)
+        if trigger["new"]:
+            created.add(event_id)
     objects = list(iter_hirc_objects(bnk_bytes))
     taken = {object_id for _, object_id, _, _ in objects}
     replaced, inserted_before, appended, added = {}, {}, [], 0
@@ -108,15 +109,15 @@ def with_event_actions(bnk_bytes: bytes, event_actions: list):
     return rebuild_hirc(bnk_bytes, replaced, inserted_before, appended), added
 
 
-def apply_bnk_edits(bnk_bytes: bytes, edits: list):
+def apply_bnk_edits(bnk_bytes: bytes, patches: list):
     count = 0
-    group_ids = [group_id for edit in edits for group_id in edit.get("register_state_groups") or []]
+    group_ids = [patch["id"] for patch in patches if patch["kind"] == "state_group"]
     if group_ids:
         bnk_bytes, registered = with_state_groups(bnk_bytes, group_ids)
         count += registered
-    event_actions = [item for edit in edits for item in edit.get("event_actions") or []]
-    if event_actions:
-        bnk_bytes, changed = with_event_actions(bnk_bytes, event_actions)
+    triggers = [patch for patch in patches if patch["kind"] == "trigger"]
+    if triggers:
+        bnk_bytes, changed = with_event_actions(bnk_bytes, triggers)
         count += changed
     return bnk_bytes, count
 

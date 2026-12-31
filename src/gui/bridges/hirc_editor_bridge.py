@@ -1,4 +1,3 @@
-import copy
 import difflib
 import json
 import queue
@@ -12,26 +11,25 @@ from PyQt6.QtWidgets import QApplication
 
 import src.games.app_config as app_config
 from src.audio.converter import AudioConverter
-from src.games.game_registry import get_game
 from src.gui.bridges.base_worker import BaseWorker, FunctionWorker, WorkerRegistry, game_write_state
 from src.gui.bridges.draft_page_bridge import DraftPageBridge, refuse_missing_wem
 from src.gui.bridges.hirc_audio_media import MEDIA, wave_needs_samples
 from src.gui.bridges.hirc_editor_model import (
-    added_source,
     join_bnk_key,
     change_rev,
     copy_model,
+    draft_state_of,
     fmt_short,
     fmt_time,
     parse_number,
     parse_time,
     parse_wem_id,
-    patch_groups,
+    split_bnk_key,
     split_change_rev,
     typed_time,
 )
 from src.gui.bridges.hirc_editor_session import WAITING_BNKS_KEY, EditorSession
-from src.gui.bridges.hirc_legacy_drafts import older_mod_draft_state, upgrade_first_editor_draft
+from src.gui.bridges.hirc_legacy_drafts import upgrade_legacy_draft
 from src.gui.bridges.hirc_music_cards import property_cards
 from src.gui.bridges.hirc_music_library import scan_music_library
 from src.gui.bridges.hirc_music_objects import MusicObjects
@@ -39,9 +37,10 @@ from src.gui.bridges.hirc_playback import AudioOutputWorker, PlaybackEngine
 from src.gui.bridges.hirc_state_triggers import STATE_EDITS_KEY, STATE_TARGETS, StateTriggers
 from src.gui.bridges.hirc_switch_model import GROUP_TYPE_STATE
 from src.gui.file_dialogs import FileDialogs
-from src.mods.applied_changes import HIRC_EDITOR, changes_in_game, hirc_patch_groups, load_applied_changes, page_changes
+from src.mods.applied_changes import HIRC_EDITOR, changes_in_game, has_changes, load_applied_changes, page_changes
+from src.mods.mod_metadata import split_replacement_key
 from src.mods.persistent_originals import load_written_overlays, overlays_left_in_game
-from src.settings.config_manager import get_game_audio_dirs, get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
+from src.settings.config_manager import get_game_hirc_draft_file, get_game_hirc_draft_wem_dir
 from src.system.atomic_files import replaced_when_written
 from src.system.localization import localized, translatable
 from src.system.logger import get_logger
@@ -103,9 +102,9 @@ class ScanLibraryWorker(BaseWorker):
         if self.is_cancelled():
             return
         try:
-            upgrade_first_editor_draft(self.game_id, {summary["key"]: summary for summary in library["summaries"]})
+            upgrade_legacy_draft(self.game_id, {summary["key"]: summary for summary in library["summaries"]})
         except Exception:
-            logger.exception("The first editor's draft could not be converted")
+            logger.exception("The draft of an older XXAR could not be converted")
         self.finished_ok.emit(dict(library, game_id=self.game_id))
 
 
@@ -1368,26 +1367,44 @@ class HircEditorBridge(DraftPageBridge):
     def parseTime(self, text):
         return parse_time(text)
 
-    def draft_payload(self):
-        # A patch goes to the bank it was made in and to every other bank that holds the same object, as the game has it in both.
-        state = self._session.draft_state()
+    def draft_changes(self) -> dict:
+        # A patch names the bank it was made in, then every other bank that holds the same object, as the game has it in both.
+        replacements, patches = {}, []
         wem_dir = get_game_hirc_draft_wem_dir(self._session.game_id)
-        media_adds = [dict(source, path=str(wem_dir / f"{source['id']}.wem")) for bnk in state["bnks"] for source in bnk["added"]]
-        patches_by_key = defaultdict(list)
-        loaded_keys = {(bnk.pck, bnk.bnk) for bnk in self._session.bnks.values()}
-        for entry in state["bnks"]:
-            if (entry["pck"], entry["bnk"]) not in loaded_keys:
-                patches_by_key[join_bnk_key(entry["pck"], entry["bnk"])].extend(patch for patch in entry["patches"] if patch.get("kind") != "switch")
         piece_keys_by_object_id = self.piece_keys_by_object_id()
-        for bnk in self._session.bnks.values():
-            for patch in bnk.patches():
-                if patch.get("kind") != "switch":
-                    # The Apply takes out of a bank's patch what a replaced WEM decides, so each bank gets its own.
-                    for key in piece_keys_by_object_id.get(patch["id"]) or self.copy_keys(bnk, patch["id"]):
-                        patches_by_key[key].append(copy.deepcopy(patch))
-        hirc_patches = {"hirc_object_patches": patch_groups(patches_by_key), "hirc_node_prop_patches": self.field_patches(),
-                        "hirc_switch_edits": self.switch_edit_groups(), "hirc_bnk_edits": self._states.bnk_edits()}
-        return media_adds, hirc_patches
+        for entry in self._session.draft_state()["bnks"]:
+            for source in entry["added"]:
+                # The rebuild and the Mod Manager move an added WEM to a free id if the game takes its own.
+                added = {"new": True, "file": str(wem_dir / f"{source['id']}.wem"), "name": source["name"], "ms": source["ms"]}
+                replacements.setdefault(source["pck"], {})[str(source["id"])] = added
+            key = join_bnk_key(entry["pck"], entry["bnk"])
+            bnk = self._session.bnks.get(key)
+            for patch in entry["patches"]:
+                if bnk is None:
+                    keys = []
+                elif patch["kind"] == "switch":
+                    keys = self._objects.bnks_of(patch["id"], key)
+                else:
+                    keys = piece_keys_by_object_id.get(patch["id"]) or self.copy_keys(bnk, patch["id"])
+                bnks = [[entry["pck"], entry["bnk"]]]
+                for other_key in keys:
+                    if other_key != key:
+                        bnks.append(split_bnk_key(other_key))
+                patches.append(dict(patch, bnks=bnks))
+        for patch in self._objects.patches():
+            if patch["id"] in piece_keys_by_object_id:
+                piece_keys = piece_keys_by_object_id[patch["id"]]
+                patch["bnks"] = [split_bnk_key(piece_key) for piece_key in piece_keys]
+            patches.append(patch)
+        return page_changes(replacements, patches + self._states.patches())
+
+    def draft_names(self) -> dict:
+        names = {str(name_id): name for name_id, name in self._states.names.items()}
+        for group in self._states.groups:
+            names[str(group["id"])] = group["name"]
+            for state in group["states"]:
+                names[str(state["id"])] = state["name"]
+        return names
 
     def draft_pieces(self, key: str) -> dict:
         bnk = self._session.bnks.get(key)
@@ -1408,59 +1425,36 @@ class HircEditorBridge(DraftPageBridge):
         keys += [key for key in self._objects.bnks_of(object_id, bnk.key) if key not in keys and self._objects.same_object(bnk.key, key, object_id)]
         return keys
 
-    def field_patches(self) -> list:
-        patches_by_key = defaultdict(list)
-        piece_keys_by_object_id = self.piece_keys_by_object_id()
-        for group in self._objects.write_patches():
-            group_key = join_bnk_key(group["pck_name"], group["bnk_id"])
-            for patch in group["objects"]:
-                for key in piece_keys_by_object_id.get(patch["id"], [group_key]):
-                    patches_by_key[key].append(patch)
-        return patch_groups(patches_by_key)
-
-    def switch_edit_groups(self) -> list:
-        edits_by_key = defaultdict(list)
-        for bnk in self._session.bnks.values():
-            for switch_id, edit in bnk.switch_page_edits().items():
-                for key in self._objects.bnks_of(switch_id, bnk.key):
-                    edits_by_key[key].append(dict(edit, id=switch_id))
-        return patch_groups(edits_by_key)
-
-    @staticmethod
-    def added_wem_replacements(media_adds: list) -> dict:
-        # The added WEMs travel as adds, which the rebuild and the Mod Manager move to a free id if the game takes theirs.
-        replacements = {}
-        for media_add in media_adds:
-            replacements.setdefault(media_add["pck"], {})[str(media_add["id"])] = {
-                "wem_path": str(media_add["path"]), "file_type": "wem", "lang_id": 0, "bnk_id": None,
-                "sound_name": media_add.get("name", ""), "is_add": True}
-        return replacements
-
     def _refresh_changes_in_game(self):
         self._changes_in_game = changes_in_game(self._session.game_id, HIRC_EDITOR)
         self.changesInGameChanged.emit()
 
     @pyqtSlot()
     def applyChanges(self):
-        media_adds, hirc_patches = self.draft_payload()
-        if not media_adds and not any(hirc_patches.values()):
+        changes = self.draft_changes()
+        if not has_changes(changes):
             if self._changes_in_game:
                 self.removeChangesFromGame()
             else:
                 self.errorOccurred.emit("", localized("Nothing staged to apply."))
             return
-        replacements = self.added_wem_replacements(media_adds)
-        if refuse_missing_wem(replacements, self.errorOccurred.emit):
+        if refuse_missing_wem(changes["replacements"], self.errorOccurred.emit):
             return
         skipped_triggers = self._states.skipped_triggers()
-        draft_bnks = {(group["pck_name"], int(group["bnk_id"])) for group in hirc_patch_groups(hirc_patches)}
+        draft_bnks = set()
+        for patch in changes["hirc"]:
+            for pck_name, bnk_id in patch["bnks"]:
+                draft_bnks.add((pck_name, bnk_id))
 
         def result_text(summary):
             # The toast counts the draft's banks and WEMs only, as the rebuild also rewrites what the other pages put in the game.
             missing_bnk_ids = {bnk_id for _, bnk_id in draft_bnks} & set(summary["missing_bnk_ids"])
             rewritten = [bnk for bnk in draft_bnks if bnk[0] not in summary["failed_pcks"] and bnk[1] not in missing_bnk_ids]
-            added = [media_add for media_add in media_adds if media_add["pck"] not in summary["skipped_missing_original"]]
-            bnks, adds, failed_pcks, missing_bnks = len(rewritten), len(added), summary["failed_pcks"], len(missing_bnk_ids)
+            adds = 0
+            for pck_name, added_wems in changes["replacements"].items():
+                if pck_name not in summary["skipped_missing_original"]:
+                    adds += len(added_wems)
+            bnks, failed_pcks, missing_bnks = len(rewritten), summary["failed_pcks"], len(missing_bnk_ids)
             if failed_pcks:
                 sentences = [localized("Applied in part.") if bnks or adds else localized("Apply failed.")]
             elif bnks or adds:
@@ -1491,30 +1485,23 @@ class HircEditorBridge(DraftPageBridge):
                 sentences.append(summary["own_changes_text"])
             return " ".join(sentences)
 
-        changes = page_changes(replacements=replacements, **hirc_patches)
         # The Changes list tells from it which of its rows are in the game.
         changes["draft"] = self.editor_draft_state()
         self._put_changes_in_game(lambda: changes, result_text, translatable("Failed to apply changes: %1"))
 
-    def read_mod_draft(self, metadata: dict, replacements: dict, package_dir) -> dict:
+    def read_mod_draft(self, metadata: dict, package_dir) -> dict:
         # On the import's worker: a mod's draft of the editor, with the WEMs it adds copied next to the draft's own.
-        game_id = self._session.game_id
-        wem_dir = get_game_hirc_draft_wem_dir(game_id)
+        wem_dir = get_game_hirc_draft_wem_dir(self._session.game_id)
         wem_dir.mkdir(parents=True, exist_ok=True)
-        added = {}
-        for pck_name, entries in replacements.items():
-            for info in entries.values():
-                if not info.get("is_add"):
+        for files in metadata["replacements"].values():
+            for key, replacement in files.items():
+                if not replacement.get("new"):
                     continue
-                wem_id = int(info["file_id"])
+                _, wem_id = split_replacement_key(key)
                 with replaced_when_written(wem_dir / f"{wem_id}.wem") as partial_wem:
-                    shutil.copyfile(Path(package_dir) / info["wem_file"], partial_wem)
+                    shutil.copyfile(Path(package_dir) / replacement["file"], partial_wem)
                 MEDIA.forget(wem_id)
-                added[wem_id] = dict(added_source(f"{wem_id}.wem", 0.0, pck_name), name=info.get("sound_name") or str(wem_id))
-        if metadata.get("hirc_editor_draft"):
-            return metadata["hirc_editor_draft"]
-        streaming_root, _ = get_game_audio_dirs(game_id)
-        return older_mod_draft_state(metadata, self._session.summary_by_key, added, streaming_root, get_game(game_id))
+        return draft_state_of(metadata, self._session.summary_by_key)
 
     def replace_draft(self, state: dict):
         self.stop()

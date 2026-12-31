@@ -1,3 +1,4 @@
+import copy
 import io
 import shutil
 from collections import defaultdict
@@ -10,7 +11,7 @@ from src.system.localization import localized
 from src.system.logger import get_logger
 from src.wwise.hirc_bnk_edits import apply_bnk_edits
 from src.wwise.hirc_node_props import apply_node_prop_patches
-from src.wwise.hirc_music_bnk import apply_object_patches, chained_clips, parse_music_bnk
+from src.wwise.hirc_music_bnk import PATCH_FIELDS, apply_object_patches, chained_clips, parse_music_bnk
 from src.wwise.hirc_music_pieces import PIECE_KIND, with_music_pieces
 from src.wwise.hirc_switch_edits import apply_switch_edits
 from src.wwise.pck_indexer import PCKIndexer
@@ -23,22 +24,32 @@ logger = get_logger(__name__)
 _WEM_HEAD_SIZE = 512
 # How a track cuts its WEMs, and where its segment starts, loops and ends.
 _LOOP_FIELDS = ("clips", "sub_count", "type", "entry", "exit", "dur")
+# The patches that write whole objects of the music: segments, tracks, playlists and new pieces.
+_OBJECT_KINDS = list(PATCH_FIELDS) + [PIECE_KIND]
 
 
 def _patchable_pck(pck_path, streaming_root, game) -> bool:
     return pck_path is not None and pck_path.is_file() and pck_path.is_relative_to(streaming_root) and not game.is_protected_pck(pck_path.name)
 
 
-def named_patch_bnks(patch_groups, streaming_root, game) -> set:
-    # The (pck name, bnk id) of every patch group that names a pck the game has, which apply_hirc_patches changes in that pck.
+def _source_pck(pck_path, streaming_root, persistent_root):
+    # The pck a patch starts from: what the rebuild already wrote, else the game's.
+    overlay_pck = persistent_root / pck_path.relative_to(streaming_root)
+    return overlay_pck if overlay_pck.exists() else pck_path
+
+
+def named_patch_bnks(patches, streaming_root, game) -> set:
+    # The (pck name, bnk id) of every bank the patches go to in a pck the game has, which apply_hirc_patches changes in that pck.
+    named_bnks = set()
+    for patch in patches:
+        for pck_name, bnk_id in patch["bnks"]:
+            named_bnks.add((pck_name, bnk_id))
     bnks = set()
-    for group in patch_groups:
-        if not group.get("pck_name") or group.get("bnk_id") is None:
-            continue
-        pck_path = locate_source_pck(streaming_root, group["pck_name"])
+    for pck_name, bnk_id in named_bnks:
+        pck_path = locate_source_pck(streaming_root, pck_name)
         if _patchable_pck(pck_path, streaming_root, game):
             pck_name = pck_path.relative_to(streaming_root).as_posix()
-            bnks.add((pck_name, int(group["bnk_id"])))
+            bnks.add((pck_name, bnk_id))
     return bnks
 
 
@@ -103,7 +114,7 @@ def _fields_of_replaced_wems(bnk_bytes, patches, replaced_wem_ids) -> tuple:
     return fields_by_object_id, wem_ids_by_object_id
 
 
-def _own_time_patches(game_bytes, patched_bytes, replaced_wem_ids) -> list:
+def _own_time_patches(game_bytes, patched_bytes, bnk, replaced_wem_ids) -> list:
     # A segment that plays a WEM of the patches next to a replaced one keeps the length they give it.
     # The loop step takes the length of the replaced WEM, so these patches put the times back after it.
     game_model, _ = parse_music_bnk(game_bytes)
@@ -119,19 +130,21 @@ def _own_time_patches(game_bytes, patched_bytes, replaced_wem_ids) -> list:
         # The loop step moves an intro and its loop as one, whoever brings them.
         if own_wem_ids and kept_replaced_wem_ids and not chained_clips(tracks):
             times = {"entry": segment["entry"], "exit": segment["exit"], "dur": segment["dur"]}
-            time_patches.append({"kind": "segment", "id": segment_id, "fields": times})
+            time_patches.append({"kind": "segment", "id": segment_id, "bnks": [bnk], "fields": times})
     return time_patches
 
 
-def _leave_out_fields(patches, fields_by_object_id, wem_ids_by_object_id):
-    # What is left out stays on the patch, so the rebuild can put in what the editor's page sets after the loop step.
+def _leave_out_fields(patches, fields_by_object_id, wem_ids_by_object_id) -> list:
+    # What is left out comes back as patches of its own, so the rebuild can put in what the editor's page sets after the loop step.
+    left_out_patches = []
     for patch in patches:
-        fields = patch.get("fields") or {}
-        patch["left_out"] = {}
-        patch["left_out_for"] = wem_ids_by_object_id.get(patch["id"])
+        left_out_fields = {}
         for field in fields_by_object_id[patch["id"]]:
-            if field in fields:
-                patch["left_out"][field] = fields.pop(field)
+            if field in patch["fields"]:
+                left_out_fields[field] = patch["fields"].pop(field)
+        if left_out_fields:
+            left_out_patches.append(dict(patch, fields=left_out_fields, left_out_for=wem_ids_by_object_id[patch["id"]]))
+    return left_out_patches
 
 
 class _WemHeads:
@@ -186,20 +199,11 @@ class _WemHeads:
             return pck_file.read(_WEM_HEAD_SIZE)
 
 
-def _objects_by_pck(groups) -> dict:
-    objects_by_pck = defaultdict(lambda: defaultdict(list))
-    for group in groups or []:
-        if group.get("bnk_id") is not None and group.get("pck_name"):
-            objects_by_pck[group["pck_name"]][int(group["bnk_id"])].extend(group.get("objects") or [])
-    return objects_by_pck
-
-
-def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, object_patches=None, node_prop_patches=None, switch_edits=None,
-                       bnk_edits=None, replaced_wem_paths=None):
+def apply_hirc_patches(streaming_root, persistent_root, patches, status_callback=None, replaced_wem_paths=None):
     # Object patches rewrite whole objects and run first, so switch edits, property patches and bank edits stack on them.
-    apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": [], "own_time_patches": []}
-    missing_bnk_ids = set()
-    if not object_patches and not node_prop_patches and not switch_edits and not bnk_edits:
+    apply_summary = {"patched_files": 0, "patched_bnks": 0, "written_paths": [], "failed_pcks": [], "missing_bnk_ids": [],
+                     "own_time_patches": [], "left_out_patches": []}
+    if not patches:
         return apply_summary
     streaming_root = Path(streaming_root) if streaming_root else None
     persistent_root = Path(persistent_root) if persistent_root else None
@@ -207,95 +211,95 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
         logger.warning("Missing streaming/persistent root; skipping HIRC patches")
         return apply_summary
     game = get_game(detect_game_id_from_path(streaming_root, default=DEFAULT_GAME_ID))
+    replaced_wem_ids = set(replaced_wem_paths or {})
     wem_heads = _WemHeads(streaming_root, game, replaced_wem_paths or {})
 
-    # An object group goes to the pck it names, as the editor patches each copy of a bank on its own.
-    # A group whose pck is gone, as in a mod made before a game update, goes by bnk id to the first pck that holds the bank.
-    object_groups = [(int(group["bnk_id"]), group.get("pck_name"), group.get("objects") or [])
-                     for group in object_patches or [] if group.get("bnk_id") is not None]
-    present_object_pcks = {pck_name for _, pck_name, _ in object_groups
-                           if pck_name and _patchable_pck(locate_source_pck(streaming_root, pck_name), streaming_root, game)}
-    # Property patches and switch edits stay in the pck they name, since a voice bank has the same id in every language pck.
-    node_patches_by_pck = _objects_by_pck(node_prop_patches)
-    switch_edits_by_pck = _objects_by_pck(switch_edits)
-    # The state groups and triggers name their banks the same way, since a copy of Init or of an event bank lives in several pcks.
-    bnk_edits_by_pck = defaultdict(lambda: defaultdict(list))
-    for edit in bnk_edits or []:
-        if edit.get("bnk_id") is not None and edit.get("pck_name"):
-            bnk_edits_by_pck[edit["pck_name"]][int(edit["bnk_id"])].append(edit)
-    unresolved_bnk_ids = {bnk_id for bnk_id, pck_name, _ in object_groups if pck_name not in present_object_pcks}
-    unresolved_named_pcks = set(node_patches_by_pck) | set(switch_edits_by_pck) | set(bnk_edits_by_pck) | present_object_pcks
-    named_pcks = [patch.get("pck_name") for patch in [*(node_prop_patches or []), *(switch_edits or []), *(bnk_edits or []), *(object_patches or [])]]
+    # A patch goes to the pcks it names, as the editor patches each copy of a bank on its own.
+    # An object patch whose pck is gone, as in a mod made before a game update, goes by bnk id to the first pck that holds the bank.
+    pck_path_by_name, lost_bnk_ids = {}, set()
+    for patch in patches:
+        for pck_name, bnk_id in patch["bnks"]:
+            if pck_name not in pck_path_by_name:
+                pck_path = locate_source_pck(streaming_root, pck_name)
+                if not _patchable_pck(pck_path, streaming_root, game):
+                    pck_path = None
+                pck_path_by_name[pck_name] = pck_path
+            if pck_path_by_name[pck_name] is None and patch["kind"] in _OBJECT_KINDS:
+                lost_bnk_ids.add(bnk_id)
+    pck_path_by_lost_bnk_id = {}
+    if lost_bnk_ids:
+        for pck_path in bnk_pcks(streaming_root, pck_path_by_name, game):
+            source_pck = _source_pck(pck_path, streaming_root, persistent_root)
+            try:
+                source_bnks = PCKIndexer(str(source_pck)).build_index()["bnks"]
+            except Exception:
+                continue
+            for bnk in source_bnks:
+                if bnk["id"] in lost_bnk_ids:
+                    pck_path_by_lost_bnk_id.setdefault(bnk["id"], pck_path)
+            if len(pck_path_by_lost_bnk_id) == len(lost_bnk_ids):
+                break
+    # The other patches stay in the pck they name, since a voice bank has the same id in every language pck and Init has copies in several pcks.
+    patches_by_pck_path = defaultdict(lambda: defaultdict(list))
+    missing_bnk_ids = set()
+    for patch in patches:
+        for pck_name, bnk_id in patch["bnks"]:
+            pck_path = pck_path_by_name[pck_name]
+            if pck_path is None and patch["kind"] in _OBJECT_KINDS:
+                pck_path = pck_path_by_lost_bnk_id.get(bnk_id)
+            if pck_path is None:
+                missing_bnk_ids.add(bnk_id)
+                continue
+            bnk_patch = copy.deepcopy(patch)
+            bnk_patch["bnks"] = [[pck_path.relative_to(streaming_root).as_posix(), bnk_id]]
+            patches_by_pck_path[pck_path][bnk_id].append(bnk_patch)
+    if missing_bnk_ids:
+        logger.warning(f"Bank(s) whose pck is not in the game, skipped: {sorted(missing_bnk_ids)}")
 
-    for bnk_pck in bnk_pcks(streaming_root, named_pcks, game):
-        if not unresolved_bnk_ids and not unresolved_named_pcks:
-            break
+    for pck_path, patches_by_bnk_id in patches_by_pck_path.items():
         # The patches are worked out on the pck the overlay starts from, so a pck they leave as it is is never copied or written.
         # Its banks come from there too, since a rebuilt overlay can hold a bank only an override had, or have other offsets than StreamingAssets.
-        overlay_pck = persistent_root / bnk_pck.relative_to(streaming_root)
-        source_pck = overlay_pck if overlay_pck.exists() else bnk_pck
+        source_pck = _source_pck(pck_path, streaming_root, persistent_root)
+        pck_name = pck_path.relative_to(streaming_root).as_posix()
+        overlay_pck = persistent_root / pck_name
         try:
-            source_bnks = PCKIndexer(str(source_pck)).build_index().get("bnks", [])
-        except Exception:
-            continue
-        bnk_ids_in_pck = {bnk["id"] for bnk in source_bnks}
-        pck_name = bnk_pck.relative_to(streaming_root).as_posix()
-        named_here = pck_name in unresolved_named_pcks
-        node_patches_here = node_patches_by_pck.get(pck_name, {}) if named_here else {}
-        switch_edits_here = switch_edits_by_pck.get(pck_name, {}) if named_here else {}
-        bnk_edits_here = bnk_edits_by_pck.get(pck_name, {}) if named_here else {}
-        object_bnk_ids_here = {bnk_id for bnk_id, group_pck, _ in object_groups if group_pck == pck_name} if named_here else set()
-        unresolved_named_pcks.discard(pck_name)
-        bnk_ids_named_here = set(node_patches_here) | set(switch_edits_here) | set(bnk_edits_here) | object_bnk_ids_here
-        for bnk_id in bnk_ids_named_here - bnk_ids_in_pck:
-            logger.warning(f"Bank {bnk_id} is not in {pck_name}, the patches that name that pck are skipped")
-            missing_bnk_ids.add(bnk_id)
-        matched_bnk_ids = unresolved_bnk_ids & bnk_ids_in_pck
-        named_bnk_ids = bnk_ids_named_here & bnk_ids_in_pck
-        if not matched_bnk_ids and not named_bnk_ids:
-            continue
-        unresolved_bnk_ids -= matched_bnk_ids
-
-        try:
+            source_bnks = PCKIndexer(str(source_pck)).build_index()["bnks"]
             bnk_info_by_id = {bnk["id"]: bnk for bnk in source_bnks}
             # Patch each bank in memory, since an object rewrite or an inserted property can change its size.
             modified = {}
             own_time_patches = []
             resized = False
             with open(source_pck, "rb") as source_file:
-                for bnk_id in matched_bnk_ids | named_bnk_ids:
+                for bnk_id, bnk_patches in patches_by_bnk_id.items():
                     bnk_info = bnk_info_by_id.get(bnk_id)
                     if bnk_info is None:
+                        logger.warning(f"Bank {bnk_id} is not in {pck_name}, the patches that name that pck are skipped")
+                        missing_bnk_ids.add(bnk_id)
                         continue
-                    # A bnk id the patches by id already found in an earlier pck takes here only the patches that name this pck.
-                    # The object groups keep the order of their list, so a later page still wins the same field.
-                    found_by_id = bnk_id in matched_bnk_ids
                     source_file.seek(bnk_info["offset"])
                     source_bytes = source_file.read(bnk_info["size"])
-                    objects = [patch for group_bnk_id, group_pck, group_objects in object_groups if group_bnk_id == bnk_id
-                               and (group_pck == pck_name and named_here if group_pck in present_object_pcks else found_by_id) for patch in group_objects]
-                    if replaced_wem_paths and objects:
-                        fields_by_object_id, wem_ids_by_object_id = _fields_of_replaced_wems(source_bytes, objects, set(replaced_wem_paths))
-                        _leave_out_fields(objects, fields_by_object_id, wem_ids_by_object_id)
                     # New pieces of music go in first, so the patches that set their fields find them.
-                    pieces = [patch for patch in objects if patch.get("kind") == PIECE_KIND]
-                    piece_bytes, created_count = with_music_pieces(source_bytes, pieces, wem_heads.plugin_id, wem_heads.media_size)
-                    new_bytes, object_count = apply_object_patches(piece_bytes, [patch for patch in objects if patch.get("kind") != PIECE_KIND],
-                                                                   wem_heads.plugin_id)
-                    object_count += created_count
-                    new_bytes, switch_count = apply_switch_edits(new_bytes, switch_edits_here.get(bnk_id, []))
-                    new_bytes, node_count = apply_node_prop_patches(new_bytes, node_patches_here.get(bnk_id, []))
-                    new_bytes, edit_count = apply_bnk_edits(new_bytes, bnk_edits_here.get(bnk_id, []))
-                    object_count += switch_count + node_count + edit_count
-                    if object_count <= 0 or new_bytes == source_bytes:
+                    pieces = [patch for patch in bnk_patches if patch["kind"] == PIECE_KIND]
+                    object_patches = [patch for patch in bnk_patches if patch["kind"] in PATCH_FIELDS]
+                    switch_patches = [patch for patch in bnk_patches if patch["kind"] == "switch"]
+                    prop_patches = [patch for patch in bnk_patches if patch["kind"] == "props"]
+                    if replaced_wem_ids and object_patches:
+                        fields_by_object_id, wem_ids_by_object_id = _fields_of_replaced_wems(source_bytes, object_patches, replaced_wem_ids)
+                        apply_summary["left_out_patches"] += _leave_out_fields(object_patches, fields_by_object_id, wem_ids_by_object_id)
+                    new_bytes, piece_count = with_music_pieces(source_bytes, pieces, wem_heads.plugin_id, wem_heads.media_size)
+                    new_bytes, object_count = apply_object_patches(new_bytes, object_patches, wem_heads.plugin_id)
+                    new_bytes, switch_count = apply_switch_edits(new_bytes, switch_patches)
+                    new_bytes, node_count = apply_node_prop_patches(new_bytes, prop_patches)
+                    new_bytes, edit_count = apply_bnk_edits(new_bytes, bnk_patches)
+                    changed_count = piece_count + object_count + switch_count + node_count + edit_count
+                    if not changed_count or new_bytes == source_bytes:
                         continue
                     modified[bnk_id] = (bnk_info["lang_id"], bytes(new_bytes))
-                    if replaced_wem_paths and objects:
-                        time_patches = _own_time_patches(source_bytes, new_bytes, set(replaced_wem_paths))
-                        own_time_patches.append({"pck_name": pck_name, "bnk_id": bnk_id, "objects": time_patches})
+                    if replaced_wem_ids and object_patches:
+                        own_time_patches += _own_time_patches(source_bytes, new_bytes, [pck_name, bnk_id], replaced_wem_ids)
                     if len(new_bytes) != bnk_info["size"]:
                         resized = True
-                    logger.info(f"{pck_name}:{bnk_id} -> {object_count} object(s)")
+                    logger.info(f"{pck_name}:{bnk_id} -> {changed_count} object(s)")
 
             if not modified:
                 continue
@@ -326,12 +330,6 @@ def apply_hirc_patches(streaming_root, persistent_root, status_callback=None, ob
             logger.exception(f"Failed to patch {pck_name}")
             apply_summary["failed_pcks"].append(pck_name)
 
-    if unresolved_bnk_ids:
-        logger.warning(f"Bank(s) not found in any pck, skipped: {sorted(unresolved_bnk_ids)}")
-    if unresolved_named_pcks:
-        logger.warning(f"pck(s) of property patches, switch edits and state edits not found, skipped: {sorted(unresolved_named_pcks)}")
-    missing_bnk_ids |= unresolved_bnk_ids | {bnk_id for patches_by_pck in (node_patches_by_pck, switch_edits_by_pck, bnk_edits_by_pck)
-                                             for pck_name in unresolved_named_pcks for bnk_id in patches_by_pck.get(pck_name, {})}
     apply_summary["missing_bnk_ids"] = sorted(missing_bnk_ids)
     patched_files = apply_summary["patched_files"]
     if status_callback and patched_files == 1:
