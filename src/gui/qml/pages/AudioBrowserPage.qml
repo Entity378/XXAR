@@ -2480,7 +2480,7 @@ Item {
                     Text {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
-                        color: Theme.textSecondary
+                        color: Theme.textHint
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         text: qsTranslate("Application", "e.g., Astra Ultimate Voice")
@@ -2516,7 +2516,7 @@ Item {
                     Text {
                         anchors.fill: parent
                         verticalAlignment: Text.AlignVCenter
-                        color: Theme.textSecondary
+                        color: Theme.textHint
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         text: qsTranslate("Application", "e.g., astra, ultimate, voice")
@@ -2550,7 +2550,7 @@ Item {
 
                     Text {
                         anchors.fill: parent
-                        color: Theme.textSecondary
+                        color: Theme.textHint
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeSmall
                         text: qsTranslate("Application", "Additional notes...")
