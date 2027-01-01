@@ -1083,6 +1083,7 @@ class GameBananaBridge(QObject):
     multipleModsFound = pyqtSignal("QVariantList", str)
     activeDownloadChanged = pyqtSignal(str, bool)
     installedModsChanged = pyqtSignal("QVariantList")
+    previewFetched = pyqtSignal(str, str, str)
 
     def __init__(self):
         super().__init__()
@@ -1095,6 +1096,7 @@ class GameBananaBridge(QObject):
         game_write_state().busyChanged.connect(self._start_next_install)
         self._current_download = ()
         self._chooser_downloads = {}
+        self._preview_files = {}
         self._mod_item_types = {}
         self._fetch_seq = 0
         self._pending_fetch_count = 0
@@ -1299,6 +1301,25 @@ class GameBananaBridge(QObject):
         else:
             self.errorOccurred.emit(localized("Failed to Load Mod Details"), str(data))
             logger.error(f"Failed to load mod details: {data}")
+
+    @pyqtSlot(str)
+    def fetchPreview(self, url):
+        # Played from the disk: given the url, ffplay sends up to 14 requests, and GameBanana can take seconds to answer each.
+        if url in self._preview_files:
+            self.previewFetched.emit(url, self._preview_files[url], "")
+            return
+
+        save_path = get_temp_dir() / "gamebanana_downloads" / "previews" / Path(url).name
+        worker = DownloadModWorker(url, save_path)
+        worker.finished.connect(lambda success, result: self._on_preview_fetched(url, success, result))
+        self._workers.start(f"preview:{url}", worker)
+
+    def _on_preview_fetched(self, url, success, result):
+        if success:
+            self._preview_files[url] = result
+            self.previewFetched.emit(url, result, "")
+        else:
+            self.previewFetched.emit(url, "", result)
 
     @pyqtSlot(str, str, str, "qint64")
     def downloadMod(self, download_url, filename, mod_name, mod_id=0):

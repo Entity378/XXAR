@@ -1143,11 +1143,11 @@ class AudioBrowserBridge(DraftPageBridge):
         self.statusUpdate.emit(localized("Stopped"))
 
     @pyqtSlot(str)
-    def playUrl(self, url):
+    def playFile(self, path):
         try:
-            self._playing_text = localized("Playing: %1", Path(url).name)
+            self._playing_text = localized("Playing: %1", Path(path).name)
             self._started_sound = ""
-            self.audio_player.play_url(url)
+            self.audio_player.play_file(path)
         except Exception as e:
             self.errorOccurred.emit(localized("Preview Error"), str(e))
 

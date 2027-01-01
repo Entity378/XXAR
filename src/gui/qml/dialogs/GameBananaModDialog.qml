@@ -27,6 +27,7 @@ UiOverlayDialog {
     property bool isInstalling: false
     property int previewIndex: 0
     property bool audioPreviewPlaying: false
+    property bool audioPreviewLoading: false
 
     property var pendingModNames: []
     property string pendingZipPath: ""
@@ -45,7 +46,10 @@ UiOverlayDialog {
         previewIndex = 0
         closing = false
         audioPreviewPlaying = false
+        audioPreviewLoading = false
         visible = true
+        if (details.preview_audio_url)
+            gameBananaBackend.fetchPreview(details.preview_audio_url)
     }
 
     function setDownloadProgress(progress) {
@@ -303,21 +307,39 @@ UiOverlayDialog {
                             }
                         }
 
+                        Connections {
+                            target: gameBananaBackend
+                            function onPreviewFetched(url, file, error) {
+                                if (!modDialog.audioPreviewLoading || url !== modData.preview_audio_url)
+                                    return
+                                modDialog.audioPreviewLoading = false
+                                if (error) {
+                                    gameBananaBackend.errorOccurred(qsTranslate("Application", "Preview Error"), error)
+                                } else {
+                                    audioBrowserBackend.playFile(file)
+                                    modDialog.audioPreviewPlaying = true
+                                }
+                            }
+                        }
+
                         UiGlyphButton {
                             visible: modData && modData.preview_audio_url && modData.preview_audio_url !== ""
-                            iconName: modDialog.audioPreviewPlaying ? "stop" : "play"
+                            iconName: modDialog.audioPreviewLoading ? "" : modDialog.audioPreviewPlaying ? "stop" : "play"
                             buttonRadius: 16
                             buttonColor: Theme.accent
                             hoverColor: Theme.accentLight
                             textColor: Theme.textOnAccent
+                            busy: modDialog.audioPreviewLoading
+                            spinner.color: Theme.textOnAccent
+                            spinnerSpacing: 0
                             allowDuringWrite: true
                             onClicked: {
                                 if (modDialog.audioPreviewPlaying) {
                                     audioBrowserBackend.stop()
                                     modDialog.audioPreviewPlaying = false
                                 } else {
-                                    audioBrowserBackend.playUrl(modData.preview_audio_url)
-                                    modDialog.audioPreviewPlaying = true
+                                    modDialog.audioPreviewLoading = true
+                                    gameBananaBackend.fetchPreview(modData.preview_audio_url)
                                 }
                             }
                         }
@@ -984,6 +1006,7 @@ UiOverlayDialog {
                 audioBrowserBackend.stop()
                 audioPreviewPlaying = false
             }
+            audioPreviewLoading = false
         }
     }
 

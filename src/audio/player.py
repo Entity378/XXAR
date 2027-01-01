@@ -216,17 +216,17 @@ class AudioPlayer(QObject):
             self.error_occurred.emit(str(e))
             raise
 
-    def play_url(self, url_str):
+    def play_file(self, path):
         self.current_file = None
         if IS_WINDOWS:
             if not self._ffplay_path:
                 raise RuntimeError(localized("ffplay not found. Please install the audio tools from the Settings page."))
             self._stop_ffplay()
-            self._current_wav_path = url_str
+            self._current_wav_path = path
             self._duration_ms = 0
             self._start_ffplay_at(0)
         else:
-            self.player.setSource(QUrl(url_str))
+            self.player.setSource(QUrl.fromLocalFile(path))
             self.player.play()
 
     def play(self):
